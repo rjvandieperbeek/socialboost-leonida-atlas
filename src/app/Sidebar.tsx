@@ -3,13 +3,18 @@ import {
   ArrowDown,
   ArrowUp,
   Bookmark,
+  Building2,
+  CarFront,
   ChevronRight,
   Compass,
   Database,
   Layers,
+  Landmark,
   MapPin,
+  MapPinned,
   Search,
   Settings,
+  Trees,
   X,
 } from 'lucide-react';
 import type { Category, Place } from '../domain/types';
@@ -18,15 +23,15 @@ import { SavedPlaces } from '../features/library/SavedPlaces';
 import { Status } from './Status';
 import { setAccountEntryTarget } from '../capabilities/extension-host';
 
-export const CATEGORIES: { id: Category | 'all'; name: string }[] = [
-  { id: 'all', name: 'All places' },
-  { id: 'region', name: 'Regions' },
-  { id: 'landmark', name: 'Landmarks' },
-  { id: 'nature', name: 'Nature' },
-  { id: 'transport', name: 'Transport' },
-  { id: 'business', name: 'Businesses' },
-  { id: 'personal', name: 'Personal' },
-];
+export const CATEGORIES = [
+  { id: 'all', name: 'All places', icon: Compass },
+  { id: 'region', name: 'Regions', icon: MapPinned },
+  { id: 'landmark', name: 'Landmarks', icon: Landmark },
+  { id: 'nature', name: 'Nature', icon: Trees },
+  { id: 'transport', name: 'Transport', icon: CarFront },
+  { id: 'business', name: 'Businesses', icon: Building2 },
+  { id: 'personal', name: 'My markers', icon: MapPin },
+] satisfies { id: Category | 'all'; name: string; icon: typeof Compass }[];
 
 function LayerManager() {
   const layers = useMapStore((s) => s.layers);
@@ -124,21 +129,25 @@ function Results({ places }: { places: Place[] }) {
   }
   return (
     <>
+      <nav className="category-nav" aria-label="Place categories">
+        <p className="category-nav-title">Browse the atlas</p>
+        {CATEGORIES.map((category) => (
+          <button
+            key={category.id}
+            type="button"
+            className={`category-nav-item ${filters.category === category.id ? 'active' : ''}`}
+            aria-pressed={filters.category === category.id}
+            onClick={() =>
+              useUiStore.getState().setFilters({ category: category.id })
+            }
+          >
+            <category.icon size={17} aria-hidden="true" />
+            <span>{category.name}</span>
+            {filters.category === category.id ? <span className="category-current">Selected</span> : null}
+          </button>
+        ))}
+      </nav>
       <div className="filter-controls">
-        <label htmlFor="category">Browse categories</label>
-        <select
-          id="category"
-          value={filters.category}
-          onChange={(e) =>
-            useUiStore.getState().setFilters({ category: e.target.value as Category | 'all' })
-          }
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
         <div className="row-between">
           <label className="check-label">
             <input
@@ -229,9 +238,12 @@ export function Sidebar({ places }: { places: Place[] }) {
   return (
     <aside className="sidebar" data-open={open} aria-label="Atlas sidebar">
       <header className="brand-header">
-        <div>
-          <h1>LEONIDA ATLAS</h1>
-          <p>GTA VI INDEPENDENT COMMUNITY ATLAS</p>
+        <div className="brand-lockup">
+          <span className="brand-mark" aria-hidden="true">SB</span>
+          <div>
+            <h1>SOCIALBOOST</h1>
+            <p>LEONIDA ATLAS <span aria-hidden="true">·</span> GTA VI MAP</p>
+          </div>
         </div>
         <button
           className="icon-button mobile-only"
