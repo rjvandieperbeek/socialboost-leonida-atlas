@@ -135,10 +135,10 @@ test('the map opens without an account, filters public evidence, and toggles vis
   });
   await openSidebar(page);
   await expect(
-    sidebar(page).getByRole('heading', { name: 'LEONIDA ATLAS', exact: true }),
+    sidebar(page).getByRole('heading', { name: 'SOCIALBOOST', exact: true }),
   ).toBeVisible();
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
-  await page.getByLabel('Browse categories').selectOption('region');
+  await sidebar(page).getByRole('button', { name: /^Regions/ }).click();
   await expect(page.locator('.place-results .place-result').first()).toContainText(
     'Region · approximate',
   );
