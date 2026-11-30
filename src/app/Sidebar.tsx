@@ -11,6 +11,10 @@ import {
   Search,
   Settings,
   X,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Filter,
 } from 'lucide-react';
 import type { Category, Place } from '../domain/types';
 import { useDomainStore, useMapStore, useUiStore } from '../stores/atlas';
@@ -103,6 +107,39 @@ function LayerManager() {
   );
 }
 
+function CategoryBrowser({ places }: { places: Place[] }) {
+  const filters = useUiStore((s) => s.filters);
+  const layers = useMapStore((s) => s.layers);
+  const [expanded, setExpanded] = useState<string[]>(['landmark', 'nature', 'transport', 'business']);
+  const names: Record<Category, string> = { region: 'Regio’s', landmark: 'Landmarks', nature: 'Natuur', transport: 'Transport', business: 'Bedrijven & voorzieningen', personal: 'Eigen markers' };
+  const groups = useMemo(() => {
+    const result = new Map<Category, Map<string, number>>();
+    (Object.keys(names) as Category[]).forEach((category) => result.set(category, new Map()));
+    for (const place of places) for (const tag of (place.tags.length ? place.tags : ['Overig'])) {
+      const bucket = result.get(place.category)!; bucket.set(tag, (bucket.get(tag) ?? 0) + 1);
+    }
+    return result;
+  }, [places]);
+  const total = places.length;
+  const setAll = (visible: boolean) => useMapStore.getState().setLayers(layers.map((layer) => ({ ...layer, visible })));
+  return <section className="category-browser" aria-label="Locatiecategorieën">
+    <div className="category-toolbar"><div><strong>Kaartlagen</strong><small>{total.toLocaleString()} locaties in catalogus</small></div>
+      <div className="category-global-actions"><button onClick={() => setAll(true)} title="Toon alle kaartlagen"><Eye size={14}/> Alles</button><button onClick={() => setAll(false)} title="Verberg alle kaartlagen"><EyeOff size={14}/> Verberg</button></div></div>
+    <button className={'category-all ' + (filters.category === 'all' && !filters.tag ? 'active' : '')} onClick={() => useUiStore.getState().setFilters({ category: 'all', tag: null, favoritesOnly: false })}><Filter size={15}/> Alle locaties <b>{total.toLocaleString()}</b></button>
+    {(Object.keys(names) as Category[]).map((category) => {
+      const tags = [...(groups.get(category) ?? new Map())].sort((a,b) => a[0].localeCompare(b[0], 'nl'));
+      const count = tags.reduce((sum, item) => sum + item[1], 0); const open = expanded.includes(category);
+      const active = filters.category === category && !filters.tag;
+      return <div className="category-group" key={category}><div className={'category-heading ' + (active ? 'active' : '')}>
+        <button className="category-expand" aria-label={(open ? 'Vouw in ' : 'Vouw uit ') + names[category]} onClick={() => setExpanded((old) => open ? old.filter((x) => x !== category) : [...old, category])}><ChevronDown size={14} className={open ? 'expanded' : ''}/></button>
+        <button className="category-select" onClick={() => useUiStore.getState().setFilters({ category: active ? 'all' : category, tag: null, favoritesOnly: false })}><span>{names[category]}</span><b>{count.toLocaleString()}</b></button></div>
+        {open && <div className="category-sublist">{tags.length ? tags.map(([tag, amount]) => <button key={tag} className={'category-subitem ' + (filters.category === category && filters.tag === tag ? 'active' : '')} onClick={() => useUiStore.getState().setFilters({ category, tag: filters.tag === tag && filters.category === category ? null : tag, favoritesOnly: false })}><span>{tag.replaceAll('_', ' ')}</span><small>{amount.toLocaleString()}</small></button>) : <p className="category-empty">Nog geen locaties in de huidige brondata.</p>}</div>}
+      </div>;
+    })}
+    <p className="category-source-note">Subcategorieën en aantallen komen uitsluitend uit bestaande GTADB-tags. Lege categorieën zijn nog niet onderbouwd met brondata.</p>
+  </section>;
+}
+
 function Results({ places }: { places: Place[] }) {
   const filters = useUiStore((s) => s.filters);
   const selectedId = useMapStore((s) => s.selectedId);
@@ -130,7 +167,7 @@ function Results({ places }: { places: Place[] }) {
           id="category"
           value={filters.category}
           onChange={(e) =>
-            useUiStore.getState().setFilters({ category: e.target.value as Category | 'all' })
+            useUiStore.getState().setFilters({ category: e.target.value as Category | 'all', tag: null })
           }
         >
           {CATEGORIES.map((c) => (
