@@ -231,7 +231,7 @@ export function Sidebar({ places }: { places: Place[] }) {
       <header className="brand-header">
         <div>
           <h1>LEONIDA ATLAS</h1>
-          <p>GTA VI INDEPENDENT COMMUNITY ATLAS</p>
+          <p>SOCIALBOOST  •  GTA VI COMMUNITY ATLAS</p>
         </div>
         <button
           className="icon-button mobile-only"
