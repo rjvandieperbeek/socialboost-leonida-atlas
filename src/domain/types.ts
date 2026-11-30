@@ -77,6 +77,7 @@ export interface LayerDefinition {
 export interface Filters {
   query: string;
   category: Category | 'all';
+  tag: string | null;
   favoritesOnly: boolean;
   personalOnly: boolean;
   evidence: 'all' | 'approximate' | 'uncertain';
