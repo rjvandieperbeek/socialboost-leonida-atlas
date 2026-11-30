@@ -1080,3 +1080,115 @@ h3 {
     padding-bottom: 18px;
   }
 }
+
+
+/* SocialBoost premium finish — dark graphite surfaces and vivid turquoise focus. */
+:root {
+  color: #f4f7f8;
+  background: #090b10;
+  --surface: #0b0e14;
+  --surface-raised: #121923;
+  --accent: #43e0d0;
+  --muted: #9aaab6;
+  --border: #263440;
+  --danger: #ff9b91;
+  color-scheme: dark;
+}
+body { background: #090b10; }
+.sidebar {
+  background: linear-gradient(180deg, #0d121a 0%, #090c12 100%);
+  border-right-color: #263440;
+}
+.brand-header {
+  padding-top: 26px;
+  padding-bottom: 24px;
+}
+.brand-header h1 {
+  color: #f5f8fa;
+  letter-spacing: -.045em;
+  text-shadow: 0 0 28px #43e0d01c;
+}
+.brand-header p {
+  color: #43e0d0;
+  letter-spacing: 1.15px;
+  font-weight: 600;
+}
+.search-field {
+  background: #111923;
+  border-color: #30414d;
+  border-radius: 7px;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.search-field:focus-within {
+  border-color: #43e0d0;
+  box-shadow: 0 0 0 3px #43e0d01c;
+}
+.sidebar-tabs button { min-height: 48px; }
+.sidebar-tabs button.active {
+  color: #43e0d0;
+  border-bottom-color: #43e0d0;
+}
+input, select, textarea {
+  background: #111923;
+  border-color: #30414d;
+  border-radius: 6px;
+}
+.button, .icon-button, .load-more {
+  border-radius: 7px;
+  border-color: #354653;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.button:hover, .icon-button:hover, .load-more:hover {
+  background: #172630;
+  border-color: #43e0d0;
+}
+.button.primary {
+  color: #061513;
+  background: #43e0d0;
+  border-color: #43e0d0;
+}
+.button.primary:hover { background: #72eee1; }
+.place-result { border-bottom-color: #202c37; }
+.place-result.active {
+  background: #12302f;
+  outline-color: #43e0d0;
+}
+.place-result:hover { background: #141f2a; }
+.map-workspace { background: #101923; }
+.map-topbar .button, .map-topbar .icon-button {
+  background: #0a1018ed;
+  border-color: #3a4b58;
+  backdrop-filter: blur(12px);
+}
+.map-topbar .button:hover, .map-topbar .icon-button:hover {
+  border-color: #43e0d0;
+}
+.detail-panel {
+  background: linear-gradient(180deg, #0d121a 0%, #090c12 100%);
+  border-left-color: #263440;
+}
+.atlas-dialog {
+  background: #0d121a;
+  border-color: #354653;
+}
+.atlas-dialog::backdrop { background: #02060bd1; }
+.layer-row, .library-row, .collection-row { border-color: #263440; }
+.save-status strong { color: #f4f7f8; }
+:where(button, a, input, select, textarea):focus-visible {
+  outline-color: #43e0d0;
+}
+@media (hover: hover) {
+  .place-result:hover { transform: translateX(2px); }
+}
+@media (max-width: 599px) {
+  .brand-header { padding-top: 18px; padding-bottom: 16px; }
+  .map-topbar .button { box-shadow: 0 5px 22px #0005; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
