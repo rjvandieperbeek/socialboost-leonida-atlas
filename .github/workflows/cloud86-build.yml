@@ -1,5 +1,4 @@
-
-name: Build SocialBoost Leonida Atlas
+name: Build SocialBoost Atlas test site
 
 on:
   workflow_dispatch:
@@ -12,11 +11,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout SocialBoost repository
         uses: actions/checkout@v4
-        with:
-          repository: navanem/gta6-leonida-atlas
-          ref: v0.8.2
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -41,14 +37,15 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit
 
-      - name: Build for SocialBoost /map/
+      - name: Build for atlas-test.social-boost.nl
         run: pnpm build
         env:
-          ATLAS_BASE_PATH: /map/
+          ATLAS_BASE_PATH: /
 
-      - name: Upload production files
+      - name: Upload test-site files
         uses: actions/upload-artifact@v4
         with:
-          name: socialboost-map-dist
+          name: atlas-test-site-dist
           path: dist/
           if-no-files-found: error
+          retention-days: 7
