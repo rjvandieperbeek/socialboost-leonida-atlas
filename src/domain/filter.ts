@@ -24,6 +24,7 @@ export function filterPlaces(
   const terms = normalizeSearch(filters.query).split(/\s+/).filter(Boolean);
   return places.filter((place) => {
     if (filters.category !== 'all' && filters.category !== place.category) return false;
+    if (filters.tag && !place.tags.some((tag) => normalizeSearch(tag) === normalizeSearch(filters.tag!))) return false;
     if (filters.favoritesOnly && !favorites.has(place.id)) return false;
     if (filters.personalOnly && place.evidence !== 'personal') return false;
     if (filters.evidence !== 'all' && filters.evidence !== place.evidence) return false;
