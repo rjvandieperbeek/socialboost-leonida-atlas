@@ -15,8 +15,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          repository: navanem/gta6-leonida-atlas
-          ref: v0.8.2
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -46,9 +44,13 @@ jobs:
         env:
           ATLAS_BASE_PATH: /map/
 
-      - name: Upload production files
+      - name: Package upload-ready test-subdomain ZIP
+        run: |
+          cd dist
+          zip -qr ../socialboost-leonida-atlas-test.zip .
+      - name: Upload production ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: socialboost-map-dist
-          path: dist/
+          name: socialboost-leonida-atlas-test
+          path: socialboost-leonida-atlas-test.zip
           if-no-files-found: error
