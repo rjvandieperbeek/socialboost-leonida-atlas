@@ -1393,3 +1393,122 @@ input, select, textarea {
 .category-source-note { margin:12px 6px 0; color:#72838d; font-size:9px; line-height:1.5; }
 .sidebar-content { padding-top:14px; }
 @media (max-width:999px) { .category-toolbar { flex-wrap:wrap; } }
+
+
+/* Jean Ropke-inspired desktop workspace refinement — compact controls, maximum map canvas. */
+:root {
+  --surface: #0c1118;
+  --surface-raised: #151e28;
+  --border: #273542;
+  --muted: #91a1ad;
+  --accent: #42dfcf;
+}
+.atlas-app { background:#080d13; }
+.sidebar {
+  width: 286px;
+  background:#0b1119;
+  border-right:1px solid #263542;
+  box-shadow:none;
+}
+.brand-header {
+  min-height:72px;
+  padding:15px 15px 13px;
+  align-items:center;
+  border-bottom:1px solid #263542;
+}
+.brand-header h1 {
+  font-size:22px;
+  line-height:1.05;
+  letter-spacing:-.04em;
+  margin:0 0 5px;
+}
+.brand-header p { font-size:8px; letter-spacing:1.05px; }
+.search-field {
+  margin:12px 12px 9px;
+  min-height:38px;
+  background:#111a24;
+  border-color:#2b3b48;
+  border-radius:5px;
+}
+.search-field input { min-height:36px; padding:8px 0; font-size:11px; }
+.sidebar-tabs { padding:0 10px; }
+.sidebar-tabs button { min-height:40px; padding:9px 2px; font-size:11px; }
+.sidebar-content {
+  padding:12px 12px 15px;
+  scrollbar-color:#34434e #0b1119;
+  scrollbar-width:thin;
+}
+.category-browser { margin:0 -3px 14px; }
+.category-toolbar { padding:3px 4px 9px; }
+.category-toolbar strong { font-size:11px; letter-spacing:.03em; text-transform:uppercase; }
+.category-toolbar small { font-size:9px; }
+.category-global-actions button { padding:5px 6px; font-size:9px; }
+.category-all { min-height:36px; margin:5px 0; padding:6px 8px; font-size:11px; }
+.category-heading { min-height:34px; }
+.category-expand { width:27px; height:32px; }
+.category-select { height:32px; font-size:11px; }
+.category-sublist { padding-left:27px; padding-bottom:5px; }
+.category-subitem { min-height:27px; padding:4px 7px; font-size:10px; }
+.category-subitem small { font-size:9px; }
+.category-source-note { margin:9px 4px 0; font-size:8px; }
+.filter-controls { padding:8px 0 0; border-top:1px solid #263542; }
+.filter-controls > .row-between { margin-top:0; }
+.check-label { font-size:10px; }
+.compact-select { max-width:135px; min-height:31px; padding:6px 5px; font-size:10px; }
+.results-count { margin:12px 0 7px; font-size:9px; }
+.place-result { min-height:49px; padding:8px 6px; gap:8px; }
+.place-result strong { font-size:11px; }
+.place-result small { font-size:9px; margin-top:2px; }
+.sidebar-footer { padding:10px 12px 11px; }
+.save-status { gap:8px; margin-bottom:9px; }
+.save-status strong { font-size:10px; }
+.save-status small { font-size:9px; }
+.sidebar-footer .button-row { gap:6px; }
+.sidebar-footer .button { min-height:34px; padding:6px 8px; font-size:10px; }
+.map-workspace { background:#080d13; }
+.map-topbar { top:12px; left:12px; right:12px; }
+.map-actions { gap:6px; }
+.map-topbar .button,.map-topbar .icon-button {
+  min-height:36px;
+  padding:7px 10px;
+  border-radius:5px;
+  background:#0b121bdc;
+  border-color:#314452;
+  box-shadow:0 3px 12px #0005;
+  backdrop-filter:blur(12px);
+}
+.map-topbar .button span { font-size:10px; }
+.map-coverage { bottom:16px; left:12px; font-size:9px; }
+.detail-panel {
+  width:286px;
+  background:#0b1119;
+  border-left:1px solid #263542;
+}
+.panel-heading { padding:13px 15px; }
+.detail-scroll { padding:7px 16px 20px; }
+.place-title { gap:9px; }
+.place-title h2 { font-size:25px; line-height:1.12; }
+.evidence-label { font-size:10px; margin:10px 0 15px; }
+.description { font-size:11px; line-height:1.6; margin:15px 0; }
+.place-meta { margin:16px 0; font-size:10px; }
+.place-meta > div { margin:7px 0; }
+.detail-section { padding-top:16px; margin-top:17px; }
+.detail-section > label { font-size:9px; margin-bottom:9px; }
+.detail-section textarea { font-size:11px; }
+.button,.icon-button { border-radius:5px; }
+@media (min-width:1450px) {
+  .sidebar { width:292px; }
+  .detail-panel { width:292px; }
+}
+@media (max-width:999px) {
+  .sidebar { width:min(320px,88vw); }
+  .detail-panel { width:min(320px,88vw); }
+}
+@media (max-width:599px) {
+  .brand-header { min-height:64px; padding:13px 13px 11px; }
+  .brand-header h1 { font-size:20px; }
+  .sidebar-content { padding:10px 11px 12px; }
+  .map-topbar { top:8px; left:8px; right:8px; }
+  .map-actions { gap:4px; }
+  .map-topbar .button { padding:6px 8px; }
+}
