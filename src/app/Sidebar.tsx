@@ -161,45 +161,19 @@ function Results({ places }: { places: Place[] }) {
   }
   return (
     <>
+      <CategoryBrowser places={places} />
       <div className="filter-controls">
-        <label htmlFor="category">Browse categories</label>
-        <select
-          id="category"
-          value={filters.category}
-          onChange={(e) =>
-            useUiStore.getState().setFilters({ category: e.target.value as Category | 'all', tag: null })
-          }
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
         <div className="row-between">
           <label className="check-label">
-            <input
-              type="checkbox"
-              checked={filters.favoritesOnly}
-              onChange={(e) =>
-                useUiStore.getState().setFilters({ favoritesOnly: e.target.checked })
-              }
-            />
-            Favorites
+            <input type="checkbox" checked={filters.favoritesOnly}
+              onChange={(e) => useUiStore.getState().setFilters({ favoritesOnly: e.target.checked })} />
+            Favorieten
           </label>
-          <select
-            className="compact-select"
-            aria-label="Evidence filter"
-            value={filters.evidence}
-            onChange={(e) =>
-              useUiStore
-                .getState()
-                .setFilters({ evidence: e.target.value as 'all' | 'approximate' | 'uncertain' })
-            }
-          >
-            <option value="all">All evidence</option>
-            <option value="approximate">Named entries</option>
-            <option value="uncertain">Uncertain entries</option>
+          <select className="compact-select" aria-label="Bewijsfilter" value={filters.evidence}
+            onChange={(e) => useUiStore.getState().setFilters({ evidence: e.target.value as 'all' | 'approximate' | 'uncertain' })}>
+            <option value="all">Alle vermeldingen</option>
+            <option value="approximate">Benoemde locaties</option>
+            <option value="uncertain">Onzekere vermeldingen</option>
           </select>
         </div>
       </div>
