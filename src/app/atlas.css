@@ -1192,3 +1192,177 @@ input, select, textarea {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Phase 1 — Jean Ropke-inspired map interface */
+:root {
+  --surface: #15181d;
+  --surface-raised: #20252c;
+  --border: #343a43;
+  --muted: #a4adb8;
+  --accent: #43e0d0;
+  color: #eef1f4;
+  background: #101216;
+}
+body { background: #101216; }
+.atlas-app { background: #101216; }
+.sidebar {
+  width: 340px;
+  background: #171a1f;
+  border-right: 1px solid #30363e;
+  box-shadow: 5px 0 22px #0002;
+}
+.brand-header {
+  padding: 18px 18px 15px;
+  border-bottom: 1px solid #30363e;
+  align-items: center;
+}
+.brand-header h1 {
+  margin-bottom: 5px;
+  font: 600 25px/1.1 Inter, sans-serif;
+  letter-spacing: -.055em;
+  text-shadow: none;
+}
+.brand-header p {
+  font-size: 9px;
+  letter-spacing: 1.05px;
+  color: #43e0d0;
+}
+.search-field {
+  margin: 14px 14px 12px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: #0f1216;
+  border-color: #3a414a;
+}
+.search-field input {
+  min-height: 39px;
+  padding: 9px 0;
+  font-size: 12px;
+}
+.sidebar-tabs {
+  padding: 0 12px;
+  border-bottom-color: #30363e;
+}
+.sidebar-tabs button {
+  min-height: 43px;
+  padding: 10px 4px;
+  font-size: 11px;
+  color: #b7c0c9;
+}
+.sidebar-tabs button svg { width: 15px; height: 15px; }
+.sidebar-tabs button.active {
+  color: #43e0d0;
+  border-bottom-width: 2px;
+}
+.sidebar-content { padding: 15px 14px; }
+.filter-controls > label {
+  color: #c3cbd3;
+  letter-spacing: .8px;
+}
+.filter-controls select,
+.filter-controls input:not([type='checkbox']) {
+  min-height: 38px;
+  background: #0f1216;
+  border-color: #3a414a;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.results-count {
+  margin: 17px 0 9px;
+  color: #9da8b3;
+}
+.text-button { color: #57dccc; }
+.place-results { border-top-color: #30363e; }
+.place-result {
+  min-height: 57px;
+  padding: 11px 8px;
+  gap: 10px;
+  border-bottom-color: #2b3139;
+}
+.place-result > svg:first-child { color: #63cfc4; width: 16px; height: 16px; }
+.place-result strong { font-size: 12px; color: #edf1f4; }
+.place-result small { color: #9ca7b2; font-size: 10px; }
+.place-result.active {
+  background: #173331;
+  outline-color: #43e0d0;
+}
+.place-result:hover { background: #222830; }
+.load-more {
+  margin-top: 12px;
+  border-radius: 4px;
+  background: #1d2229;
+  border-color: #3b434d;
+}
+.sidebar-footer {
+  padding: 12px 14px 14px;
+  background: #14171c;
+  border-top-color: #30363e;
+}
+.save-status { margin-bottom: 12px; }
+.button, .icon-button {
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 4px;
+  background: #20252c;
+  border-color: #414953;
+  font-size: 11px;
+}
+.button:hover, .icon-button:hover {
+  background: #29323b;
+  border-color: #43e0d0;
+}
+.button.primary {
+  background: #43e0d0;
+  color: #071311;
+}
+.map-workspace { background: #101216; }
+.map-topbar {
+  top: 14px;
+  left: 14px;
+  right: 14px;
+}
+.map-topbar .button, .map-topbar .icon-button {
+  min-height: 39px;
+  background: #171b20ed;
+  border: 1px solid #454d57;
+  border-radius: 4px;
+  box-shadow: 0 3px 14px #0005;
+  backdrop-filter: blur(10px);
+}
+.map-topbar .button:hover, .map-topbar .icon-button:hover {
+  border-color: #43e0d0;
+  background: #222a31f2;
+}
+.detail-panel {
+  width: 310px;
+  background: #171a1f;
+  border-left-color: #30363e;
+}
+.panel-heading { border-bottom: 1px solid #30363e; }
+.detail-scroll { padding-left: 18px; padding-right: 18px; }
+.atlas-dialog {
+  background: #171a1f;
+  border-color: #414953;
+  border-radius: 5px;
+}
+.atlas-dialog .panel-heading { border-bottom-color: #30363e; }
+input, select, textarea {
+  background: #0f1216;
+  border-color: #3a414a;
+  border-radius: 4px;
+}
+.layer-row, .library-row, .collection-row { border-color: #30363e; }
+@media (min-width: 1200px) {
+  .sidebar { width: 340px; }
+}
+@media (max-width: 999px) {
+  .sidebar { width: min(340px, 88vw); }
+}
+@media (max-width: 599px) {
+  .brand-header { padding: 16px 15px 13px; }
+  .brand-header h1 { font-size: 23px; }
+  .sidebar-content { padding: 13px 12px; }
+  .map-topbar { top: 10px; left: 9px; right: 9px; }
+  .map-actions .button { min-height: 38px; }
+}
