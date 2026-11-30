@@ -107,39 +107,65 @@ function LayerManager() {
   );
 }
 
+const REFERENCE_TAXONOMY = [
+  { name: 'Belangrijk', items: ['Safehouses'] },
+  { name: 'Missies', items: ['Random events'] },
+  { name: 'Overvallen', items: ["Smash ’n’ Grabs", 'ATMs', 'Payday loans', 'Banks', 'Big banks', 'Illegal operations', 'Garages', 'Fences', 'Safes', "Randy’s Wish List", 'Vehicles for Moses'] },
+  { name: 'Activiteiten', items: ['Fishing spots', 'Golf', 'Basketball hoops', 'Pool tables', 'Races', 'Shooting ranges', 'Arcade machines', 'Stunt jumps', 'Under the bridges', 'Knife flights', 'BASE jumps', 'Drone races', 'Gyms', 'Nightclubs', 'Meditation spots'] },
+  { name: 'Verzamelobjecten', items: ['WAiNK landmarks', 'WAiNK sculptures', 'WAiNK curiosities', 'Book swaps', 'Magazines', 'Unique playlists', 'Murals', 'Meteorites', 'Ahol street art', "Kenton’s treasures", 'Underwater discoveries', 'Luxury watches', 'No Flusher tags', 'Find cars for Wyman'] },
+  { name: 'Verzamelkaarten', items: ['NINE1NINE cards', 'Jack of Hearts cards', 'Delights cards', 'Vice City Flamingos cards', 'Vice City Narcos cards', 'Vice City Manatees cards', 'Vice City Club de Fútbol cards', 'Liberty City Swingers cards', 'Liberty City Penetrators cards', 'Liberty City Wrath cards', 'Los Santos Corkers cards', 'Los Santos Panic cards', 'Los Santos Pounders cards', 'Backyard Wrestling cards', "America’s Next Top Hooker cards", 'The Legends of Ratface cards', 'Right Wing: America’s Hero cards', 'ED Comics Universe cards'] },
+  { name: 'Voertuigen & transport', items: ['Standout vehicles', 'Vehicle mod shops', "Pay ’n’ Sprays", 'Gas stations', 'Car washes', 'Electric chargers', 'Bus stops', 'Train stations', 'Ferry terminals', 'Public transport', 'Helipads', 'Rental vehicles'] },
+  { name: 'Wapens', items: ['Unique weapons', 'Everyday', 'Premium', 'Hunting', 'Pawn', 'Ammu-Nation'] },
+  { name: 'Stijl & winkels', items: ['Casual & street', 'Sportswear', 'Formal', 'Souvenir & swimwear', 'Thrift', 'Footwear', 'Hair & beauty', 'Tattoo parlors', 'Electronics', 'Clothing'] },
+  { name: 'Eten & drinken', items: ['Convenience stores', 'Fast food', 'Cafes & takeout', 'Liquor stores', 'Bars', 'Street food'] },
+  { name: 'Lokale plaatsen', items: ['Cities & towns', 'Marinas', 'Cinemas', 'Fire stations', 'Hospitals', 'Landmarks', 'Police stations'] },
+] as const;
+
+function tagKey(value: string) {
+  return value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
 function CategoryBrowser({ places }: { places: Place[] }) {
   const filters = useUiStore((s) => s.filters);
   const layers = useMapStore((s) => s.layers);
-  const [expanded, setExpanded] = useState<string[]>(['landmark', 'nature', 'transport', 'business']);
-  const names: Record<Category, string> = { region: 'Regio’s', landmark: 'Landmarks', nature: 'Natuur', transport: 'Transport', business: 'Bedrijven & voorzieningen', personal: 'Eigen markers' };
-  const groups = useMemo(() => {
-    const result = new Map<Category, Map<string, number>>();
-    (Object.keys(names) as Category[]).forEach((category) => result.set(category, new Map()));
-    for (const place of places) for (const tag of (place.tags.length ? place.tags : ['Overig'])) {
-      const bucket = result.get(place.category)!; bucket.set(tag, (bucket.get(tag) ?? 0) + 1);
+  const [expanded, setExpanded] = useState<string[]>(['Belangrijk', 'Overvallen', 'Activiteiten', 'Verzamelobjecten', 'Verzamelkaarten', 'Voertuigen & transport', 'Lokale plaatsen']);
+  const availableTags = useMemo(() => {
+    const result = new Map<string, { tag: string; count: number }>();
+    for (const place of places) for (const tag of place.tags) {
+      const key = tagKey(tag);
+      const entry = result.get(key);
+      if (entry) entry.count += 1;
+      else result.set(key, { tag, count: 1 });
     }
     return result;
   }, [places]);
   const total = places.length;
   const setAll = (visible: boolean) => useMapStore.getState().setLayers(layers.map((layer) => ({ ...layer, visible })));
+  const selectTag = (tag: string | null) => useUiStore.getState().setFilters({ category: 'all', tag, favoritesOnly: false });
   return <section className="category-browser" aria-label="Locatiecategorieën">
-    <div className="category-toolbar"><div><strong>Kaartlagen</strong><small>{total.toLocaleString()} locaties in catalogus</small></div>
-      <div className="category-global-actions"><button onClick={() => setAll(true)} title="Toon alle kaartlagen"><Eye size={14}/> Alles</button><button onClick={() => setAll(false)} title="Verberg alle kaartlagen"><EyeOff size={14}/> Verberg</button></div></div>
-    <button className={'category-all ' + (filters.category === 'all' && !filters.tag ? 'active' : '')} onClick={() => useUiStore.getState().setFilters({ category: 'all', tag: null, favoritesOnly: false })}><Filter size={15}/> Alle locaties <b>{total.toLocaleString()}</b></button>
-    {(Object.keys(names) as Category[]).map((category) => {
-      const tags = [...(groups.get(category) ?? new Map())].sort((a,b) => a[0].localeCompare(b[0], 'nl'));
-      const count = places.filter((place) => place.category === category).length; const open = expanded.includes(category);
-      const active = filters.category === category && !filters.tag;
-      return <div className="category-group" key={category}><div className={'category-heading ' + (active ? 'active' : '')}>
-        <button className="category-expand" aria-label={(open ? 'Vouw in ' : 'Vouw uit ') + names[category]} onClick={() => setExpanded((old) => open ? old.filter((x) => x !== category) : [...old, category])}><ChevronDown size={14} className={open ? 'expanded' : ''}/></button>
-        <button className="category-select" onClick={() => useUiStore.getState().setFilters({ category: active ? 'all' : category, tag: null, favoritesOnly: false })}><span>{names[category]}</span><b>{count.toLocaleString()}</b></button></div>
-        {open && <div className="category-sublist">{tags.length ? tags.map(([tag, amount]) => <button key={tag} className={'category-subitem ' + (filters.category === category && filters.tag === tag ? 'active' : '')} onClick={() => useUiStore.getState().setFilters({ category, tag: filters.tag === tag && filters.category === category ? null : tag, favoritesOnly: false })}><span>{tag.replaceAll('_', ' ')}</span><small>{amount.toLocaleString()}</small></button>) : <p className="category-empty">Nog geen locaties in de huidige brondata.</p>}</div>}
+    <div className="category-toolbar"><div><strong>Kaartcategorieën</strong><small>{total.toLocaleString()} locaties in eigen brondata</small></div>
+      <div className="category-global-actions"><button type="button" onClick={() => setAll(true)} title="Toon alle kaartlagen"><Eye size={14}/> Alles</button><button type="button" onClick={() => setAll(false)} title="Verberg alle kaartlagen"><EyeOff size={14}/> Verberg</button></div></div>
+    <button className={'category-all ' + (filters.category === 'all' && !filters.tag ? 'active' : '')} onClick={() => selectTag(null)}><Filter size={15}/> Alle locaties <b>{total.toLocaleString()}</b></button>
+    {REFERENCE_TAXONOMY.map((group) => {
+      const open = expanded.includes(group.name);
+      const groupCount = group.items.reduce((sum, item) => sum + (availableTags.get(tagKey(item))?.count ?? 0), 0);
+      return <div className="category-group" key={group.name}>
+        <div className="category-heading">
+          <button type="button" className="category-expand" aria-label={(open ? 'Vouw in ' : 'Vouw uit ') + group.name} onClick={() => setExpanded((old) => open ? old.filter((x) => x !== group.name) : [...old, group.name])}><ChevronDown size={14} className={open ? 'expanded' : ''}/></button>
+          <button type="button" className="category-select" onClick={() => setExpanded((old) => open ? old.filter((x) => x !== group.name) : [...old, group.name])}><span>{group.name}</span><b>{groupCount.toLocaleString()}</b></button>
+        </div>
+        {open && <div className="category-sublist">{group.items.map((item) => {
+          const match = availableTags.get(tagKey(item));
+          const active = Boolean(match && filters.tag && tagKey(filters.tag) === tagKey(match.tag));
+          return <button type="button" key={item} disabled={!match} className={'category-subitem ' + (active ? 'active' : '')} onClick={() => selectTag(active ? null : match?.tag ?? null)}>
+            <span>{item}</span><small>{match ? match.count.toLocaleString() : 'Nog geen brondata'}</small>
+          </button>;
+        })}</div>}
       </div>;
     })}
-    <p className="category-source-note">Subcategorieën en aantallen komen uitsluitend uit bestaande GTADB-tags. Lege categorieën zijn nog niet onderbouwd met brondata.</p>
+    <p className="category-source-note">Categorieën en subcategorieën volgen de actuele GTA6MAP.IO-indeling. Aantallen worden alleen getoond wanneer een overeenkomstige tag in onze eigen kaartdata aanwezig is; ontbrekende gegevens worden niet ingevuld of geschat.</p>
   </section>;
 }
-
 function Results({ places }: { places: Place[] }) {
   const filters = useUiStore((s) => s.filters);
   const selectedId = useMapStore((s) => s.selectedId);
