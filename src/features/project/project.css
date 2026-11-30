@@ -256,3 +256,49 @@
     margin-bottom: 13px;
   }
 }
+
+
+/* Match the SocialBoost Atlas shell instead of switching to a light documentation theme. */
+.project-page {
+  background: #090b10;
+  color: #dce5e9;
+}
+.project-page a { color: #43e0d0; }
+.project-page :is(a, button):focus-visible {
+  outline-color: #43e0d0;
+}
+.project-header {
+  background: #0d121a;
+  border-bottom-color: #263440;
+}
+.project-header .project-brand, .project-article h1,
+.project-section h2, .project-release-card h3 {
+  color: #f4f7f8;
+}
+.project-header button {
+  background: #121923;
+  border-color: #354653;
+  color: #43e0d0;
+}
+.project-header button:hover, .project-navigation a:hover {
+  background: #172630;
+}
+.project-navigation a { color: #9aaab6; }
+.project-navigation a[aria-current='page'] {
+  background: #12302f;
+  color: #43e0d0;
+}
+.project-eyebrow, .project-lead, .project-release-version,
+.project-release-meta time, .project-article > footer {
+  color: #9aaab6;
+}
+.project-section .project-release-card {
+  background: #0d121a;
+  border-color: #263440;
+}
+.project-section code {
+  background: #121923;
+  border-color: #354653;
+  color: #43e0d0;
+}
+.project-article > footer { border-top-color: #263440; }
