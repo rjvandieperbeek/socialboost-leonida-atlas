@@ -128,7 +128,7 @@ function CategoryBrowser({ places }: { places: Place[] }) {
     <button className={'category-all ' + (filters.category === 'all' && !filters.tag ? 'active' : '')} onClick={() => useUiStore.getState().setFilters({ category: 'all', tag: null, favoritesOnly: false })}><Filter size={15}/> Alle locaties <b>{total.toLocaleString()}</b></button>
     {(Object.keys(names) as Category[]).map((category) => {
       const tags = [...(groups.get(category) ?? new Map())].sort((a,b) => a[0].localeCompare(b[0], 'nl'));
-      const count = tags.reduce((sum, item) => sum + item[1], 0); const open = expanded.includes(category);
+      const count = places.filter((place) => place.category === category).length; const open = expanded.includes(category);
       const active = filters.category === category && !filters.tag;
       return <div className="category-group" key={category}><div className={'category-heading ' + (active ? 'active' : '')}>
         <button className="category-expand" aria-label={(open ? 'Vouw in ' : 'Vouw uit ') + names[category]} onClick={() => setExpanded((old) => open ? old.filter((x) => x !== category) : [...old, category])}><ChevronDown size={14} className={open ? 'expanded' : ''}/></button>
