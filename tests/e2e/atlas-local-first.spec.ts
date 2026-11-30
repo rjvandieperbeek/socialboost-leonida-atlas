@@ -34,7 +34,7 @@ async function openAtlas(page: Page): Promise<void> {
 async function selectRegion(page: Page, name = 'Ambrosia'): Promise<void> {
   await openSidebar(page);
   await sidebar(page).getByRole('button', { name: 'Explore', exact: true }).click();
-  await page.getByLabel('Browse categories').selectOption('region');
+  await sidebar(page).getByRole('button', { name: /^Regions/ }).click();
   await search(page).fill(name);
   await page
     .locator('.place-results')
@@ -135,16 +135,16 @@ test('the map opens without an account, filters public evidence, and toggles vis
   });
   await openSidebar(page);
   await expect(
-    sidebar(page).getByRole('heading', { name: 'LEONIDA ATLAS', exact: true }),
+    sidebar(page).getByRole('heading', { name: 'SOCIALBOOST', exact: true }),
   ).toBeVisible();
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
-  await page.getByLabel('Browse categories').selectOption('region');
+  await sidebar(page).getByRole('button', { name: /^Regions/ }).click();
   await expect(page.locator('.place-results .place-result').first()).toContainText(
     'Region · approximate',
   );
   await page.getByLabel('Evidence filter').selectOption('uncertain');
   await expect(page.getByText('No places match these filters.', { exact: false })).toBeVisible();
-  await page.getByLabel('Browse categories').selectOption('all');
+  await sidebar(page).getByRole('button', { name: /^All places/ }).click();
   await expect(page.locator('.place-results .place-result').first()).toContainText(
     'Uncertain · approximate',
   );
@@ -456,9 +456,9 @@ test('keyboard pagination moves focus to the first newly shown search result', a
   await page.keyboard.press('Tab');
   await expect(results.nth(51)).toBeFocused();
 
-  const category = page.getByLabel('Browse categories');
+  const category = sidebar(page).getByRole('button', { name: /^Regions/ });
   await category.focus();
-  await category.selectOption('region');
+  await page.keyboard.press('Enter');
   await expect(results).toHaveCount(6);
   await expect(category).toBeFocused();
 });

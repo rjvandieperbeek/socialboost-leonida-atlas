@@ -294,3 +294,26 @@
     animation-duration: 0s !important;
   }
 }
+
+/* Subtle warning treatment keeps uncertain records distinct without question-mark noise. */
+.atlas-map-marker.is-uncertain .atlas-pin-face {
+  color: #24170b;
+  background: #d99b59;
+  border: 1px solid #f4c58c;
+  box-shadow: 0 1px 5px #0008;
+  font-size: 13px;
+  font-weight: 800;
+}
+.atlas-map-marker.is-uncertain:not(.is-selected) {
+  opacity: .88;
+}
+.atlas-map-marker.is-uncertain.is-selected .atlas-pin-face {
+  outline-color: #ffe0b6;
+  box-shadow: 0 0 0 7px #d99b5938;
+}
+.atlas-map-marker.is-cluster .atlas-cluster-face {
+  background: #123b45;
+  border: 1px solid #39d6c3;
+  color: #e8fffb;
+  box-shadow: 0 2px 12px #0009;
+}

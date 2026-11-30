@@ -54,12 +54,12 @@ function markerIcon(
           ? '⚑'
           : '•'
       : group.places[0]?.layerId === 'uncertain'
-        ? '?'
+        ? '!'
         : '•';
   const size = cluster ? 38 : Math.max(24, (layer?.style.radius ?? 6) * 2 + 10);
   return L.divIcon({
     html: content,
-    className: `atlas-map-marker ${cluster ? 'is-cluster' : ''} ${selected ? 'is-selected' : ''} ${group.places[0]?.layerId === 'regions' ? 'is-region' : ''}`,
+    className: `atlas-map-marker ${cluster ? 'is-cluster' : ''} ${selected ? 'is-selected' : ''} ${group.places[0]?.layerId === 'regions' ? 'is-region' : ''} ${group.places[0]?.layerId === 'uncertain' ? 'is-uncertain' : ''}`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
