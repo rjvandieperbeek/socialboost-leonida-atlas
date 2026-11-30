@@ -1,7 +1,10 @@
 
-name: Build SocialBoost Leonida Atlas
+name: Build test-subdomain package
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -39,16 +42,16 @@ jobs:
       - name: Run unit tests
         run: pnpm test:unit
 
-      - name: Build for SocialBoost /map/
+      - name: Build for atlas-test.social-boost.nl root
         run: pnpm build
         env:
-          ATLAS_BASE_PATH: /map/
+          ATLAS_BASE_PATH: /
 
-      - name: Package upload-ready test-subdomain ZIP
+      - name: Package upload-ready test-subdomain ZIP (document root)
         run: |
           cd dist
           zip -qr ../socialboost-leonida-atlas-test.zip .
-      - name: Upload production ZIP
+      - name: Upload test-subdomain ZIP
         uses: actions/upload-artifact@v4
         with:
           name: socialboost-leonida-atlas-test
