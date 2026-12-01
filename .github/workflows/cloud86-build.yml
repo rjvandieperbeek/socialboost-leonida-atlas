@@ -13,6 +13,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CLOUD86_FTP_SERVER: ${{ secrets.CLOUD86_FTP_SERVER }}
+      CLOUD86_FTP_USERNAME: ${{ secrets.CLOUD86_FTP_USERNAME }}
+      CLOUD86_FTP_PASSWORD: ${{ secrets.CLOUD86_FTP_PASSWORD }}
+      CLOUD86_FTP_DIRECTORY: ${{ secrets.CLOUD86_FTP_DIRECTORY }}
 
     steps:
       - name: Checkout repository
@@ -60,11 +65,6 @@ jobs:
       - name: Deploy to Cloud86 test-subdomain document root
         if: ${{ env.CLOUD86_FTP_SERVER != '' && env.CLOUD86_FTP_USERNAME != '' && env.CLOUD86_FTP_PASSWORD != '' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
-        env:
-          CLOUD86_FTP_SERVER: ${{ secrets.CLOUD86_FTP_SERVER }}
-          CLOUD86_FTP_USERNAME: ${{ secrets.CLOUD86_FTP_USERNAME }}
-          CLOUD86_FTP_PASSWORD: ${{ secrets.CLOUD86_FTP_PASSWORD }}
-          CLOUD86_FTP_DIRECTORY: ${{ secrets.CLOUD86_FTP_DIRECTORY }}
         with:
           server: ${{ secrets.CLOUD86_FTP_SERVER }}
           username: ${{ secrets.CLOUD86_FTP_USERNAME }}
