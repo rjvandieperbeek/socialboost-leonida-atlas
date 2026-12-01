@@ -108,6 +108,7 @@ function LayerManager() {
 }
 
 const REFERENCE_TAXONOMY = [
+  { name: 'Regio’s', items: [] },
   { name: 'Belangrijk', items: ['Safehouses'] },
   { name: 'Missies', items: ['Random events'] },
   { name: 'Overvallen', items: ["Smash ’n’ Grabs", 'ATMs', 'Payday loans', 'Banks', 'Big banks', 'Illegal operations', 'Garages', 'Fences', 'Safes', "Randy’s Wish List", 'Vehicles for Moses'] },
@@ -148,13 +149,13 @@ function CategoryBrowser({ places }: { places: Place[] }) {
     <button className={'category-all ' + (filters.category === 'all' && !filters.tag ? 'active' : '')} onClick={() => selectTag(null)}><Filter size={15}/> Alle locaties <b>{total.toLocaleString()}</b></button>
     {REFERENCE_TAXONOMY.map((group) => {
       const open = expanded.includes(group.name);
-      const groupCount = group.items.reduce((sum, item) => sum + (availableTags.get(tagKey(item))?.count ?? 0), 0);
+      const groupCount = group.name === 'Regio’s' ? places.filter((place) => place.category === 'region').length : group.items.reduce((sum, item) => sum + (availableTags.get(tagKey(item))?.count ?? 0), 0);
       return <div className="category-group" key={group.name}>
         <div className="category-heading">
           <button type="button" className="category-expand" aria-label={(open ? 'Vouw in ' : 'Vouw uit ') + group.name} onClick={() => setExpanded((old) => open ? old.filter((x) => x !== group.name) : [...old, group.name])}><ChevronDown size={14} className={open ? 'expanded' : ''}/></button>
-          <button type="button" className="category-select" onClick={() => setExpanded((old) => open ? old.filter((x) => x !== group.name) : [...old, group.name])}><span>{group.name}</span><b>{groupCount.toLocaleString()}</b></button>
+          <button type="button" className="category-select" onClick={() => group.name === 'Regio’s' ? useUiStore.getState().setFilters({ category: 'region', tag: null, favoritesOnly: false }) : setExpanded((old) => open ? old.filter((x) => x !== group.name) : [...old, group.name])}><span>{group.name}</span><b>{groupCount.toLocaleString()}</b></button>
         </div>
-        {open && <div className="category-sublist">{group.items.map((item) => {
+        {open && group.items.length > 0 && <div className="category-sublist">{group.items.map((item) => {
           const match = availableTags.get(tagKey(item));
           const active = Boolean(match && filters.tag && tagKey(filters.tag) === tagKey(match.tag));
           return <button type="button" key={item} disabled={!match} className={'category-subitem ' + (active ? 'active' : '')} onClick={() => selectTag(active ? null : match?.tag ?? null)}>
