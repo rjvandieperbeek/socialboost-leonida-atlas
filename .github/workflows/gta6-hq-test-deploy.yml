@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
       CARGO_TERM_COLOR: always
       CLOUD86_FTP_SERVER: ${{ secrets.CLOUD86_FTP_SERVER }}
