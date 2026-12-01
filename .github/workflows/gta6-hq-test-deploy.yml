@@ -1,0 +1,89 @@
+name: Build and deploy GTA 6 HQ web edition to atlas-test /map
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gta6-hq-test-map
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      CLOUD86_FTP_SERVER: ${{ secrets.CLOUD86_FTP_SERVER }}
+      CLOUD86_FTP_USERNAME: ${{ secrets.CLOUD86_FTP_USERNAME }}
+      CLOUD86_FTP_PASSWORD: ${{ secrets.CLOUD86_FTP_PASSWORD }}
+
+    steps:
+      - name: Checkout SocialBoost deployment repository
+        uses: actions/checkout@v4
+
+      - name: Checkout GTA 6 HQ source (permission granted by user)
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: 82afaf95d9024da7ac362611b27e60ad2a5cf6c4
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Install native libraries required by GTA 6 HQ
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gta6-hq-source -> target
+
+      - name: Build GTA 6 HQ server
+        working-directory: gta6-hq-source
+        run: cargo build --release
+
+      - name: Export static web edition (map, wiki, guides and assets)
+        working-directory: gta6-hq-source
+        run: |
+          ./target/release/gta6-hq --serve --port 4615 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
+          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          test -s site/index.html
+          test -s site/api/wiki.json
+          test -s site/static-host.js
+          echo "Static website built successfully"
+
+      - name: Upload-ready artifact for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta6-hq-web-atlas-test
+          path: gta6-hq-source/site/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Deploy only to the atlas-test /map/ folder
+        if: ${{ env.CLOUD86_FTP_SERVER != '' && env.CLOUD86_FTP_USERNAME != '' && env.CLOUD86_FTP_PASSWORD != '' }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.CLOUD86_FTP_SERVER }}
+          username: ${{ secrets.CLOUD86_FTP_USERNAME }}
+          password: ${{ secrets.CLOUD86_FTP_PASSWORD }}
+          server-dir: ./map/
+          local-dir: gta6-hq-source/site/
+          dangerous-clean-slate: false
+          timeout: 120000
