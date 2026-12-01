@@ -1512,3 +1512,234 @@ input, select, textarea {
   .map-actions { gap:4px; }
   .map-topbar .button { padding:6px 8px; }
 }
+
+
+/* SocialBoost Leonida — complete map-shell visual pass (reference-led, data-neutral). */
+:root {
+  --surface: #11151b;
+  --surface-raised: #1a222b;
+  --border: #2b3742;
+  --muted: #91a0ad;
+  --accent: #65e2d4;
+  color: #eef3f6;
+  background: #080c11;
+}
+html, body, #root { width:100%; min-width:320px; min-height:100%; }
+body { background:#080c11; }
+.atlas-app {
+  width:100%;
+  height:100dvh;
+  min-height:480px;
+  background:#080c11;
+  gap:0;
+}
+.sidebar {
+  width:304px;
+  min-width:270px;
+  background:#0d1218;
+  border-right:1px solid #293641;
+  box-shadow:8px 0 28px #0003;
+}
+.brand-header {
+  min-height:68px;
+  padding:15px 16px 13px;
+  background:linear-gradient(120deg,#141d26,#0d1218 72%);
+  border-bottom:1px solid #293641;
+}
+.brand-header h1 {
+  font-size:21px;
+  font-weight:750;
+  letter-spacing:-.055em;
+  line-height:1;
+  color:#f7fafb;
+}
+.brand-header p {
+  margin-top:5px;
+  color:#6ee6d7;
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:1.35px;
+}
+.search-field {
+  min-height:40px;
+  margin:12px 12px 10px;
+  padding:0 10px;
+  border:1px solid #2b3a46;
+  border-radius:6px;
+  background:#151d26;
+}
+.search-field:focus-within {
+  border-color:#65e2d4;
+  box-shadow:0 0 0 3px #65e2d41a;
+}
+.search-field input { min-height:38px; font-size:12px; }
+.sidebar-tabs {
+  padding:0 12px;
+  background:#0d1218;
+  border-bottom:1px solid #293641;
+}
+.sidebar-tabs button {
+  min-height:40px;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.035em;
+  text-transform:uppercase;
+}
+.sidebar-content {
+  padding:12px 12px 16px;
+  scrollbar-width:thin;
+  scrollbar-color:#34434e #0d1218;
+}
+.category-browser { margin:0 -2px 14px; }
+.category-toolbar {
+  position:sticky;
+  top:-12px;
+  z-index:3;
+  padding:5px 5px 10px;
+  background:#0d1218f5;
+  backdrop-filter:blur(10px);
+}
+.category-toolbar strong { font-size:10px; letter-spacing:.09em; }
+.category-toolbar small { font-size:9px; }
+.category-global-actions button {
+  min-height:26px;
+  border-radius:5px;
+  background:#17212a;
+  border-color:#2d3c48;
+  font-size:9px;
+}
+.category-all {
+  min-height:35px;
+  border-radius:5px;
+  font-size:11px;
+}
+.category-all.active {
+  background:#12302e;
+  border-color:#286b65;
+}
+.category-group { border-bottom-color:#202b35; }
+.category-heading { min-height:35px; }
+.category-select {
+  min-height:34px;
+  font-size:11px;
+  font-weight:650;
+}
+.category-select:hover { color:#74e8da; }
+.category-select b, .category-all b { color:#8395a2; }
+.category-sublist { padding:2px 0 7px 28px; }
+.category-subitem {
+  min-height:29px;
+  border-left-color:#34434e;
+  font-size:10px;
+  transition:background .14s ease,color .14s ease;
+}
+.category-subitem:disabled { opacity:.48; }
+.category-subitem:not(:disabled):hover,
+.category-subitem.active { color:#7ceadd; background:#142a2d; }
+.filter-controls {
+  padding-top:11px;
+  border-top:1px solid #293641;
+}
+.results-count { margin:12px 0 7px; }
+.place-result {
+  min-height:48px;
+  padding:8px 7px;
+  border-bottom-color:#202b35;
+}
+.place-result strong { font-size:11px; font-weight:550; }
+.place-result small { font-size:9px; }
+.sidebar-footer {
+  padding:10px 12px;
+  background:#0b1016;
+  border-top:1px solid #293641;
+}
+.save-status { margin-bottom:8px; }
+.save-status strong { font-size:10px; }
+.save-status small { font-size:9px; }
+.button, .icon-button, .load-more {
+  min-height:35px;
+  border-radius:6px;
+  border-color:#34434f;
+  background:#19222b;
+  font-size:10px;
+}
+.button.primary { background:#65e2d4; border-color:#65e2d4; color:#061412; }
+.map-workspace {
+  min-width:0;
+  background:#101820;
+  isolation:isolate;
+}
+.map-topbar {
+  top:12px;
+  left:12px;
+  right:12px;
+}
+.map-topbar .button, .map-topbar .icon-button {
+  min-height:37px;
+  border:1px solid #354550;
+  border-radius:6px;
+  background:#0c131bdc;
+  box-shadow:0 5px 20px #0006;
+  backdrop-filter:blur(14px);
+}
+.map-topbar .button:hover, .map-topbar .icon-button:hover {
+  border-color:#65e2d4;
+  background:#17252d;
+}
+.map-actions { gap:6px; }
+.detail-panel {
+  width:310px;
+  min-width:280px;
+  background:#0d131a;
+  border-left:1px solid #293641;
+  box-shadow:-8px 0 28px #0002;
+}
+.panel-heading {
+  min-height:54px;
+  padding:12px 15px;
+  background:#111923;
+  border-bottom:1px solid #293641;
+}
+.detail-scroll { padding:12px 16px 22px; }
+.place-title h2 { font-size:23px; font-weight:700; letter-spacing:-.035em; }
+.evidence-label { color:#72e5d7; }
+.description { color:#b8c5ce; }
+.place-meta dt { color:#8798a5; }
+.detail-section { border-top-color:#293641; }
+.atlas-dialog {
+  border:1px solid #344550;
+  border-radius:10px;
+  background:#111923;
+}
+.atlas-dialog .panel-heading { border-bottom-color:#293641; }
+input, select, textarea {
+  border-radius:6px;
+  background:#141d26;
+  border-color:#34434f;
+}
+:where(button,a,input,select,textarea):focus-visible {
+  outline:2px solid #65e2d4;
+  outline-offset:2px;
+}
+@media (min-width:1500px) {
+  .sidebar { width:318px; }
+  .detail-panel { width:330px; }
+}
+@media (max-width:1100px) and (min-width:1000px) {
+  .sidebar { width:276px; min-width:260px; }
+  .detail-panel { width:270px; min-width:250px; }
+}
+@media (max-width:999px) {
+  .sidebar { width:min(340px,88vw); min-width:0; }
+  .detail-panel { width:min(340px,88vw); min-width:0; }
+}
+@media (max-width:599px) {
+  .atlas-app { min-height:400px; }
+  .brand-header { min-height:62px; padding:13px 14px 11px; }
+  .brand-header h1 { font-size:20px; }
+  .sidebar-content { padding:10px 11px 14px; }
+  .map-topbar { top:8px; left:8px; right:8px; }
+  .map-actions { gap:4px; }
+  .map-topbar .button, .map-topbar .icon-button { min-height:35px; }
+  .detail-panel { border-color:#34434f; }
+}
