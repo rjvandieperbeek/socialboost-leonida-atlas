@@ -72,6 +72,4 @@ jobs:
           server-dir: ${{ secrets.CLOUD86_FTP_DIRECTORY }}
           local-dir: dist/
           dangerous-clean-slate: false
-          # Cloud86 may reset parallel FTP data sockets; serialize uploads.
-          max-connections: 1
           timeout: 120000
