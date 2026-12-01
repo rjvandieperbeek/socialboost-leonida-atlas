@@ -34,7 +34,7 @@ async function openAtlas(page: Page): Promise<void> {
 async function selectRegion(page: Page, name = 'Ambrosia'): Promise<void> {
   await openSidebar(page);
   await sidebar(page).getByRole('button', { name: 'Explore', exact: true }).click();
-  await page.getByLabel('Browse categories').selectOption('region');
+  await page.getByRole('button', { name: /Regio/ }).click();
   await search(page).fill(name);
   await page
     .locator('.place-results')
@@ -142,9 +142,9 @@ test('the map opens without an account, filters public evidence, and toggles vis
   await expect(page.locator('.place-results .place-result').first()).toContainText(
     'Region · approximate',
   );
-  await page.getByLabel('Evidence filter').selectOption('uncertain');
+  await page.getByLabel('Bewijsfilter').selectOption('uncertain');
   await expect(page.getByText('No places match these filters.', { exact: false })).toBeVisible();
-  await page.getByLabel('Browse categories').selectOption('all');
+  await page.getByRole('button', { name: /Alle locaties/ }).click();
   await expect(page.locator('.place-results .place-result').first()).toContainText(
     'Uncertain · approximate',
   );
@@ -456,9 +456,8 @@ test('keyboard pagination moves focus to the first newly shown search result', a
   await page.keyboard.press('Tab');
   await expect(results.nth(51)).toBeFocused();
 
-  const category = page.getByLabel('Browse categories');
-  await category.focus();
-  await category.selectOption('region');
+  const category = page.getByRole('button', { name: /Regio/ });
+  await category.click();
   await expect(results).toHaveCount(6);
   await expect(category).toBeFocused();
 });
