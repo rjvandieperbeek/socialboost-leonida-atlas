@@ -34,7 +34,7 @@ async function openAtlas(page: Page): Promise<void> {
 async function selectRegion(page: Page, name = 'Ambrosia'): Promise<void> {
   await openSidebar(page);
   await sidebar(page).getByRole('button', { name: 'Explore', exact: true }).click();
-  await page.getByRole('button', { name: /Regio/ }).click();
+  await sidebar(page).locator('button.category-select').filter({ hasText: 'Regio' }).click();
   await search(page).fill(name);
   await page
     .locator('.place-results')
