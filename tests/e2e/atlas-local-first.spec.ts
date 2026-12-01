@@ -138,7 +138,7 @@ test('the map opens without an account, filters public evidence, and toggles vis
     sidebar(page).getByRole('heading', { name: 'LEONIDA ATLAS', exact: true }),
   ).toBeVisible();
   await expect(page.locator('vite-error-overlay')).toHaveCount(0);
-  await page.getByLabel('Browse categories').selectOption('region');
+  await sidebar(page).getByRole('button', { name: /^Regio’s/ }).click();
   await expect(page.locator('.place-results .place-result').first()).toContainText(
     'Region · approximate',
   );
@@ -456,7 +456,7 @@ test('keyboard pagination moves focus to the first newly shown search result', a
   await page.keyboard.press('Tab');
   await expect(results.nth(51)).toBeFocused();
 
-  const category = page.getByRole('button', { name: /Regio/ });
+  const category = sidebar(page).getByRole('button', { name: /^Regio’s/ });
   await category.click();
   await expect(results).toHaveCount(6);
   await expect(category).toBeFocused();
