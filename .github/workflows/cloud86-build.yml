@@ -1,4 +1,3 @@
-
 name: Build test-subdomain package
 
 on:
@@ -17,7 +16,6 @@ jobs:
       CLOUD86_FTP_SERVER: ${{ secrets.CLOUD86_FTP_SERVER }}
       CLOUD86_FTP_USERNAME: ${{ secrets.CLOUD86_FTP_USERNAME }}
       CLOUD86_FTP_PASSWORD: ${{ secrets.CLOUD86_FTP_PASSWORD }}
-      CLOUD86_FTP_DIRECTORY: ${{ secrets.CLOUD86_FTP_DIRECTORY }}
 
     steps:
       - name: Checkout repository
@@ -55,6 +53,7 @@ jobs:
         run: |
           cd dist
           zip -qr ../socialboost-leonida-atlas-test.zip .
+
       - name: Upload test-subdomain ZIP
         uses: actions/upload-artifact@v4
         with:
@@ -69,7 +68,7 @@ jobs:
           server: ${{ secrets.CLOUD86_FTP_SERVER }}
           username: ${{ secrets.CLOUD86_FTP_USERNAME }}
           password: ${{ secrets.CLOUD86_FTP_PASSWORD }}
-          server-dir: ${{ secrets.CLOUD86_FTP_DIRECTORY }}
+          server-dir: ./
           local-dir: dist/
           dangerous-clean-slate: false
           timeout: 120000
