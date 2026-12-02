@@ -64,15 +64,15 @@ app = app_path.read_text(encoding="utf-8")
 # Remove only the Discord logo and invitation constants. Keep PROMO_WALLS,
 # startPromoWalls(), and the homepage's other visual behavior intact.
 app, mark_count = re.subn(
-    r'^const DISCORD_MARK = .*?;\\n',
-    '',
+    r"^const DISCORD_MARK = .*;$",
+    "",
     app,
     count=1,
     flags=re.MULTILINE,
 )
 app, invite_count = re.subn(
-    r"^const DISCORD_INVITE = 'https://discord\\.gg/[^']+';\\n",
-    '',
+    r"^const DISCORD_INVITE = 'https://discord[.]gg/[^']+';$",
+    "",
     app,
     count=1,
     flags=re.MULTILINE,
