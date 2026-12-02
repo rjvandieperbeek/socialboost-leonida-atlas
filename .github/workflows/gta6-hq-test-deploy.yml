@@ -16,6 +16,10 @@ jobs:
     timeout-minutes: 120
     env:
       CARGO_TERM_COLOR: always
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
 
     steps:
       - name: Checkout SocialBoost deployment repository
@@ -82,7 +86,7 @@ jobs:
           retention-days: 7
 
       - name: Configure pinned SSH connection
-        if: ${{ secrets.CLOUD86_SSH_HOST != '' && secrets.CLOUD86_SSH_USER != '' && secrets.CLOUD86_SSH_KEY != '' && secrets.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         env:
           SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
@@ -103,12 +107,12 @@ jobs:
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
         run: |
           rsync -az --partial --itemize-changes \
-            -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
+            -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
             gta6-hq-source/site/ \
             "$SSH_USER@$SSH_HOST:~/atlas-test.social-boost.nl/map/"
 
       - name: Explain skipped deployment when SSH secrets are not configured
-        if: ${{ secrets.CLOUD86_SSH_HOST == '' || secrets.CLOUD86_SSH_USER == '' || secrets.CLOUD86_SSH_KEY == '' || secrets.CLOUD86_SSH_KNOWN_HOSTS == '' }}
+        if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
         run: |
           echo "Build and artifact succeeded, but deployment was skipped."
           echo "Configure CLOUD86_SSH_HOST, CLOUD86_SSH_USER, CLOUD86_SSH_KEY and CLOUD86_SSH_KNOWN_HOSTS repository secrets."
