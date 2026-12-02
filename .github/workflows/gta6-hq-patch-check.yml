@@ -1,0 +1,34 @@
+name: Validate SocialBoost web source patch
+
+on:
+  pull_request:
+    paths:
+      - "scripts/patch-gta6-hq-socialboost.py"
+      - ".github/workflows/gta6-hq-test-deploy.yml"
+      - ".github/workflows/gta6-hq-patch-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-web-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout SocialBoost deployment repository
+        uses: actions/checkout@v4
+
+      - name: Checkout the exact GTA 6 HQ source used by the test deployment
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: 82afaf95d9024da7ac362611b27e60ad2a5cf6c4
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Check and apply the source patch
+        run: |
+          python3 -m py_compile scripts/patch-gta6-hq-socialboost.py
+          python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+          ! grep -RniE 'discord\\.gg|Join the Discord|class="community-link"|class="community-band"|DISCORD_INVITE' gta6-hq-source/ui/index.html gta6-hq-source/ui/home.js gta6-hq-source/ui/app.js
+          grep -q 'SocialBoost Leonida' gta6-hq-source/ui/index.html
+          echo "Verified: desktop and mobile Discord invitations removed; SocialBoost branding retained."
