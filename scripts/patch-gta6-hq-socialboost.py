@@ -23,8 +23,8 @@ def remove_one(pattern: str, text: str, label: str) -> str:
         raise SystemExit(f"Expected exactly one {label}; found {count}. Refusing an uncertain patch.")
     return updated
 
-index = remove_one(r'\s*<!-- Community: opens the Discord server in the browser -->\s*<a class="community-link"\b.*?</a>', index, "top-bar community link")
-index = remove_one(r'\s*<!-- Community band: an invitation to the Discord server, above the footer on every page -->\s*<aside class="community-band"\b.*?</aside>', index, "global community band")
+index = remove_one(r'\s*<!-- Community: opens the Discord server in the browser -->\s*<a class="community-link"(?=\s|>).*?</a>', index, "top-bar community link")
+index = remove_one(r'\s*<!-- Community band: an invitation to the Discord server, above the footer on every page -->\s*<aside class="community-band"(?=\s|>).*?</aside>', index, "global community band")
 
 index = index.replace("<title>GTA 6 HQ</title>", "<title>SocialBoost Leonida | GTA VI kaart, database &amp; gidsen</title>")
 index = index.replace('aria-label="GTA 6 HQ home"', 'aria-label="SocialBoost Leonida home"')
