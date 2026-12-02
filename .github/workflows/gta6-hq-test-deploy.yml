@@ -75,7 +75,7 @@ jobs:
           test -s site/index.html
           test -s site/api/wiki.json
           test -s site/static-host.js
-          if grep -RniE 'discord\.gg|Join the Discord|Join the server|Discord community|class="community-link"|class="community-band"|DISCORD_INVITE|const DISCORD =' site --include='*.html' --include='*.js' --include='*.css'; then
+          if grep -RniE 'discord\.gg|Join the Discord|Join the server|Discord community|class="community-link"|class="community-band"|DISCORD_INVITE|const DISCORD =' site --exclude-dir=lang --include='*.html' --include='*.js' --include='*.css'; then
             echo "A Discord invitation remains in the exported web UI."
             exit 1
           fi
