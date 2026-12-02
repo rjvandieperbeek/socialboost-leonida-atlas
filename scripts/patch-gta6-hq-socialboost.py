@@ -57,6 +57,30 @@ if "DISCORD_INVITE" in home or "Join the Discord" in home or "discord.gg/" in ho
     raise SystemExit("Discord invitation remains in ui/home.js after patch.")
 home_path.write_text(home, encoding="utf-8")
 
+# Add a real Outfits destination. Upstream has no #/outfits page in this pinned version.
+# Render clothing locations from the existing, sourced businesses database.
+more_path = ui / "more.js"
+more = more_path.read_text(encoding="utf-8")
+outfits_page = """  // ---------- #/outfits: clothing stores and outfit locations ----------
+  EXTRA_PAGES.outfits = function renderOutfits() {
+    const shops = (state.wiki.businesses || []).filter((e) =>
+      /clothing|fashion|footwear|shoe shop/i.test(String(e.facts?.type || ''))
+      || (e.tags || []).some((tag) => /clothing|streetwear|footwear|fashion/i.test(tag))
+    ).sort((a, b) => a.name.localeCompare(b.name));
+    view.innerHTML = `${pageHead('Outfits', 'Clothing stores and outfit locations recorded in the Leonida database. Open a store to see its details and sources.')}
+      <section class="block"><div class="block-head"><h2>Clothing & style locations <span class="muted">${shops.length}</span></h2></div>
+        ${shops.length ? `<div class="grid grid-3">${shops.map((e) => card('businesses', e, String(e.facts?.type || 'Clothing & style'))).join('')}</div>`
+          : '<p class="muted">No clothing locations are currently listed in the database.</p>'}</section>`;
+  };
+
+"""
+if "EXTRA_PAGES.outfits = function renderOutfits()" not in more:
+    anchor = "  // ---------- #/icons: Icons explained ----------"
+    if anchor not in more:
+        raise SystemExit("Could not find insertion point for Outfits page in ui/more.js.")
+    more = more.replace(anchor, outfits_page + anchor, 1)
+    more_path.write_text(more, encoding="utf-8")
+
 # Remove the now-unused browser-only Discord invitation/promo helpers. Other app
 # functionality and the Rockstar fan-project/legal notice are intentionally preserved.
 app_path = ui / "app.js"
