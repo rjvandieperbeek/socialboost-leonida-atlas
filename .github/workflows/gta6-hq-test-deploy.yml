@@ -16,9 +16,6 @@ jobs:
     timeout-minutes: 120
     env:
       CARGO_TERM_COLOR: always
-      CLOUD86_FTP_SERVER: ${{ secrets.CLOUD86_FTP_SERVER }}
-      CLOUD86_FTP_USERNAME: ${{ secrets.CLOUD86_FTP_USERNAME }}
-      CLOUD86_FTP_PASSWORD: ${{ secrets.CLOUD86_FTP_PASSWORD }}
 
     steps:
       - name: Checkout SocialBoost deployment repository
@@ -84,14 +81,34 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Deploy only to the atlas-test /map/ folder
-        if: ${{ env.CLOUD86_FTP_SERVER != '' && env.CLOUD86_FTP_USERNAME != '' && env.CLOUD86_FTP_PASSWORD != '' }}
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
-        with:
-          server: ${{ secrets.CLOUD86_FTP_SERVER }}
-          username: ${{ secrets.CLOUD86_FTP_USERNAME }}
-          password: ${{ secrets.CLOUD86_FTP_PASSWORD }}
-          server-dir: ./map/
-          local-dir: gta6-hq-source/site/
-          dangerous-clean-slate: false
-          timeout: 120000
+      - name: Configure pinned SSH connection
+        if: ${{ secrets.CLOUD86_SSH_HOST != '' && secrets.CLOUD86_SSH_USER != '' && secrets.CLOUD86_SSH_KEY != '' && secrets.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        env:
+          SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+          SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'printf "SSH connection verified; remote home: "; pwd; command -v rsync'
+
+      - name: Deploy only to atlas-test /map/ using incremental rsync
+        if: ${{ secrets.CLOUD86_SSH_HOST != '' && secrets.CLOUD86_SSH_USER != '' && secrets.CLOUD86_SSH_KEY != '' && secrets.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        env:
+          SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+          SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+        run: |
+          rsync -az --partial --itemize-changes \
+            -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
+            gta6-hq-source/site/ \
+            "$SSH_USER@$SSH_HOST:~/atlas-test.social-boost.nl/map/"
+
+      - name: Explain skipped deployment when SSH secrets are not configured
+        if: ${{ secrets.CLOUD86_SSH_HOST == '' || secrets.CLOUD86_SSH_USER == '' || secrets.CLOUD86_SSH_KEY == '' || secrets.CLOUD86_SSH_KNOWN_HOSTS == '' }}
+        run: |
+          echo "Build and artifact succeeded, but deployment was skipped."
+          echo "Configure CLOUD86_SSH_HOST, CLOUD86_SSH_USER, CLOUD86_SSH_KEY and CLOUD86_SSH_KNOWN_HOSTS repository secrets."
