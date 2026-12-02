@@ -101,7 +101,7 @@ jobs:
           ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'printf "SSH connection verified; remote home: "; pwd; command -v rsync'
 
       - name: Deploy only to atlas-test /map/ using incremental rsync
-        if: ${{ secrets.CLOUD86_SSH_HOST != '' && secrets.CLOUD86_SSH_USER != '' && secrets.CLOUD86_SSH_KEY != '' && secrets.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         env:
           SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
