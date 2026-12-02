@@ -61,15 +61,25 @@ home_path.write_text(home, encoding="utf-8")
 # functionality and the Rockstar fan-project/legal notice are intentionally preserved.
 app_path = ui / "app.js"
 app = app_path.read_text(encoding="utf-8")
-app, count = re.subn(
-    r'/\*\* Discord\'s logo mark, and the wallpapers that take turns behind the invitation on Home\. \*/.*?const DISCORD_INVITE = \'https://discord\.gg/[^\']+\';\s*',
+# Remove only the Discord logo and invitation constants. Keep PROMO_WALLS,
+# startPromoWalls(), and the homepage's other visual behavior intact.
+app, mark_count = re.subn(
+    r'^const DISCORD_MARK = .*?;\\n',
     '',
     app,
     count=1,
-    flags=re.DOTALL,
+    flags=re.MULTILINE,
 )
-if count != 1:
-    raise SystemExit(f"Expected one unused Discord promo helper block in ui/app.js; found {count}.")
+app, invite_count = re.subn(
+    r"^const DISCORD_INVITE = 'https://discord\\.gg/[^']+';\\n",
+    '',
+    app,
+    count=1,
+    flags=re.MULTILINE,
+)
+count = mark_count + invite_count
+if mark_count != 1 or invite_count != 1:
+    raise SystemExit(f"Expected one Discord logo and one invite constant in ui/app.js; found mark={mark_count}, invite={invite_count}.")
 app_path.write_text(app, encoding="utf-8")
 
 # Remove the Discord line from the optional OBS/stream banner too.
