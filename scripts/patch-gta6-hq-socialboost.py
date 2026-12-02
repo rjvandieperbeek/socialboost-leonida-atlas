@@ -37,14 +37,14 @@ index_path.write_text(index, encoding="utf-8")
 # Add the existing Outfits page to mobile navigation; shell.js groups it on desktop.
 outfits_link = '<a href="#/outfits" data-route="outfits"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5 12 7l4-2.5 4 3.2-2 3.1-2-1v10.7H8V9.3l-2 1-2-3.1z"/><path d="M9.5 4.8c0 1.8 1.1 3.2 2.5 3.2s2.5-1.4 2.5-3.2"/></svg>Outfits</a>'
 arsenal_pattern = r'(<a href="#/arsenal" data-route="arsenal">.*?</a>)'
-index, outfits_count = re.subn(arsenal_pattern, lambda m: m.group(1) + "\\n          " + outfits_link, index, count=1, flags=re.DOTALL)
+index, outfits_count = re.subn(arsenal_pattern, lambda m: m.group(1) + "\n          " + outfits_link, index, count=1, flags=re.DOTALL)
 if outfits_count != 1:
     raise SystemExit(f"Expected one Weapon Locker navigation link for inserting Outfits; found {outfits_count}.")
 index_path.write_text(index, encoding="utf-8")
 
 shell_path = ui / "shell.js"
 shell = shell_path.read_text(encoding="utf-8")
-shell, group_count = re.subn(r"(\'Guides and gear\', \[\'garage\', \'arsenal\', )\'strangers\'", r"\\1\'outfits\', \'strangers\'", shell, count=1)
+shell, group_count = re.subn(r"('Guides and gear', \['garage', 'arsenal', )'strangers'", r"\1'outfits', 'strangers'", shell, count=1)
 if group_count != 1:
     raise SystemExit(f"Expected one Guides and gear group for adding Outfits; found {group_count}.")
 shell_path.write_text(shell, encoding="utf-8")
@@ -75,8 +75,8 @@ app_path.write_text(app, encoding="utf-8")
 # Remove the Discord line from the optional OBS/stream banner too.
 stream_path = ui / "stream.js"
 stream = stream_path.read_text(encoding="utf-8")
-stream, stream_count = re.subn(r"^\\s*const DISCORD = [^\\n]+\\n", "", stream, count=1, flags=re.MULTILINE)
-stream, banner_count = re.subn(r"^\\s*`Join the Discord: \\$\\{DISCORD\\}`,?\\n", "", stream, count=1, flags=re.MULTILINE)
+stream, stream_count = re.subn(r"^\s*const DISCORD = [^\n]+\n", "", stream, count=1, flags=re.MULTILINE)
+stream, banner_count = re.subn(r"^\s*`Join the Discord: \$\{DISCORD\}`,?\n", "", stream, count=1, flags=re.MULTILINE)
 if stream_count != 1 or banner_count != 1 or "discord.gg/" in stream.lower() or "Join the Discord" in stream:
     raise SystemExit("Discord invitation remains in ui/stream.js after patch.")
 stream_path.write_text(stream, encoding="utf-8")
