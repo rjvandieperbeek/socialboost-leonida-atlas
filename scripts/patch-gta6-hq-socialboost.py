@@ -43,7 +43,7 @@ if "id=\"sb-consent-styles\"" not in index:
 consent_markup = """  <section id="sb-consent-banner" role="dialog" aria-modal="false" aria-labelledby="sb-consent-title" aria-describedby="sb-consent-description" hidden>
     <div class="sb-consent-kicker"><span aria-hidden="true">✦</span> SocialBoost privacy</div>
     <h2 id="sb-consent-title">Jij bepaalt. Wij meten alleen met toestemming.</h2>
-    <p id="sb-consent-description">SocialBoost gebruikt Google Analytics om anoniem inzicht te krijgen in het websitegebruik, zoals bezochte pagina’s en populaire functies. Kies zelf of je analytische cookies toestaat. Noodzakelijke opslag voor je keuze blijft altijd actief.</p>
+    <p id="sb-consent-description">SocialBoost gebruikt Google Analytics om statistieken over het websitegebruik te verzamelen, zoals bezochte pagina’s en populaire functies. Kies zelf of je analytische cookies toestaat. Noodzakelijke opslag om je keuze te onthouden blijft altijd actief.</p>
     <div class="sb-consent-actions">
       <button id="sb-consent-accept" type="button">Accepteren</button>
       <button id="sb-consent-reject" type="button">Alleen noodzakelijk</button>
@@ -95,7 +95,19 @@ consent_script = """  <script id="sb-consent-script">
         try { localStorage.setItem(KEY, JSON.stringify({ choice: choice, savedAt: Date.now() })); } catch (_) {}
         banner.hidden = true;
         preferences.hidden = false;
-        if (choice === 'accepted') startAnalytics();
+        if (choice === 'accepted') {
+          startAnalytics();
+        } else if (window.__socialBoostGtmLoaded && window.gtag) {
+          window.gtag('consent', 'update', { analytics_storage: 'denied' });
+          document.cookie.split(';').forEach(function (part) {
+            var name = part.split('=')[0].trim();
+            if (/^_ga($|_)/.test(name) || name === '_gid' || name === '_gat') {
+              document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname;
+              document.cookie = name + '=; Max-Age=0; path=/; domain=.socialboost.nl';
+              document.cookie = name + '=; Max-Age=0; path=/';
+            }
+          });
+        }
       }
 
       accept.addEventListener('click', function () { saveChoice('accepted'); });
