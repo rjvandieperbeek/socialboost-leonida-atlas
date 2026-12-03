@@ -1,0 +1,53 @@
+name: Verify Google consent banner
+
+on:
+  push:
+    branches: [feature/google-tag-manager]
+    paths:
+      - 'scripts/patch-gta6-hq-socialboost.py'
+      - '.github/workflows/verify-google-consent.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-consent:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout SocialBoost patch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned GTA 6 HQ source
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: 19f2c7b3a803a3beb25d1d41c19ac431fb8c023d
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Apply SocialBoost web patch
+        run: |
+          python3 -m py_compile scripts/patch-gta6-hq-socialboost.py
+          python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+
+      - name: Verify consent-gated analytics and JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('gta6-hq-source/ui/index.html').read_text(encoding='utf-8')
+          assert html.count('GTM-KSNK2N3Z') == 1, 'GTM container ID must appear exactly once'
+          assert 'sb-consent-banner' in html
+          assert 'Alleen noodzakelijk' in html
+          assert 'Accepteren' in html
+          assert 'Cookievoorkeuren' in html
+          match = re.search(r'<script id="sb-consent-script">([\s\S]*?)</script>', html)
+          assert match, 'Consent controller script is missing'
+          Path('/tmp/socialboost-consent.js').write_text(match.group(1), encoding='utf-8')
+          assert "localStorage" in match.group(1)
+          assert "choice === 'accepted'" in match.group(1)
+          assert "choice === 'rejected'" in match.group(1)
+          print('Consent banner markup and consent-gated GTM loader verified.')
+          PY
+          node --check /tmp/socialboost-consent.js

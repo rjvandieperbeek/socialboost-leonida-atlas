@@ -17,6 +17,127 @@ ui = root / "ui"
 index_path = ui / "index.html"
 index = index_path.read_text(encoding="utf-8")
 
+# Add a branded, accessible consent banner. GTM/GA4 is not loaded until the
+# visitor explicitly accepts analytics; rejecting keeps analytics disabled.
+consent_css = """  <style id="sb-consent-styles">
+    #sb-consent-banner{position:fixed;z-index:10000;left:22px;bottom:22px;width:min(460px,calc(100vw - 32px));box-sizing:border-box;padding:22px;background:linear-gradient(145deg,#171426 0%,#211b32 100%);color:#f7f4fb;border:1px solid rgba(238,63,124,.55);border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.48);font:14px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #sb-consent-banner[hidden],#sb-consent-settings[hidden]{display:none}
+    #sb-consent-banner .sb-consent-kicker{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#ffc46b;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+    #sb-consent-banner h2{margin:0 0 8px;color:#fff;font-size:20px;line-height:1.2}
+    #sb-consent-banner p{margin:0 0 16px;color:#d4cedd;font-size:13px}
+    #sb-consent-banner .sb-consent-actions{display:flex;flex-wrap:wrap;gap:9px}
+    #sb-consent-banner button,#sb-consent-preferences{min-height:42px;padding:10px 15px;border-radius:9px;font:700 13px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
+    #sb-consent-accept{border:1px solid #ee3f7c;background:linear-gradient(100deg,#ee3f7c,#b83b9a);color:#fff}
+    #sb-consent-reject{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#f7f4fb}
+    #sb-consent-banner button:focus-visible,#sb-consent-preferences:focus-visible{outline:3px solid #ffc46b;outline-offset:3px}
+    #sb-consent-preferences{position:fixed;z-index:9998;left:16px;bottom:14px;min-height:34px;padding:7px 11px;border:1px solid rgba(238,63,124,.5);background:#171426;color:#f7f4fb;box-shadow:0 4px 18px rgba(0,0,0,.3);font-size:11px}
+    @media(max-width:600px){#sb-consent-banner{left:10px;bottom:10px;width:calc(100vw - 20px);padding:18px;border-radius:13px}#sb-consent-banner h2{font-size:18px}#sb-consent-banner .sb-consent-actions{display:grid;grid-template-columns:1fr 1fr}#sb-consent-banner button{padding:10px 8px}}
+    @media(prefers-reduced-motion:no-preference){#sb-consent-banner{animation:sb-consent-in .22s ease-out}@keyframes sb-consent-in{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}}
+  </style>
+"""
+if "id=\"sb-consent-styles\"" not in index:
+    if index.count("</head>") != 1:
+        raise SystemExit("Expected exactly one </head> in ui/index.html; refusing to inject consent styling.")
+    index = index.replace("</head>", consent_css + "</head>", 1)
+
+consent_markup = """  <section id="sb-consent-banner" role="dialog" aria-modal="false" aria-labelledby="sb-consent-title" aria-describedby="sb-consent-description" hidden>
+    <div class="sb-consent-kicker"><span aria-hidden="true">✦</span> SocialBoost privacy</div>
+    <h2 id="sb-consent-title">Jij bepaalt. Wij meten alleen met toestemming.</h2>
+    <p id="sb-consent-description">SocialBoost gebruikt Google Analytics om statistieken over het websitegebruik te verzamelen, zoals bezochte pagina’s en populaire functies. Kies zelf of je analytische cookies toestaat. Noodzakelijke opslag om je keuze te onthouden blijft altijd actief.</p>
+    <div class="sb-consent-actions">
+      <button id="sb-consent-accept" type="button">Accepteren</button>
+      <button id="sb-consent-reject" type="button">Alleen noodzakelijk</button>
+    </div>
+  </section>
+  <button id="sb-consent-preferences" type="button" aria-label="Cookievoorkeuren aanpassen" hidden>Cookievoorkeuren</button>
+"""
+consent_script = """  <script id="sb-consent-script">
+    (function () {
+      'use strict';
+      var KEY = 'socialboost.analytics-consent.v1';
+      var MAX_AGE = 180 * 24 * 60 * 60 * 1000;
+      var banner = document.getElementById('sb-consent-banner');
+      var accept = document.getElementById('sb-consent-accept');
+      var reject = document.getElementById('sb-consent-reject');
+      var preferences = document.getElementById('sb-consent-preferences');
+      if (!banner || !accept || !reject || !preferences) return;
+
+      function readChoice() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (!saved || !saved.choice || !saved.savedAt || Date.now() - saved.savedAt > MAX_AGE) return null;
+          return saved.choice === 'accepted' || saved.choice === 'rejected' ? saved.choice : null;
+        } catch (_) { return null; }
+      }
+
+      function startAnalytics() {
+        if (window.__socialBoostGtmLoaded) return;
+        window.__socialBoostGtmLoaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          functionality_storage: 'granted',
+          security_storage: 'granted'
+        });
+        window.gtag('consent', 'update', { analytics_storage: 'granted' });
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KSNK2N3Z';
+        document.head.appendChild(script);
+      }
+
+      function saveChoice(choice) {
+        try { localStorage.setItem(KEY, JSON.stringify({ choice: choice, savedAt: Date.now() })); } catch (_) {}
+        banner.hidden = true;
+        preferences.hidden = false;
+        if (choice === 'accepted') {
+          startAnalytics();
+        } else if (window.__socialBoostGtmLoaded && window.gtag) {
+          window.gtag('consent', 'update', { analytics_storage: 'denied' });
+          document.cookie.split(';').forEach(function (part) {
+            var name = part.split('=')[0].trim();
+            if (/^_ga($|_)/.test(name) || name === '_gid' || name === '_gat') {
+              document.cookie = name + '=; Max-Age=0; path=/; domain=' + location.hostname;
+              document.cookie = name + '=; Max-Age=0; path=/; domain=.socialboost.nl';
+              document.cookie = name + '=; Max-Age=0; path=/';
+            }
+          });
+        }
+      }
+
+      accept.addEventListener('click', function () { saveChoice('accepted'); });
+      reject.addEventListener('click', function () { saveChoice('rejected'); });
+      preferences.addEventListener('click', function () {
+        banner.hidden = false;
+        preferences.hidden = true;
+        accept.focus();
+      });
+
+      var choice = readChoice();
+      if (choice === 'accepted') {
+        preferences.hidden = false;
+        startAnalytics();
+      } else if (choice === 'rejected') {
+        preferences.hidden = false;
+      } else {
+        banner.hidden = false;
+      }
+    })();
+  </script>
+"""
+if "id=\"sb-consent-banner\"" not in index:
+    if index.count("</body>") != 1:
+        raise SystemExit("Expected exactly one </body> in ui/index.html; refusing to inject consent banner.")
+    index = index.replace("</body>", consent_markup + consent_script + "</body>", 1)
+elif index.count("GTM-KSNK2N3Z") != 1:
+    raise SystemExit("Expected exactly one GTM container reference in consent script.")
+index_path.write_text(index, encoding="utf-8")
+
 def remove_one(pattern: str, text: str, label: str) -> str:
     updated, count = re.subn(pattern, "", text, count=1, flags=re.DOTALL)
     if count != 1:
