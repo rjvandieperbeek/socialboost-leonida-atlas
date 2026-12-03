@@ -44,9 +44,12 @@ index_path.write_text(index, encoding="utf-8")
 
 shell_path = ui / "shell.js"
 shell = shell_path.read_text(encoding="utf-8")
-shell, group_count = re.subn(r"('Guides and gear', \['garage', 'arsenal', )'strangers'", r"\1'outfits', 'strangers'", shell, count=1)
-if group_count != 1:
-    raise SystemExit(f"Expected one Guides and gear group for adding Outfits; found {group_count}.")
+# Newer upstream versions already include Outfits in this group; older pinned
+# versions need the entry added here. Keep the patch safe for both source layouts.
+if "'Guides and gear', ['garage', 'arsenal', 'outfits'," not in shell:
+    shell, group_count = re.subn(r"('Guides and gear', \['garage', 'arsenal', )'strangers'", r"\1'outfits', 'strangers'", shell, count=1)
+    if group_count != 1:
+        raise SystemExit(f"Expected one Guides and gear group for adding Outfits; found {group_count}.")
 shell_path.write_text(shell, encoding="utf-8")
 
 home_path = ui / "home.js"
