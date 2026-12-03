@@ -1,0 +1,51 @@
+name: Read-only Cloud86 production inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-inventory.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+          SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_HOST" && test -n "$SSH_USER" && test -n "$SSH_PRIVATE_KEY" && test -n "$SSH_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Inspect document roots without changing files
+        env:
+          SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+          SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'set -eu
+            printf "\\n=== REMOTE HOME ===\\n"; pwd
+            for d in socialboost.nl atlas-test.social-boost.nl/map; do
+              printf "\\n=== %s ===\\n" "$d"
+              if [ -d "$HOME/$d" ]; then
+                ls -la "$HOME/$d"
+                printf "\\n-- files (max depth 2) --\\n"
+                find "$HOME/$d" -maxdepth 2 -type f -printf "%P\\n" | sort | head -250
+              else
+                echo "DIRECTORY NOT FOUND"
+              fi
+            done
+            printf "\\n=== CHECK KEY APP FILES ===\\n"
+            for f in socialboost.nl/index.html socialboost.nl/.htaccess socialboost.nl/api socialboost.nl/backend socialboost.nl/map/index.html atlas-test.social-boost.nl/map/index.html; do
+              if [ -e "$HOME/$f" ]; then ls -ld "$HOME/$f"; else echo "MISSING: $f"; fi
+            done
+          '
