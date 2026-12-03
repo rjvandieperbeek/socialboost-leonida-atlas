@@ -2,7 +2,7 @@ name: Verify Google consent banner
 
 on:
   push:
-    branches: [feature/google-tag-manager]
+    branches: [feature/google-tag-manager, fix/hide-cookie-banner-after-choice]
     paths:
       - 'scripts/patch-gta6-hq-socialboost.py'
       - '.github/workflows/verify-google-consent.yml'
@@ -41,7 +41,7 @@ jobs:
           assert 'sb-consent-banner' in html
           assert 'Alleen noodzakelijk' in html
           assert 'Accepteren' in html
-          assert 'Cookievoorkeuren' in html
+          assert 'sb-consent-preferences' not in html, 'Persistent preferences button should not be rendered'
           match = re.search(r'<script id="sb-consent-script">([\s\S]*?)</script>', html)
           assert match, 'Consent controller script is missing'
           Path('/tmp/socialboost-consent.js').write_text(match.group(1), encoding='utf-8')
