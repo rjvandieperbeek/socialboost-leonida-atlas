@@ -1,5 +1,5 @@
 name: Deploy Leonida website to socialboost.nl root
-# Deployment workflow updated to publish the verified consent-banner and GA4 integration.
+# Redeploy after removing the persistent cookie-preferences control.
 
 on:
   push:
