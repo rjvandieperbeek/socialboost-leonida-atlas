@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xpbeats00-sudo/gta6-hq
-          ref: 82afaf95d9024da7ac362611b27e60ad2a5cf6c4
+          ref: 19f2c7b3a803a3beb25d1d41c19ac431fb8c023d
           path: gta6-hq-source
           persist-credentials: false
 
@@ -31,4 +31,6 @@ jobs:
           python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
           ! grep -RniE 'discord\\.gg|Join the Discord|class="community-link"|class="community-band"|DISCORD_INVITE' gta6-hq-source/ui/index.html gta6-hq-source/ui/home.js gta6-hq-source/ui/app.js
           grep -q 'SocialBoost Leonida' gta6-hq-source/ui/index.html
-          echo "Verified: desktop and mobile Discord invitations removed; SocialBoost branding retained."
+          grep -q 'EXTRA_PAGES.outfits = function renderOutfits()' gta6-hq-source/ui/more.js
+          grep -q 'https://gtafits.com' gta6-hq-source/ui/more.js
+          echo "Verified: full upstream Outfits page retained; Discord invitations removed; SocialBoost branding retained."
