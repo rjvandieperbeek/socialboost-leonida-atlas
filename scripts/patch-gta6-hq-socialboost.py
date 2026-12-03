@@ -17,6 +17,22 @@ ui = root / "ui"
 index_path = ui / "index.html"
 index = index_path.read_text(encoding="utf-8")
 
+# Load the site's Google Tag Manager container on every route/page. The GA4
+# configuration tag itself must be configured and published inside this GTM container.
+gtm_snippet = """  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KSNK2N3Z"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+"""
+if "GTM-KSNK2N3Z" not in index:
+    if index.count("</head>") != 1:
+        raise SystemExit("Expected exactly one </head> in ui/index.html; refusing to inject GTM at an uncertain location.")
+    index = index.replace("</head>", gtm_snippet + "</head>", 1)
+elif index.count("GTM-KSNK2N3Z") != 1:
+    raise SystemExit("Expected exactly one GTM container reference in ui/index.html.")
+
 def remove_one(pattern: str, text: str, label: str) -> str:
     updated, count = re.subn(pattern, "", text, count=1, flags=re.DOTALL)
     if count != 1:
