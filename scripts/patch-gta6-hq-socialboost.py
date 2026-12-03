@@ -113,7 +113,6 @@ consent_script = """  <script id="sb-consent-script">
       if (choice === 'accepted') {
         startAnalytics();
       } else if (choice === 'rejected') {
-        preferences.hidden = false;
       } else {
         banner.hidden = false;
       }
