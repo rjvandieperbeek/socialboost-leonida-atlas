@@ -49,7 +49,6 @@ consent_markup = """  <section id="sb-consent-banner" role="dialog" aria-modal="
       <button id="sb-consent-reject" type="button">Alleen noodzakelijk</button>
     </div>
   </section>
-  <button id="sb-consent-preferences" type="button" aria-label="Cookievoorkeuren aanpassen" hidden>Cookievoorkeuren</button>
 """
 consent_script = """  <script id="sb-consent-script">
     (function () {
@@ -59,8 +58,7 @@ consent_script = """  <script id="sb-consent-script">
       var banner = document.getElementById('sb-consent-banner');
       var accept = document.getElementById('sb-consent-accept');
       var reject = document.getElementById('sb-consent-reject');
-      var preferences = document.getElementById('sb-consent-preferences');
-      if (!banner || !accept || !reject || !preferences) return;
+      if (!banner || !accept || !reject) return;
 
       function readChoice() {
         try {
@@ -94,7 +92,6 @@ consent_script = """  <script id="sb-consent-script">
       function saveChoice(choice) {
         try { localStorage.setItem(KEY, JSON.stringify({ choice: choice, savedAt: Date.now() })); } catch (_) {}
         banner.hidden = true;
-        preferences.hidden = false;
         if (choice === 'accepted') {
           startAnalytics();
         } else if (window.__socialBoostGtmLoaded && window.gtag) {
@@ -112,18 +109,10 @@ consent_script = """  <script id="sb-consent-script">
 
       accept.addEventListener('click', function () { saveChoice('accepted'); });
       reject.addEventListener('click', function () { saveChoice('rejected'); });
-      preferences.addEventListener('click', function () {
-        banner.hidden = false;
-        preferences.hidden = true;
-        accept.focus();
-      });
-
       var choice = readChoice();
       if (choice === 'accepted') {
-        preferences.hidden = false;
         startAnalytics();
       } else if (choice === 'rejected') {
-        preferences.hidden = false;
       } else {
         banner.hidden = false;
       }
