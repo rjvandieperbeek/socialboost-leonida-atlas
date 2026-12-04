@@ -48,6 +48,20 @@ jobs:
             for f in socialboost.nl/index.html socialboost.nl/.htaccess socialboost.nl/api socialboost.nl/backend socialboost.nl/map/index.html atlas-test.social-boost.nl/map/index.html; do
               if [ -e "$HOME/$f" ]; then ls -ld "$HOME/$f"; else echo "MISSING: $f"; fi
             done
+            printf "\n=== ROOT INDEX SIGNATURE ===\n"
+            head -c 1400 "$HOME/socialboost.nl/index.html"; printf "\n"
+            printf "\n=== ROOT MAP INDEX SIGNATURE ===\n"
+            head -c 1000 "$HOME/socialboost.nl/map/index.html"; printf "\n"
+            printf "\n=== ROOT DISK USAGE / APP ROUTES ===\n"
+            du -sh "$HOME/socialboost.nl" "$HOME/socialboost.nl/map" 2>/dev/null || true
+            printf "\n=== LIVE WWW/APEX HTML SIGNATURES ===\n"
+            for host in www.socialboost.nl socialboost.nl; do
+              echo "-- $host --"
+              curl -L -sS -H "Cache-Control: no-cache" "https://$host/?inventory=$(date +%s)" | head -c 600 || true
+              printf "\n"
+              curl -L -sS -H "Cache-Control: no-cache" "https://$host/map/?inventory=$(date +%s)" | head -c 400 || true
+              printf "\n"
+            done
           '
 
 # Read-only inventory requested before root-domain migration.
