@@ -1,0 +1,127 @@
+name: Deploy approved GTA 6 HQ 0.4.0 to socialboost.nl /map
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gta6-hq-production-map-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socialboost-production-map
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: always
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout SocialBoost deployment repository
+        uses: actions/checkout@v4
+
+      - name: Checkout approved GTA 6 HQ 0.4.0 source
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Remove Discord links and apply SocialBoost branding
+        run: python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gta6-hq-source -> target
+
+      - name: Build GTA 6 HQ server
+        working-directory: gta6-hq-source
+        run: cargo build --release
+
+      - name: Export and verify complete static website
+        working-directory: gta6-hq-source
+        run: |
+          ./target/release/gta6-hq --serve --port 4615 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
+          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          test -s site/index.html
+          test -s site/api/wiki.json
+          test -s site/static-host.js
+          grep -q 'data-route="outfits"' site/index.html
+          grep -q "'outfits'" site/shell.js
+          grep -q 'SocialBoost Leonida' site/index.html
+          if grep -RniE 'discord\.gg|Join the Discord|Join the server|Discord community|DISCORD_INVITE|const DISCORD =' site --exclude-dir=lang --include='*.html' --include='*.js' --include='*.css'; then
+            echo "A Discord invitation remains in the exported website."
+            exit 1
+          fi
+          echo "Verified: complete GTA 6 HQ 0.4.0 web edition, Outfits route, SocialBoost branding and no Discord invitations."
+
+      - name: Upload production map artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta6-hq-web-socialboost-production-map
+          path: gta6-hq-source/site/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Configure pinned Cloud86 SSH connection
+        run: |
+          test -n "$CLOUD86_SSH_HOST" && test -n "$CLOUD86_SSH_USER" && test -n "$CLOUD86_SSH_KEY" && test -n "$CLOUD86_SSH_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/socialboost.nl" && command -v rsync'
+
+      - name: Deploy only to socialboost.nl /map/ (preserve homepage and other files)
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/socialboost.nl/map"'
+          rsync -az --partial --itemize-changes \
+            -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            --exclude='.well-known/' \
+            gta6-hq-source/site/ \
+            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/socialboost.nl/map/"
+
+      - name: Verify live production map without altering homepage
+        run: |
+          for path in /map/ /map/static-host.js /map/api/wiki.json; do
+            code=$(curl -L -sS -o /tmp/socialboost-map-check -w '%{http_code}' "https://socialboost.nl$path")
+            echo "$path -> HTTP $code"
+            test "$code" = "200"
+          done
+          curl -L -sS https://socialboost.nl/map/ -o /tmp/socialboost-map-index.html
+          grep -q 'data-route="outfits"' /tmp/socialboost-map-index.html
+          grep -q 'SocialBoost Leonida' /tmp/socialboost-map-index.html
+          if grep -Eini 'discord\.gg|Join the Discord|Join the server' /tmp/socialboost-map-index.html; then
+            echo "Discord invitation found in live map."
+            exit 1
+          fi
+          code=$(curl -L -sS -o /tmp/socialboost-home-check -w '%{http_code}' https://socialboost.nl/)
+          test "$code" = "200"
+          echo "Production map verified; root homepage remains reachable."
