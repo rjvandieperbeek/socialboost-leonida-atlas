@@ -256,11 +256,11 @@ online_path.write_text(online, encoding="utf-8")
 mobile_nav = """  const mobileMenu = document.getElementById('nav-more-menu');
   if (mobileMenu && !mobileMenu.querySelector('.mobile-game-links')) {
     mobileMenu.insertAdjacentHTML('afterbegin', `<div class="menu-group mobile-game-links">Game mode</div>
-      <a href="#/library" data-route="library">${icon('layers', 'i')}Library · choose game</a>
-      <a href="#/online" data-route="online">${icon('globe', 'i')}GTA Online</a>
-      <a href="#/online?show=official" data-route="online-official">${icon('shield', 'i')}What Rockstar has said</a>
-      <a href="#/online?show=reported" data-route="online-reported">${icon('note', 'i')}What's been reported</a>
-      <a href="#/online?show=theories" data-route="online-theories">${icon('eye', 'i')}Theories and leaks</a>`);
+      <a class="mobile-game-link" href="#/library" data-route="library">${icon('layers', 'i')}Library · choose game</a>
+      <a class="mobile-game-link" href="#/online" data-route="online">${icon('globe', 'i')}GTA Online</a>
+      <a class="mobile-game-link" href="#/online?show=official" data-route="online-official">${icon('shield', 'i')}What Rockstar has said</a>
+      <a class="mobile-game-link" href="#/online?show=reported" data-route="online-reported">${icon('note', 'i')}What's been reported</a>
+      <a class="mobile-game-link" href="#/online?show=theories" data-route="online-theories">${icon('eye', 'i')}Theories and leaks</a>`);
   }
 
 """
@@ -275,7 +275,7 @@ old_active = """    if (page === 'home' && current() === 'online') { location.re
     if (page !== 'online') return;
     const show = params?.get('show');"""
 new_active = """    if (page === 'home' && current() === 'online') { location.replace('#/online'); return; }
-    const mobileLinks = document.querySelectorAll('#nav-more-menu .mobile-game-links ~ a');
+    const mobileLinks = document.querySelectorAll('#nav-more-menu .mobile-game-link');
     mobileLinks.forEach((link) => {
       const route = link.dataset.route;
       const active = page === 'library' ? route === 'library'
