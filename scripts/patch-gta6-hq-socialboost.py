@@ -251,4 +251,65 @@ elif "const onlineRoute = page === 'online' || (page === 'wiki' && a === 'online
     raise SystemExit("Could not find the expected GTA Online route hook; refusing an uncertain patch.")
 online_path.write_text(online, encoding="utf-8")
 
-print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation and direct GTA Online mode switching.")
+# The desktop sidebar is hidden below 761px. Put the Library and Online routes
+# into the existing mobile "More" menu as well, so phones can switch game modes.
+mobile_nav = """  const mobileMenu = document.getElementById('nav-more-menu');
+  if (mobileMenu && !mobileMenu.querySelector('.mobile-game-links')) {
+    mobileMenu.insertAdjacentHTML('afterbegin', `<div class="menu-group mobile-game-links">Game mode</div>
+      <a href="#/library" data-route="library">${icon('layers', 'i')}Library · choose game</a>
+      <a href="#/online" data-route="online">${icon('globe', 'i')}GTA Online</a>
+      <a href="#/online?show=official" data-route="online-official">${icon('shield', 'i')}What Rockstar has said</a>
+      <a href="#/online?show=reported" data-route="online-reported">${icon('note', 'i')}What's been reported</a>
+      <a href="#/online?show=theories" data-route="online-theories">${icon('eye', 'i')}Theories and leaks</a>`);
+  }
+
+"""
+if "const mobileMenu = document.getElementById('nav-more-menu');" not in online:
+    anchor = "  document.addEventListener('DOMContentLoaded', () => {\n    if (typeof prefsReady === 'undefined') return;"
+    if anchor not in online:
+        raise SystemExit("Could not find insertion point for mobile game navigation.")
+    online = online.replace(anchor, mobile_nav + anchor, 1)
+
+# Keep the mobile game-mode links highlighted on direct routes and filters.
+old_active = """    if (page === 'home' && current() === 'online') { location.replace('#/online'); return; }
+    if (page !== 'online') return;
+    const show = params?.get('show');"""
+new_active = """    if (page === 'home' && current() === 'online') { location.replace('#/online'); return; }
+    const mobileLinks = document.querySelectorAll('#nav-more-menu .mobile-game-links ~ a');
+    mobileLinks.forEach((link) => {
+      const route = link.dataset.route;
+      const active = page === 'library' ? route === 'library'
+        : page === 'online' ? route === (params?.get('show') ? `online-${params.get('show')}` : 'online')
+        : false;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    });
+    if (page !== 'online') return;
+    const show = params?.get('show');"""
+if old_active in online:
+    online = online.replace(old_active, new_active, 1)
+elif "const mobileLinks = document.querySelectorAll('#nav-more-menu .mobile-game-links ~ a');" not in online:
+    raise SystemExit("Could not find active-state hook for mobile game navigation.")
+online_path.write_text(online, encoding="utf-8")
+
+# A compact divider and heading make the game switcher clear in the phone menu.
+css_path = ui / "online.css"
+css = css_path.read_text(encoding="utf-8")
+mobile_css = """
+/* The desktop sidebar is hidden on phones; keep Library and Online reachable in More. */
+@media (max-width: 760px) {
+  #nav-more-menu .mobile-game-links {
+    margin: 4px 8px 6px;
+    padding: 10px 8px 4px;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--accent);
+  }
+  #nav-more-menu a[data-route="library"],
+  #nav-more-menu a[data-route^="online"] { min-height: 44px; }
+}
+"""
+if "/* The desktop sidebar is hidden on phones; keep Library and Online reachable in More. */" not in css:
+    css += "\\n" + mobile_css
+css_path.write_text(css, encoding="utf-8")
+
+print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
