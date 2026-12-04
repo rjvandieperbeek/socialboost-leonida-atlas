@@ -114,7 +114,7 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/socialboost.nl" && command -v rsync'
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/socialboost.nl" && command -v rsync && echo "Document-root candidates:" && for d in "$HOME/socialboost.nl" "$HOME/www.socialboost.nl" "$HOME/httpdocs"; do if test -e "$d"; then ls -ld "$d"; readlink -f "$d"; fi; done'
 
       - name: Deploy only to socialboost.nl /map/ (preserve homepage and other files)
         run: |
@@ -139,6 +139,23 @@ jobs:
             echo "Discord invitation found in live map."
             exit 1
           fi
-          code=$(curl -L -sS -o /tmp/socialboost-home-check -w '%{http_code}' https://socialboost.nl/)
+          # Verify the canonical www host as well as the apex host; the earlier
+          # check covered only socialboost.nl and could miss a separate www vhost.
+          for host in www.socialboost.nl socialboost.nl; do
+            slug=$(printf '%s' "$host" | tr '.' '-')
+            for path in /map/ /map/static-host.js /map/api/wiki.json; do
+              code=$(curl -L -sS -H 'Cache-Control: no-cache' -o "/tmp/$slug-check" -w '%{http_code}' "https://$host$path?deploy-check=$GITHUB_SHA")
+              echo "$host$path -> HTTP $code"
+              test "$code" = "200"
+            done
+            curl -L -sS -H 'Cache-Control: no-cache' "https://$host/map/?deploy-check=$GITHUB_SHA" -o "/tmp/$slug-index.html"
+            grep -q 'data-route="outfits"' "/tmp/$slug-index.html"
+            grep -q 'SocialBoost Leonida' "/tmp/$slug-index.html"
+          done
+          cmp -s /tmp/www-socialboost-nl-index.html /tmp/socialboost-nl-index.html || {
+            echo "www and apex serve different /map/ HTML; inspect the document-root candidates in the SSH step."
+            exit 1
+          }
+          code=$(curl -L -sS -H 'Cache-Control: no-cache' -o /tmp/socialboost-home-check -w '%{http_code}' "https://www.socialboost.nl/?deploy-check=$GITHUB_SHA")
           test "$code" = "200"
-          echo "Production map verified; root homepage remains reachable."
+          echo "Production map verified on both www and apex; homepage remains reachable."
