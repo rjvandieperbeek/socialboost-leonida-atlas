@@ -49,3 +49,5 @@ jobs:
               if [ -e "$HOME/$f" ]; then ls -ld "$HOME/$f"; else echo "MISSING: $f"; fi
             done
           '
+
+# Read-only inventory requested before root-domain migration.
