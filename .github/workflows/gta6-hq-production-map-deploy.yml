@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/gta6-hq-production-map-deploy.yml'
+      - 'scripts/patch-gta6-hq-socialboost.py'
   workflow_dispatch:
 
 permissions:
@@ -74,6 +75,19 @@ jobs:
           test -s site/static-host.js
           grep -q 'data-route="outfits"' site/index.html
           grep -q "'outfits'" site/shell.js
+          grep -q 'src="online.js"' site/index.html
+          grep -q 'href="online.css"' site/index.html
+          grep -q "const onlineRoute = page === 'online' || (page === 'wiki' && a === 'online');" site/online.js
+          python3 - <<'PY'
+          import json
+          with open('site/api/wiki.json', encoding='utf-8') as f:
+              wiki = json.load(f)
+          categories = {c.get('key') for c in wiki.get('categories', [])}
+          online = wiki.get('online', [])
+          assert 'online' in categories, 'GTA Online category is missing from exported wiki data'
+          assert len(online) >= 22, f'Expected at least 22 GTA Online entries, found {len(online)}'
+          print(f'GTA Online verified: {len(online)} entries and category metadata present')
+          PY
           grep -q 'SocialBoost Leonida' site/index.html
           if grep -RniE 'discord\.gg|Join the Discord|Join the server|Discord community|DISCORD_INVITE|const DISCORD =' site --exclude-dir=lang --include='*.html' --include='*.js' --include='*.css'; then
             echo "A Discord invitation remains in the exported website."
