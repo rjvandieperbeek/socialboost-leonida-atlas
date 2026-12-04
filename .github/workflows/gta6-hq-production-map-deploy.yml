@@ -102,7 +102,7 @@ jobs:
       - name: Deploy only to socialboost.nl /map/ (preserve homepage and other files)
         run: |
           ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/socialboost.nl/map"'
-          rsync -az --delete --partial --itemize-changes \
+          rsync -az --partial --itemize-changes \
             -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
             --exclude='.well-known/' \
             gta6-hq-source/site/ \
