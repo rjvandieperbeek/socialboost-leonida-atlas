@@ -228,4 +228,27 @@ if stream_count != 1 or banner_count != 1 or "discord.gg/" in stream.lower() or 
     raise SystemExit("Discord invitation remains in ui/stream.js after patch.")
 stream_path.write_text(stream, encoding="utf-8")
 
-print("Patched GTA 6 HQ web source: Discord invitations removed, Outfits navigation added, SocialBoost branding retained.")
+# A direct visit to #/online (or an Online encyclopedia entry) must switch the
+# app into GTA Online mode as well. Without this, the page loads but the
+# Story Mode sidebar remains visible until the user first visits the Library.
+online_path = ui / "online.js"
+online = online_path.read_text(encoding="utf-8")
+old_route_hook = """  AFTER_RENDER.push((page, a, b, params) => {
+    if (page === 'home' && current() === 'online') { location.replace('#/online'); return; }
+    if (page !== 'online') return;"""
+new_route_hook = """  AFTER_RENDER.push((page, a, b, params) => {
+    // Direct links and bookmarks must select the matching game, not just draw its page.
+    const onlineRoute = page === 'online' || (page === 'wiki' && a === 'online');
+    if (onlineRoute && current() !== 'online') {
+      if (typeof prefs !== 'undefined') prefs.set('game', 'online');
+      applyGame();
+    }
+    if (page === 'home' && current() === 'online') { location.replace('#/online'); return; }
+    if (page !== 'online') return;"""
+if old_route_hook in online:
+    online = online.replace(old_route_hook, new_route_hook, 1)
+elif "const onlineRoute = page === 'online' || (page === 'wiki' && a === 'online');" not in online:
+    raise SystemExit("Could not find the expected GTA Online route hook; refusing an uncertain patch.")
+online_path.write_text(online, encoding="utf-8")
+
+print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation and direct GTA Online mode switching.")
