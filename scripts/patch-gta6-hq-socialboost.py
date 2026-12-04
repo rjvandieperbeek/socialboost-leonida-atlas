@@ -309,7 +309,7 @@ mobile_css = """
 }
 """
 if "/* The desktop sidebar is hidden on phones; keep Library and Online reachable in More. */" not in css:
-    css += "\\n" + mobile_css
+    css += "\n" + mobile_css
 css_path.write_text(css, encoding="utf-8")
 
 print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
