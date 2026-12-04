@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xpbeats00-sudo/gta6-hq
-          ref: 82afaf95d9024da7ac362611b27e60ad2a5cf6c4
+          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
           path: gta6-hq-source
           persist-credentials: false
 
