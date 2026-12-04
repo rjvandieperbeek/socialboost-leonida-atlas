@@ -32,4 +32,7 @@ jobs:
           ! grep -RniE 'discord\\.gg|Join the Discord|class="community-link"|class="community-band"|DISCORD_INVITE' gta6-hq-source/ui/index.html gta6-hq-source/ui/home.js gta6-hq-source/ui/app.js
           grep -q 'SocialBoost Leonida' gta6-hq-source/ui/index.html
           grep -q "const onlineRoute = page === 'online' || (page === 'wiki' && a === 'online');" gta6-hq-source/ui/online.js
+          grep -q 'mobile-game-links' gta6-hq-source/ui/online.js
+          grep -q 'data-route="online-theories"' gta6-hq-source/ui/online.js
+          grep -q 'max-width: 760px' gta6-hq-source/ui/online.css
           echo "Verified: direct GTA Online routes switch the game mode and sidebar; SocialBoost branding retained."
