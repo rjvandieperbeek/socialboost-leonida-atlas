@@ -1,0 +1,184 @@
+name: Publish GTA 6 HQ 0.4.0 as the SocialBoost root website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gta6-hq-root-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socialboost-production-root
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: always
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout SocialBoost deployment repository
+        uses: actions/checkout@v4
+
+      - name: Checkout approved GTA 6 HQ 0.4.0 source
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Apply SocialBoost branding and approved fixes
+        run: python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gta6-hq-source -> target
+
+      - name: Build GTA 6 HQ server
+        working-directory: gta6-hq-source
+        run: cargo build --release
+
+      - name: Export and verify complete root website
+        working-directory: gta6-hq-source
+        run: |
+          ./target/release/gta6-hq --serve --port 4615 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
+          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          test -s site/index.html
+          test -s site/api/wiki.json
+          test -s site/static-host.js
+          test -s site/map/index.html
+          grep -q 'SocialBoost Leonida' site/index.html
+          grep -q 'data-route="map"' site/index.html
+          grep -q 'src="online.js"' site/index.html
+          grep -q 'mobile-game-links' site/online.js
+          grep -q 'data-route="online-theories"' site/online.js
+          grep -q 'max-width: 760px' site/online.css
+          grep -q 'data-route="outfits"' site/index.html
+          grep -q "'outfits'" site/shell.js
+          python3 - <<'PY'
+          import json
+          with open('site/api/wiki.json', encoding='utf-8') as f:
+              wiki = json.load(f)
+          assert 'online' in {c.get('key') for c in wiki.get('categories', [])}
+          assert len(wiki.get('online', [])) >= 22
+          print('Verified GTA Online data and all 0.4.0 routes.')
+          PY
+          # Root-domain SEO metadata: canonical points to the actual production homepage.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('site/index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'name="description"' not in s:
+              s = s.replace('</title>', '</title>\n  <meta name="description" content="Ontdek Leonida met de SocialBoost GTA VI-kaart, locaties, voertuigen, personages, GTA Online-informatie en praktische gidsen.">', 1)
+          if 'rel="canonical"' not in s:
+              s = s.replace('</head>', '  <link rel="canonical" href="https://www.socialboost.nl/">\n</head>', 1)
+          if 'property="og:title"' not in s:
+              s = s.replace('</head>', '  <meta property="og:title" content="SocialBoost Leonida | GTA VI kaart, database &amp; gidsen">\n  <meta property="og:description" content="Ontdek Leonida met de interactieve GTA VI-kaart, database en gidsen van SocialBoost.">\n  <meta property="og:url" content="https://www.socialboost.nl/">\n  <meta property="og:type" content="website">\n</head>', 1)
+          p.write_text(s, encoding='utf-8')
+          PY
+          grep -q 'name="description"' site/index.html
+          grep -q 'rel="canonical" href="https://www.socialboost.nl/"' site/index.html
+          if grep -RniE 'discord\.gg|Join the Discord|Join the server|Discord community|DISCORD_INVITE|const DISCORD =' site --exclude-dir=lang --include='*.html' --include='*.js' --include='*.css'; then
+            echo "A Discord invitation remains in the exported website."
+            exit 1
+          fi
+          echo "Verified: complete GTA 6 HQ 0.4.0 root website, SEO metadata, Online content, mobile navigation and no Discord invitations."
+
+      - name: Upload complete root website artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: socialboost-root-gta6-hq-0.4.0
+          path: gta6-hq-source/site/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Configure pinned Cloud86 SSH connection
+        run: |
+          test -n "$CLOUD86_SSH_HOST" && test -n "$CLOUD86_SSH_USER" && test -n "$CLOUD86_SSH_KEY" && test -n "$CLOUD86_SSH_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/socialboost.nl" && command -v rsync && command -v cp'
+
+      - name: Back up current production root before changing anything
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
+            backup_root="$HOME/.socialboost-backups"
+            backup="$backup_root/root-pre-gta6-hq-0.4.0-'"${GITHUB_SHA}"'"
+            mkdir -p "$backup_root"
+            if [ ! -d "$backup" ]; then
+              cp -al "$HOME/socialboost.nl" "$backup"
+            fi
+            test -s "$backup/index.html"
+            echo "Production root backup verified at $backup"
+            if [ -d "$HOME/socialboost.nl/map" ] && [ ! -e "$backup_root/map-legacy-gta6-hq-0.4.0-'"${GITHUB_SHA}"'" ]; then
+              mv "$HOME/socialboost.nl/map" "$backup_root/map-legacy-gta6-hq-0.4.0-'"${GITHUB_SHA}"'"
+              echo "Moved previous duplicated /map installation into private backup storage."
+            fi
+          '
+
+      - name: Publish the complete website into the domain root
+        run: |
+          rsync -az --partial --itemize-changes \
+            -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            --exclude='.well-known/' \
+            --exclude='.cagefs/' \
+            gta6-hq-source/site/ \
+            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/socialboost.nl/"
+
+      - name: Verify the new website on www and apex production domains
+        run: |
+          for host in www.socialboost.nl socialboost.nl; do
+            slug=$(printf '%s' "$host" | tr '.' '-')
+            for path in / /static-host.js /api/wiki.json /map/; do
+              code=$(curl -L -sS -H 'Cache-Control: no-cache' -o "/tmp/$slug-check" -w '%{http_code}' "https://$host$path?deploy-check=$GITHUB_SHA")
+              echo "https://$host$path -> HTTP $code"
+              test "$code" = "200"
+            done
+            curl -L -sS -H 'Cache-Control: no-cache' "https://$host/?deploy-check=$GITHUB_SHA" -o "/tmp/$slug-index.html"
+            grep -q 'SocialBoost Leonida' "/tmp/$slug-index.html"
+            grep -q 'name="description"' "/tmp/$slug-index.html"
+            grep -q 'canonical' "/tmp/$slug-index.html"
+            grep -q 'online.js' "/tmp/$slug-index.html"
+            curl -L -sS -H 'Cache-Control: no-cache' "https://$host/static-host.js?deploy-check=$GITHUB_SHA" -o "/tmp/$slug-static-host.js"
+            curl -L -sS -H 'Cache-Control: no-cache' "https://$host/api/wiki.json?deploy-check=$GITHUB_SHA" -o "/tmp/$slug-wiki.json"
+            python3 - "$slug-wiki.json" <<'PY'
+          import json, sys
+          with open('/tmp/' + sys.argv[1], encoding='utf-8') as f:
+              wiki = json.load(f)
+          assert len(wiki.get('online', [])) >= 22
+          print('Live GTA Online entries:', len(wiki['online']))
+          PY
+          done
+          cmp -s /tmp/www-socialboost-nl-index.html /tmp/socialboost-nl-index.html
+          code=$(curl -L -sS -H 'Cache-Control: no-cache' -o /tmp/socialboost-home-check -w '%{http_code}' "https://www.socialboost.nl/?deploy-check=$GITHUB_SHA")
+          test "$code" = "200"
+          echo "Production root verified on www and apex. The new app is served from /, not /map/."
