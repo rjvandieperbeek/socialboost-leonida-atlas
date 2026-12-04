@@ -29,6 +29,7 @@ jobs:
         run: |
           python3 -m py_compile scripts/patch-gta6-hq-socialboost.py
           python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+          node --check gta6-hq-source/ui/online.js
           ! grep -RniE 'discord\\.gg|Join the Discord|class="community-link"|class="community-band"|DISCORD_INVITE' gta6-hq-source/ui/index.html gta6-hq-source/ui/home.js gta6-hq-source/ui/app.js
           grep -q 'SocialBoost Leonida' gta6-hq-source/ui/index.html
           grep -q "const onlineRoute = page === 'online' || (page === 'wiki' && a === 'online');" gta6-hq-source/ui/online.js
