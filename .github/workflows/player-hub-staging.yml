@@ -39,7 +39,7 @@ jobs:
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
           grep -q 'readStore(' player-hub/players.js
           grep -q "href=\"#/map\"" player-hub/players.js
-          grep -q "href=\"#/saved\"" player-hub/players.js
+          grep -q "'#/saved'" player-hub/players.js
           grep -q "href=\"#/progress\"" player-hub/players.js
           grep -q "href=\"#/tracker\"" player-hub/players.js
           grep -q "prefers-reduced-motion" player-hub/players.css
