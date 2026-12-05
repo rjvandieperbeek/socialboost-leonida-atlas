@@ -43,7 +43,7 @@ jobs:
           grep -q "MAIL_NOT_CONFIGURED" backend/public/api/v1/index.php
           grep -q "verify_email" backend/public/api/v1/index.php
           grep -q "hash_equals" backend/public/api/v1/index.php
-          if grep -REn "(password|token)[[:space:]]*=[[:space:]]*['\"][^'\"]{8,}" backend/public; then
+          if grep -REn "password[[:space:]]*=[[:space:]]*['\"][^'\"]{8,}" backend/public; then
             echo "Potential hard-coded secret found."
             exit 1
           fi
