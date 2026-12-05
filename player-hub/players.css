@@ -355,3 +355,30 @@
 .sb-ph-quick-section,.sb-ph-activity-section{margin-top:32px}
 @media(max-width:850px){.sb-ph-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-ph-activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.sb-ph-quick-grid{grid-template-columns:1fr 1fr}.sb-ph-quick-card{min-height:132px;padding:12px}.sb-ph-activity-grid{grid-template-columns:1fr 1fr}.sb-ph-activity-item{padding:10px;gap:7px}.sb-ph-activity-item>span{flex-basis:29px;width:29px;height:29px;font-size:14px}.sb-ph-activity-item strong{font-size:17px}}
+
+/* Accessibility and interaction polish */
+.sb-playerhub a:focus-visible,
+.sb-playerhub button:focus-visible,
+.sb-playerhub input:focus-visible,
+.sb-playerhub select:focus-visible {
+  outline: 2px solid var(--accent-yellow,#f2c44e);
+  outline-offset: 3px;
+}
+.sb-playerhub a:focus:not(:focus-visible),
+.sb-playerhub button:focus:not(:focus-visible) {
+  outline: none;
+}
+.sb-playerhub .sb-ph-quick-card:focus-visible,
+.sb-playerhub .sb-ph-stat:focus-visible {
+  border-color: var(--accent-yellow,#f2c44e);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-playerhub *,
+  .sb-playerhub *::before,
+  .sb-playerhub *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
