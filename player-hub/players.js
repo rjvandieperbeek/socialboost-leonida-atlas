@@ -145,6 +145,9 @@
     ].map((item) => ({ ...item, done:item.value >= item.target }));
 
     const unlocked = achievements.filter((item) => item.done).length;
+    const nextAchievement = achievements.find((item) => !item.done) || null;
+    const nextAchievementProgress = nextAchievement
+      ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
     const statCards = [
       ['star', counts.favourites, 'Favourites', '#/saved'],
       ['pin', counts.places, 'Places discovered', '#/progress'],
@@ -237,17 +240,36 @@
           <div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next milestones</h2></div>
           <span class="sb-ph-tag">${unlocked} / ${achievements.length} UNLOCKED</span>
         </div>
+        ${nextAchievement ? `
+          <section class="sb-ph-next-milestone" aria-label="Next SocialBoost milestone">
+            <div class="sb-ph-next-milestone-icon">${icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[nextAchievement.icon] || "sparkle")}</div>
+            <div class="sb-ph-next-milestone-copy">
+              <span class="sb-ph-eyebrow">UP NEXT</span>
+              <strong>${esc(nextAchievement.title)}</strong>
+              <small>${esc(nextAchievement.desc)}</small>
+              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Progress towards ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementProgress}%"></span></div>
+            </div>
+            <div class="sb-ph-next-milestone-count"><strong>${Math.min(nextAchievement.value,nextAchievement.target)}<span>/${nextAchievement.target}</span></strong><small>${nextAchievementProgress}%</small></div>
+          </section>` : `
+          <section class="sb-ph-next-milestone sb-ph-all-milestones">
+            <div class="sb-ph-next-milestone-icon">${icon("trophy")}</div>
+            <div class="sb-ph-next-milestone-copy"><span class="sb-ph-eyebrow">ALL MILESTONES REACHED</span><strong>Outstanding exploration</strong><small>You have unlocked every current SocialBoost Player Hub milestone.</small></div>
+          </section>`}
         <div class="sb-ph-achievements">
-          ${achievements.map((item) => `
+          ${achievements.map((item) => {
+            const itemProgress = Math.min(100, Math.round(item.value / item.target * 100));
+            return `
             <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
               <span class="sb-ph-achievement-icon">${item.done ? icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[item.icon] || "sparkle") : icon("lock")}</span>
               <div class="sb-ph-achievement-copy">
                 <strong>${esc(item.title)}</strong>
                 <small>${esc(item.desc)}</small>
+                <div class="sb-ph-achievement-meter"><span style="width:${itemProgress}%"></span></div>
                 <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
               </div>
               <span class="sb-ph-achievement-status">${item.done ? 'UNLOCKED' : 'LOCKED'}</span>
-            </article>`).join('')}
+            </article>`;
+          }).join('')}
         </div>
         <section class="sb-ph-section sb-ph-quick-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next adventure</h2></div><span class="sb-ph-tag">QUICK ACCESS</span></div>
