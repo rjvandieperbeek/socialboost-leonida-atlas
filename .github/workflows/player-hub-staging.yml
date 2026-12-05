@@ -1,0 +1,89 @@
+name: Player Hub — staging build and deploy
+
+on:
+  push:
+    branches:
+      - player-hub/staging-foundation
+    paths:
+      - 'player-hub/**'
+      - '.github/workflows/player-hub-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: player-hub-staging
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout Player Hub source
+        uses: actions/checkout@v4
+
+      - name: Validate Player Hub files
+        run: |
+          test -s player-hub/players.js
+          test -s player-hub/players.css
+          grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
+          grep -q 'socialboost-player-profile-v1' player-hub/players.js
+          grep -q 'Your journey through Leonida' player-hub/players.js
+          grep -q '.sb-playerhub' player-hub/players.css
+          grep -q 'var(--accent-pink' player-hub/players.css
+          if grep -Eqi 'https?://[^ ]*(social-boost\.nl|socialboost\.nl)' player-hub/players.js player-hub/players.css; then
+            echo "Unexpected hard-coded site URL found in Player Hub assets."
+            exit 1
+          fi
+          echo "Player Hub source validation passed."
+
+      - name: Prepare isolated staging artifact
+        run: |
+          mkdir -p dist
+          cp player-hub/players.js dist/players.js
+          cp player-hub/players.css dist/players.css
+          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
+          (cd dist && sha256sum players.js players.css > SHA256SUMS)
+          tar -czf player-hub-staging.tar.gz -C dist .
+          echo "Artifact contains only the two Player Hub assets and checksum manifest."
+          tar -tzf player-hub-staging.tar.gz
+
+      - name: Upload staging artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-hub-staging-assets
+          path: player-hub-staging.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Configure SSH for the dedicated staging host
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -w "$HOME/player-test.socialboost.nl" && echo "Player Hub staging document root verified."'
+
+      - name: Deploy only players.js and players.css to Player Hub staging
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          rsync -av --itemize-changes \
+            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            dist/players.js dist/players.css \
+            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+
+      - name: Report artifact-only mode
+        if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
+        run: |
+          echo "Build and validation succeeded. Automatic deployment was skipped because one or more Cloud86 SSH secrets are not configured."
+          echo "No website files were changed by this workflow run."
