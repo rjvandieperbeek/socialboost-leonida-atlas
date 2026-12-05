@@ -1,0 +1,253 @@
+(() => {
+  'use strict';
+  if (window.__sbPlayersLoaded) return;
+  window.__sbPlayersLoaded = true;
+
+  const PROFILE_KEY = 'socialboost-player-profile-v1';
+  const AVATARS = ['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬'];
+
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[c]);
+
+  const readProfile = () => {
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; }
+    catch { return {}; }
+  };
+
+  const saveProfile = (profile) => {
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      return true;
+    } catch { return false; }
+  };
+
+  const objectCount = (value) => value && typeof value === 'object'
+    ? Object.values(value).filter(Boolean).length : 0;
+
+  function getStats() {
+    const categories = Array.isArray(state?.wiki?.categories) ? state.wiki.categories : [];
+    const entries = categories.flatMap((category) =>
+      (state.wiki[category.key] || []).map((entry) => ({
+        section: category.key,
+        entry,
+        ref: `${category.key}/${entry.slug}`
+      }))
+    );
+
+    const validRefs = new Set(entries.map((item) => item.ref));
+    const discoveredRaw = UserStore.get('discovered', []);
+    const discovered = Array.isArray(discoveredRaw)
+      ? [...new Set(discoveredRaw.filter((ref) => validRefs.has(ref)))] : [];
+
+    const placeRefs = new Set(entries
+      .filter((item) => ['locations', 'businesses'].includes(item.section))
+      .map((item) => item.ref));
+    const placesFound = discovered.filter((ref) => placeRefs.has(ref)).length;
+
+    const tracker = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
+    const ticks = UserStore.get('collectible-ticks', {});
+    const validCollectibles = new Set(tracker.map((item) => item.entry.slug));
+    const collectibles = Object.keys(ticks || {})
+      .filter((slug) => validCollectibles.has(slug) && Boolean(ticks[slug])).length;
+
+    const guideChecks = UserStore.get('guide-checks', {});
+    const guideSteps = objectCount(guideChecks);
+
+    const trophyEntries = state.wiki.achievements || [];
+    const validTrophies = new Set(trophyEntries.map((entry) => entry.slug));
+    const earnedRaw = UserStore.get('trophies-earned', {});
+    const trophies = Object.keys(earnedRaw || {})
+      .filter((slug) => validTrophies.has(slug) && Boolean(earnedRaw[slug])).length;
+
+    const challenges = objectCount(UserStore.get('challenges-done', {}));
+    const favourites = UserStore.get('favourites', []);
+    const collections = UserStore.get('collections', []);
+    const garage = UserStore.get('garage', {});
+
+    const counts = {
+      discoveries: discovered.length,
+      places: placesFound,
+      collectibles,
+      guideSteps,
+      trophies,
+      challenges,
+      favourites: Array.isArray(favourites) ? favourites.length : 0,
+      collections: Array.isArray(collections) ? collections.length : 0,
+      garage: objectCount(garage)
+    };
+
+    const xp = counts.discoveries * 10 +
+      counts.collectibles * 5 +
+      counts.guideSteps * 5 +
+      counts.trophies * 20 +
+      counts.challenges * 10;
+
+    return { counts, xp, totalEntries: entries.length, totalCollectibles: tracker.length };
+  }
+
+  function renderPlayers() {
+    const profile = readProfile();
+    const gamertag = profile.gamertag || 'Leonida Player';
+    const bio = profile.bio || 'Your journey through Leonida starts here.';
+    const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
+    const { counts, xp, totalEntries, totalCollectibles } = getStats();
+
+    const xpPerLevel = 250;
+    const level = Math.floor(xp / xpPerLevel) + 1;
+    const levelXP = xp % xpPerLevel;
+    const progress = Math.round(levelXP / xpPerLevel * 100);
+
+    const achievements = [
+      { icon:'🧭', title:'First Steps', desc:'Discover your first encyclopedia entry', value:counts.discoveries, target:1 },
+      { icon:'📍', title:'Leonida Explorer', desc:'Discover 10 encyclopedia entries', value:counts.discoveries, target:10 },
+      { icon:'🗺️', title:'Local Legend', desc:'Discover 50 encyclopedia entries', value:counts.discoveries, target:50 },
+      { icon:'💎', title:'Treasure Hunter', desc:'Find 10 listed collectibles', value:counts.collectibles, target:10 },
+      { icon:'🏆', title:'Trophy Starter', desc:'Earn your first tracked trophy', value:counts.trophies, target:1 },
+      { icon:'📖', title:'Dedicated Reader', desc:'Complete 10 guide steps', value:counts.guideSteps, target:10 },
+      { icon:'🚘', title:'Garage Owner', desc:'Save your first vehicle', value:counts.garage, target:1 },
+      { icon:'🎯', title:'Challenge Accepted', desc:'Complete 10 tracked challenges', value:counts.challenges, target:10 },
+      { icon:'⭐', title:'Rising Player', desc:'Reach SocialBoost level 5', value:level, target:5 }
+    ].map((item) => ({ ...item, done:item.value >= item.target }));
+
+    const unlocked = achievements.filter((item) => item.done).length;
+    const statCards = [
+      ['★', counts.favourites, 'Favourites', '#/saved'],
+      ['📍', counts.places, 'Places discovered', '#/progress'],
+      ['💎', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles found', '#/tracker'],
+      ['📁', counts.collections, 'Collections', '#/saved'],
+      ['🚘', counts.garage, 'Garage vehicles', '#/progress'],
+      ['🏆', counts.trophies, 'Trophies earned', '#/progress']
+    ];
+
+    view.innerHTML = `
+      <section class="sb-playerhub">
+        <header class="sb-ph-hero">
+          <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
+          <div class="sb-ph-hero-row">
+            <div class="sb-ph-welcome">
+              <p class="sb-ph-overline">WELCOME BACK, PLAYER</p>
+              <h1>${esc(gamertag)}</h1>
+              <p>Your Leonida journey, collected in one place.</p>
+            </div>
+            <div class="sb-ph-avatar">${esc(avatar)}</div>
+          </div>
+          <div class="sb-ph-level">
+            <div class="sb-ph-level-top">
+              <span>PLAYER LEVEL <strong>${level}</strong></span>
+              <strong class="sb-ph-xp">${xp.toLocaleString()} XP</strong>
+            </div>
+            <div class="sb-ph-progress"><span style="width:${progress}%"></span></div>
+            <div class="sb-ph-level-bottom">
+              <small>${levelXP} / ${xpPerLevel} XP to level ${level + 1}</small>
+              <small>${progress}%</small>
+            </div>
+          </div>
+        </header>
+        <div class="sb-ph-section-heading">
+          <div><span class="sb-ph-eyebrow">YOUR IDENTITY</span><h2>Player profile</h2></div>
+          <span class="sb-ph-tag">ON THIS DEVICE</span>
+        </div>
+        <section class="sb-ph-card sb-ph-profile">
+          <div class="sb-ph-profile-main">
+            <div class="sb-ph-avatar sb-ph-avatar-small">${esc(avatar)}</div>
+            <div class="sb-ph-profile-copy">
+              <h3>${esc(gamertag)}</h3>
+              <p>${esc(bio)}</p>
+            </div>
+          </div>
+          <form id="sb-ph-profile-form" class="sb-ph-form">
+            <label>Gamertag<input name="gamertag" maxlength="24" value="${esc(gamertag)}" required></label>
+            <label>Avatar<select name="avatar">
+              ${AVATARS.map((item) => `<option value="${item}" ${item === avatar ? 'selected' : ''}>${item}</option>`).join('')}
+            </select></label>
+            <label class="sb-ph-bio">Player bio<input name="bio" maxlength="100" value="${esc(bio)}" placeholder="Tell other players something about you"></label>
+            <button type="submit" class="sb-ph-button">Save profile <span>→</span></button>
+            <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
+          </form>
+          <p class="sb-ph-note">Your profile is currently stored locally in this browser. Online accounts and cross-device synchronisation are not active yet.</p>
+        </section>
+        <div class="sb-ph-section-heading">
+          <div><span class="sb-ph-eyebrow">YOUR LEONIDA ACTIVITY</span><h2>Player dashboard</h2></div>
+          <a href="#/progress">View full progress <span>→</span></a>
+        </div>
+        <div class="sb-ph-stats">
+          ${statCards.map(([icon, value, label, href]) => `
+            <a class="sb-ph-stat" href="${href}">
+              <span class="sb-ph-stat-icon">${icon}</span>
+              <strong>${value}</strong>
+              <small>${label}</small>
+            </a>`).join('')}
+        </div>
+        <div class="sb-ph-section-heading">
+          <div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next milestones</h2></div>
+          <span class="sb-ph-tag">${unlocked} / ${achievements.length} UNLOCKED</span>
+        </div>
+        <div class="sb-ph-achievements">
+          ${achievements.map((item) => `
+            <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
+              <span class="sb-ph-achievement-icon">${item.done ? item.icon : '🔒'}</span>
+              <div class="sb-ph-achievement-copy">
+                <strong>${esc(item.title)}</strong>
+                <small>${esc(item.desc)}</small>
+                <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
+              </div>
+              <span class="sb-ph-achievement-status">${item.done ? 'UNLOCKED' : 'LOCKED'}</span>
+            </article>`).join('')}
+        </div>
+        <section class="sb-ph-xp-info">
+          <div><span class="sb-ph-eyebrow">HOW IT WORKS</span><h3>Earn SocialBoost XP</h3></div>
+          <p>XP reflects activity saved in your SocialBoost profile. It is a site progress score, not progress measured inside GTA VI.</p>
+          <div class="sb-ph-xp-rules">
+            <span><b>+10 XP</b> Per discovery</span>
+            <span><b>+5 XP</b> Per collectible</span>
+            <span><b>+5 XP</b> Per guide step</span>
+            <span><b>+20 XP</b> Per trophy</span>
+            <span><b>+10 XP</b> Per challenge</span>
+          </div>
+          <small class="sb-ph-data-note">${counts.discoveries} valid discoveries counted from ${totalEntries} encyclopedia entries · ${counts.collectibles} of ${totalCollectibles} listed collectibles</small>
+        </section>
+        <div class="sb-ph-section-heading">
+          <div><span class="sb-ph-eyebrow">THE NEXT LEVEL</span><h2>SocialBoost Premium</h2></div>
+          <span class="sb-ph-tag sb-ph-tag-gold">PREVIEW</span>
+        </div>
+        <section class="sb-ph-premium">
+          <div class="sb-ph-premium-icon">✦</div>
+          <div>
+            <h3>More room for your player journey</h3>
+            <p>Ad-free browsing, expanded player statistics and extra profile customisation are ideas planned for a future Premium experience.</p>
+            <span class="sb-ph-coming">Preview only · Premium is not available · No payment is taken</span>
+          </div>
+        </section>
+      </section>`;
+
+    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const next = {
+        gamertag: form.elements.gamertag.value.trim() || 'Leonida Player',
+        avatar: AVATARS.includes(form.elements.avatar.value) ? form.elements.avatar.value : '🎮',
+        bio: form.elements.bio.value.trim()
+      };
+      if (saveProfile(next)) {
+        renderPlayers();
+        const message = document.getElementById('sb-ph-save-message');
+        if (message) message.textContent = 'Profile saved on this device.';
+      } else {
+        const message = document.getElementById('sb-ph-save-message');
+        if (message) message.textContent = 'Could not save. Check your browser storage.';
+      }
+    });
+  }
+
+  EXTRA_PAGES.players = renderPlayers;
+
+  const menu = document.getElementById('nav-more-menu');
+  if (menu && !menu.querySelector('[data-route="players"]')) {
+    const link = document.createElement('a');
+    link.href = '#/players';
+    link.dataset.route = 'players';
+    link.textContent = '🎮 Player Hub';
+    menu.insertBefore(link, menu.firstChild);
+  }
+})();
