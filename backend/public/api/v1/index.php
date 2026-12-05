@@ -26,14 +26,18 @@ function fail(int $status, string $code, string $message): never {
 function cookieOptions(int $expires): array {
     return ['expires' => $expires, 'path' => '/api/v1', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict'];
 }
+function csrfCookieOptions(int $expires): array {
+    return ['expires' => $expires, 'path' => '/api/v1', 'secure' => true, 'httponly' => false, 'samesite' => 'Strict'];
+}
 function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
-    $configPath = dirname(__DIR__, 5) . '/private/playerhub/config.php';
-    // Resolve from the hosting account home, not from a web-controlled path.
-    $home = getenv('HOME');
-    if (!$home) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
-    $configPath = $home . '/private/playerhub/config.php';
+    // The staging document root is a sibling of the private account directory.
+    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
+        fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
+    }
+    $configPath = dirname($documentRoot) . '/private/playerhub/config.php';
     if (!is_file($configPath)) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
     $config = require $configPath;
     $d = $config['db'] ?? [];
@@ -92,7 +96,7 @@ if ($method === 'GET' && $path === '/api/v1/session') {
     $csrf = $_COOKIE[SB_CSRF_COOKIE] ?? '';
     if (!is_string($csrf) || !preg_match('/^[a-f0-9]{64}$/', $csrf)) {
         $csrf = bin2hex(random_bytes(32));
-        setcookie(SB_CSRF_COOKIE, $csrf, cookieOptions(time() + SB_SESSION_SECONDS));
+        setcookie(SB_CSRF_COOKIE, $csrf, csrfCookieOptions(time() + SB_SESSION_SECONDS));
     }
     $user = currentUser($pdo);
     if ($user) {
