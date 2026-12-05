@@ -6,6 +6,25 @@
   const PROFILE_KEY = 'socialboost-player-profile-v1';
   const AVATARS = ['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬'];
 
+  const ICONS = {
+    star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+    pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    gem:'<path d="m6 3 12 0 4 6-10 12L2 9l4-6Z"/><path d="M2 9h20M8 3l4 18 4-18M6 3l-4 6m16-6 4 6"/>',
+    folder:'<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>',
+    car:'<path d="m5 11 1.5-5h11L19 11l2 2v5h-2v-2H5v2H3v-5l2-2Z"/><path d="M6 11h12M7 16h.01M17 16h.01"/>',
+    trophy:'<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
+    compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/>',
+    map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/>',
+    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 17a2.5 2.5 0 0 1 2.5-2.5H20"/>',
+    target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
+    arrow:'<path d="M7 17 17 7M7 7h10v10"/>',
+    activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 11 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/>'
+  };
+  const icon = (name, extra='') => `<svg class="sb-ph-icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
+
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
@@ -127,12 +146,12 @@
 
     const unlocked = achievements.filter((item) => item.done).length;
     const statCards = [
-      ['★', counts.favourites, 'Favourites', '#/saved'],
-      ['📍', counts.places, 'Places discovered', '#/progress'],
-      ['💎', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles found', '#/tracker'],
-      ['📁', counts.collections, 'Collections', '#/saved'],
-      ['🚘', counts.garage, 'Garage vehicles', '#/progress'],
-      ['🏆', counts.trophies, 'Trophies earned', '#/progress']
+      ['star', counts.favourites, 'Favourites', '#/saved'],
+      ['pin', counts.places, 'Places discovered', '#/progress'],
+      ['gem', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles found', '#/tracker'],
+      ['folder', counts.collections, 'Collections', '#/saved'],
+      ['car', counts.garage, 'Garage vehicles', '#/progress'],
+      ['trophy', counts.trophies, 'Trophies earned', '#/progress']
     ];
 
     view.innerHTML = `
@@ -209,7 +228,7 @@
         <div class="sb-ph-stats">
           ${statCards.map(([icon, value, label, href]) => `
             <a class="sb-ph-stat" href="${href}">
-              <span class="sb-ph-stat-icon">${icon}</span>
+              <span class="sb-ph-stat-icon">${icon(icon)}</span>
               <strong>${value}</strong>
               <small>${label}</small>
             </a>`).join('')}
@@ -221,7 +240,7 @@
         <div class="sb-ph-achievements">
           ${achievements.map((item) => `
             <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
-              <span class="sb-ph-achievement-icon">${item.done ? item.icon : '🔒'}</span>
+              <span class="sb-ph-achievement-icon">${item.done ? icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[item.icon] || "sparkle") : icon("lock")}</span>
               <div class="sb-ph-achievement-copy">
                 <strong>${esc(item.title)}</strong>
                 <small>${esc(item.desc)}</small>
@@ -233,20 +252,20 @@
         <section class="sb-ph-section sb-ph-quick-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next adventure</h2></div><span class="sb-ph-tag">QUICK ACCESS</span></div>
           <div class="sb-ph-quick-grid">
-            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">🗺️</span><strong>Explore the map</strong><small>Discover places across Leonida</small><span>Open map <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">📚</span><strong>Leonida database</strong><small>Browse locations, vehicles and more</small><span>Browse entries <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">💎</span><strong>Collectible tracker</strong><small>Continue your collection</small><span>View tracker <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">📖</span><strong>Guides & intel</strong><small>Find tips and useful information</small><span>Read guides <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">${icon("map")}</span><strong>Explore the map</strong><small>Discover places across Leonida</small><span>Open map <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">${icon("book")}</span><strong>Leonida database</strong><small>Browse locations, vehicles and more</small><span>Browse entries <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">${icon("gem")}</span><strong>Collectible tracker</strong><small>Continue your collection</small><span>View tracker <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">${icon("compass")}</span><strong>Guides & intel</strong><small>Find tips and useful information</small><span>Read guides <b>↗</b></span></a>
           </div>
         </section>
 
         <section class="sb-ph-section sb-ph-activity-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">YOUR SOCIALBOOST FOOTPRINT</span><h2>Activity overview</h2></div><a href="#/progress">Full progress →</a></div>
           <div class="sb-ph-activity-grid">
-            <div class="sb-ph-activity-item"><span>📍</span><div><strong>${counts.discoveries}</strong><small>Encyclopedia discoveries</small></div></div>
-            <div class="sb-ph-activity-item"><span>🧭</span><div><strong>${counts.places}</strong><small>Places discovered</small></div></div>
-            <div class="sb-ph-activity-item"><span>📖</span><div><strong>${counts.guideSteps}</strong><small>Guide steps completed</small></div></div>
-            <div class="sb-ph-activity-item"><span>🎯</span><div><strong>${counts.challenges}</strong><small>Challenges recorded</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("pin")}</span><div><strong>${counts.discoveries}</strong><small>Encyclopedia discoveries</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("compass")}</span><div><strong>${counts.places}</strong><small>Places discovered</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("book")}</span><div><strong>${counts.guideSteps}</strong><small>Guide steps completed</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("target")}</span><div><strong>${counts.challenges}</strong><small>Challenges recorded</small></div></div>
           </div>
           <p class="sb-ph-activity-note">These figures are calculated from saved SocialBoost activity. They are not live gameplay statistics.</p>
         </section>
@@ -268,7 +287,7 @@
           <span class="sb-ph-tag sb-ph-tag-gold">PREVIEW</span>
         </div>
         <section class="sb-ph-premium">
-          <div class="sb-ph-premium-icon">✦</div>
+          <div class="sb-ph-premium-icon">${icon("sparkle")}</div>
           <div>
             <h3>More room for your player journey</h3>
             <p>Ad-free browsing, expanded player statistics and extra profile customisation are ideas planned for a future Premium experience.</p>
