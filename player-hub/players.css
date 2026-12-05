@@ -477,3 +477,33 @@
 .sb-ph-premium-icon{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,rgba(242,196,78,.2),rgba(139,59,234,.18));color:var(--accent-yellow,#f2c44e)}
 .sb-ph-avatar-option{min-height:48px}
 @media(max-width:620px){.sb-ph-section-heading{align-items:flex-start}.sb-ph-section-heading>a{font-size:11px}.sb-ph-achievement{gap:9px;padding:11px}.sb-ph-achievement-status{font-size:9px}.sb-ph-level{padding:14px}}
+
+
+/* Milestone focus and measurable achievement progress */
+.sb-ph-next-milestone{
+  display:flex;align-items:center;gap:16px;margin:0 0 12px;padding:18px 20px;
+  border:1px solid rgba(242,196,78,.22);border-radius:15px;
+  background:linear-gradient(110deg,rgba(242,196,78,.085),rgba(139,59,234,.09)),var(--bg-panel,#17102a)
+}
+.sb-ph-next-milestone-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:rgba(242,196,78,.12);color:var(--accent-yellow,#f2c44e)}
+.sb-ph-next-milestone-icon .sb-ph-icon{width:25px;height:25px}
+.sb-ph-next-milestone-copy{display:grid;gap:5px;flex:1;min-width:0}
+.sb-ph-next-milestone-copy strong{color:var(--text-primary,#f7f3f7);font-size:15px}
+.sb-ph-next-milestone-copy small{color:var(--text-muted,#8f86a0);font-size:10px;line-height:1.45}
+.sb-ph-milestone-track,.sb-ph-achievement-meter{height:5px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.09)}
+.sb-ph-milestone-track{margin-top:5px}
+.sb-ph-milestone-track span,.sb-ph-achievement-meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent-pink-strong,#ff6f9e),var(--accent-purple,#8b3bea),var(--accent-yellow,#f2c44e))}
+.sb-ph-next-milestone-count{display:grid;gap:3px;justify-items:end;white-space:nowrap}
+.sb-ph-next-milestone-count strong{color:var(--accent-yellow,#f2c44e);font-size:20px;letter-spacing:-.04em}
+.sb-ph-next-milestone-count strong span{color:var(--text-muted,#8f86a0);font-size:12px}
+.sb-ph-next-milestone-count small{color:var(--text-muted,#8f86a0);font-size:9px}
+.sb-ph-all-milestones{border-color:rgba(242,196,78,.3)}
+.sb-ph-achievement-copy{flex:1}
+.sb-ph-achievement-meter{margin:3px 0 1px}
+.sb-ph-achievement.is-unlocked .sb-ph-achievement-meter span{background:linear-gradient(90deg,var(--accent-yellow,#f2c44e),var(--accent-pink-strong,#ff6f9e))}
+@media(max-width:520px){
+  .sb-ph-next-milestone{gap:11px;padding:14px}
+  .sb-ph-next-milestone-icon{flex-basis:40px;width:40px;height:40px}
+  .sb-ph-next-milestone-copy strong{font-size:13px}
+  .sb-ph-next-milestone-count strong{font-size:17px}
+}
