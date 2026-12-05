@@ -136,7 +136,23 @@
     ];
 
     view.innerHTML = `
-      <section class="sb-playerhub">
+      <section class="sb-playerhub">\n
+        <section class="sb-ph-auth" aria-labelledby="sb-ph-auth-title">
+          <div class="sb-ph-auth-heading">
+            <div><span class="sb-ph-eyebrow">SOCIALBOOST ACCOUNT</span><h2 id="sb-ph-auth-title">Your Player Hub account</h2><p id="sb-ph-auth-status" aria-live="polite">Checking account status…</p></div>
+            <span class="sb-ph-tag">OPTIONAL ACCOUNT</span>
+          </div>
+          <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
+            <p id="sb-ph-auth-user"></p><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button>
+          </div>
+          <form id="sb-ph-auth-form" class="sb-ph-auth-form">
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
+            <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button" id="sb-ph-login">Sign in <span>→</span></button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-register">Create account</button></div>
+            <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Accounts are optional. Registration will open when email verification is configured.</p>
+          </form>
+        </section>
+
         <header class="sb-ph-hero">
           <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
           <div class="sb-ph-hero-row">
@@ -257,7 +273,102 @@
         </section>
       </section>`;
 
-    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
+
+    // Account UI talks only to the isolated Player Hub staging API.
+    const authStatus = document.getElementById('sb-ph-auth-status');
+    const authForm = document.getElementById('sb-ph-auth-form');
+    const authMessage = document.getElementById('sb-ph-auth-message');
+    const signedIn = document.getElementById('sb-ph-auth-signed-in');
+    const authUser = document.getElementById('sb-ph-auth-user');
+    let csrfToken = '';
+    const apiRequest = async (path, body) => {
+      const response = await fetch('/api/v1/' + path, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type':'application/json', 'X-CSRF-Token':csrfToken },
+        body: JSON.stringify(body)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        const error = new Error(result.error?.message || 'Something went wrong. Please try again.');
+        error.code = result.error?.code || 'REQUEST_FAILED';
+        error.status = response.status;
+        throw error;
+      }
+      return result.data || {};
+    };
+    const loadAccountState = async () => {
+      try {
+        const response = await fetch('/api/v1/session', { credentials:'same-origin', cache:'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error('Account service unavailable.');
+        csrfToken = result.data?.csrfToken || '';
+        if (result.data?.authenticated) {
+          authStatus.textContent = 'You are signed in.';
+          authUser.textContent = 'Signed in as ' + (result.data.user?.email || 'your account');
+          signedIn.hidden = false;
+          authForm.hidden = true;
+        } else {
+          authStatus.textContent = 'Sign in to use your account across devices. Your local profile remains available.';
+        }
+      } catch {
+        authStatus.textContent = 'Account service temporarily unavailable. Your local Player Hub still works.';
+        authForm.hidden = true;
+      }
+    };
+    authForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('sb-ph-login');
+      button.disabled = true;
+      authMessage.textContent = 'Signing in…';
+      try {
+        const form = event.currentTarget;
+        const data = await apiRequest('login', {
+          email:String(form.elements.email.value || '').trim(),
+          password:String(form.elements.password.value || '')
+        });
+        authStatus.textContent = 'You are signed in.';
+        authUser.textContent = 'Signed in as ' + (data.user?.email || 'your account');
+        signedIn.hidden = false;
+        authForm.hidden = true;
+      } catch (error) {
+        authMessage.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+    document.getElementById('sb-ph-register')?.addEventListener('click', async () => {
+      const form = authForm;
+      const email = String(form.elements.email.value || '').trim();
+      const password = String(form.elements.password.value || '');
+      if (!email || !form.elements.email.validity.valid || password.length < 12) {
+        authMessage.textContent = 'Enter a valid email address and a password of at least 12 characters.';
+        return;
+      }
+      const button = document.getElementById('sb-ph-register');
+      button.disabled = true;
+      authMessage.textContent = 'Checking registration availability…';
+      try {
+        const data = await apiRequest('register', { email, password });
+        authMessage.textContent = data.message || 'Check your inbox for the verification link.';
+      } catch (error) {
+        authMessage.textContent = error.code === 'MAIL_NOT_CONFIGURED'
+          ? 'Registration is being prepared. Email verification will be enabled once the SocialBoost mail service is configured.'
+          : error.message;
+      } finally { button.disabled = false; }
+    });
+    document.getElementById('sb-ph-logout')?.addEventListener('click', async () => {
+      const button = document.getElementById('sb-ph-logout');
+      button.disabled = true;
+      try {
+        await apiRequest('logout', {});
+        signedIn.hidden = true;
+        authForm.hidden = false;
+        authForm.reset();
+        authStatus.textContent = 'You are signed out. Your local profile remains available.';
+        authMessage.textContent = 'You can sign in again whenever you like.';
+      } catch (error) { authStatus.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+    loadAccountState();
+\n    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const next = {
