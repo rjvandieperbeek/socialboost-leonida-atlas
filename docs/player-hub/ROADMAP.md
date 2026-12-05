@@ -1,0 +1,98 @@
+# SocialBoost Player Hub — phased delivery roadmap
+
+The public product belongs on `socialboost.nl`. Development is isolated until the owner approves a release. The legacy `social-boost.nl` domains are out of scope.
+
+## Product decisions already agreed
+
+- Accounts are optional; anonymous/local use remains functional.
+- Hybrid model: free accounts with restrained advertising plus optional Premium.
+- The Player Hub is part of the existing SocialBoost experience, not a replacement website.
+- The existing map, routes, library, online, intel, outfits, and all current links must keep working.
+- Proposed staging host: `player-test.socialboost.nl` (not provisioned or verified).
+- Existing Atlas test host remains dedicated to Atlas and is not repurposed.
+
+## Phase 0 — safety and technical discovery
+
+**Status: in progress**
+
+Deliverables:
+- Dedicated Git branch `player-hub/staging-foundation`.
+- Hosting and repository boundary documented in `PHASE-0-TECHNICAL-AUDIT.md`.
+- Identify the actual source repository/build artifact for the current root site.
+- Read-only review of existing database schemas and browser storage.
+- Confirm isolated staging host, document root, DNS, TLS, and separate test database.
+- Write backup, rollback, and deployment safeguards.
+
+Exit criteria: the correct codebase and isolated test infrastructure are positively identified. No production files or data are changed.
+
+## Phase 1 — visual foundation and account experience
+
+Deliverables:
+- Player Hub landing/dashboard visual system aligned with SocialBoost branding.
+- Optional registration and login screens.
+- Profile setup (gamertag, avatar, short bio, privacy controls).
+- Anonymous mode remains the default available experience.
+- Versioned API contract and database schema proposal reviewed before migration.
+- Accessibility, responsive layout, and clear empty/loading/error states.
+
+Exit criteria: reviewed design and working staging-only screens; no live account creation.
+
+## Phase 2 — identity, security, and data sync
+
+Deliverables:
+- Secure registration, email verification, login/logout, password reset.
+- Secure session handling, CSRF, rate limiting, authorization, audit-safe logging.
+- User-owned progress, favorites, markers, collections, and notes.
+- Explicit import from local browser data with validation, deduplication, conflict preview, and rollback.
+- Export and account deletion workflows.
+
+Exit criteria: automated security and data-integrity tests pass on isolated staging.
+
+## Phase 3 — progression and rewards
+
+Deliverables:
+- XP rules and event ledger (server-authoritative, idempotent).
+- Levels, achievements, badges, milestones, and personal statistics.
+- Anti-abuse rules and transparent reward criteria.
+
+Exit criteria: progression cannot be trivially duplicated by replaying client requests.
+
+## Phase 4 — community
+
+Deliverables:
+- Public/private profile controls.
+- Shareable collections and discoveries.
+- Reporting, moderation, blocking, and privacy controls before public user-generated content.
+- Community discovery features that do not expose private notes or exact personal data by default.
+
+Exit criteria: moderation and privacy workflows are ready before public sharing is enabled.
+
+## Phase 5 — monetization
+
+Deliverables:
+- Free tier with core map and personal progress features intact.
+- Non-intrusive ad placements with consent/privacy review.
+- Premium entitlements and account billing status.
+- Payment provider hosted checkout and verified webhooks; no card data stored by SocialBoost.
+- Clear cancellation, renewal, refund, and subscription status UX.
+
+Exit criteria: test-mode payment lifecycle and webhook verification pass. Pricing and provider remain subject to owner approval.
+
+## Phase 6 — release and growth
+
+Deliverables:
+- Full desktop/mobile, browser, performance, accessibility, SEO, and security checks.
+- Production backup and tested rollback.
+- Monitoring, error reporting, privacy policy/cookie review, support process.
+- Gradual release behind a feature flag or controlled route.
+
+Exit criteria: owner explicitly approves the production release after reviewing staging.
+
+## Non-negotiable safeguards
+
+- Never deploy to production root or the existing `/map/` path as part of Player Hub staging.
+- Never alter the legacy `social-boost.nl` domains or applications.
+- Never reuse legacy login/signup code without a separate security review and explicit approval.
+- Never use production database credentials or copy production user data into staging.
+- Never silently replace local user data with server data.
+- Every release must have a known artifact, a backup, a smoke-test checklist, and a rollback path.
