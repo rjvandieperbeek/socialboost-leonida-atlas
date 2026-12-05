@@ -52,7 +52,7 @@
       .filter((slug) => validCollectibles.has(slug) && Boolean(ticks[slug])).length;
 
     const guideChecks = UserStore.get('guide-checks', {});
-    const guideSteps = objectCount(guideChecks);
+    const guideSteps = guideChecks && typeof guideChecks === 'object' ? Object.keys(guideChecks).length : 0;
 
     const trophyEntries = state.wiki.achievements || [];
     const validTrophies = new Set(trophyEntries.map((entry) => entry.slug));
@@ -60,7 +60,8 @@
     const trophies = Object.keys(earnedRaw || {})
       .filter((slug) => validTrophies.has(slug) && Boolean(earnedRaw[slug])).length;
 
-    const challenges = objectCount(UserStore.get('challenges-done', {}));
+    const challengeData = UserStore.get('challenges-done', {});
+    const challenges = challengeData && typeof challengeData === 'object' ? Object.keys(challengeData).length : 0;
     const favourites = UserStore.get('favourites', []);
     const collections = UserStore.get('collections', []);
     const garage = UserStore.get('garage', {});
@@ -195,6 +196,27 @@
               <span class="sb-ph-achievement-status">${item.done ? 'UNLOCKED' : 'LOCKED'}</span>
             </article>`).join('')}
         </div>
+        <section class="sb-ph-section sb-ph-quick-section">
+          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next adventure</h2></div><span class="sb-ph-tag">QUICK ACCESS</span></div>
+          <div class="sb-ph-quick-grid">
+            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">🗺️</span><strong>Explore the map</strong><small>Discover places across Leonida</small><span>Open map <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">📚</span><strong>Leonida database</strong><small>Browse locations, vehicles and more</small><span>Browse entries <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">💎</span><strong>Collectible tracker</strong><small>Continue your collection</small><span>View tracker <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">📖</span><strong>Guides & intel</strong><small>Find tips and useful information</small><span>Read guides <b>↗</b></span></a>
+          </div>
+        </section>
+
+        <section class="sb-ph-section sb-ph-activity-section">
+          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">YOUR SOCIALBOOST FOOTPRINT</span><h2>Activity overview</h2></div><a href="#/progress">Full progress →</a></div>
+          <div class="sb-ph-activity-grid">
+            <div class="sb-ph-activity-item"><span>📍</span><div><strong>${counts.discoveries}</strong><small>Encyclopedia discoveries</small></div></div>
+            <div class="sb-ph-activity-item"><span>🧭</span><div><strong>${counts.places}</strong><small>Places discovered</small></div></div>
+            <div class="sb-ph-activity-item"><span>📖</span><div><strong>${counts.guideSteps}</strong><small>Guide steps completed</small></div></div>
+            <div class="sb-ph-activity-item"><span>🎯</span><div><strong>${counts.challenges}</strong><small>Challenges recorded</small></div></div>
+          </div>
+          <p class="sb-ph-activity-note">These figures are calculated from saved SocialBoost activity. They are not live gameplay statistics.</p>
+        </section>
+
         <section class="sb-ph-xp-info">
           <div><span class="sb-ph-eyebrow">HOW IT WORKS</span><h3>Earn SocialBoost XP</h3></div>
           <p>XP reflects activity saved in your SocialBoost profile. It is a site progress score, not progress measured inside GTA VI.</p>
