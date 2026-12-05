@@ -33,9 +33,12 @@ Deliverables:
 - Profile setup (gamertag, avatar, short bio); profile is currently browser-local.
 - Anonymous/local mode remains the default; no account or payment activation.
 - Dedicated GitHub Actions workflow deploys only `players.js` and `players.css` to the isolated Player Hub staging root.
-- Further accessibility, route validation, mobile QA and empty/loading/error-state refinement remain part of the staging review.
+- Player Hub statistics now use the same stored-key counting rules as the existing Progress page for guide steps, trophies, challenges and garage records.
+- Defensive reads prevent a missing optional tracker or unavailable browser storage from breaking the dashboard.
+- Keyboard-visible focus styling and reduced-motion support are included.
+- Staging workflow now runs JavaScript syntax and route-reference checks before deployment; latest run passed.
 
-Exit criteria: owner reviews the staging dashboard and confirms the existing site routes remain intact; no live account creation.
+Exit criteria: owner reviews the latest staging dashboard on desktop and mobile and confirms the existing site routes remain intact; no live account creation.
 
 ## Phase 2 — identity, security, and data sync (not started)
 
