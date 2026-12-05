@@ -29,6 +29,28 @@ function cookieOptions(int $expires): array {
 function csrfCookieOptions(int $expires): array {
     return ['expires' => $expires, 'path' => '/api/v1', 'secure' => true, 'httponly' => false, 'samesite' => 'Strict'];
 }
+
+function appConfig(): array {
+    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
+        fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
+    }
+    $configPath = dirname($documentRoot) . '/private/playerhub/config.php';
+    if (!is_file($configPath)) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
+    $config = require $configPath;
+    return is_array($config) ? $config : [];
+}
+function sendVerificationEmail(string $email, string $token, array $config): bool {
+    $mail = $config['mail'] ?? [];
+    if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) return false;
+    $url = SB_ALLOWED_ORIGIN . '/?account=verify&token=' . rawurlencode($token);
+    $subject = 'Bevestig je SocialBoost Player Hub-account';
+    $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
+    $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\r\n";
+    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+    return mail($email, $subject, $body, $headers);
+}
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
@@ -108,6 +130,90 @@ if ($method === 'GET' && $path === '/api/v1/session') {
         'user' => $user ? ['id' => (string)$user['id'], 'email' => $user['email'], 'emailVerified' => (bool)$user['email_verified_at']] : null,
         'csrfToken' => $csrf
     ]]);
+}
+
+
+if ($method === 'POST' && $path === '/api/v1/register') {
+    requireCsrf();
+    $data = requestJson();
+    $email = strtolower(trim((string)($data['email'] ?? '')));
+    $password = (string)($data['password'] ?? '');
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+        fail(400, 'INVALID_EMAIL', 'Vul een geldig e-mailadres in.');
+    }
+    if (strlen($password) < 12 || strlen($password) > 1024) {
+        fail(400, 'PASSWORD_POLICY', 'Gebruik een wachtwoord van minimaal 12 tekens.');
+    }
+    $config = appConfig();
+    $mail = $config['mail'] ?? [];
+    if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+        fail(503, 'MAIL_NOT_CONFIGURED', 'Accountregistratie is nog niet beschikbaar. E-mailverificatie wordt nog ingericht.');
+    }
+    $pdo->beginTransaction();
+    try {
+        $exists = $pdo->prepare('SELECT id FROM users WHERE email=? LIMIT 1');
+        $exists->execute([$email]);
+        if ($exists->fetch()) {
+            $pdo->rollBack();
+            respond(202, ['ok' => true, 'data' => ['message' => 'Als registratie mogelijk is, ontvang je instructies per e-mail.']]);
+        }
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $create = $pdo->prepare("INSERT INTO users (email, password_hash, status) VALUES (?, ?, 'pending_verification')");
+        $create->execute([$email, $hash]);
+        $userId = (int)$pdo->lastInsertId();
+        $profile = $pdo->prepare('INSERT INTO player_profiles (user_id) VALUES (?)');
+        $profile->execute([$userId]);
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = hash('sha256', $token);
+        $saveToken = $pdo->prepare("INSERT INTO email_tokens (user_id, purpose, token_hash, expires_at) VALUES (?, 'verify_email', ?, UTC_TIMESTAMP() + INTERVAL 24 HOUR)");
+        $saveToken->execute([$userId, $tokenHash]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Player Hub registration transaction failed.');
+        fail(500, 'REGISTRATION_UNAVAILABLE', 'Registratie kon niet worden afgerond.');
+    }
+    if (!sendVerificationEmail($email, $token, $config)) {
+        $cleanup = $pdo->prepare("DELETE FROM users WHERE id=? AND status='pending_verification'");
+        $cleanup->execute([$userId]);
+        error_log('Player Hub verification email could not be handed to the mail transport.');
+        fail(503, 'MAIL_DELIVERY_FAILED', 'De verificatiemail kon niet worden verzonden. Probeer het later opnieuw.');
+    }
+    respond(202, ['ok' => true, 'data' => ['message' => 'Controleer je inbox om je e-mailadres te bevestigen.']]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/verify-email') {
+    requireCsrf();
+    $data = requestJson();
+    $token = (string)($data['token'] ?? '');
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) fail(400, 'INVALID_VERIFICATION_TOKEN', 'Deze verificatielink is ongeldig of verlopen.');
+    $pdo->beginTransaction();
+    try {
+        $q = $pdo->prepare("SELECT id, user_id FROM email_tokens WHERE token_hash=? AND purpose='verify_email' AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");
+        $q->execute([hash('sha256', $token)]);
+        $record = $q->fetch();
+        if (!$record) {
+            $pdo->rollBack();
+            fail(400, 'INVALID_VERIFICATION_TOKEN', 'Deze verificatielink is ongeldig of verlopen.');
+        }
+        $activate = $pdo->prepare("UPDATE users SET status='active', email_verified_at=UTC_TIMESTAMP() WHERE id=? AND status='pending_verification'");
+        $activate->execute([$record['user_id']]);
+        if ($activate->rowCount() !== 1) {
+            $pdo->rollBack();
+            fail(400, 'ACCOUNT_NOT_PENDING', 'Dit account is al bevestigd of kan niet worden geactiveerd.');
+        }
+        $consume = $pdo->prepare('UPDATE email_tokens SET consumed_at=UTC_TIMESTAMP() WHERE id=?');
+        $consume->execute([$record['id']]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($e instanceof PDOException) {
+            error_log('Player Hub email verification database operation failed.');
+            fail(500, 'VERIFICATION_UNAVAILABLE', 'Verificatie kon niet worden afgerond.');
+        }
+        throw $e;
+    }
+    respond(200, ['ok' => true, 'data' => ['verified' => true, 'message' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.']]);
 }
 
 if ($method === 'POST' && $path === '/api/v1/login') {
