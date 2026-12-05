@@ -4,6 +4,8 @@ This is a staging-only PHP API foundation. It is not connected to the public sit
 
 ## Current endpoints
 - `GET /api/v1/session` — anonymous/authenticated session state and CSRF token
+- `POST /api/v1/register` — create a pending account and send a 24-hour verification link (only when mail is explicitly configured)
+- `POST /api/v1/verify-email` — consume a one-time verification token and activate the account
 - `POST /api/v1/login` — login for active, email-verified accounts
 - `POST /api/v1/logout` — revoke current session
 
@@ -19,5 +21,19 @@ This is a staging-only PHP API foundation. It is not connected to the public sit
 - Session bearer tokens are random, HttpOnly, Secure, SameSite=Strict cookies; only SHA-256 token hashes are stored.
 - State-changing calls require exact staging Origin and a double-submit CSRF token.
 - Login requires active and verified users, uses password_verify/password_hash rehash, generic failure messages, and database-backed rate limits.
-- Registration, email delivery, password reset, profile writes, and sync are intentionally not exposed yet. They require a verified mail-delivery configuration and additional endpoint-specific validation.
+- Registration and email verification endpoints are implemented. Registration fails closed with `MAIL_NOT_CONFIGURED` until `mail.enabled` is true and a valid `mail.from` is configured in the private config. The current transport uses PHP `mail()`; it must be confirmed on staging before enabling registration. The verification token is random, expires after 24 hours, and only its SHA-256 hash is stored. Password reset, profile writes, and sync are not exposed yet.
 - Never deploy this branch to production. Never put credentials in the repository.
+
+
+## Private mail configuration (do not commit)
+
+Add only after the hosting mail transport has been configured and tested:
+
+```php
+'mail' => [
+    'enabled' => true,
+    'from' => 'noreply@socialboost.nl',
+],
+```
+
+Until then, leave mail disabled or absent. Registration will not create accounts if delivery is unavailable.
