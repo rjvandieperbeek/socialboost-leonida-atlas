@@ -22,12 +22,12 @@ Do not push Player Hub work to `main`, and do not manually run these workflows a
 
 ## Required Player Hub pipeline
 
-1. Track Player Hub source and integration changes on `player-hub/staging-foundation`.
-2. Add a dedicated build/test workflow that runs only for this branch or manual dispatch from this branch.
-3. Build from the same pinned upstream source and apply the existing SocialBoost patch layer.
-4. Integrate the Player Hub overlay (`players.js`, `players.css`, and the two explicit asset references in the generated `index.html`) after the upstream build. Keep the route as `#/players`.
-5. Deploy only the required changed files to `~/player-test.socialboost.nl/`. Do not use a destructive mirror or `--delete`.
-6. Smoke-test the staging homepage, `#/players`, and `/map/`; verify the existing map and other routes remain intact.
+1. Track Player Hub source on `player-hub/staging-foundation` in `player-hub/players.js` and `player-hub/players.css`.
+2. The dedicated workflow is `.github/workflows/player-hub-staging.yml`. It triggers only on changes to Player Hub files or a manual dispatch from this branch.
+3. The workflow validates the two files, creates a small artifact containing only `players.js`, `players.css`, and checksums, and uploads that artifact.
+4. If the four Cloud86 SSH secrets are configured, it verifies the staging document root and copies only those two assets to `~/player-test.socialboost.nl/` using non-destructive rsync (no `--delete`). If secrets are absent, it stops after producing the artifact.
+5. The staging `index.html` already contains the explicit stylesheet and script references, and the route remains `#/players`. This workflow intentionally does not rebuild or replace the site shell.
+6. After a deployment, smoke-test the homepage, `#/players`, and `/map/`; verify the existing map and other routes remain intact.
 7. Production deployment is a separate, manually approved release step and is out of scope until the owner explicitly approves it.
 
 ## Credentials and safety
@@ -42,5 +42,6 @@ Do not push Player Hub work to `main`, and do not manually run these workflows a
 ## Current status
 
 - Staging Player Hub route is installed and the user confirms it is visible.
-- Phase 1 source files are still only on the staging host; they must be captured into Git before future upstream updates can safely reproduce the Player Hub.
+- Phase 2 source files are now committed on `player-hub/staging-foundation`.
+- A dedicated staging workflow is committed. It is artifact-only until the required Cloud86 SSH secrets are configured.
 - No production files or production database have been changed by this plan.
