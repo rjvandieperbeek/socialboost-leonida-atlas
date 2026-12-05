@@ -40,7 +40,14 @@ Deliverables:
 
 Exit criteria: owner reviews the latest staging dashboard on desktop and mobile and confirms the existing site routes remain intact; no live account creation.
 
-## Phase 2 — identity, security, and data sync (not started)
+## Phase 2 — identity, security, and data sync (design documented; implementation blocked on backend discovery)
+
+- Added `docs/player-hub/ACCOUNT-BACKEND-DESIGN.md` with the proposed API contract, account/session security controls, logical data model, local-to-account import flow, sync conflict handling, and staging release gates.
+- Repository audit found no backend/API implementation or SQL migrations in this GitHub project. The live root site's actual source repository and any existing staging backend/database schema still need read-only verification.
+- No login UI, authentication endpoint, database migration, hosting file, DNS record, or production data has been changed.
+
+## Phase 2 implementation exit criteria
+
 
 Deliverables:
 - Secure registration, email verification, login/logout, password reset.
