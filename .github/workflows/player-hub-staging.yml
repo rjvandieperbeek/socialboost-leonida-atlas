@@ -34,8 +34,16 @@ jobs:
         run: |
           test -s player-hub/players.js
           test -s player-hub/players.css
+          node --check player-hub/players.js
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
+          grep -q 'readStore(' player-hub/players.js
+          grep -q "href=\"#/map\"" player-hub/players.js
+          grep -q "href=\"#/saved\"" player-hub/players.js
+          grep -q "href=\"#/progress\"" player-hub/players.js
+          grep -q "href=\"#/tracker\"" player-hub/players.js
+          grep -q "prefers-reduced-motion" player-hub/players.css
+          grep -q ":focus-visible" player-hub/players.css
           grep -q 'Your journey through Leonida' player-hub/players.js
           grep -q '.sb-playerhub' player-hub/players.css
           grep -q 'var(--accent-pink' player-hub/players.css
