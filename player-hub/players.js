@@ -22,8 +22,17 @@
     } catch { return false; }
   };
 
-  const objectCount = (value) => value && typeof value === 'object'
-    ? Object.values(value).filter(Boolean).length : 0;
+  // Match the existing Progress page: tracked records are counted by their stored keys.
+  const objectCount = (value) => value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.keys(value).length : 0;
+
+  const readStore = (key, fallback) => {
+    try {
+      return typeof UserStore !== 'undefined' && UserStore
+        ? UserStore.get(key, fallback) ?? fallback
+        : fallback;
+    } catch { return fallback; }
+  };
 
   function getStats() {
     const categories = Array.isArray(state?.wiki?.categories) ? state.wiki.categories : [];
@@ -36,7 +45,7 @@
     );
 
     const validRefs = new Set(entries.map((item) => item.ref));
-    const discoveredRaw = UserStore.get('discovered', []);
+    const discoveredRaw = readStore('discovered', []);
     const discovered = Array.isArray(discoveredRaw)
       ? [...new Set(discoveredRaw.filter((ref) => validRefs.has(ref)))] : [];
 
@@ -45,26 +54,31 @@
       .map((item) => item.ref));
     const placesFound = discovered.filter((ref) => placeRefs.has(ref)).length;
 
-    const tracker = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
-    const ticks = UserStore.get('collectible-ticks', {});
+    let tracker = [];
+    try {
+      tracker = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
+      if (!Array.isArray(tracker)) tracker = [];
+    } catch { tracker = []; }
+    const ticks = readStore('collectible-ticks', {});
     const validCollectibles = new Set(tracker.map((item) => item.entry.slug));
     const collectibles = Object.keys(ticks || {})
       .filter((slug) => validCollectibles.has(slug) && Boolean(ticks[slug])).length;
 
-    const guideChecks = UserStore.get('guide-checks', {});
+    const guideChecks = readStore('guide-checks', {});
     const guideSteps = guideChecks && typeof guideChecks === 'object' ? Object.keys(guideChecks).length : 0;
 
     const trophyEntries = state.wiki.achievements || [];
     const validTrophies = new Set(trophyEntries.map((entry) => entry.slug));
-    const earnedRaw = UserStore.get('trophies-earned', {});
+    const earnedRaw = readStore('trophies-earned', {});
+    // The existing Progress page counts valid trophy keys, so keep both screens identical.
     const trophies = Object.keys(earnedRaw || {})
-      .filter((slug) => validTrophies.has(slug) && Boolean(earnedRaw[slug])).length;
+      .filter((slug) => validTrophies.has(slug)).length;
 
-    const challengeData = UserStore.get('challenges-done', {});
+    const challengeData = readStore('challenges-done', {});
     const challenges = challengeData && typeof challengeData === 'object' ? Object.keys(challengeData).length : 0;
-    const favourites = UserStore.get('favourites', []);
-    const collections = UserStore.get('collections', []);
-    const garage = UserStore.get('garage', {});
+    const favourites = readStore('favourites', []);
+    const collections = readStore('collections', []);
+    const garage = readStore('garage', {});
 
     const counts = {
       discoveries: discovered.length,
@@ -89,8 +103,8 @@
 
   function renderPlayers() {
     const profile = readProfile();
-    const gamertag = profile.gamertag || 'Leonida Player';
-    const bio = profile.bio || 'Your journey through Leonida starts here.';
+    const gamertag = String(profile.gamertag || 'Leonida Player').trim().slice(0, 24) || 'Leonida Player';
+    const bio = String(profile.bio || 'Your journey through Leonida starts here.').trim().slice(0, 100);
     const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
     const { counts, xp, totalEntries, totalCollectibles } = getStats();
 
@@ -247,9 +261,9 @@
       event.preventDefault();
       const form = event.currentTarget;
       const next = {
-        gamertag: form.elements.gamertag.value.trim() || 'Leonida Player',
+        gamertag: String(form.elements.gamertag.value || '').trim().slice(0, 24) || 'Leonida Player',
         avatar: AVATARS.includes(form.elements.avatar.value) ? form.elements.avatar.value : '🎮',
-        bio: form.elements.bio.value.trim()
+        bio: String(form.elements.bio.value || '').trim().slice(0, 100)
       };
       if (saveProfile(next)) {
         renderPlayers();
