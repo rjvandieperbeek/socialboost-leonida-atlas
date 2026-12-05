@@ -226,9 +226,9 @@
           <a href="#/progress">View full progress <span>→</span></a>
         </div>
         <div class="sb-ph-stats">
-          ${statCards.map(([icon, value, label, href]) => `
+          ${statCards.map(([iconName, value, label, href]) => `
             <a class="sb-ph-stat" href="${href}">
-              <span class="sb-ph-stat-icon">${icon(icon)}</span>
+              <span class="sb-ph-stat-icon">${icon(iconName)}</span>
               <strong>${value}</strong>
               <small>${label}</small>
             </a>`).join('')}
