@@ -8,12 +8,12 @@ The public product belongs on `socialboost.nl`. Development is isolated until th
 - Hybrid model: free accounts with restrained advertising plus optional Premium.
 - The Player Hub is part of the existing SocialBoost experience, not a replacement website.
 - The existing map, routes, library, online, intel, outfits, and all current links must keep working.
-- Proposed staging host: `player-test.socialboost.nl` (not provisioned or verified).
+- Active isolated staging host: `https://player-test.socialboost.nl/` (verified by successful GitHub Actions SSH deployment).
 - Existing Atlas test host remains dedicated to Atlas and is not repurposed.
 
 ## Phase 0 — safety and technical discovery
 
-**Status: in progress**
+**Status: foundation delivered; iterative UX refinement in progress**
 
 Deliverables:
 - Dedicated Git branch `player-hub/staging-foundation`.
@@ -28,16 +28,16 @@ Exit criteria: the correct codebase and isolated test infrastructure are positiv
 ## Phase 1 — visual foundation and account experience
 
 Deliverables:
-- Player Hub landing/dashboard visual system aligned with SocialBoost branding.
-- Optional registration and login screens.
-- Profile setup (gamertag, avatar, short bio, privacy controls).
-- Anonymous mode remains the default available experience.
-- Versioned API contract and database schema proposal reviewed before migration.
-- Accessibility, responsive layout, and clear empty/loading/error states.
+- Player Hub landing/dashboard foundation aligned with SocialBoost's dark plum, pink, purple and gold visual system.
+- Responsive player overview with verified saved-activity statistics, XP progression, achievements, profile editor and quick links.
+- Profile setup (gamertag, avatar, short bio); profile is currently browser-local.
+- Anonymous/local mode remains the default; no account or payment activation.
+- Dedicated GitHub Actions workflow deploys only `players.js` and `players.css` to the isolated Player Hub staging root.
+- Further accessibility, route validation, mobile QA and empty/loading/error-state refinement remain part of the staging review.
 
-Exit criteria: reviewed design and working staging-only screens; no live account creation.
+Exit criteria: owner reviews the staging dashboard and confirms the existing site routes remain intact; no live account creation.
 
-## Phase 2 — identity, security, and data sync
+## Phase 2 — identity, security, and data sync (not started)
 
 Deliverables:
 - Secure registration, email verification, login/logout, password reset.
@@ -48,7 +48,7 @@ Deliverables:
 
 Exit criteria: automated security and data-integrity tests pass on isolated staging.
 
-## Phase 3 — progression and rewards
+## Phase 3 — progression and rewards (prototype only; server-authoritative ledger not started)
 
 Deliverables:
 - XP rules and event ledger (server-authoritative, idempotent).
