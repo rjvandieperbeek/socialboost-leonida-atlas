@@ -189,9 +189,13 @@
           </div>
           <form id="sb-ph-profile-form" class="sb-ph-form">
             <label>Gamertag<input name="gamertag" maxlength="24" value="${esc(gamertag)}" required></label>
-            <label>Avatar<select name="avatar">
-              ${AVATARS.map((item) => `<option value="${item}" ${item === avatar ? 'selected' : ''}>${item}</option>`).join('')}
-            </select></label>
+            <div class="sb-ph-avatar-field">
+              <span class="sb-ph-field-label">Choose your avatar</span>
+              <input type="hidden" name="avatar" value="${esc(avatar)}">
+              <div class="sb-ph-avatar-picker" role="group" aria-label="Choose your player avatar">
+                ${AVATARS.map((item, index) => `<button type="button" class="sb-ph-avatar-option ${item === avatar ? 'is-selected' : ''}" data-avatar="${esc(item)}" aria-label="Avatar ${index + 1}" aria-pressed="${item === avatar ? 'true' : 'false'}"><span>${item}</span></button>`).join('')}
+              </div>
+            </div>
             <label class="sb-ph-bio">Player bio<input name="bio" maxlength="100" value="${esc(bio)}" placeholder="Tell other players something about you"></label>
             <button type="submit" class="sb-ph-button">Save profile <span>→</span></button>
             <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
@@ -368,6 +372,23 @@
       finally { button.disabled = false; }
     });
     loadAccountState();
+
+    document.querySelectorAll('.sb-ph-avatar-option').forEach((button) => {
+      button.addEventListener('click', () => {
+        const picker = button.closest('.sb-ph-avatar-field');
+        const selected = button.dataset.avatar || '🎮';
+        const input = picker?.querySelector('input[name="avatar"]');
+        if (input) input.value = selected;
+        picker?.querySelectorAll('.sb-ph-avatar-option').forEach((option) => {
+          const active = option === button;
+          option.classList.toggle('is-selected', active);
+          option.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.sb-ph-hero-row .sb-ph-avatar, .sb-ph-profile-main .sb-ph-avatar').forEach((preview) => {
+          preview.textContent = selected;
+        });
+      });
+    });
 
     document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
