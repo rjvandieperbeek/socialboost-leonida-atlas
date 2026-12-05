@@ -441,3 +441,39 @@
 .sb-ph-button{border-radius:10px;min-height:40px}
 @media(max-width:700px){.sb-ph-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-ph-avatar-picker{grid-template-columns:repeat(6,minmax(36px,1fr));gap:7px}.sb-ph-avatar-option span{font-size:21px}}
 @media(max-width:420px){.sb-playerhub{padding:10px}.sb-ph-avatar-picker{grid-template-columns:repeat(4,minmax(40px,1fr))}.sb-ph-stat{min-height:100px;padding:14px}}
+
+
+/* Cohesive SVG icon language and dashboard polish */
+.sb-ph-icon{display:block;width:21px;height:21px;flex:0 0 auto}
+.sb-ph-stat-icon,.sb-ph-quick-icon,.sb-ph-achievement-icon,.sb-ph-activity-item>span,.sb-ph-premium-icon{display:grid;place-items:center}
+.sb-ph-stat-icon{width:42px;height:42px;border:1px solid rgba(243,160,188,.18);border-radius:13px;background:linear-gradient(145deg,rgba(255,111,158,.13),rgba(139,59,234,.16));color:var(--accent-pink,#f3a0bc)}
+.sb-ph-stat-icon .sb-ph-icon{width:20px;height:20px}
+.sb-ph-stat strong{display:block;margin-top:16px;font-size:clamp(23px,2.4vw,30px);font-weight:850;letter-spacing:-.04em}
+.sb-ph-stat small{display:block;margin-top:4px;color:var(--text-secondary,#b9afc7);font-size:12px}
+.sb-ph-stat{transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.sb-ph-stat:hover{transform:translateY(-3px);border-color:rgba(255,111,158,.4)}
+.sb-ph-quick-icon{width:46px;height:46px;border-radius:14px;background:rgba(139,59,234,.16);border:1px solid rgba(139,59,234,.2);color:var(--accent-pink,#f3a0bc)}
+.sb-ph-quick-icon .sb-ph-icon{width:23px;height:23px}
+.sb-ph-achievement-icon{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.045);color:var(--accent-pink,#f3a0bc)}
+.sb-ph-achievement-icon .sb-ph-icon{width:23px;height:23px}
+.sb-ph-achievement.is-unlocked .sb-ph-achievement-icon{background:linear-gradient(145deg,rgba(242,196,78,.2),rgba(255,111,158,.12));color:var(--accent-yellow,#f2c44e)}
+.sb-ph-achievement.is-locked .sb-ph-achievement-icon{color:var(--text-muted,#8f86a0)}
+.sb-ph-activity-item>span{width:38px;height:38px;border-radius:12px;background:rgba(139,59,234,.14);color:var(--accent-pink,#f3a0bc)}
+.sb-ph-activity-item>span .sb-ph-icon{width:19px;height:19px}
+.sb-ph-premium-icon .sb-ph-icon{width:28px;height:28px}
+.sb-ph-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.sb-ph-section-heading h2{margin:5px 0 0;letter-spacing:-.025em}
+.sb-ph-hero{background:radial-gradient(ellipse at 82% 0%,rgba(139,59,234,.22),transparent 40%),linear-gradient(125deg,#171126 0%,#100d1c 58%,#21132b 100%)}
+.sb-ph-level{margin-top:24px;padding:17px 18px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:rgba(5,4,13,.32);backdrop-filter:blur(8px)}
+.sb-ph-profile,.sb-ph-xp-info,.sb-ph-premium{border:1px solid rgba(255,255,255,.075);background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 70%),var(--bg-panel,#17102a)}
+.sb-ph-quick-card{min-height:180px;padding:19px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 72%),var(--bg-panel,#17102a);transition:transform .18s,border-color .18s}
+.sb-ph-quick-card:hover{transform:translateY(-3px);border-color:rgba(243,160,188,.35)}
+.sb-ph-achievement{padding:14px;border:1px solid rgba(255,255,255,.055);display:flex;align-items:center;gap:13px}
+.sb-ph-achievement-copy{min-width:0;flex:1}
+.sb-ph-achievement-copy small{display:block}
+.sb-ph-activity-grid{gap:10px}
+.sb-ph-activity-item{padding:13px;border:1px solid rgba(255,255,255,.055);border-radius:13px;background:rgba(255,255,255,.018)}
+.sb-ph-activity-item>div{min-width:0}
+.sb-ph-premium-icon{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,rgba(242,196,78,.2),rgba(139,59,234,.18));color:var(--accent-yellow,#f2c44e)}
+.sb-ph-avatar-option{min-height:48px}
+@media(max-width:620px){.sb-ph-section-heading{align-items:flex-start}.sb-ph-section-heading>a{font-size:11px}.sb-ph-achievement{gap:9px;padding:11px}.sb-ph-achievement-status{font-size:9px}.sb-ph-level{padding:14px}}
