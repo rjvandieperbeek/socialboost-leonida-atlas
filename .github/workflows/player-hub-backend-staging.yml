@@ -1,0 +1,85 @@
+name: Player Hub backend — staging only
+
+on:
+  push:
+    branches:
+      - player-hub/backend-staging
+    paths:
+      - 'backend/public/api/v1/**'
+      - '.github/workflows/player-hub-backend-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: player-hub-backend-staging
+  cancel-in-progress: true
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout backend staging branch
+        uses: actions/checkout@v4
+
+      - name: Validate PHP API
+        run: |
+          test -s backend/public/api/v1/index.php
+          test -s backend/public/api/v1/.htaccess
+          php -l backend/public/api/v1/index.php
+          grep -q "sb_playerhub_test" backend/public/api/v1/index.php
+          grep -q "player-test.socialboost.nl" backend/public/api/v1/index.php
+          grep -q "password_verify" backend/public/api/v1/index.php
+          grep -q "hash_equals" backend/public/api/v1/index.php
+          if grep -REn "(password|token)[[:space:]]*=[[:space:]]*['\"][^'\"]{8,}" backend/public; then
+            echo "Potential hard-coded secret found."
+            exit 1
+          fi
+          echo "Backend staging validation passed."
+
+      - name: Prepare isolated API artifact
+        run: |
+          mkdir -p dist/api/v1
+          cp backend/public/api/v1/index.php backend/public/api/v1/.htaccess dist/api/v1/
+          test "$(find dist -type f | wc -l)" -eq 2
+          (cd dist && sha256sum api/v1/index.php api/v1/.htaccess > SHA256SUMS)
+          tar -czf player-hub-backend-staging.tar.gz -C dist .
+          tar -tzf player-hub-backend-staging.tar.gz
+
+      - name: Upload validated artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-hub-backend-staging
+          path: player-hub-backend-staging.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Configure SSH for Cloud86 staging
+        run: |
+          test -n "$CLOUD86_SSH_HOST"
+          test -n "$CLOUD86_SSH_USER"
+          test -n "$CLOUD86_SSH_KEY"
+          test -n "$CLOUD86_SSH_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -w "$HOME/player-test.socialboost.nl" && echo "Dedicated staging document root verified."'
+
+      - name: Deploy API files only to Player Hub staging
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/api/v1" && test -w "$HOME/player-test.socialboost.nl/api/v1"'
+          rsync -av --itemize-changes \
+            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            dist/api/v1/index.php dist/api/v1/.htaccess \
+            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -s "$HOME/player-test.socialboost.nl/api/v1/index.php" && test -s "$HOME/player-test.socialboost.nl/api/v1/.htaccess" && echo "Player Hub staging API files deployed."'
