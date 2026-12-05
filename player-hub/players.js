@@ -368,7 +368,8 @@
       finally { button.disabled = false; }
     });
     loadAccountState();
-\n    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
+
+    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const next = {
