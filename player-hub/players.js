@@ -165,7 +165,7 @@
             <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONAL ACCOUNT</span>
           </div>
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
-            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">SIGNED IN AS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your profile is ready to save securely.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save local profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
+            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">SIGNED IN AS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your profile is ready to save securely.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
           </div>
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -333,6 +333,7 @@
     const authMessage = document.getElementById('sb-ph-auth-message');
     const signedIn = document.getElementById('sb-ph-auth-signed-in');
     const authUser = document.getElementById('sb-ph-auth-user');
+    const accountTag = document.getElementById('sb-ph-account-tag');
     let csrfToken = '';
     const apiRequest = async (path, body, method='POST') => {
       const response = await fetch('/api/v1/' + path, {
@@ -360,6 +361,7 @@
           authUser.textContent = result.data.user?.email || 'Your account';
           signedIn.hidden = false;
           authForm.hidden = true;
+          if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
         } else {
           authStatus.textContent = 'Sign in to use your account across devices. Your local profile remains available.';
         }
@@ -383,6 +385,7 @@
         authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
+        if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
       } catch (error) {
         authMessage.textContent = error.message;
       } finally { button.disabled = false; }
@@ -479,6 +482,7 @@
         await apiRequest('logout', {});
         signedIn.hidden = true;
         authForm.hidden = false;
+        if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
         authForm.reset();
         authStatus.textContent = 'You are signed out. Your local profile remains available.';
         authMessage.textContent = 'You can sign in again whenever you like.';
