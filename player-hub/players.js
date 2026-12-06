@@ -171,7 +171,7 @@
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
             <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button" id="sb-ph-login">Sign in <span>→</span></button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-register">Create account</button><button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Forgot password?</button></div>
-            <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Accounts are optional. Registration will open when email verification is configured.</p>
+            <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Accounts are optional. Create an account to keep your Player Hub profile available across devices. Use at least 12 characters for your password.</p>
           </form>
           <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
             <strong id="sb-ph-reset-title">Reset your password</strong>
@@ -397,13 +397,13 @@
       }
       const button = document.getElementById('sb-ph-register');
       button.disabled = true;
-      authMessage.textContent = 'Checking registration availability…';
+      authMessage.textContent = 'Creating your account and sending a verification email…';
       try {
         const data = await apiRequest('register', { email, password });
         authMessage.textContent = data.message || 'Check your inbox for the verification link.';
       } catch (error) {
         authMessage.textContent = error.code === 'MAIL_NOT_CONFIGURED'
-          ? 'Registration is being prepared. Email verification will be enabled once the SocialBoost mail service is configured.'
+          ? 'Registration is temporarily unavailable. Please try again shortly.'
           : error.message;
       } finally { button.disabled = false; }
     });
