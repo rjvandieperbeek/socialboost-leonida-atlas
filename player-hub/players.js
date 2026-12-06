@@ -541,8 +541,11 @@
     const getLocalProgress = () => {
       const progress = {};
       syncableParts.forEach(part => {
-        const value = readStore(part, Array.isArray(readStore(part, null)) ? [] : {});
-        if (value && typeof value === 'object' && !Array.isArray(value) || Array.isArray(value)) progress[part] = value;
+        const current = readStore(part, null);
+        const value = current === null || current === undefined ? null : current;
+        if (!value || typeof value !== 'object') return;
+        const hasRecords = Array.isArray(value) ? value.length > 0 : Object.keys(value).length > 0;
+        if (hasRecords) progress[part] = value;
       });
       return progress;
     };
@@ -555,7 +558,12 @@
         return result;
       }
       if (local && remote && typeof local === 'object' && typeof remote === 'object' && !Array.isArray(local) && !Array.isArray(remote)) {
-        return { ...local, ...remote };
+        const result = { ...local };
+        Object.entries(remote).forEach(([key,value]) => {
+          result[key] = Object.prototype.hasOwnProperty.call(result,key)
+            ? mergeAccountValue(result[key],value) : value;
+        });
+        return result;
       }
       return remote === undefined ? local : remote;
     };
