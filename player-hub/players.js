@@ -162,10 +162,10 @@
         <section class="sb-ph-auth" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
             <div><span class="sb-ph-eyebrow">SOCIALBOOST ACCOUNT</span><h2 id="sb-ph-auth-title">Your Player Hub account</h2><p id="sb-ph-auth-status" aria-live="polite">Checking account status…</p></div>
-            <span class="sb-ph-tag">OPTIONAL ACCOUNT</span>
+            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONAL ACCOUNT</span>
           </div>
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
-            <div><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your account is ready.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save local profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
+            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">SIGNED IN AS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your profile is ready to save securely.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save local profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
           </div>
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -230,7 +230,7 @@
             <button type="submit" class="sb-ph-button">Save profile <span>→</span></button>
             <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
           </form>
-          <p class="sb-ph-note">Your profile is currently stored locally in this browser. Online accounts and cross-device synchronisation are not active yet.</p>
+          <p class="sb-ph-note">Your profile is stored on this device. You can save your player identity privately to your account; activity and collectibles remain on this device for now.</p>
         </section>
         <div class="sb-ph-section-heading">
           <div><span class="sb-ph-eyebrow">YOUR LEONIDA ACTIVITY</span><h2>Player dashboard</h2></div>
@@ -356,8 +356,8 @@
         if (!response.ok || !result.ok) throw new Error('Account service unavailable.');
         csrfToken = result.data?.csrfToken || '';
         if (result.data?.authenticated) {
-          authStatus.textContent = 'You are signed in.';
-          authUser.textContent = 'Signed in as ' + (result.data.user?.email || 'your account');
+          authStatus.textContent = 'Your account is connected. Your Player Hub profile is ready.';
+          authUser.textContent = result.data.user?.email || 'Your account';
           signedIn.hidden = false;
           authForm.hidden = true;
         } else {
@@ -380,7 +380,7 @@
           password:String(form.elements.password.value || '')
         });
         authStatus.textContent = 'You are signed in.';
-        authUser.textContent = 'Signed in as ' + (data.user?.email || 'your account');
+        authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
       } catch (error) {
@@ -467,7 +467,7 @@
       status.textContent = 'Saving your profile securely to your account…';
       try {
         await apiRequest('profile', profile, 'PUT');
-        status.textContent = 'Your player profile is saved to your account (private visibility). Activity and collectibles have not been transferred.';
+        status.textContent = 'Profile saved privately to your account. Activity, collectibles and XP remain on this device.';
       } catch (error) {
         status.textContent = error.message;
       } finally { button.disabled = false; }
