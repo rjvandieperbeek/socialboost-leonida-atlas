@@ -701,3 +701,24 @@
   opacity:.55;
   cursor:wait;
 }
+
+
+/* Account privacy tools */
+.sb-playerhub .sb-ph-account-tools{
+  display:grid;gap:12px;margin-top:12px;padding:15px 16px;
+  border:1px solid rgba(255,255,255,.09);border-radius:13px;
+  background:rgba(12,9,23,.55)
+}
+.sb-playerhub .sb-ph-account-tools[hidden],
+.sb-playerhub .sb-ph-delete-form[hidden]{display:none!important}
+.sb-playerhub .sb-ph-account-tools-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sb-playerhub .sb-ph-account-tools h3{margin:4px 0;color:var(--text-primary,#f7f3f7);font-size:14px;font-weight:800}
+.sb-playerhub .sb-ph-account-tools-head p{margin:0;color:var(--text-secondary,#b9afc7);font-size:11px;line-height:1.5}
+.sb-playerhub .sb-ph-danger-link{justify-self:start;padding:4px 0;border:0;background:transparent;color:#e995a8;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sb-playerhub .sb-ph-delete-form{display:grid;gap:10px;padding:13px;border:1px solid rgba(233,149,168,.28);border-radius:10px;background:rgba(120,28,53,.09)}
+.sb-playerhub .sb-ph-delete-form>p{margin:0;color:var(--text-secondary,#b9afc7);font-size:11px;line-height:1.55}
+.sb-playerhub .sb-ph-delete-form label{display:grid;gap:5px;color:var(--text-secondary,#b9afc7);font-size:10px;font-weight:700}
+.sb-playerhub .sb-ph-delete-form input{width:100%;min-height:38px;padding:9px 10px;border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(5,4,13,.55);color:var(--text-primary,#f7f3f7)}
+.sb-playerhub .sb-ph-button-danger{background:#a83c59;color:#fff}
+.sb-playerhub .sb-ph-delete-form input:focus-visible,
+.sb-playerhub .sb-ph-danger-link:focus-visible{outline:2px solid var(--accent-pink-strong,#ff6f9e);outline-offset:3px}
