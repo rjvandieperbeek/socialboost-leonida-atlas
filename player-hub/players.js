@@ -547,12 +547,31 @@
 
   EXTRA_PAGES.players = renderPlayers;
 
-  const menu = document.getElementById('nav-more-menu');
-  if (menu && !menu.querySelector('[data-route="players"]')) {
+  const makePlayerHubLink = (iconClass) => {
     const link = document.createElement('a');
     link.href = '#/players';
     link.dataset.route = 'players';
-    link.textContent = '🎮 Player Hub';
-    menu.insertBefore(link, menu.firstChild);
+    link.title = 'Player Hub';
+    link.setAttribute('aria-label', 'Player Hub');
+    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>Player Hub</span>';
+    return link;
+  };
+
+  // Keep Player Hub reachable from both the primary navigation and the persistent sidebar.
+  const primaryNav = document.getElementById('nav');
+  if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
+    const more = document.getElementById('nav-more');
+    primaryNav.insertBefore(makePlayerHubLink('nav-icon'), more || null);
+  }
+
+  const sideNav = document.querySelector('.side-scroll');
+  const primarySideGroup = sideNav?.querySelector('#side-links-0');
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-route="players"]')) {
+    primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
+  }
+
+  const menu = document.getElementById('nav-more-menu');
+  if (menu && !menu.querySelector('[data-route="players"]')) {
+    menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
   }
 })();
