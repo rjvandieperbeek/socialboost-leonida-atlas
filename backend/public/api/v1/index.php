@@ -43,7 +43,7 @@ function appConfig(): array {
 function sendVerificationEmail(string $email, string $token, array $config): bool {
     $mail = $config['mail'] ?? [];
     if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) return false;
-    $url = SB_ALLOWED_ORIGIN . '/?account=verify&token=' . rawurlencode($token);
+    $url = SB_ALLOWED_ORIGIN . '/#/players?account=verify&token=' . rawurlencode($token);
     $subject = 'Bevestig je SocialBoost Player Hub-account';
     $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
     $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\r\n";
@@ -54,7 +54,7 @@ function sendVerificationEmail(string $email, string $token, array $config): boo
 function sendPasswordResetEmail(string $email, string $token, array $config): bool {
     $mail = $config['mail'] ?? [];
     if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) return false;
-    $url = SB_ALLOWED_ORIGIN . '/?account=reset-password&token=' . rawurlencode($token);
+    $url = SB_ALLOWED_ORIGIN . '/#/players?account=reset-password&token=' . rawurlencode($token);
     $subject = 'Wachtwoord opnieuw instellen — SocialBoost Player Hub';
     $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
     $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\\r\\n";
