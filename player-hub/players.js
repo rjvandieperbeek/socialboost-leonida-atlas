@@ -165,7 +165,7 @@
             <span class="sb-ph-tag">OPTIONAL ACCOUNT</span>
           </div>
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
-            <p id="sb-ph-auth-user"></p><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button>
+            <div><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your account is ready.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save local profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
           </div>
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -453,6 +453,25 @@
     const accountParams = new URLSearchParams(location.hash.split('?')[1] || location.search.slice(1));
     const resetToken = accountParams.get('token');
 
+    document.getElementById('sb-ph-cloud-save')?.addEventListener('click', async () => {
+      const button = document.getElementById('sb-ph-cloud-save');
+      const status = document.getElementById('sb-ph-cloud-status');
+      const local = readProfile();
+      const profile = {
+        gamertag:String(local.gamertag || 'Leonida Player').trim().slice(0,24) || 'Leonida Player',
+        avatar:AVATARS.includes(local.avatar) ? local.avatar : '🎮',
+        bio:String(local.bio || '').trim().slice(0,100),
+        visibility:'private'
+      };
+      button.disabled = true;
+      status.textContent = 'Saving your profile securely to your account…';
+      try {
+        await apiRequest('profile', profile, 'PUT');
+        status.textContent = 'Your player profile is saved to your account (private visibility). Activity and collectibles have not been transferred.';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
     document.getElementById('sb-ph-logout')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-logout');
       button.disabled = true;
