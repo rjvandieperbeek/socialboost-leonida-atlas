@@ -517,3 +517,11 @@
 .sb-ph-text-button{padding:7px 3px;border:0;background:transparent;color:var(--accent-pink,#f3a0bc);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
 .sb-ph-text-button:hover{text-decoration:underline}
 .sb-ph-reset-form button:disabled{opacity:.55;cursor:wait}
+
+
+/* Ensure account panels respect the native hidden state despite grid/flex display rules. */
+.sb-playerhub .sb-ph-auth-form[hidden],
+.sb-playerhub .sb-ph-auth-signed-in[hidden],
+.sb-playerhub .sb-ph-reset-form[hidden] {
+  display: none !important;
+}
