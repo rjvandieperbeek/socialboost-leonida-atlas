@@ -40,6 +40,9 @@ jobs:
           grep -q "password_verify" backend/public/api/v1/index.php
           grep -q "/api/v1/register" backend/public/api/v1/index.php
           grep -q "/api/v1/verify-email" backend/public/api/v1/index.php
+          grep -q "/api/v1/forgot-password" backend/public/api/v1/index.php
+          grep -q "/api/v1/reset-password" backend/public/api/v1/index.php
+          grep -q "/api/v1/profile" backend/public/api/v1/index.php
           grep -q "MAIL_NOT_CONFIGURED" backend/public/api/v1/index.php
           grep -q "verify_email" backend/public/api/v1/index.php
           grep -q "hash_equals" backend/public/api/v1/index.php
