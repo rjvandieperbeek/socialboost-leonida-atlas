@@ -51,6 +51,24 @@ function sendVerificationEmail(string $email, string $token, array $config): boo
     return mail($email, $subject, $body, $headers);
 }
 
+function sendPasswordResetEmail(string $email, string $token, array $config): bool {
+    $mail = $config['mail'] ?? [];
+    if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) return false;
+    $url = SB_ALLOWED_ORIGIN . '/?account=reset-password&token=' . rawurlencode($token);
+    $subject = 'Wachtwoord opnieuw instellen — SocialBoost Player Hub';
+    $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
+    $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\\r\\n";
+    $headers .= "Content-Type: text/plain; charset=UTF-8\\r\\n";
+    return mail($email, $subject, $body, $headers);
+}
+function requireUser(PDO $pdo): array {
+    $user = currentUser($pdo);
+    if (!$user || $user['status'] !== 'active' || !$user['email_verified_at']) {
+        fail(401, 'AUTHENTICATION_REQUIRED', 'Log in om deze functie te gebruiken.');
+    }
+    return $user;
+}
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
@@ -214,6 +232,123 @@ if ($method === 'POST' && $path === '/api/v1/verify-email') {
         throw $e;
     }
     respond(200, ['ok' => true, 'data' => ['verified' => true, 'message' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.']]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/forgot-password') {
+    requireCsrf();
+    $data = requestJson();
+    $email = strtolower(trim((string)($data['email'] ?? '')));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+        fail(400, 'INVALID_EMAIL', 'Vul een geldig e-mailadres in.');
+    }
+    // Always return the same response to avoid account enumeration.
+    $q = $pdo->prepare("SELECT id, email FROM users WHERE email=? AND status='active' AND email_verified_at IS NOT NULL LIMIT 1");
+    $q->execute([$email]);
+    $user = $q->fetch();
+    if ($user) {
+        $config = appConfig();
+        $mail = $config['mail'] ?? [];
+        if (!empty($mail['enabled']) && filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) {
+            $token = bin2hex(random_bytes(32));
+            $pdo->beginTransaction();
+            try {
+                $invalidate = $pdo->prepare("UPDATE email_tokens SET consumed_at=UTC_TIMESTAMP() WHERE user_id=? AND purpose='password_reset' AND consumed_at IS NULL");
+                $invalidate->execute([$user['id']]);
+                $save = $pdo->prepare("INSERT INTO email_tokens (user_id, purpose, token_hash, expires_at) VALUES (?, 'password_reset', ?, UTC_TIMESTAMP() + INTERVAL 60 MINUTE)");
+                $save->execute([$user['id'], hash('sha256', $token)]);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                error_log('Player Hub password reset token creation failed.');
+                fail(503, 'RESET_UNAVAILABLE', 'Wachtwoordherstel is tijdelijk niet beschikbaar.');
+            }
+            if (!sendPasswordResetEmail($email, $token, $config)) {
+                $invalidate = $pdo->prepare("UPDATE email_tokens SET consumed_at=UTC_TIMESTAMP() WHERE user_id=? AND purpose='password_reset' AND token_hash=?");
+                $invalidate->execute([$user['id'], hash('sha256', $token)]);
+                error_log('Player Hub password reset email could not be handed to the mail transport.');
+            }
+        }
+    }
+    respond(202, ['ok' => true, 'data' => ['message' => 'Als er een bevestigd account bestaat voor dit e-mailadres, ontvang je instructies.']]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/reset-password') {
+    requireCsrf();
+    $data = requestJson();
+    $token = (string)($data['token'] ?? '');
+    $password = (string)($data['password'] ?? '');
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) fail(400, 'INVALID_RESET_TOKEN', 'Deze herstel-link is ongeldig of verlopen.');
+    if (strlen($password) < 12 || strlen($password) > 1024) fail(400, 'PASSWORD_POLICY', 'Gebruik een wachtwoord van minimaal 12 tekens.');
+    $pdo->beginTransaction();
+    try {
+        $q = $pdo->prepare("SELECT id, user_id FROM email_tokens WHERE token_hash=? AND purpose='password_reset' AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");
+        $q->execute([hash('sha256', $token)]);
+        $record = $q->fetch();
+        if (!$record) {
+            $pdo->rollBack();
+            fail(400, 'INVALID_RESET_TOKEN', 'Deze herstel-link is ongeldig of verlopen.');
+        }
+        $update = $pdo->prepare("UPDATE users SET password_hash=? WHERE id=? AND status='active' AND email_verified_at IS NOT NULL");
+        $update->execute([password_hash($password, PASSWORD_DEFAULT), $record['user_id']]);
+        if ($update->rowCount() !== 1) {
+            $pdo->rollBack();
+            fail(400, 'RESET_NOT_ALLOWED', 'Het wachtwoord kan voor dit account niet worden gewijzigd.');
+        }
+        $consume = $pdo->prepare('UPDATE email_tokens SET consumed_at=UTC_TIMESTAMP() WHERE id=?');
+        $consume->execute([$record['id']]);
+        $revoke = $pdo->prepare('UPDATE sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND revoked_at IS NULL');
+        $revoke->execute([$record['user_id']]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($e instanceof PDOException) {
+            error_log('Player Hub password reset database operation failed.');
+            fail(503, 'RESET_UNAVAILABLE', 'Wachtwoordherstel is tijdelijk niet beschikbaar.');
+        }
+        throw $e;
+    }
+    setcookie(SB_SESSION_COOKIE, '', cookieOptions(time() - 3600));
+    respond(200, ['ok' => true, 'data' => ['passwordUpdated' => true, 'message' => 'Je wachtwoord is gewijzigd. Je kunt nu opnieuw inloggen.']]);
+}
+
+if ($method === 'GET' && $path === '/api/v1/profile') {
+    $user = requireUser($pdo);
+    $q = $pdo->prepare('SELECT gamertag, avatar_key, bio, visibility, updated_at FROM player_profiles WHERE user_id=? LIMIT 1');
+    $q->execute([$user['id']]);
+    $profile = $q->fetch();
+    if (!$profile) fail(404, 'PROFILE_NOT_FOUND', 'Player profile not found.');
+    respond(200, ['ok' => true, 'data' => ['profile' => [
+        'gamertag' => $profile['gamertag'],
+        'avatar' => $profile['avatar_key'],
+        'bio' => $profile['bio'],
+        'visibility' => $profile['visibility'],
+        'updatedAt' => $profile['updated_at']
+    ]]]);
+}
+
+if ($method === 'PUT' && $path === '/api/v1/profile') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $data = requestJson();
+    $gamertag = trim((string)($data['gamertag'] ?? ''));
+    $avatar = (string)($data['avatar'] ?? 'default');
+    $bio = trim((string)($data['bio'] ?? ''));
+    $visibility = (string)($data['visibility'] ?? 'public');
+    $allowedAvatars = ['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'];
+    if (mb_strlen($gamertag, 'UTF-8') > 24 || mb_strlen($bio, 'UTF-8') > 100 || $gamertag === '') {
+        fail(400, 'INVALID_PROFILE', 'Gamertag is verplicht (maximaal 24 tekens); bio maximaal 100 tekens.');
+    }
+    if (!in_array($avatar, $allowedAvatars, true) || !in_array($visibility, ['public','private'], true)) {
+        fail(400, 'INVALID_PROFILE', 'De gekozen avatar of zichtbaarheid is ongeldig.');
+    }
+    $save = $pdo->prepare('UPDATE player_profiles SET gamertag=?, avatar_key=?, bio=?, visibility=? WHERE user_id=?');
+    $save->execute([$gamertag, $avatar, $bio, $visibility, $user['id']]);
+    if ($save->rowCount() === 0) {
+        $check = $pdo->prepare('SELECT user_id FROM player_profiles WHERE user_id=?');
+        $check->execute([$user['id']]);
+        if (!$check->fetch()) fail(404, 'PROFILE_NOT_FOUND', 'Player profile not found.');
+    }
+    respond(200, ['ok' => true, 'data' => ['saved' => true]]);
 }
 
 if ($method === 'POST' && $path === '/api/v1/login') {
