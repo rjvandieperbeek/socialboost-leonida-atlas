@@ -141,17 +141,35 @@ function validateProgressPayload(array $payload): array {
     if (!$clean) fail(400, 'EMPTY_PROGRESS', 'Er zijn geen voortgangsgegevens geselecteerd.');
     return $clean;
 }
-function mergeProgressValue($server, $local, int &$added, int &$conflicts) {
+function mergeProgressValue($server, $local, int &$added, int &$conflicts, string $part = '') {
     if (is_array($server) && is_array($local)) {
         $serverIsList = array_is_list($server);
         $localIsList = array_is_list($local);
         if ($serverIsList && $localIsList) {
             $merged = $server;
             $known = [];
-            foreach ($server as $item) $known[hash('sha256', serialize($item))] = true;
+            $journalIds = [];
+            foreach ($server as $item) {
+                $fingerprint = hash('sha256', serialize($item));
+                $known[$fingerprint] = true;
+                if ($part === 'journal' && is_array($item) && isset($item['id']) && is_string($item['id']) && $item['id'] !== '') {
+                    $journalIds[$item['id']] = $item;
+                }
+            }
             foreach ($local as $item) {
-                $key = hash('sha256', serialize($item));
-                if (!isset($known[$key])) { $merged[] = $item; $known[$key] = true; $added++; }
+                if ($part === 'journal' && is_array($item) && isset($item['id']) && is_string($item['id']) && $item['id'] !== '') {
+                    $id = $item['id'];
+                    if (array_key_exists($id, $journalIds)) {
+                        if ($journalIds[$id] !== $item) $conflicts++;
+                        continue; // Same journal identity: account version wins.
+                    }
+                    $merged[] = $item;
+                    $journalIds[$id] = $item;
+                    $added++;
+                    continue;
+                }
+                $fingerprint = hash('sha256', serialize($item));
+                if (!isset($known[$fingerprint])) { $merged[] = $item; $known[$fingerprint] = true; $added++; }
             }
             return $merged;
         }
@@ -159,7 +177,7 @@ function mergeProgressValue($server, $local, int &$added, int &$conflicts) {
             $merged = $server;
             foreach ($local as $key => $value) {
                 if (!array_key_exists($key, $merged)) { $merged[$key] = $value; $added++; }
-                else $merged[$key] = mergeProgressValue($merged[$key], $value, $added, $conflicts);
+                else $merged[$key] = mergeProgressValue($merged[$key], $value, $added, $conflicts, $part);
             }
             return $merged;
         }
@@ -498,7 +516,7 @@ if ($method === 'POST' && $path === '/api/v1/progress/preview') {
         } else {
             $partAdded = 0;
             $partConflicts = 0;
-            mergeProgressValue($server[$part], $value, $partAdded, $partConflicts);
+            mergeProgressValue($server[$part], $value, $partAdded, $partConflicts, $part);
         }
         $summary[$part] = [
             'localItems' => $localCount,
@@ -546,7 +564,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
         $merged = $server;
         foreach ($local as $part => $value) {
             if (!array_key_exists($part, $merged)) { $merged[$part] = $value; $added += progressItemCount($value); }
-            else $merged[$part] = mergeProgressValue($merged[$part], $value, $added, $conflicts);
+            else $merged[$part] = mergeProgressValue($merged[$part], $value, $added, $conflicts, $part);
         }
         $encoded = json_encode($merged, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($encoded === false || strlen($encoded) > 200000) {
