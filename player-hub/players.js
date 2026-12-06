@@ -440,7 +440,7 @@
           resetForm.hidden = true;
           authForm.hidden = false;
           authMessage.textContent = 'Password updated. Please sign in with your new password.';
-          history.replaceState(null, '', location.pathname + location.hash);
+          history.replaceState(null, '', location.pathname + '#/players');
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
           const data = await apiRequest('forgot-password', { email });
@@ -450,11 +450,8 @@
         resetMessage.textContent = error.message;
       } finally { button.disabled = false; }
     });
-    const resetToken = new URLSearchParams(location.search).get('token');
-    if (new URLSearchParams(location.search).get('account') === 'reset-password' && resetToken) {
-      showResetForm('token');
-      resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
-    }
+    const accountParams = new URLSearchParams(location.hash.split('?')[1] || location.search.slice(1));
+    const resetToken = accountParams.get('token');
 
     document.getElementById('sb-ph-logout')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-logout');
@@ -469,7 +466,25 @@
       } catch (error) { authStatus.textContent = error.message; }
       finally { button.disabled = false; }
     });
-    loadAccountState();
+    loadAccountState().then(async () => {
+      if (accountParams.get('account') === 'reset-password' && resetToken) {
+        showResetForm('token');
+        resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
+      } else if (accountParams.get('account') === 'verify' && resetToken) {
+        authStatus.textContent = 'Confirming your email address…';
+        try {
+          const result = await apiRequest('verify-email', { token:resetToken });
+          authStatus.textContent = result.message || 'Email address confirmed. You can now sign in.';
+          authForm.hidden = false;
+          signedIn.hidden = true;
+          authMessage.textContent = 'Your email is verified. Sign in to your Player Hub account.';
+        } catch (error) {
+          authStatus.textContent = error.message;
+        } finally {
+          history.replaceState(null, '', location.pathname + '#/players');
+        }
+      }
+    });
 
     document.querySelectorAll('.sb-ph-avatar-option').forEach((button) => {
       button.addEventListener('click', () => {
