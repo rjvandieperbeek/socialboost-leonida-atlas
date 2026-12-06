@@ -507,3 +507,13 @@
   .sb-ph-next-milestone-copy strong{font-size:13px}
   .sb-ph-next-milestone-count strong{font-size:17px}
 }
+
+/* Account recovery panel */
+.sb-ph-reset-form{display:grid;grid-template-columns:1fr;gap:11px;margin-top:12px;padding-top:14px;border-top:1px solid rgba(243,160,188,.13)}
+.sb-ph-reset-form[hidden]{display:none}
+.sb-ph-reset-form>strong{color:var(--text-primary,#f7f3f7);font-size:14px}
+.sb-ph-reset-form label{display:grid;gap:6px;color:var(--text-secondary,#b9afc7);font-size:11px;font-weight:700}
+.sb-ph-reset-form input{box-sizing:border-box;width:100%;max-width:520px;min-height:42px;padding:11px 12px;border:1px solid rgba(243,160,188,.18);border-radius:9px;background:var(--bg-deep,#080713);color:var(--text-primary,#f7f3f7);font:inherit}
+.sb-ph-text-button{padding:7px 3px;border:0;background:transparent;color:var(--accent-pink,#f3a0bc);font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.sb-ph-text-button:hover{text-decoration:underline}
+.sb-ph-reset-form button:disabled{opacity:.55;cursor:wait}
