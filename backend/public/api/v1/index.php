@@ -555,5 +555,58 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
     ]]);
 }
 
+
+if ($method === 'GET' && $path === '/api/v1/export') {
+    $user = requireUser($pdo);
+    $profileQuery = $pdo->prepare('SELECT gamertag, avatar_key, bio, visibility, created_at, updated_at FROM player_profiles WHERE user_id=? LIMIT 1');
+    $profileQuery->execute([$user['id']]);
+    $progressQuery = $pdo->prepare('SELECT schema_version, revision, payload, updated_at FROM player_progress WHERE user_id=? LIMIT 1');
+    $progressQuery->execute([$user['id']]);
+    $progressRow = $progressQuery->fetch();
+    $progress = $progressRow ? json_decode((string)$progressRow['payload'], true) : [];
+    if (!is_array($progress)) $progress = [];
+    respond(200, ['ok' => true, 'data' => [
+        'exportVersion' => 1,
+        'exportedAt' => gmdate('c'),
+        'account' => ['email' => $user['email'], 'emailVerified' => true],
+        'profile' => $profileQuery->fetch() ?: null,
+        'progress' => $progress,
+        'progressRevision' => $progressRow ? (int)$progressRow['revision'] : 0
+    ]]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/delete-account') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $data = requestJson();
+    $password = (string)($data['password'] ?? '');
+    $confirmation = (string)($data['confirmation'] ?? '');
+    if ($confirmation !== 'DELETE MY ACCOUNT' || $password === '' || strlen($password) > 1024) {
+        fail(400, 'DELETE_CONFIRMATION_REQUIRED', 'Vul de bevestigingstekst exact in en voer je wachtwoord in.');
+    }
+    $q = $pdo->prepare('SELECT password_hash FROM users WHERE id=? LIMIT 1');
+    $q->execute([$user['id']]);
+    $hash = $q->fetchColumn();
+    if (!is_string($hash) || !password_verify($password, $hash)) {
+        fail(401, 'PASSWORD_CONFIRMATION_FAILED', 'Het wachtwoord klopt niet. Je account is niet verwijderd.');
+    }
+    $pdo->beginTransaction();
+    try {
+        $delete = $pdo->prepare('DELETE FROM users WHERE id=?');
+        $delete->execute([$user['id']]);
+        if ($delete->rowCount() !== 1) {
+            $pdo->rollBack();
+            fail(409, 'ACCOUNT_DELETE_CONFLICT', 'Het account kon niet worden verwijderd. Probeer het opnieuw.');
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Player Hub account deletion failed.');
+        fail(503, 'ACCOUNT_DELETE_UNAVAILABLE', 'Het account kon momenteel niet worden verwijderd.');
+    }
+    setcookie(SB_SESSION_COOKIE, '', cookieOptions(time() - 3600));
+    respond(200, ['ok' => true, 'data' => ['deleted' => true, 'message' => 'Je account en bijbehorende accountgegevens zijn verwijderd.']]);
+}
+
 header('Allow: GET, POST');
 fail(404, 'NOT_FOUND', 'API endpoint not found.');
