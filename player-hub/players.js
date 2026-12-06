@@ -423,7 +423,7 @@
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
-          try { await loadAccountProfile();
+          try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
           isAccountAuthenticated = false;
