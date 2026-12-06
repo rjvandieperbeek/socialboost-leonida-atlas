@@ -354,6 +354,9 @@
     const applyProfileToPage = (profile) => {
       if (!profile || typeof profile !== 'object') return;
       const gamertag = String(profile.gamertag || '').trim().slice(0,24);
+      // A newly created server profile is intentionally blank; never let it overwrite
+      // an existing device profile before the player explicitly saves/imports it.
+      if (!gamertag) return;
       const bio = String(profile.bio || '').trim().slice(0,100);
       const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
       if (gamertag) {
