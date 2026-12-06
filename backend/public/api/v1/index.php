@@ -179,7 +179,7 @@ if ($method === 'POST' && $path === '/api/v1/register') {
         $create = $pdo->prepare("INSERT INTO users (email, password_hash, status) VALUES (?, ?, 'pending_verification')");
         $create->execute([$email, $hash]);
         $userId = (int)$pdo->lastInsertId();
-        $profile = $pdo->prepare('INSERT INTO player_profiles (user_id) VALUES (?)');
+        $profile = $pdo->prepare('INSERT INTO player_profiles (user_id, visibility) VALUES (?, 'private')');
         $profile->execute([$userId]);
         $token = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $token);
