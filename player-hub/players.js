@@ -167,6 +167,13 @@
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
             <div class="sb-ph-account-identity"><span class="sb-ph-account-label">SIGNED IN AS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your profile is ready to save securely.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
           </div>
+          <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
+            <div><span class="sb-ph-account-label">CLOUD PROGRESS</span><h3 id="sb-ph-sync-title">Keep your journey in sync</h3><p>Preview your device data before adding it to your account, or restore progress already saved there.</p></div>
+            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Preview device import</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Restore account progress</button></div>
+            <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
+            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Confirm and merge progress</button>
+            <p class="sb-ph-sync-footnote">Nothing is transferred until you confirm. Existing account entries are preserved; conflicting values already in your account take priority. XP is recalculated from SocialBoost activity and is never imported as a client-supplied total.</p>
+          </section>
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
@@ -403,6 +410,7 @@
           signedIn.hidden = false;
           authForm.hidden = true;
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+          if (syncPanel) syncPanel.hidden = false;
           try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
@@ -431,6 +439,7 @@
         signedIn.hidden = false;
         authForm.hidden = true;
         if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+        if (syncPanel) syncPanel.hidden = false;
         isAccountAuthenticated = true;
         try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
@@ -523,6 +532,99 @@
         status.textContent = error.message;
       } finally { button.disabled = false; }
     });
+
+    const syncPanel = document.getElementById('sb-ph-sync-panel');
+    const syncPreviewResult = document.getElementById('sb-ph-sync-preview-result');
+    const syncConfirmButton = document.getElementById('sb-ph-sync-confirm');
+    const syncableParts = ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
+    let pendingProgressImport = null;
+    const getLocalProgress = () => {
+      const progress = {};
+      syncableParts.forEach(part => {
+        const value = readStore(part, Array.isArray(readStore(part, null)) ? [] : {});
+        if (value && typeof value === 'object' && !Array.isArray(value) || Array.isArray(value)) progress[part] = value;
+      });
+      return progress;
+    };
+    const progressSize = value => new Blob([JSON.stringify(value)]).size;
+    const mergeAccountValue = (local, remote) => {
+      if (Array.isArray(local) && Array.isArray(remote)) {
+        const result = [...local];
+        const seen = new Set(local.map(item => JSON.stringify(item)));
+        remote.forEach(item => { const key = JSON.stringify(item); if (!seen.has(key)) { result.push(item); seen.add(key); } });
+        return result;
+      }
+      if (local && remote && typeof local === 'object' && typeof remote === 'object' && !Array.isArray(local) && !Array.isArray(remote)) {
+        return { ...local, ...remote };
+      }
+      return remote === undefined ? local : remote;
+    };
+    document.getElementById('sb-ph-sync-preview')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      pendingProgressImport = null;
+      syncConfirmButton.hidden = true;
+      syncPreviewResult.hidden = false;
+      syncPreviewResult.textContent = 'Preparing a secure preview…';
+      try {
+        const progress = getLocalProgress();
+        if (!Object.keys(progress).length) throw new Error('No local progress data was found on this device.');
+        if (progressSize(progress) > 200000) throw new Error('Your local progress is larger than the current safe import limit. Nothing was transferred.');
+        const preview = await apiRequest('progress/preview', { progress });
+        pendingProgressImport = { progress, revision:preview.revision };
+        const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
+        const summary = parts.map(([key,v]) => key.replaceAll('-',' ') + ': ' + v.localItems + ' on device · ' + v.accountItems + ' in account');
+        syncPreviewResult.textContent = 'Preview only — ' + preview.localItems + ' local records across ' + parts.length + ' data categories. ' + (summary.join(' | ') || 'No records found.') + ' No data has been saved yet.';
+        syncConfirmButton.hidden = false;
+        syncConfirmButton.disabled = false;
+      } catch (error) {
+        syncPreviewResult.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+    syncConfirmButton?.addEventListener('click', async () => {
+      if (!pendingProgressImport) return;
+      syncConfirmButton.disabled = true;
+      syncPreviewResult.textContent = 'Merging your progress securely…';
+      try {
+        const result = await apiRequest('progress', {
+          progress:pendingProgressImport.progress,
+          expectedRevision:pendingProgressImport.revision
+        }, 'PUT');
+        pendingProgressImport = null;
+        syncConfirmButton.hidden = true;
+        syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Account values preserved in conflicts: ' + result.conflictsKeptOnAccount + '.';
+      } catch (error) {
+        pendingProgressImport = null;
+        syncConfirmButton.hidden = true;
+        syncPreviewResult.textContent = error.message + ' Please create a new preview before trying again.';
+      } finally { syncConfirmButton.disabled = false; }
+    });
+    document.getElementById('sb-ph-sync-restore')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      syncPreviewResult.hidden = false;
+      syncPreviewResult.textContent = 'Loading account progress…';
+      try {
+        const data = await apiRequest('progress', null, 'GET');
+        const remote = data.progress || {};
+        let changed = 0;
+        syncableParts.forEach(part => {
+          if (!Object.prototype.hasOwnProperty.call(remote, part)) return;
+          const local = readStore(part, Array.isArray(remote[part]) ? [] : {});
+          const merged = mergeAccountValue(local, remote[part]);
+          if (JSON.stringify(local) !== JSON.stringify(merged)) {
+            UserStore.set(part, merged);
+            changed++;
+          }
+        });
+        syncPreviewResult.textContent = changed
+          ? 'Account progress merged into this device across ' + changed + ' data categories. Your existing local entries were kept. Reload Player Hub to refresh all progress totals.'
+          : 'Your device already contains the account progress. No changes were needed.';
+      } catch (error) {
+        syncPreviewResult.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+
     document.getElementById('sb-ph-logout')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-logout');
       button.disabled = true;
@@ -532,6 +634,8 @@
         signedIn.hidden = true;
         authForm.hidden = false;
         if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
+        if (syncPanel) syncPanel.hidden = true;
+        pendingProgressImport = null;
         authForm.reset();
         authStatus.textContent = 'You are signed out. Your local profile remains available.';
         authMessage.textContent = 'You can sign in again whenever you like.';
