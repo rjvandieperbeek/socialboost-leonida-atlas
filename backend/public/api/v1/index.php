@@ -188,9 +188,9 @@ function mergeProgressValue($server, $local, int &$added, int &$conflicts, strin
 }
 function progressItemCount($value): int {
     if (!is_array($value)) return 0;
-    $count = 0;
-    foreach ($value as $item) $count += is_array($item) ? max(1, progressItemCount($item)) : 1;
-    return $count;
+    // Count top-level records/keys, not every field inside a record.
+    // A journal entry is one record even though it contains several fields.
+    return count($value);
 }
 
 function routePath(): string {
