@@ -57,8 +57,8 @@ function sendPasswordResetEmail(string $email, string $token, array $config): bo
     $url = SB_ALLOWED_ORIGIN . '/#/players?account=reset-password&token=' . rawurlencode($token);
     $subject = 'Wachtwoord opnieuw instellen — SocialBoost Player Hub';
     $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
-    $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\\r\\n";
-    $headers .= "Content-Type: text/plain; charset=UTF-8\\r\\n";
+    $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\r\n";
+    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
     return mail($email, $subject, $body, $headers);
 }
 function requireUser(PDO $pdo): array {
