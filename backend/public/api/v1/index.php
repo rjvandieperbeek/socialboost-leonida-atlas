@@ -487,18 +487,37 @@ if ($method === 'POST' && $path === '/api/v1/progress/preview') {
     $summary = [];
     $totalLocal = 0;
     $totalServer = 0;
+    $wouldAdd = 0;
+    $conflicts = 0;
     foreach ($local as $part => $value) {
         $localCount = progressItemCount($value);
         $serverCount = isset($server[$part]) ? progressItemCount($server[$part]) : 0;
-        $summary[$part] = ['localItems' => $localCount, 'accountItems' => $serverCount];
+        if (!array_key_exists($part, $server)) {
+            $partAdded = $localCount;
+            $partConflicts = 0;
+        } else {
+            $partAdded = 0;
+            $partConflicts = 0;
+            mergeProgressValue($server[$part], $value, $partAdded, $partConflicts);
+        }
+        $summary[$part] = [
+            'localItems' => $localCount,
+            'accountItems' => $serverCount,
+            'wouldAddItems' => $partAdded,
+            'conflictsKeptOnAccount' => $partConflicts
+        ];
         $totalLocal += $localCount;
         $totalServer += $serverCount;
+        $wouldAdd += $partAdded;
+        $conflicts += $partConflicts;
     }
     respond(200, ['ok' => true, 'data' => [
         'revision' => $row ? (int)$row['revision'] : 0,
         'parts' => $summary,
         'localItems' => $totalLocal,
         'accountItems' => $totalServer,
+        'wouldAddItems' => $wouldAdd,
+        'conflictsKeptOnAccount' => $conflicts,
         'message' => 'Dit is alleen een voorbeeld. Er zijn nog geen gegevens opgeslagen.'
     ]]);
 }
