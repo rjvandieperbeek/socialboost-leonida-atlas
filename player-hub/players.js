@@ -578,7 +578,9 @@
         });
         return result;
       }
-      return remote === undefined ? local : remote;
+      // Restore is additive: when both devices have a value for the same key,
+      // keep the current device value. Account-only keys are still restored above.
+      return local === undefined ? remote : local;
     };
     document.getElementById('sb-ph-sync-preview')?.addEventListener('click', async event => {
       const button = event.currentTarget;
