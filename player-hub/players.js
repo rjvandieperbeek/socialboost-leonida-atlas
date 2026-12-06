@@ -596,8 +596,14 @@
         const preview = await apiRequest('progress/preview', { progress });
         pendingProgressImport = { progress, revision:preview.revision };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
-        const summary = parts.map(([key,v]) => key.replaceAll('-',' ') + ': ' + v.localItems + ' on device · ' + v.accountItems + ' in account');
-        syncPreviewResult.textContent = 'Preview only — ' + preview.localItems + ' local records across ' + parts.length + ' data categories. ' + (summary.join(' | ') || 'No records found.') + ' No data has been saved yet.';
+        const summary = parts.map(([key,v]) =>
+          key.replaceAll('-',' ') + ': ' + v.localItems + ' on device, ' +
+          (v.wouldAddItems || 0) + ' new, ' + (v.conflictsKeptOnAccount || 0) + ' conflicts kept in account'
+        );
+        syncPreviewResult.textContent =
+          'PREVIEW ONLY — ' + (preview.wouldAddItems || 0) + ' records would be added; ' +
+          (preview.conflictsKeptOnAccount || 0) + ' conflicting values would remain unchanged in your account. ' +
+          (summary.join(' | ') || 'No records found.') + ' Nothing has been saved yet.';
         syncConfirmButton.hidden = false;
         syncConfirmButton.disabled = false;
       } catch (error) {
