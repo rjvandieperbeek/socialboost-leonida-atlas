@@ -335,6 +335,7 @@
     const authUser = document.getElementById('sb-ph-auth-user');
     const accountTag = document.getElementById('sb-ph-account-tag');
     let csrfToken = '';
+    let isAccountAuthenticated = false;
     const apiRequest = async (path, body, method='POST') => {
       const response = await fetch('/api/v1/' + path, {
         method, credentials: 'same-origin',
@@ -350,6 +351,42 @@
       }
       return result.data || {};
     };
+    const applyProfileToPage = (profile) => {
+      if (!profile || typeof profile !== 'object') return;
+      const gamertag = String(profile.gamertag || '').trim().slice(0,24);
+      const bio = String(profile.bio || '').trim().slice(0,100);
+      const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
+      if (gamertag) {
+        const field = document.querySelector('#sb-ph-profile-form [name="gamertag"]');
+        if (field) field.value = gamertag;
+        const heading = document.querySelector('.sb-ph-welcome h1');
+        if (heading) heading.textContent = gamertag;
+        const cardTitle = document.querySelector('.sb-ph-profile-copy h3');
+        if (cardTitle) cardTitle.textContent = gamertag;
+      }
+      const bioField = document.querySelector('#sb-ph-profile-form [name="bio"]');
+      if (bioField && profile.bio !== null && profile.bio !== undefined) bioField.value = bio;
+      const bioText = document.querySelector('.sb-ph-profile-copy p');
+      if (bioText && profile.bio !== null && profile.bio !== undefined) bioText.textContent = bio;
+      const avatarField = document.querySelector('#sb-ph-profile-form [name="avatar"]');
+      if (avatarField) avatarField.value = avatar;
+      document.querySelectorAll('.sb-ph-hero-row .sb-ph-avatar, .sb-ph-profile-main .sb-ph-avatar').forEach(node => { node.textContent = avatar; });
+      document.querySelectorAll('.sb-ph-avatar-option').forEach(button => {
+        const selected = button.dataset.avatar === avatar;
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      if (gamertag) saveProfile({ gamertag, avatar, bio });
+      else if (profile.bio !== null && profile.bio !== undefined) {
+        const local = readProfile();
+        saveProfile({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
+      }
+    };
+    const loadAccountProfile = async () => {
+      const data = await apiRequest('profile', null, 'GET');
+      if (data.profile) applyProfileToPage(data.profile);
+      return data.profile || null;
+    };
     const loadAccountState = async () => {
       try {
         const response = await fetch('/api/v1/session', { credentials:'same-origin', cache:'no-store' });
@@ -357,15 +394,20 @@
         if (!response.ok || !result.ok) throw new Error('Account service unavailable.');
         csrfToken = result.data?.csrfToken || '';
         if (result.data?.authenticated) {
+          isAccountAuthenticated = true;
           authStatus.textContent = 'Your account is connected. Your Player Hub profile is ready.';
           authUser.textContent = result.data.user?.email || 'Your account';
           signedIn.hidden = false;
           authForm.hidden = true;
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+          try { await loadAccountProfile(); }
+          catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
+          isAccountAuthenticated = false;
           authStatus.textContent = 'Sign in to use your account across devices. Your local profile remains available.';
         }
       } catch {
+        isAccountAuthenticated = false;
         authStatus.textContent = 'Account service temporarily unavailable. Your local Player Hub still works.';
         authForm.hidden = true;
       }
@@ -386,6 +428,8 @@
         signedIn.hidden = false;
         authForm.hidden = true;
         if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+        isAccountAuthenticated = true;
+        try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
         authMessage.textContent = error.message;
       } finally { button.disabled = false; }
@@ -437,7 +481,7 @@
       button.disabled = true;
       try {
         if (resetForm.dataset.mode === 'token') {
-          const token = new URLSearchParams(location.search).get('token') || '';
+          const token = accountParams.get('token') || '';
           await apiRequest('reset-password', { token, password:String(resetForm.elements.password.value || '') });
           resetMessage.textContent = 'Your password has been updated. You can now sign in.';
           resetForm.hidden = true;
@@ -470,6 +514,7 @@
       status.textContent = 'Saving your profile securely to your account…';
       try {
         await apiRequest('profile', profile, 'PUT');
+        isAccountAuthenticated = true;
         status.textContent = 'Profile saved privately to your account. Activity, collectibles and XP remain on this device.';
       } catch (error) {
         status.textContent = error.message;
@@ -480,6 +525,7 @@
       button.disabled = true;
       try {
         await apiRequest('logout', {});
+        isAccountAuthenticated = false;
         signedIn.hidden = true;
         authForm.hidden = false;
         if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
@@ -526,7 +572,7 @@
       });
     });
 
-    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', (event) => {
+    document.getElementById('sb-ph-profile-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const next = {
@@ -534,13 +580,24 @@
         avatar: AVATARS.includes(form.elements.avatar.value) ? form.elements.avatar.value : '🎮',
         bio: String(form.elements.bio.value || '').trim().slice(0, 100)
       };
-      if (saveProfile(next)) {
-        renderPlayers();
-        const message = document.getElementById('sb-ph-save-message');
-        if (message) message.textContent = 'Profile saved on this device.';
-      } else {
-        const message = document.getElementById('sb-ph-save-message');
+      const message = document.getElementById('sb-ph-save-message');
+      if (!saveProfile(next)) {
         if (message) message.textContent = 'Could not save. Check your browser storage.';
+        return;
+      }
+      applyProfileToPage(next);
+      if (isAccountAuthenticated) {
+        const button = form.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+        if (message) message.textContent = 'Saving your profile to this device and your account…';
+        try {
+          await apiRequest('profile', { ...next, visibility:'private' }, 'PUT');
+          if (message) message.textContent = 'Profile saved on this device and privately to your account.';
+        } catch (error) {
+          if (message) message.textContent = 'Saved on this device. Account save failed: ' + error.message;
+        } finally { if (button) button.disabled = false; }
+      } else if (message) {
+        message.textContent = 'Profile saved on this device. Sign in to save it to your account.';
       }
     });
   }
