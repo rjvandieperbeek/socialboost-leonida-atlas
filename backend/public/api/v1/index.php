@@ -10,7 +10,7 @@ const SB_ALLOWED_ORIGIN = 'https://player-test.socialboost.nl';
 const SB_SESSION_COOKIE = 'sbph_session';
 const SB_CSRF_COOKIE = 'sbph_csrf';
 const SB_SESSION_SECONDS = 2592000;
-const SB_MAX_BODY = 16384;
+const SB_MAX_BODY = 262144;
 
 function respond(int $status, array $body): never {
     http_response_code($status);
@@ -123,6 +123,58 @@ function currentUser(PDO $pdo): ?array {
     $user = $q->fetch();
     return $user ?: null;
 }
+
+function progressAllowedParts(): array {
+    return ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
+}
+function validateProgressPayload(array $payload): array {
+    $allowed = progressAllowedParts();
+    $clean = [];
+    foreach ($payload as $key => $value) {
+        if (!is_string($key) || !in_array($key, $allowed, true)) fail(400, 'INVALID_PROGRESS_PART', 'Een onderdeel van de voortgang is niet toegestaan.');
+        if (!is_array($value)) fail(400, 'INVALID_PROGRESS_DATA', 'Voortgang moet uit geldige lijsten of objecten bestaan.');
+        $encoded = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($encoded === false || strlen($encoded) > 65536) fail(413, 'PROGRESS_PART_TOO_LARGE', 'Een onderdeel van de voortgang is te groot.');
+        if (count($value) > 5000) fail(413, 'PROGRESS_PART_TOO_LARGE', 'Een onderdeel bevat te veel records.');
+        $clean[$key] = $value;
+    }
+    if (!$clean) fail(400, 'EMPTY_PROGRESS', 'Er zijn geen voortgangsgegevens geselecteerd.');
+    return $clean;
+}
+function mergeProgressValue($server, $local, int &$added, int &$conflicts) {
+    if (is_array($server) && is_array($local)) {
+        $serverIsList = array_is_list($server);
+        $localIsList = array_is_list($local);
+        if ($serverIsList && $localIsList) {
+            $merged = $server;
+            $known = [];
+            foreach ($server as $item) $known[hash('sha256', serialize($item))] = true;
+            foreach ($local as $item) {
+                $key = hash('sha256', serialize($item));
+                if (!isset($known[$key])) { $merged[] = $item; $known[$key] = true; $added++; }
+            }
+            return $merged;
+        }
+        if (!$serverIsList && !$localIsList) {
+            $merged = $server;
+            foreach ($local as $key => $value) {
+                if (!array_key_exists($key, $merged)) { $merged[$key] = $value; $added++; }
+                else $merged[$key] = mergeProgressValue($merged[$key], $value, $added, $conflicts);
+            }
+            return $merged;
+        }
+    }
+    if ($server === $local) return $server;
+    $conflicts++;
+    return $server; // Existing account data wins; local data is never silently destructive.
+}
+function progressItemCount($value): int {
+    if (!is_array($value)) return 0;
+    $count = 0;
+    foreach ($value as $item) $count += is_array($item) ? max(1, progressItemCount($item)) : 1;
+    return $count;
+}
+
 function routePath(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     return rtrim($path, '/');
@@ -404,6 +456,103 @@ if ($method === 'POST' && $path === '/api/v1/logout') {
     }
     setcookie(SB_SESSION_COOKIE, '', cookieOptions(time() - 3600));
     respond(200, ['ok' => true, 'data' => ['authenticated' => false]]);
+}
+
+
+if ($method === 'GET' && $path === '/api/v1/progress') {
+    $user = requireUser($pdo);
+    $q = $pdo->prepare('SELECT schema_version, revision, payload, updated_at FROM player_progress WHERE user_id=? LIMIT 1');
+    $q->execute([$user['id']]);
+    $row = $q->fetch();
+    $payload = $row ? json_decode((string)$row['payload'], true) : [];
+    if (!is_array($payload)) $payload = [];
+    respond(200, ['ok' => true, 'data' => [
+        'progress' => $payload,
+        'revision' => $row ? (int)$row['revision'] : 0,
+        'schemaVersion' => $row ? (int)$row['schema_version'] : 1,
+        'updatedAt' => $row['updated_at'] ?? null
+    ]]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/progress/preview') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $data = requestJson();
+    $local = validateProgressPayload(is_array($data['progress'] ?? null) ? $data['progress'] : []);
+    $q = $pdo->prepare('SELECT revision, payload FROM player_progress WHERE user_id=? LIMIT 1');
+    $q->execute([$user['id']]);
+    $row = $q->fetch();
+    $server = $row ? json_decode((string)$row['payload'], true) : [];
+    if (!is_array($server)) $server = [];
+    $summary = [];
+    $totalLocal = 0;
+    $totalServer = 0;
+    foreach ($local as $part => $value) {
+        $localCount = progressItemCount($value);
+        $serverCount = isset($server[$part]) ? progressItemCount($server[$part]) : 0;
+        $summary[$part] = ['localItems' => $localCount, 'accountItems' => $serverCount];
+        $totalLocal += $localCount;
+        $totalServer += $serverCount;
+    }
+    respond(200, ['ok' => true, 'data' => [
+        'revision' => $row ? (int)$row['revision'] : 0,
+        'parts' => $summary,
+        'localItems' => $totalLocal,
+        'accountItems' => $totalServer,
+        'message' => 'Dit is alleen een voorbeeld. Er zijn nog geen gegevens opgeslagen.'
+    ]]);
+}
+
+if ($method === 'PUT' && $path === '/api/v1/progress') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $data = requestJson();
+    $local = validateProgressPayload(is_array($data['progress'] ?? null) ? $data['progress'] : []);
+    $expectedRevision = filter_var($data['expectedRevision'] ?? null, FILTER_VALIDATE_INT);
+    if ($expectedRevision === false || $expectedRevision < 0) fail(400, 'INVALID_REVISION', 'De synchronisatieversie ontbreekt of is ongeldig.');
+    $pdo->beginTransaction();
+    try {
+        $q = $pdo->prepare('SELECT revision, payload FROM player_progress WHERE user_id=? LIMIT 1 FOR UPDATE');
+        $q->execute([$user['id']]);
+        $row = $q->fetch();
+        $revision = $row ? (int)$row['revision'] : 0;
+        if ($revision !== $expectedRevision) {
+            $pdo->rollBack();
+            fail(409, 'PROGRESS_CHANGED', 'Je accountgegevens zijn ondertussen gewijzigd. Maak een nieuwe preview voordat je synchroniseert.');
+        }
+        $server = $row ? json_decode((string)$row['payload'], true) : [];
+        if (!is_array($server)) $server = [];
+        $added = 0;
+        $conflicts = 0;
+        $merged = $server;
+        foreach ($local as $part => $value) {
+            if (!array_key_exists($part, $merged)) { $merged[$part] = $value; $added += progressItemCount($value); }
+            else $merged[$part] = mergeProgressValue($merged[$part], $value, $added, $conflicts);
+        }
+        $encoded = json_encode($merged, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($encoded === false || strlen($encoded) > 200000) {
+            $pdo->rollBack();
+            fail(413, 'PROGRESS_TOO_LARGE', 'De samengevoegde voortgang is te groot om veilig op te slaan.');
+        }
+        $nextRevision = $revision + 1;
+        $save = $pdo->prepare('INSERT INTO player_progress (user_id, schema_version, revision, payload) VALUES (?, 1, ?, ?) ON DUPLICATE KEY UPDATE schema_version=VALUES(schema_version), revision=VALUES(revision), payload=VALUES(payload)');
+        $save->execute([$user['id'], $nextRevision, $encoded]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($e instanceof PDOException) {
+            error_log('Player Hub progress synchronization failed.');
+            fail(503, 'PROGRESS_UNAVAILABLE', 'Voortgang kon niet worden opgeslagen. Probeer het later opnieuw.');
+        }
+        throw $e;
+    }
+    respond(200, ['ok' => true, 'data' => [
+        'saved' => true,
+        'revision' => $nextRevision,
+        'addedItems' => $added,
+        'conflictsKeptOnAccount' => $conflicts,
+        'message' => 'Je voortgang is veilig samengevoegd. Bestaande accountgegevens zijn behouden.'
+    ]]);
 }
 
 header('Allow: GET, POST');
