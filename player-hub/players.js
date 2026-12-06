@@ -563,9 +563,27 @@
       return progress;
     };
     const progressSize = value => new Blob([JSON.stringify(value)]).size;
-    const mergeAccountValue = (local, remote) => {
+    const mergeAccountValue = (local, remote, part = '') => {
       if (Array.isArray(local) && Array.isArray(remote)) {
         const result = [...local];
+        if (part === 'journal') {
+          const knownIds = new Map(local
+            .filter(item => item && typeof item === 'object' && typeof item.id === 'string' && item.id)
+            .map(item => [item.id, item]));
+          const seen = new Set(local.map(item => JSON.stringify(item)));
+          remote.forEach(item => {
+            if (item && typeof item === 'object' && typeof item.id === 'string' && item.id) {
+              if (!knownIds.has(item.id)) {
+                result.push(item);
+                knownIds.set(item.id, item);
+              }
+              return; // Same journal identity: this device's existing item wins.
+            }
+            const key = JSON.stringify(item);
+            if (!seen.has(key)) { result.push(item); seen.add(key); }
+          });
+          return result;
+        }
         const seen = new Set(local.map(item => JSON.stringify(item)));
         remote.forEach(item => { const key = JSON.stringify(item); if (!seen.has(key)) { result.push(item); seen.add(key); } });
         return result;
@@ -574,7 +592,7 @@
         const result = { ...local };
         Object.entries(remote).forEach(([key,value]) => {
           result[key] = Object.prototype.hasOwnProperty.call(result,key)
-            ? mergeAccountValue(result[key],value) : value;
+            ? mergeAccountValue(result[key],value,part) : value;
         });
         return result;
       }
@@ -640,7 +658,7 @@
         syncableParts.forEach(part => {
           if (!Object.prototype.hasOwnProperty.call(remote, part)) return;
           const local = readStore(part, Array.isArray(remote[part]) ? [] : {});
-          const merged = mergeAccountValue(local, remote[part]);
+          const merged = mergeAccountValue(local, remote[part], part);
           if (JSON.stringify(local) !== JSON.stringify(merged)) {
             UserStore.set(part, merged);
             changed++;
