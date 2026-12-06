@@ -174,6 +174,17 @@
             <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Confirm and merge progress</button>
             <p class="sb-ph-sync-footnote">Nothing is transferred until you confirm. Existing account entries are preserved; conflicting values already in your account take priority. XP is recalculated from SocialBoost activity and is never imported as a client-supplied total.</p>
           </section>
+          <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
+            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">YOUR DATA</span><h3>Account & privacy</h3><p>Download a copy of your account data or permanently delete your account.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Export my data</button></div>
+            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Delete my account</button>
+            <form class="sb-ph-delete-form" id="sb-ph-delete-form" hidden>
+              <p>This permanently deletes your account, profile and cloud progress. Your local browser data is not deleted.</p>
+              <label>Type DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
+              <label>Confirm with your password<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Permanently delete account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Cancel</button></div>
+              <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
+            </form>
+          </section>
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
@@ -411,7 +422,8 @@
           authForm.hidden = true;
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
-          try { await loadAccountProfile(); }
+          if (accountTools) accountTools.hidden = false;
+          try { await loadAccountProfile();
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
           isAccountAuthenticated = false;
@@ -440,6 +452,7 @@
         authForm.hidden = true;
         if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
         if (syncPanel) syncPanel.hidden = false;
+        if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
         try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
@@ -633,6 +646,71 @@
       } finally { button.disabled = false; }
     });
 
+
+    const accountTools = document.getElementById('sb-ph-account-tools');
+    const deleteForm = document.getElementById('sb-ph-delete-form');
+    document.getElementById('sb-ph-export')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = 'Preparing export…';
+      try {
+        const data = await apiRequest('export', null, 'GET');
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'socialboost-player-hub-export-' + new Date().toISOString().slice(0,10) + '.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        button.textContent = 'Export downloaded';
+      } catch (error) {
+        button.textContent = error.message;
+      } finally {
+        window.setTimeout(() => { button.disabled = false; button.textContent = 'Export my data'; }, 3500);
+      }
+    });
+    document.getElementById('sb-ph-delete-open')?.addEventListener('click', () => {
+      deleteForm.hidden = false;
+      deleteForm.elements.confirmation.focus();
+    });
+    document.getElementById('sb-ph-delete-cancel')?.addEventListener('click', () => {
+      deleteForm.reset();
+      deleteForm.hidden = true;
+      document.getElementById('sb-ph-delete-message').textContent = '';
+    });
+    deleteForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('sb-ph-delete-submit');
+      const message = document.getElementById('sb-ph-delete-message');
+      if (deleteForm.elements.confirmation.value !== 'DELETE MY ACCOUNT') {
+        message.textContent = 'The confirmation text does not match. Nothing has been deleted.';
+        return;
+      }
+      button.disabled = true;
+      message.textContent = 'Verifying your password and deleting your account…';
+      try {
+        await apiRequest('delete-account', {
+          confirmation:deleteForm.elements.confirmation.value,
+          password:deleteForm.elements.password.value
+        });
+        isAccountAuthenticated = false;
+        signedIn.hidden = true;
+        authForm.hidden = false;
+        if (syncPanel) syncPanel.hidden = true;
+        if (accountTools) accountTools.hidden = true;
+        if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
+        authStatus.textContent = 'Your account has been permanently deleted. Local browser data remains on this device.';
+        authMessage.textContent = 'You can continue using Player Hub locally.';
+      } catch (error) {
+        message.textContent = error.message + ' Nothing was deleted.';
+      } finally {
+        button.disabled = false;
+        deleteForm.reset();
+      }
+    });
+
     document.getElementById('sb-ph-logout')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-logout');
       button.disabled = true;
@@ -643,6 +721,7 @@
         authForm.hidden = false;
         if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
         if (syncPanel) syncPanel.hidden = true;
+        if (accountTools) accountTools.hidden = true;
         pendingProgressImport = null;
         authForm.reset();
         authStatus.textContent = 'You are signed out. Your local profile remains available.';
