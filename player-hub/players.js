@@ -170,8 +170,16 @@
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
-            <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button" id="sb-ph-login">Sign in <span>→</span></button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-register">Create account</button></div>
+            <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button" id="sb-ph-login">Sign in <span>→</span></button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-register">Create account</button><button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Forgot password?</button></div>
             <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Accounts are optional. Registration will open when email verification is configured.</p>
+          </form>
+          <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
+            <strong id="sb-ph-reset-title">Reset your password</strong>
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            <label class="sb-ph-reset-new-password" hidden>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024"></label>
+            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Continue</button>
+            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Back to sign in</button>
+            <p class="sb-ph-auth-message" id="sb-ph-reset-message" aria-live="polite"></p>
           </form>
         </section>
 
@@ -326,11 +334,11 @@
     const signedIn = document.getElementById('sb-ph-auth-signed-in');
     const authUser = document.getElementById('sb-ph-auth-user');
     let csrfToken = '';
-    const apiRequest = async (path, body) => {
+    const apiRequest = async (path, body, method='POST') => {
       const response = await fetch('/api/v1/' + path, {
-        method: 'POST', credentials: 'same-origin',
+        method, credentials: 'same-origin',
         headers: { 'Content-Type':'application/json', 'X-CSRF-Token':csrfToken },
-        body: JSON.stringify(body)
+        body: method === 'GET' ? undefined : JSON.stringify(body || {})
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) {
@@ -399,6 +407,55 @@
           : error.message;
       } finally { button.disabled = false; }
     });
+    const resetForm = document.getElementById('sb-ph-reset-form');
+    const resetTitle = document.getElementById('sb-ph-reset-title');
+    const resetMessage = document.getElementById('sb-ph-reset-message');
+    const showResetForm = (mode) => {
+      authForm.hidden = true;
+      resetForm.hidden = false;
+      resetForm.dataset.mode = mode;
+      const isToken = mode === 'token';
+      resetTitle.textContent = isToken ? 'Choose a new password' : 'Request a password reset';
+      resetForm.querySelector('label:first-of-type').hidden = isToken;
+      resetForm.querySelector('.sb-ph-reset-new-password').hidden = !isToken;
+      resetForm.querySelector('[name="email"]').required = !isToken;
+      resetForm.querySelector('[name="password"]').required = isToken;
+      document.getElementById('sb-ph-reset-submit').textContent = isToken ? 'Save new password' : 'Send reset link';
+    };
+    document.getElementById('sb-ph-forgot')?.addEventListener('click', () => showResetForm('request'));
+    document.getElementById('sb-ph-reset-back')?.addEventListener('click', () => {
+      resetForm.hidden = true;
+      authForm.hidden = false;
+      resetMessage.textContent = '';
+    });
+    resetForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = document.getElementById('sb-ph-reset-submit');
+      button.disabled = true;
+      try {
+        if (resetForm.dataset.mode === 'token') {
+          const token = new URLSearchParams(location.search).get('token') || '';
+          await apiRequest('reset-password', { token, password:String(resetForm.elements.password.value || '') });
+          resetMessage.textContent = 'Your password has been updated. You can now sign in.';
+          resetForm.hidden = true;
+          authForm.hidden = false;
+          authMessage.textContent = 'Password updated. Please sign in with your new password.';
+          history.replaceState(null, '', location.pathname + location.hash);
+        } else {
+          const email = String(resetForm.elements.email.value || '').trim();
+          const data = await apiRequest('forgot-password', { email });
+          resetMessage.textContent = data.message || 'If an account exists, reset instructions will be sent.';
+        }
+      } catch (error) {
+        resetMessage.textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+    const resetToken = new URLSearchParams(location.search).get('token');
+    if (new URLSearchParams(location.search).get('account') === 'reset-password' && resetToken) {
+      showResetForm('token');
+      resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
+    }
+
     document.getElementById('sb-ph-logout')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-logout');
       button.disabled = true;
