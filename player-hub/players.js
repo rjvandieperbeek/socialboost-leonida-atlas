@@ -193,13 +193,24 @@
               <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
             </form>
           </section>
-          <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden><div id="sb-ph-google-button"></div><div class="sb-ph-auth-divider"><span>or continue with email</span></div></div>
-          <form id="sb-ph-auth-form" class="sb-ph-auth-form">
-            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-            <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
-            <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button" id="sb-ph-login">Sign in <span>→</span></button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-register">Create account</button><button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Forgot password?</button></div>
-            <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Accounts are optional. Create an account to keep your Player Hub profile available across devices. Use at least 12 characters for your password.</p>
-          </form>
+          <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
+            <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
+              <div id="sb-ph-google-button"></div>
+              <div class="sb-ph-auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+            </div>
+            <form id="sb-ph-auth-form" class="sb-ph-auth-form">
+              <div class="sb-ph-auth-fields">
+                <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Your password" required></label>
+              </div>
+              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Sign in to Player Hub <span>→</span></button>
+              <div class="sb-ph-auth-links">
+                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Create an account</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Forgot password?</button>
+              </div>
+              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Your account keeps your Player Hub profile and progress available across devices. You can also keep using Player Hub without an account.</p>
+            </form>
+          </div>
           <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
             <strong id="sb-ph-reset-title">Reset your password</strong>
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254"></label>
@@ -489,7 +500,8 @@
               updateOnboarding(true);
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
             } catch (error) {
-              authMessage.textContent = error.message;
+              authMessage.textContent = 'Google sign-in could not be completed. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
+              authMessage.classList.add('is-error');
             } finally { wrap.removeAttribute('aria-busy'); }
           }
         });
@@ -554,6 +566,7 @@
       event.preventDefault();
       const button = document.getElementById('sb-ph-login');
       button.disabled = true;
+      authMessage.classList.remove('is-error');
       authMessage.textContent = 'Signing in…';
       try {
         const form = event.currentTarget;
@@ -573,7 +586,8 @@
         isAccountAuthenticated = true;
         try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
-        authMessage.textContent = error.message;
+        authMessage.textContent = error.message + (error.code ? ' [' + error.code + ']' : '');
+        authMessage.classList.add('is-error');
       } finally { button.disabled = false; }
     });
     document.getElementById('sb-ph-register')?.addEventListener('click', async () => {
