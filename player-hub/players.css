@@ -1383,7 +1383,7 @@
 
 
 /* Google Identity Services — responsive sign-in */
-.sb-playerhub .sb-ph-google-wrap{display:grid;gap:12px;width:100%;max-width:400px;margin:0 0 15px}
+.sb-playerhub .sb-ph-google-wrap{display:grid;justify-items:stretch;gap:12px;width:100%;max-width:400px;margin:0 0 15px}
 .sb-playerhub .sb-ph-google-wrap[hidden]{display:none}
 .sb-playerhub #sb-ph-google-button{width:100%;min-height:44px}
 .sb-playerhub #sb-ph-google-button>div{max-width:100%}
