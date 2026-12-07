@@ -464,6 +464,9 @@
       const target = document.getElementById('sb-ph-google-button');
       if (!wrap || !target || !clientId) return;
       const render = () => {
+        // The GIS script can finish loading after the session check. Never expose
+        // the sign-in button again when this visitor already has an active session.
+        if (isAccountAuthenticated) { wrap.hidden = true; return; }
         if (!window.google?.accounts?.id || target.dataset.ready === 'true') return;
         window.google.accounts.id.initialize({
           client_id: clientId,
