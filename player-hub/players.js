@@ -431,6 +431,7 @@
         const local = readProfile();
         saveProfile({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
       }
+      updateOnboarding(isAccountAuthenticated);
     };
     const loadAccountProfile = async () => {
       const data = await apiRequest('profile', null, 'GET');
