@@ -169,7 +169,7 @@
       <section class="sb-playerhub">\n
         <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
-            <div><span class="sb-ph-eyebrow">SOCIALBOOST ACCOUNT</span><h2 id="sb-ph-auth-title">Your Player Hub account</h2><p id="sb-ph-auth-status" aria-live="polite">Checking account status…</p></div>
+            <div><span class="sb-ph-eyebrow">SOCIALBOOST ACCOUNT</span><h2 id="sb-ph-auth-title">Save your Player Hub</h2><p id="sb-ph-auth-status" aria-live="polite">Choose Google or email to keep your profile and progress available across devices.</p></div>
             <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONAL ACCOUNT</span>
           </div>
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
@@ -554,7 +554,7 @@
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
           isAccountAuthenticated = false;
-          authStatus.textContent = 'Sign in to use your account across devices. Your local profile remains available.';
+          authStatus.textContent = 'Choose Google or email to save your profile and progress across devices. Your local Player Hub remains available.';
         }
       } catch {
         isAccountAuthenticated = false;
