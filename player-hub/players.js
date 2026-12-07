@@ -495,6 +495,7 @@
         });
         wrap.hidden = false;
         const width = Math.max(200, Math.min(400, Math.floor(wrap.clientWidth || 360)));
+        // Use the inner content width so the native Google button never clips on narrow screens.
         window.google.accounts.id.renderButton(target, {
           type: 'standard', theme: 'outline', size: 'large',
           text: 'continue_with', shape: 'rectangular',
