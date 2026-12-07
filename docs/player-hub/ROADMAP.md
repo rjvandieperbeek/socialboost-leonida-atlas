@@ -49,7 +49,7 @@ Exit criteria: owner verifies desktop and mobile layout, confirms onboarding/nav
 
 ## Phase 2 — identity, security, and data sync
 
-**Next phase after Phase 1 sign-off. Existing implementation is on staging; security and data-integrity verification remains open.**
+**In progress — account API and sync are deployed on isolated staging; regression coverage is now being added.**
 
 Implemented on the isolated Player Hub staging host:
 - Registration, email verification, login/logout and password reset endpoints.
@@ -76,7 +76,7 @@ Deliverables:
 
 Exit criteria: automated security and data-integrity tests pass on isolated staging.
 
-## Phase 3 — progression and rewards (current XP is client-calculated; server-authoritative ledger not started)
+## Phase 3 — progression and rewards (next after Phase 2 sign-off; current XP is client-calculated; server-authoritative ledger not started)
 
 Deliverables:
 - XP rules and event ledger (server-authoritative, idempotent).
