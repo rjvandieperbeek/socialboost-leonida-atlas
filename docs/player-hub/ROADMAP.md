@@ -13,7 +13,7 @@ The public product belongs on `socialboost.nl`. Development is isolated until th
 
 ## Phase 0 — safety and technical discovery
 
-**Status: foundation delivered; iterative UX refinement in progress**
+**Status: in progress — dashboard foundation deployed to staging; premium UX refinement and owner review remain open**
 
 Deliverables:
 - Dedicated Git branch `player-hub/staging-foundation`.
@@ -30,6 +30,9 @@ Exit criteria: the correct codebase and isolated test infrastructure are positiv
 Deliverables:
 - Player Hub landing/dashboard foundation aligned with SocialBoost's dark plum, pink, purple and gold visual system.
 - Responsive player overview with verified saved-activity statistics, XP progression, achievements, profile editor and quick links.
+- Five-step onboarding checklist driven by actual local profile and activity data.
+- Contextual “Your next move” panel that directs players to a real existing destination based on their saved activity.
+- Sticky section navigation with scroll-aware active state; mobile layout prioritises a clear next action and compact navigation.
 - Profile setup (gamertag, avatar, short bio); profile is currently browser-local.
 - Anonymous/local mode remains the default; no account or payment activation.
 - Dedicated GitHub Actions workflow deploys only `players.js` and `players.css` to the isolated Player Hub staging root.
@@ -38,13 +41,24 @@ Deliverables:
 - Keyboard-visible focus styling and reduced-motion support are included.
 - Staging workflow now runs JavaScript syntax and route-reference checks before deployment; latest run passed.
 
-Exit criteria: owner reviews the latest staging dashboard on desktop and mobile and confirms the existing site routes remain intact; no live account creation.
+Exit criteria: owner reviews the latest staging dashboard on desktop and mobile, confirms the visual direction and existing site routes remain intact, and approves Phase 1 closure. No production deployment.
 
-## Phase 2 — identity, security, and data sync (design documented; implementation blocked on backend discovery)
+## Phase 2 — identity, security, and data sync
 
-- Added `docs/player-hub/ACCOUNT-BACKEND-DESIGN.md` with the proposed API contract, account/session security controls, logical data model, local-to-account import flow, sync conflict handling, and staging release gates.
-- Repository audit found no backend/API implementation or SQL migrations in this GitHub project. The live root site's actual source repository and any existing staging backend/database schema still need read-only verification.
-- No login UI, authentication endpoint, database migration, hosting file, DNS record, or production data has been changed.
+**Status: staging implementation delivered; verification and hardening remain in progress.**
+
+Implemented on the isolated Player Hub staging host:
+- Registration, email verification, login/logout and password reset endpoints.
+- Secure server-side sessions, CSRF/origin validation, rate limiting, password hashing and prepared SQL.
+- Private player profile storage and account progress endpoints.
+- Explicit local progress preview, user-confirmed merge, conflict handling and restore.
+- Account data export and permanent account deletion flows.
+- Dedicated staging database and isolated deployment workflow; no production credentials or data are used.
+
+Remaining before Phase 2 closure:
+- Complete repeatable clean-browser / second-device restore tests.
+- Review email delivery reliability and move from PHP `mail()` to authenticated SMTP if hosting supports it.
+- Add automated API/security and merge-integrity regression tests.
 
 ## Phase 2 implementation exit criteria
 
@@ -58,7 +72,7 @@ Deliverables:
 
 Exit criteria: automated security and data-integrity tests pass on isolated staging.
 
-## Phase 3 — progression and rewards (prototype only; server-authoritative ledger not started)
+## Phase 3 — progression and rewards (current XP is client-calculated; server-authoritative ledger not started)
 
 Deliverables:
 - XP rules and event ledger (server-authoritative, idempotent).
