@@ -1380,3 +1380,18 @@
 @media(max-width:720px){
   .sb-playerhub .sb-ph-auth{margin:12px 0 0}
 }
+
+
+/* Google Identity Services — responsive sign-in */
+.sb-playerhub .sb-ph-google-wrap{display:grid;gap:12px;width:100%;max-width:400px;margin:0 0 15px}
+.sb-playerhub .sb-ph-google-wrap[hidden]{display:none}
+.sb-playerhub #sb-ph-google-button{width:100%;min-height:44px}
+.sb-playerhub #sb-ph-google-button>div{max-width:100%}
+.sb-playerhub .sb-ph-auth-divider{display:flex;align-items:center;gap:12px;color:#8995aa;font-size:10px;text-transform:uppercase;letter-spacing:.12em}
+.sb-playerhub .sb-ph-auth-divider::before,.sb-playerhub .sb-ph-auth-divider::after{content:"";height:1px;flex:1;background:rgba(148,163,184,.2)}
+.sb-playerhub .sb-ph-google-wrap[aria-busy="true"]{opacity:.65;pointer-events:none}
+@media(max-width:620px){
+  .sb-playerhub .sb-ph-google-wrap{max-width:none;margin-bottom:14px}
+  .sb-playerhub #sb-ph-google-button{min-height:46px}
+  .sb-playerhub .sb-ph-auth-divider{font-size:9px}
+}
