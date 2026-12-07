@@ -754,6 +754,7 @@
           password:deleteForm.elements.password.value
         });
         isAccountAuthenticated = false;
+        updateOnboarding(false);
         signedIn.hidden = true;
         authForm.hidden = false;
         if (syncPanel) syncPanel.hidden = true;
@@ -775,6 +776,7 @@
       try {
         await apiRequest('logout', {});
         isAccountAuthenticated = false;
+        updateOnboarding(false);
         signedIn.hidden = true;
         authForm.hidden = false;
         if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
