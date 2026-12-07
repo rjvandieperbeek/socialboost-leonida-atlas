@@ -488,9 +488,15 @@ if ($method === 'POST' && $path === '/api/v1/google-login') {
     $credential = (string)($data['credential'] ?? '');
     $clientId = (string)($config['oauth']['google']['client_id'] ?? '');
     if ($credential === '' || $clientId === '') fail(503, 'GOOGLE_SIGNIN_NOT_CONFIGURED', 'Google sign-in is not configured yet.');
-    $identity = verifyGoogleCredential($credential, $clientId);
-    $identifierHash = hash('sha256', $identity['sub']);
     $networkHash = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $identifierHash = hash('sha256', 'google-signin');
+    $networkLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE network_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
+    $networkLimit->execute([$networkHash]);
+    if ((int)$networkLimit->fetchColumn() >= 30) fail(429, 'LOGIN_RATE_LIMITED', 'Too many sign-in attempts. Please wait and try again.');
+    $attempt = $pdo->prepare('INSERT INTO login_attempts (identifier_hash, network_hash, succeeded) VALUES (?, ?, 0)');
+    $attempt->execute([$identifierHash, $networkHash]);
+    $attemptId = (int)$pdo->lastInsertId();
+    $identity = verifyGoogleCredential($credential, $clientId);
     $networkLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE network_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
     $networkLimit->execute([$networkHash]);
     if ((int)$networkLimit->fetchColumn() >= 30) fail(429, 'LOGIN_RATE_LIMITED', 'Too many sign-in attempts. Please wait and try again.');
@@ -529,8 +535,8 @@ if ($method === 'POST' && $path === '/api/v1/google-login') {
             $pdo->rollBack();
             fail(403, 'ACCOUNT_UNAVAILABLE', 'This account is not available for sign-in.');
         }
-        $log = $pdo->prepare('INSERT INTO login_attempts (identifier_hash, network_hash, succeeded) VALUES (?, ?, 1)');
-        $log->execute([$identifierHash, $networkHash]);
+        $markAttempt = $pdo->prepare('UPDATE login_attempts SET succeeded=1 WHERE id=?');
+        $markAttempt->execute([$attemptId]);
         $revoke = $pdo->prepare('UPDATE sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND revoked_at IS NULL');
         $revoke->execute([$user['id']]);
         $token = bin2hex(random_bytes(32));
