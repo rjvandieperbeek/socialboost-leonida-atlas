@@ -198,6 +198,8 @@ function routePath(): string {
     return rtrim($path, '/');
 }
 
+// Keep pure domain helpers loadable by the CLI regression suite without booting HTTP/DB services.
+if (!defined('SB_PLAYERHUB_TESTING')) {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = routePath();
 $pdo = db();
@@ -647,3 +649,4 @@ if ($method === 'POST' && $path === '/api/v1/delete-account') {
 
 header('Allow: GET, POST');
 fail(404, 'NOT_FOUND', 'API endpoint not found.');
+}
