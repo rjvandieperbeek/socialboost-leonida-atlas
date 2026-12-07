@@ -150,11 +150,11 @@
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
     const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== 'Your journey through Leonida starts here.';
     const onboardingItems = [
-      { id:'profile', title:'Make your profile yours', detail:'Choose a gamertag and avatar.', href:'#player-profile', action:'Edit profile', done:profileIsPersonalised },
+      { id:'profile', title:'Make your profile yours', detail:'Choose a gamertag and avatar.', href:'#/players', target:'player-profile', action:'Edit profile', done:profileIsPersonalised },
       { id:'discover', title:'Discover your first entry', detail:'Explore the Leonida database.', href:'#/wiki', action:'Explore database', done:counts.discoveries > 0 },
       { id:'guide', title:'Complete a guide step', detail:'Save your first step in a guide.', href:'#/intel', action:'Open guides', done:counts.guideSteps > 0 },
       { id:'collectible', title:'Find your first collectible', detail:'Track your discoveries across Leonida.', href:'#/tracker', action:'Open tracker', done:counts.collectibles > 0 },
-      { id:'account', title:'Connect your player account', detail:'Keep your journey available across devices.', href:'#player-account', action:'Connect account', done:false }
+      { id:'account', title:'Connect your player account', detail:'Keep your journey available across devices.', href:'#/players', target:'player-account', action:'Connect account', done:false }
     ];
     const statCards = [
       ['star', counts.favourites, 'Favourites', '#/saved'],
@@ -232,13 +232,13 @@
           </div>
         </header>
         <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
-          <a href="#player-overview" class="is-active">Overview</a><a href="#player-progress">Progress</a><a href="#player-achievements">Achievements</a><a href="#player-profile">Profile</a><a href="#player-account">Account</a>
+          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overview</a><a href="#/players" data-scroll-target="player-progress">Progress</a><a href="#/players" data-scroll-target="player-achievements">Achievements</a><a href="#/players" data-scroll-target="player-profile">Profile</a><a href="#/players" data-scroll-target="player-account">Account</a>
         </nav>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
           <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">YOUR NEXT STEPS</span><h2 id="sb-ph-onboarding-title">Get started in Leonida</h2><p>A few small steps to make your Player Hub your own.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 5</strong><span>COMPLETED</span></div></div>
           <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Player Hub setup progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
           <div class="sb-ph-onboarding-grid">
-            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
+            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" data-scroll-target="${item.target || 'player-overview'}" data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
           </div>
         </section>
         <div class="sb-ph-section-heading" id="player-profile">
@@ -363,13 +363,16 @@
       </section>`;
 
     const updateOnboarding = (connected = false) => {
-      const tasks = [['profile',profileIsPersonalised],['discover',counts.discoveries>0],['guide',counts.guideSteps>0],['collectible',counts.collectibles>0],['account',connected]];
+      const currentProfile=readProfile();
+      const profileDone=String(currentProfile.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfile.avatar||'🎮')!=='🎮'||String(currentProfile.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
+      const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0],['collectible',counts.collectibles>0],['account',connected]];
       let completed=0;
       tasks.forEach(([id,done])=>{const node=document.querySelector('[data-onboarding-task="'+id+'"]');if(!node)return;node.classList.toggle('is-done',Boolean(done));node.setAttribute('aria-label',(node.querySelector('strong')?.textContent||'Task')+(done?', completed':''));const mark=node.querySelector('.sb-ph-onboarding-check');if(mark)mark.innerHTML=done?icon('check'):'<span class="sb-ph-onboarding-number"></span>';const action=node.querySelector('.sb-ph-onboarding-action');if(action&&done)action.textContent='Completed';if(done)completed++;});
       const count=document.getElementById('sb-ph-onboarding-count'),bar=document.getElementById('sb-ph-onboarding-bar'),progress=document.getElementById('sb-ph-onboarding-progress');
       if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
     };
     updateOnboarding(false);
+    document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const target=document.getElementById(link.dataset.scrollTarget);target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});document.querySelectorAll('.sb-ph-dashboard-nav a').forEach(item=>item.classList.toggle('is-active',item===link));}));
 
     // Account UI talks only to the isolated Player Hub staging API.
     const authStatus = document.getElementById('sb-ph-auth-status');
