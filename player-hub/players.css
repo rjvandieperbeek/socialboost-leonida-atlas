@@ -1395,3 +1395,51 @@
   .sb-playerhub #sb-ph-google-button{min-height:46px}
   .sb-playerhub .sb-ph-auth-divider{font-size:9px}
 }
+
+
+/* Google sign-in refinement — quiet, full-width and mobile-first */
+.sb-playerhub .sb-ph-google-wrap{
+  box-sizing:border-box;
+  width:100%;
+  max-width:440px;
+  justify-items:stretch;
+  gap:13px;
+  margin:0 0 16px;
+  padding:13px;
+  border:1px solid rgba(173,190,255,.13);
+  border-radius:13px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+}
+.sb-playerhub #sb-ph-google-button{
+  display:block;
+  width:100%;
+  min-height:44px;
+  overflow:hidden;
+}
+.sb-playerhub #sb-ph-google-button>div{
+  width:100%!important;
+  max-width:100%;
+}
+.sb-playerhub .sb-ph-auth-divider{
+  gap:14px;
+  color:#9aa6bb;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.16em;
+}
+.sb-playerhub .sb-ph-auth-divider::before,
+.sb-playerhub .sb-ph-auth-divider::after{
+  background:linear-gradient(90deg,transparent,rgba(173,190,255,.22));
+}
+.sb-playerhub .sb-ph-auth-divider::after{
+  transform:scaleX(-1);
+}
+@media(max-width:620px){
+  .sb-playerhub .sb-ph-google-wrap{
+    max-width:none;
+    padding:11px;
+    margin-bottom:13px;
+    border-radius:12px;
+  }
+  .sb-playerhub #sb-ph-google-button{min-height:48px}
+}
