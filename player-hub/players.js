@@ -148,6 +148,14 @@
     const nextAchievement = achievements.find((item) => !item.done) || null;
     const nextAchievementProgress = nextAchievement
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
+    const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== 'Your journey through Leonida starts here.';
+    const onboardingItems = [
+      { id:'profile', title:'Make your profile yours', detail:'Choose a gamertag and avatar.', href:'#player-profile', action:'Edit profile', done:profileIsPersonalised },
+      { id:'discover', title:'Discover your first entry', detail:'Explore the Leonida database.', href:'#/wiki', action:'Explore database', done:counts.discoveries > 0 },
+      { id:'guide', title:'Complete a guide step', detail:'Save your first step in a guide.', href:'#/intel', action:'Open guides', done:counts.guideSteps > 0 },
+      { id:'collectible', title:'Find your first collectible', detail:'Track your discoveries across Leonida.', href:'#/tracker', action:'Open tracker', done:counts.collectibles > 0 },
+      { id:'account', title:'Connect your player account', detail:'Keep your journey available across devices.', href:'#player-account', action:'Connect account', done:false }
+    ];
     const statCards = [
       ['star', counts.favourites, 'Favourites', '#/saved'],
       ['pin', counts.places, 'Places discovered', '#/progress'],
@@ -159,7 +167,7 @@
 
     view.innerHTML = `
       <section class="sb-playerhub">\n
-        <section class="sb-ph-auth" aria-labelledby="sb-ph-auth-title">
+        <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
             <div><span class="sb-ph-eyebrow">SOCIALBOOST ACCOUNT</span><h2 id="sb-ph-auth-title">Your Player Hub account</h2><p id="sb-ph-auth-status" aria-live="polite">Checking account status…</p></div>
             <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONAL ACCOUNT</span>
@@ -223,7 +231,17 @@
             </div>
           </div>
         </header>
-        <div class="sb-ph-section-heading">
+        <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
+          <a href="#player-overview" class="is-active">Overview</a><a href="#player-progress">Progress</a><a href="#player-achievements">Achievements</a><a href="#player-profile">Profile</a><a href="#player-account">Account</a>
+        </nav>
+        <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
+          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">YOUR NEXT STEPS</span><h2 id="sb-ph-onboarding-title">Get started in Leonida</h2><p>A few small steps to make your Player Hub your own.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 5</strong><span>COMPLETED</span></div></div>
+          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Player Hub setup progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
+          <div class="sb-ph-onboarding-grid">
+            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
+          </div>
+        </section>
+        <div class="sb-ph-section-heading" id="player-profile">
           <div><span class="sb-ph-eyebrow">YOUR IDENTITY</span><h2>Player profile</h2></div>
           <span class="sb-ph-tag">ON THIS DEVICE</span>
         </div>
@@ -250,7 +268,7 @@
           </form>
           <p class="sb-ph-note">Your profile is stored on this device. You can save your player identity privately to your account; activity and collectibles remain on this device for now.</p>
         </section>
-        <div class="sb-ph-section-heading">
+        <div class="sb-ph-section-heading" id="player-progress">
           <div><span class="sb-ph-eyebrow">YOUR LEONIDA ACTIVITY</span><h2>Player dashboard</h2></div>
           <a href="#/progress">View full progress <span>→</span></a>
         </div>
@@ -262,7 +280,7 @@
               <small>${label}</small>
             </a>`).join('')}
         </div>
-        <div class="sb-ph-section-heading">
+        <div class="sb-ph-section-heading" id="player-achievements">
           <div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next milestones</h2></div>
           <span class="sb-ph-tag">${unlocked} / ${achievements.length} UNLOCKED</span>
         </div>
@@ -344,6 +362,14 @@
         </section>
       </section>`;
 
+    const updateOnboarding = (connected = false) => {
+      const tasks = [['profile',profileIsPersonalised],['discover',counts.discoveries>0],['guide',counts.guideSteps>0],['collectible',counts.collectibles>0],['account',connected]];
+      let completed=0;
+      tasks.forEach(([id,done])=>{const node=document.querySelector('[data-onboarding-task="'+id+'"]');if(!node)return;node.classList.toggle('is-done',Boolean(done));node.setAttribute('aria-label',(node.querySelector('strong')?.textContent||'Task')+(done?', completed':''));const mark=node.querySelector('.sb-ph-onboarding-check');if(mark)mark.innerHTML=done?icon('check'):'<span class="sb-ph-onboarding-number"></span>';const action=node.querySelector('.sb-ph-onboarding-action');if(action&&done)action.textContent='Completed';if(done)completed++;});
+      const count=document.getElementById('sb-ph-onboarding-count'),bar=document.getElementById('sb-ph-onboarding-bar'),progress=document.getElementById('sb-ph-onboarding-progress');
+      if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
+    };
+    updateOnboarding(false);
 
     // Account UI talks only to the isolated Player Hub staging API.
     const authStatus = document.getElementById('sb-ph-auth-status');
@@ -423,6 +449,7 @@
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
+          updateOnboarding(true);
           try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
@@ -447,6 +474,7 @@
           password:String(form.elements.password.value || '')
         });
         authStatus.textContent = 'You are signed in.';
+        updateOnboarding(true);
         authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
@@ -806,6 +834,7 @@
         return;
       }
       applyProfileToPage(next);
+      updateOnboarding(isAccountAuthenticated);
       if (isAccountAuthenticated) {
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = true;
