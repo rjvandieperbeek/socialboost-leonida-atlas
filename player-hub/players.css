@@ -1267,3 +1267,61 @@
   .sb-playerhub .sb-ph-welcome{max-width:calc(100% - 62px)}
   .sb-playerhub .sb-ph-hero-row>.sb-ph-avatar{width:50px;height:50px;border-radius:15px}
 }
+
+
+/* Phase 1 finishing pass — one deliberate reading order and shared alignment */
+.sb-playerhub{
+  align-items:stretch;
+  gap:0;
+}
+.sb-playerhub > *{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.sb-playerhub .sb-ph-hero{order:1}
+.sb-playerhub .sb-ph-dashboard-nav{order:2}
+.sb-playerhub .sb-ph-onboarding{order:3}
+.sb-playerhub .sb-ph-next-move{order:4}
+.sb-playerhub .sb-ph-section-heading,
+.sb-playerhub .sb-ph-profile,
+.sb-playerhub .sb-ph-stats,
+.sb-playerhub .sb-ph-next-milestone,
+.sb-playerhub .sb-ph-achievements,
+.sb-playerhub .sb-ph-section,
+.sb-playerhub .sb-ph-xp-info,
+.sb-playerhub .sb-ph-premium{order:5}
+.sb-playerhub .sb-ph-auth{order:6;margin:32px 0 0}
+.sb-playerhub .sb-ph-hero,
+.sb-playerhub .sb-ph-onboarding,
+.sb-playerhub .sb-ph-next-move,
+.sb-playerhub .sb-ph-auth{
+  align-self:stretch;
+  min-width:0;
+}
+.sb-playerhub .sb-ph-dashboard-nav{
+  width:100%;
+  justify-content:flex-start;
+  min-height:48px;
+}
+.sb-playerhub .sb-ph-section-heading{
+  width:100%;
+  align-items:flex-end;
+}
+.sb-playerhub .sb-ph-stats,
+.sb-playerhub .sb-ph-achievements,
+.sb-playerhub .sb-ph-quick-grid,
+.sb-playerhub .sb-ph-activity-grid{
+  width:100%;
+  min-width:0;
+}
+.sb-playerhub .sb-ph-next-move-copy{min-width:0;max-width:100%}
+.sb-playerhub .sb-ph-next-move-copy h2,
+.sb-playerhub .sb-ph-next-move-copy p{overflow-wrap:anywhere}
+.sb-playerhub .sb-ph-auth-heading,
+.sb-playerhub .sb-ph-account-tools-head{align-items:center}
+@media(max-width:720px){
+  .sb-playerhub .sb-ph-section-heading{align-items:flex-start}
+  .sb-playerhub .sb-ph-auth{margin-top:24px}
+}
