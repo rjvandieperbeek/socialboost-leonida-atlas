@@ -193,6 +193,7 @@
               <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
             </form>
           </section>
+          <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden><div id="sb-ph-google-button"></div><div class="sb-ph-auth-divider"><span>or continue with email</span></div></div>
           <form id="sb-ph-auth-form" class="sb-ph-auth-form">
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" required></label>
@@ -457,12 +458,70 @@
       if (data.profile) applyProfileToPage(data.profile);
       return data.profile || null;
     };
+
+    const setupGoogleSignIn = (clientId) => {
+      const wrap = document.getElementById('sb-ph-google-wrap');
+      const target = document.getElementById('sb-ph-google-button');
+      if (!wrap || !target || !clientId) return;
+      const render = () => {
+        if (!window.google?.accounts?.id || target.dataset.ready === 'true') return;
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          auto_select: false,
+          callback: async (response) => {
+            if (!response?.credential) { authMessage.textContent = 'Google sign-in was cancelled. Please try again.'; return; }
+            const button = wrap.querySelector('iframe') || target;
+            wrap.setAttribute('aria-busy', 'true');
+            try {
+              const data = await apiRequest('google-login', { credential: response.credential });
+              isAccountAuthenticated = true;
+              authStatus.textContent = 'You are signed in with Google. Your Player Hub is connected.';
+              authUser.textContent = data.user?.email || 'Your Google account';
+              signedIn.hidden = false;
+              authForm.hidden = true;
+              wrap.hidden = true;
+              if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+              if (syncPanel) syncPanel.hidden = false;
+              if (accountTools) accountTools.hidden = false;
+              updateOnboarding(true);
+              try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+            } catch (error) {
+              authMessage.textContent = error.message;
+            } finally { wrap.removeAttribute('aria-busy'); }
+          }
+        });
+        const width = Math.max(200, Math.min(400, Math.floor(wrap.getBoundingClientRect().width || 360)));
+        window.google.accounts.id.renderButton(target, {
+          type: 'standard', theme: 'outline', size: 'large',
+          text: 'continue_with', shape: 'rectangular',
+          logo_alignment: 'left', width, locale: 'en'
+        });
+        target.dataset.ready = 'true';
+        wrap.hidden = false;
+      };
+      if (window.google?.accounts?.id) { render(); return; }
+      let script = document.getElementById('sb-google-identity-script');
+      if (!script) {
+        script = document.createElement('script');
+        script.id = 'sb-google-identity-script';
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = render;
+        script.onerror = () => { authMessage.textContent = 'Google sign-in could not be loaded. You can still use email and password.'; };
+        document.head.appendChild(script);
+      } else {
+        script.addEventListener('load', render, { once:true });
+      }
+    };
+
     const loadAccountState = async () => {
       try {
         const response = await fetch('/api/v1/session', { credentials:'same-origin', cache:'no-store' });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error('Account service unavailable.');
         csrfToken = result.data?.csrfToken || '';
+        if (result.data?.googleClientId) setupGoogleSignIn(result.data.googleClientId);
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
           authStatus.textContent = 'Your account is connected. Your Player Hub profile is ready.';
