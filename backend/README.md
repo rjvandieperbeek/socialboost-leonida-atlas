@@ -1,41 +1,50 @@
-# SocialBoost Player Hub backend (staging)
+# SocialBoost Player Hub backend — isolated staging
 
-This is a staging-only PHP API foundation. It is not connected to the public site.
+This API is deployed only to `player-test.socialboost.nl`. It uses the dedicated test database `sb_playerhub_test` and is not connected to the public production site.
 
-## Current endpoints
+## API routes
+
 - `GET /api/v1/session` — anonymous/authenticated session state and CSRF token
-- `POST /api/v1/register` — create a pending account and send a 24-hour verification link (only when mail is explicitly configured)
-- `POST /api/v1/verify-email` — consume a one-time verification token and activate the account
-- `POST /api/v1/login` — login for active, email-verified accounts
-- `POST /api/v1/logout` — revoke current session
-- `POST /api/v1/forgot-password` and `POST /api/v1/reset-password` — one-time password recovery flow
-- `GET /api/v1/profile` and `PUT /api/v1/profile` — authenticated player profile read/update
+- `POST /api/v1/register` — create a pending account and send a verification link
+- `POST /api/v1/verify-email` — consume a one-time email verification token
+- `POST /api/v1/login` / `POST /api/v1/logout` — create/revoke the current session
+- `POST /api/v1/forgot-password` / `POST /api/v1/reset-password` — one-time password recovery
+- `GET /api/v1/profile` / `PUT /api/v1/profile` — read/update the authenticated player's private profile
+- `GET /api/v1/progress` — read cloud progress
+- `POST /api/v1/progress/preview` — preview a local-to-account merge without writing
+- `PUT /api/v1/progress` — commit a confirmed merge using revision compare-and-swap
+- `GET /api/v1/export` — export the authenticated account/profile/progress data
+- `POST /api/v1/delete-account` — permanently delete the authenticated account after password and explicit confirmation
 
-## Hosting requirements
-- PHP 8.2+ with PDO MySQL
-- HTTPS
-- Private config at `$HOME/private/playerhub/config.php`, mode 0600
-- Database name must be exactly `sb_playerhub_test`; the API fails closed otherwise
-- Deploy `backend/public/api/v1/` to `~/player-test.socialboost.nl/api/v1/`
-- Existing `/api/*.json` files are not changed
+## Security and data-integrity controls
 
-## Security notes
-- Session bearer tokens are random, HttpOnly, Secure, SameSite=Strict cookies; only SHA-256 token hashes are stored.
-- State-changing calls require exact staging Origin and a double-submit CSRF token.
-- Login requires active and verified users, uses password_verify/password_hash rehash, generic failure messages, and database-backed rate limits.
-- Registration, email verification, password recovery, and authenticated profile endpoints are implemented. Registration fails closed with `MAIL_NOT_CONFIGURED` until `mail.enabled` is true and a valid `mail.from` is configured in the private config. The current transport uses PHP `mail()`; it must be confirmed on staging before enabling registration. The verification token is random, expires after 24 hours, and only its SHA-256 hash is stored. Progress sync and account-to-local migration are not exposed yet; profile updates are currently account-only and require an authenticated request.
-- Never deploy this branch to production. Never put credentials in the repository.
+- PHP 8.2+ with PDO MySQL and HTTPS are required.
+- Configuration lives outside the document root at `$HOME/private/playerhub/config.php`; keep it private (mode 0600).
+- The API checks that its document root is the dedicated staging host and the configured database is exactly `sb_playerhub_test`.
+- Passwords are hashed with PHP `password_hash()` and checked with `password_verify()`.
+- Session cookies are Secure, HttpOnly, SameSite=Strict; only SHA-256 hashes of random session tokens are stored.
+- State-changing requests require the exact staging Origin and a double-submit CSRF token.
+- Login attempts are rate-limited by account identifier and network hash.
+- Verification and reset tokens are random, single-use, time-limited, and stored only as SHA-256 hashes.
+- Progress imports validate allowed data categories and size limits, preview conflicts, preserve existing account values, and require the expected revision at commit time.
+- Export and deletion require an authenticated account; deletion additionally requires the password and exact confirmation phrase.
+- Application logs intentionally avoid writing passwords, bearer tokens, or reset/verification tokens.
 
+## Email transport
 
-## Private mail configuration (do not commit)
+The current staging implementation hands email to PHP `mail()`. A successful handoff does not guarantee inbox delivery or acceptable delivery time. Registration should remain a staging-only feature until repeatable delivery tests are satisfactory. Authenticated SMTP is the preferred next improvement if supported by the hosting provider.
 
-Add only after the hosting mail transport has been configured and tested:
+## Regression tests
 
-```php
-'mail' => [
-    'enabled' => true,
-    'from' => 'info@socialboost.nl',
-],
+Run locally or in CI:
+
+```sh
+php -l backend/public/api/v1/index.php
+php backend/tests/progress-merge.test.php
 ```
 
-Until then, leave mail disabled or absent. Registration will not create accounts if delivery is unavailable.
+The merge regression suite tests additive object merging, stable journal IDs, duplicate list entries, account-wins conflict handling, and top-level record counting.
+
+## Deployment boundary
+
+The backend workflow deploys only `backend/public/api/v1/index.php` and `.htaccess` to `~/player-test.socialboost.nl/api/v1/`. Never deploy this branch to production. Never put credentials in the repository or copy production user data into staging.
