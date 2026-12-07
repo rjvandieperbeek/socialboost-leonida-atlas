@@ -1325,3 +1325,40 @@
   .sb-playerhub .sb-ph-section-heading{align-items:flex-start}
   .sb-playerhub .sb-ph-auth{margin-top:24px}
 }
+
+
+/* Avatar alignment refinement — keep player identity visually grouped */
+.sb-playerhub .sb-ph-hero-row{
+  justify-content:flex-start;
+  align-items:flex-end;
+  gap:clamp(18px,3.2vw,42px);
+}
+.sb-playerhub .sb-ph-welcome{
+  flex:0 1 auto;
+  width:auto;
+  max-width:min(780px,calc(100% - 132px));
+  min-width:0;
+}
+.sb-playerhub .sb-ph-hero-row>.sb-ph-avatar{
+  margin:0 0 2px 0;
+  align-self:flex-end;
+}
+@media(max-width:720px){
+  .sb-playerhub .sb-ph-hero-row{
+    justify-content:flex-start;
+    align-items:flex-end;
+    gap:14px;
+  }
+  .sb-playerhub .sb-ph-welcome{
+    flex:1 1 auto;
+    width:auto;
+    max-width:calc(100% - 72px);
+  }
+  .sb-playerhub .sb-ph-hero-row>.sb-ph-avatar{
+    margin:0 0 2px 0;
+  }
+}
+@media(max-width:390px){
+  .sb-playerhub .sb-ph-hero-row{gap:12px}
+  .sb-playerhub .sb-ph-welcome{max-width:calc(100% - 62px)}
+}
