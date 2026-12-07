@@ -193,6 +193,62 @@ function progressItemCount($value): int {
     return count($value);
 }
 
+
+function base64UrlDecode(string $value): string {
+    $decoded = base64_decode(strtr($value, '-_', '+/') . str_repeat('=', (4 - strlen($value) % 4) % 4), true);
+    if ($decoded === false) fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
+    return $decoded;
+}
+function verifyGoogleCredential(string $jwt, string $clientId): array {
+    if ($clientId === '' || strlen($jwt) > 12000) fail(503, 'GOOGLE_SIGNIN_NOT_CONFIGURED', 'Google sign-in is not configured yet.');
+    $parts = explode('.', $jwt);
+    if (count($parts) !== 3) fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
+    $header = json_decode(base64UrlDecode($parts[0]), true);
+    $claims = json_decode(base64UrlDecode($parts[1]), true);
+    if (!is_array($header) || !is_array($claims) || ($header['alg'] ?? '') !== 'RS256' || empty($header['kid'])) {
+        fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
+    }
+    $context = stream_context_create([
+        'http' => ['timeout' => 5, 'ignore_errors' => false, 'header' => "Accept: application/json\r\n"],
+        'ssl' => ['verify_peer' => true, 'verify_peer_name' => true]
+    ]);
+    $jwksJson = @file_get_contents('https://www.googleapis.com/oauth2/v3/certs', false, $context);
+    $jwks = is_string($jwksJson) ? json_decode($jwksJson, true) : null;
+    if (!is_array($jwks['keys'] ?? null)) {
+        error_log('Player Hub Google signing keys could not be retrieved.');
+        fail(503, 'GOOGLE_VERIFY_UNAVAILABLE', 'Google sign-in is temporarily unavailable. Please try again.');
+    }
+    $publicKey = null;
+    foreach ($jwks['keys'] as $key) {
+        if (($key['kid'] ?? '') !== $header['kid'] || ($key['kty'] ?? '') !== 'RSA' || empty($key['x5c'][0])) continue;
+        $certificate = "-----BEGIN CERTIFICATE-----\n" . chunk_split($key['x5c'][0], 64, "\n") . "-----END CERTIFICATE-----\n";
+        $publicKey = openssl_pkey_get_public($certificate);
+        break;
+    }
+    if ($publicKey === false || $publicKey === null) fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
+    $signature = base64UrlDecode($parts[2]);
+    $validSignature = openssl_verify($parts[0] . '.' . $parts[1], $signature, $publicKey, OPENSSL_ALGO_SHA256);
+    if ($validSignature !== 1) fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
+    $now = time();
+    $issuer = (string)($claims['iss'] ?? '');
+    $audience = $claims['aud'] ?? '';
+    $audienceValid = is_string($audience) ? hash_equals($clientId, $audience) : (is_array($audience) && in_array($clientId, $audience, true));
+    $email = strtolower(trim((string)($claims['email'] ?? '')));
+    $verified = ($claims['email_verified'] ?? false) === true || ($claims['email_verified'] ?? '') === 'true';
+    if (!in_array($issuer, ['accounts.google.com', 'https://accounts.google.com'], true)
+        || !$audienceValid
+        || (int)($claims['exp'] ?? 0) <= $now
+        || (int)($claims['iat'] ?? 0) > $now + 60
+        || (int)($claims['iat'] ?? 0) < $now - 3600
+        || empty($claims['sub'])
+        || !preg_match('/^[A-Za-z0-9._-]{1,255}$/', (string)$claims['sub'])
+        || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        || !$verified) {
+        fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified. Please try again.');
+    }
+    return ['sub' => (string)$claims['sub'], 'email' => $email];
+}
+
 function routePath(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     return rtrim($path, '/');
@@ -203,6 +259,7 @@ if (!defined('SB_PLAYERHUB_TESTING')) {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = routePath();
 $pdo = db();
+$config = appConfig();
 
 if ($method === 'GET' && $path === '/api/v1/session') {
     $csrf = $_COOKIE[SB_CSRF_COOKIE] ?? '';
@@ -216,6 +273,7 @@ if ($method === 'GET' && $path === '/api/v1/session') {
         $touch->execute([$user['session_id']]);
     }
     respond(200, ['ok' => true, 'data' => [
+        'googleClientId' => (string)($config['oauth']['google']['client_id'] ?? ''),
         'authenticated' => (bool)$user,
         'user' => $user ? ['id' => (string)$user['id'], 'email' => $user['email'], 'emailVerified' => (bool)$user['email_verified_at']] : null,
         'csrfToken' => $csrf
@@ -421,6 +479,71 @@ if ($method === 'PUT' && $path === '/api/v1/profile') {
         if (!$check->fetch()) fail(404, 'PROFILE_NOT_FOUND', 'Player profile not found.');
     }
     respond(200, ['ok' => true, 'data' => ['saved' => true]]);
+}
+
+
+if ($method === 'POST' && $path === '/api/v1/google-login') {
+    requireCsrf();
+    $data = requestJson();
+    $credential = (string)($data['credential'] ?? '');
+    $clientId = (string)($config['oauth']['google']['client_id'] ?? '');
+    if ($credential === '' || $clientId === '') fail(503, 'GOOGLE_SIGNIN_NOT_CONFIGURED', 'Google sign-in is not configured yet.');
+    $identity = verifyGoogleCredential($credential, $clientId);
+    $identifierHash = hash('sha256', $identity['sub']);
+    $networkHash = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $networkLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE network_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
+    $networkLimit->execute([$networkHash]);
+    if ((int)$networkLimit->fetchColumn() >= 30) fail(429, 'LOGIN_RATE_LIMITED', 'Too many sign-in attempts. Please wait and try again.');
+    $pdo->beginTransaction();
+    try {
+        $findIdentity = $pdo->prepare("SELECT u.id, u.email, u.status, u.email_verified_at FROM user_identities i JOIN users u ON u.id=i.user_id WHERE i.provider='google' AND i.provider_subject=? LIMIT 1 FOR UPDATE");
+        $findIdentity->execute([$identity['sub']]);
+        $user = $findIdentity->fetch();
+        if (!$user) {
+            $findEmail = $pdo->prepare('SELECT id, email, status, email_verified_at FROM users WHERE email=? LIMIT 1 FOR UPDATE');
+            $findEmail->execute([$identity['email']]);
+            $user = $findEmail->fetch();
+            if ($user && $user['status'] === 'disabled') {
+                $pdo->rollBack();
+                fail(403, 'ACCOUNT_DISABLED', 'This account is currently unavailable.');
+            }
+            if (!$user) {
+                $randomPassword = bin2hex(random_bytes(48));
+                $create = $pdo->prepare("INSERT INTO users (email, password_hash, email_verified_at, status) VALUES (?, ?, UTC_TIMESTAMP(), 'active')");
+                $create->execute([$identity['email'], password_hash($randomPassword, PASSWORD_DEFAULT)]);
+                $userId = (int)$pdo->lastInsertId();
+                $profile = $pdo->prepare("INSERT INTO player_profiles (user_id, visibility) VALUES (?, 'private')");
+                $profile->execute([$userId]);
+                $user = ['id' => $userId, 'email' => $identity['email'], 'status' => 'active', 'email_verified_at' => gmdate('Y-m-d H:i:s')];
+            } else {
+                // Google has verified ownership of this exact email address; this also completes a pending email registration.
+                $activate = $pdo->prepare("UPDATE users SET status='active', email_verified_at=COALESCE(email_verified_at, UTC_TIMESTAMP()) WHERE id=?");
+                $activate->execute([$user['id']]);
+                $user['status'] = 'active';
+                $user['email_verified_at'] = $user['email_verified_at'] ?: gmdate('Y-m-d H:i:s');
+            }
+            $link = $pdo->prepare("INSERT INTO user_identities (user_id, provider, provider_subject, provider_email) VALUES (?, 'google', ?, ?)");
+            $link->execute([$user['id'], $identity['sub'], $identity['email']]);
+        }
+        if ($user['status'] !== 'active' || !$user['email_verified_at']) {
+            $pdo->rollBack();
+            fail(403, 'ACCOUNT_UNAVAILABLE', 'This account is not available for sign-in.');
+        }
+        $log = $pdo->prepare('INSERT INTO login_attempts (identifier_hash, network_hash, succeeded) VALUES (?, ?, 1)');
+        $log->execute([$identifierHash, $networkHash]);
+        $revoke = $pdo->prepare('UPDATE sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND revoked_at IS NULL');
+        $revoke->execute([$user['id']]);
+        $token = bin2hex(random_bytes(32));
+        $insert = $pdo->prepare('INSERT INTO sessions (user_id, token_hash, expires_at) VALUES (?, ?, UTC_TIMESTAMP() + INTERVAL 30 DAY)');
+        $insert->execute([$user['id'], hash('sha256', $token)]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Player Hub Google sign-in transaction failed.');
+        fail(500, 'GOOGLE_LOGIN_UNAVAILABLE', 'Google sign-in could not be completed. Please try again.');
+    }
+    setcookie(SB_SESSION_COOKIE, $token, cookieOptions(time() + SB_SESSION_SECONDS));
+    respond(200, ['ok' => true, 'data' => ['authenticated' => true, 'user' => ['id' => (string)$user['id'], 'email' => $user['email'], 'emailVerified' => true]]]);
 }
 
 if ($method === 'POST' && $path === '/api/v1/login') {
