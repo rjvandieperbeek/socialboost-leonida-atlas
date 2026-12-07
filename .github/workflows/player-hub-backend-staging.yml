@@ -35,6 +35,8 @@ jobs:
           test -s backend/public/api/v1/index.php
           test -s backend/public/api/v1/.htaccess
           php -l backend/public/api/v1/index.php
+          php backend/tests/progress-merge.test.php
+          test -s backend/tests/progress-merge.test.php
           grep -q "sb_playerhub_test" backend/public/api/v1/index.php
           grep -q "player-test.socialboost.nl" backend/public/api/v1/index.php
           grep -q "password_verify" backend/public/api/v1/index.php
