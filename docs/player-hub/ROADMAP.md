@@ -13,7 +13,7 @@ The public product belongs on `socialboost.nl`. Development is isolated until th
 
 ## Phase 0 — safety and technical discovery
 
-**Status: in progress — dashboard foundation deployed to staging; premium UX refinement and owner review remain open**
+**Status: complete — isolated staging foundation and deployment safeguards are in place.**
 
 Deliverables:
 - Dedicated Git branch `player-hub/staging-foundation`.
@@ -23,9 +23,11 @@ Deliverables:
 - Confirm isolated staging host, document root, DNS, TLS, and separate test database.
 - Write backup, rollback, and deployment safeguards.
 
-Exit criteria: the correct codebase and isolated test infrastructure are positively identified. No production files or data are changed.
+Exit criteria: the correct codebase and isolated test infrastructure are positively identified. No production files or data are changed. **Met.**
 
 ## Phase 1 — visual foundation and account experience
+
+**Status: implementation complete on staging; final owner smoke-test/approval pending.**
 
 Deliverables:
 - Player Hub landing/dashboard foundation aligned with SocialBoost's dark plum, pink, purple and gold visual system.
@@ -33,6 +35,8 @@ Deliverables:
 - Five-step onboarding checklist driven by actual local profile and activity data.
 - Contextual “Your next move” panel that directs players to a real existing destination based on their saved activity.
 - Sticky section navigation with scroll-aware active state; mobile layout prioritises a clear next action and compact navigation.
+- Editorial SocialBoost hero with responsive typography, player identity, avatar, XP and clear product value proposition.
+- Final layout pass establishes one deliberate reading order, consistent full-width alignment, and moves account/security controls below the player experience.
 - Profile setup (gamertag, avatar, short bio); profile is currently browser-local.
 - Anonymous/local mode remains the default; no account or payment activation.
 - Dedicated GitHub Actions workflow deploys only `players.js` and `players.css` to the isolated Player Hub staging root.
@@ -41,11 +45,11 @@ Deliverables:
 - Keyboard-visible focus styling and reduced-motion support are included.
 - Staging workflow now runs JavaScript syntax and route-reference checks before deployment; latest run passed.
 
-Exit criteria: owner reviews the latest staging dashboard on desktop and mobile, confirms the visual direction and existing site routes remain intact, and approves Phase 1 closure. No production deployment.
+Exit criteria: owner verifies desktop and mobile layout, confirms onboarding/navigation/profile/account actions and existing site routes, then explicitly approves Phase 1 closure. No production deployment.
 
 ## Phase 2 — identity, security, and data sync
 
-**Status: staging implementation delivered; verification and hardening remain in progress.**
+**Next phase after Phase 1 sign-off. Existing implementation is on staging; security and data-integrity verification remains open.**
 
 Implemented on the isolated Player Hub staging host:
 - Registration, email verification, login/logout and password reset endpoints.
