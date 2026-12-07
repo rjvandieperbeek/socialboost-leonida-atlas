@@ -199,6 +199,35 @@ function base64UrlDecode(string $value): string {
     if ($decoded === false) fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
     return $decoded;
 }
+function derLength(int $length): string {
+    if ($length < 0x80) return chr($length);
+    $bytes = '';
+    while ($length > 0) {
+        $bytes = chr($length & 0xff) . $bytes;
+        $length >>= 8;
+    }
+    return chr(0x80 | strlen($bytes)) . $bytes;
+}
+function derElement(int $tag, string $value): string {
+    return chr($tag) . derLength(strlen($value)) . $value;
+}
+function derInteger(string $value): string {
+    $value = ltrim($value, "\0");
+    if ($value === '') $value = "\0";
+    if ((ord($value[0]) & 0x80) !== 0) $value = "\0" . $value;
+    return derElement(0x02, $value);
+}
+function googleJwkPublicKey(array $key) {
+    if (($key['kty'] ?? '') !== 'RSA' || empty($key['n']) || empty($key['e'])) return false;
+    $modulus = base64UrlDecode((string)$key['n']);
+    $exponent = base64UrlDecode((string)$key['e']);
+    $rsaPublicKey = derElement(0x30, derInteger($modulus) . derInteger($exponent));
+    $algorithm = hex2bin('300d06092a864886f70d0101010500');
+    if ($algorithm === false) return false;
+    $subjectPublicKeyInfo = derElement(0x30, $algorithm . derElement(0x03, "\0" . $rsaPublicKey));
+    $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($subjectPublicKeyInfo), 64, "\n") . "-----END PUBLIC KEY-----\n";
+    return openssl_pkey_get_public($pem);
+}
 function verifyGoogleCredential(string $jwt, string $clientId): array {
     if ($clientId === '' || strlen($jwt) > 12000) fail(503, 'GOOGLE_SIGNIN_NOT_CONFIGURED', 'Google sign-in is not configured yet.');
     $parts = explode('.', $jwt);
@@ -220,9 +249,14 @@ function verifyGoogleCredential(string $jwt, string $clientId): array {
     }
     $publicKey = null;
     foreach ($jwks['keys'] as $key) {
-        if (($key['kid'] ?? '') !== $header['kid'] || ($key['kty'] ?? '') !== 'RSA' || (isset($key['use']) && $key['use'] !== 'sig') || (isset($key['alg']) && $key['alg'] !== 'RS256') || empty($key['x5c'][0])) continue;
-        $certificate = "-----BEGIN CERTIFICATE-----\n" . chunk_split($key['x5c'][0], 64, "\n") . "-----END CERTIFICATE-----\n";
-        $publicKey = openssl_pkey_get_public($certificate);
+        if (($key['kid'] ?? '') !== $header['kid'] || ($key['kty'] ?? '') !== 'RSA' || (isset($key['use']) && $key['use'] !== 'sig') || (isset($key['alg']) && $key['alg'] !== 'RS256')) continue;
+        if (!empty($key['x5c'][0])) {
+            $certificate = "-----BEGIN CERTIFICATE-----\n" . chunk_split($key['x5c'][0], 64, "\n") . "-----END CERTIFICATE-----\n";
+            $publicKey = openssl_pkey_get_public($certificate);
+        } else {
+            // Google may publish RSA JWK modulus/exponent instead of an x5c certificate.
+            $publicKey = googleJwkPublicKey($key);
+        }
         break;
     }
     if ($publicKey === false || $publicKey === null) fail(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified.');
