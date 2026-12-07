@@ -40,6 +40,9 @@ jobs:
           grep -q "sb_playerhub_test" backend/public/api/v1/index.php
           grep -q "player-test.socialboost.nl" backend/public/api/v1/index.php
           grep -q "password_verify" backend/public/api/v1/index.php
+          grep -q "/api/v1/google-login" backend/public/api/v1/index.php
+          grep -q "verifyGoogleCredential" backend/public/api/v1/index.php
+          grep -q "user_identities" backend/public/api/v1/index.php
           grep -q "/api/v1/register" backend/public/api/v1/index.php
           grep -q "/api/v1/verify-email" backend/public/api/v1/index.php
           grep -q "/api/v1/forgot-password" backend/public/api/v1/index.php
