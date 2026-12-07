@@ -554,7 +554,7 @@ if ($method === 'POST' && $path === '/api/v1/google-login') {
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        error_log('Player Hub Google sign-in transaction failed.');
+        error_log('Player Hub Google sign-in transaction failed: ' . get_class($e) . ' — ' . $e->getMessage());
         fail(500, 'GOOGLE_LOGIN_UNAVAILABLE', 'Google sign-in could not be completed. Please try again.');
     }
     setcookie(SB_SESSION_COOKIE, $token, cookieOptions(time() + SB_SESSION_SECONDS));
