@@ -241,6 +241,16 @@
             ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
           </div>
         </section>
+        <section class="sb-ph-next-move" aria-labelledby="sb-ph-next-move-title">
+          <div class="sb-ph-next-move-art" aria-hidden="true"><span class="sb-ph-next-move-orbit"></span><span class="sb-ph-next-move-symbol">${icon("compass")}</span><span class="sb-ph-next-move-coordinate">LEONIDA · FIELD GUIDE</span></div>
+          <div class="sb-ph-next-move-copy">
+            <span class="sb-ph-eyebrow">YOUR NEXT MOVE</span>
+            <h2 id="sb-ph-next-move-title">${esc(counts.discoveries === 0 ? 'Your first discovery is waiting.' : counts.guideSteps === 0 ? 'Turn discoveries into know-how.' : counts.collectibles === 0 ? 'Start building your collection.' : counts.trophies === 0 ? 'Set your next personal milestone.' : 'Leonida is yours to explore.')}</h2>
+            <p>${esc(counts.discoveries === 0 ? 'Start with the database: find a place, character or vehicle that catches your eye and save it to your journey.' : counts.guideSteps === 0 ? 'Pick a guide and complete a step. Your Player Hub turns useful progress into a journey you can track.' : counts.collectibles === 0 ? 'Use the tracker to keep the collectibles you find organised in one place.' : counts.trophies === 0 ? 'Keep exploring and build your own record of discoveries, guides and achievements.' : 'Open the map and decide where your next story in Leonida begins.')}</p>
+            <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Explore the database' : counts.guideSteps === 0 ? 'Open guides & intel' : counts.collectibles === 0 ? 'Open collectible tracker' : 'Explore the map'} <span>↗</span></a>
+          </div>
+          <div class="sb-ph-next-move-index"><strong>01</strong><span>KEEP<br>DISCOVERING</span></div>
+        </section>
         <div class="sb-ph-section-heading" id="player-profile">
           <div><span class="sb-ph-eyebrow">YOUR IDENTITY</span><h2>Player profile</h2></div>
           <span class="sb-ph-tag">ON THIS DEVICE</span>
@@ -372,7 +382,13 @@
       if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
     };
     updateOnboarding(false);
-    document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const target=document.getElementById(link.dataset.scrollTarget);target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});document.querySelectorAll('.sb-ph-dashboard-nav a').forEach(item=>item.classList.toggle('is-active',item===link));}));
+    const dashboardLinks=[...document.querySelectorAll('.sb-ph-dashboard-nav a[data-scroll-target]')];
+    const setActiveDashboardSection=(id)=>dashboardLinks.forEach(item=>item.classList.toggle('is-active',item.dataset.scrollTarget===id));
+    document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const id=link.dataset.scrollTarget;const target=document.getElementById(id);target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setActiveDashboardSection(id);}));
+    if('IntersectionObserver' in window&&dashboardLinks.length){
+      const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)setActiveDashboardSection(visible.target.id);},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.15,.35,.6]});
+      dashboardLinks.forEach(link=>{const section=document.getElementById(link.dataset.scrollTarget);if(section)sectionObserver.observe(section);});
+    }
 
     // Account UI talks only to the isolated Player Hub staging API.
     const authStatus = document.getElementById('sb-ph-auth-status');
