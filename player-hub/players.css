@@ -1362,3 +1362,21 @@
   .sb-playerhub .sb-ph-hero-row{gap:12px}
   .sb-playerhub .sb-ph-welcome{max-width:calc(100% - 62px)}
 }
+
+/* Account visibility refinement — keep account access near the top of Player Hub */
+.sb-playerhub .sb-ph-hero{order:1}
+.sb-playerhub .sb-ph-auth{order:2;margin:16px 0 0}
+.sb-playerhub .sb-ph-dashboard-nav{order:3}
+.sb-playerhub .sb-ph-onboarding{order:4}
+.sb-playerhub .sb-ph-next-move{order:5}
+.sb-playerhub .sb-ph-section-heading,
+.sb-playerhub .sb-ph-profile,
+.sb-playerhub .sb-ph-stats,
+.sb-playerhub .sb-ph-next-milestone,
+.sb-playerhub .sb-ph-achievements,
+.sb-playerhub .sb-ph-section,
+.sb-playerhub .sb-ph-xp-info,
+.sb-playerhub .sb-ph-premium{order:6}
+@media(max-width:720px){
+  .sb-playerhub .sb-ph-auth{margin:12px 0 0}
+}
