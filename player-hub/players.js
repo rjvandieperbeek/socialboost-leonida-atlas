@@ -497,7 +497,7 @@
         const width = Math.max(200, Math.min(400, Math.floor(wrap.getBoundingClientRect().width || 360)));
         window.google.accounts.id.renderButton(target, {
           type: 'standard', theme: 'outline', size: 'large',
-          text: 'continue_with', shape: 'rectangular',
+          text: 'continue_with', shape: 'pill',
           logo_alignment: 'left', width, locale: 'en'
         });
         target.dataset.ready = 'true';
