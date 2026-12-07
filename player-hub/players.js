@@ -490,6 +490,7 @@
             } finally { wrap.removeAttribute('aria-busy'); }
           }
         });
+        wrap.hidden = false;
         const width = Math.max(200, Math.min(400, Math.floor(wrap.getBoundingClientRect().width || 360)));
         window.google.accounts.id.renderButton(target, {
           type: 'standard', theme: 'outline', size: 'large',
@@ -528,6 +529,7 @@
           authUser.textContent = result.data.user?.email || 'Your account';
           signedIn.hidden = false;
           authForm.hidden = true;
+          const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
@@ -560,6 +562,7 @@
         authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
+        const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
         if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
