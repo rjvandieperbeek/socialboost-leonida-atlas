@@ -213,11 +213,14 @@
           <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
           <div class="sb-ph-hero-row">
             <div class="sb-ph-welcome">
-              <p class="sb-ph-overline">WELCOME BACK, PLAYER</p>
-              <h1>${esc(gamertag)}</h1>
-              <p>Your Leonida journey, collected in one place.</p>
+              <p class="sb-ph-overline">YOUR WORLD. YOUR PROGRESS. YOUR LEONIDA.</p>
+              <h1>YOUR LEONIDA<br><span>JOURNEY</span></h1>
+              <p class="sb-ph-player-line">PLAYER PROFILE <strong class="sb-ph-player-name">${esc(gamertag)}</strong><span class="sb-ph-player-separator">·</span> YOUR PERSONAL GAMING HQ</p>
             </div>
             <div class="sb-ph-avatar">${esc(avatar)}</div>
+          </div>
+          <div class="sb-ph-value-strip" aria-label="What your Player Hub helps you do">
+            <span><i>01</i> TRACK YOUR DISCOVERIES</span><span><i>02</i> BUILD YOUR COLLECTION</span><span><i>03</i> KEEP YOUR PROGRESS</span>
           </div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
@@ -425,7 +428,7 @@
       if (gamertag) {
         const field = document.querySelector('#sb-ph-profile-form [name="gamertag"]');
         if (field) field.value = gamertag;
-        const heading = document.querySelector('.sb-ph-welcome h1');
+        const heading = document.querySelector('.sb-ph-player-name');
         if (heading) heading.textContent = gamertag;
         const cardTitle = document.querySelector('.sb-ph-profile-copy h3');
         if (cardTitle) cardTitle.textContent = gamertag;
