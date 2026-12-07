@@ -730,6 +730,8 @@
    account flows, data stores and navigation behaviour.
    ========================================================= */
 .sb-playerhub{
+  display:flex;
+  flex-direction:column;
   --ph-bg:#0b0d17;
   --ph-panel:#121626;
   --ph-panel-2:#171c2e;
