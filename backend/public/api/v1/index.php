@@ -220,7 +220,7 @@ function verifyGoogleCredential(string $jwt, string $clientId): array {
     }
     $publicKey = null;
     foreach ($jwks['keys'] as $key) {
-        if (($key['kid'] ?? '') !== $header['kid'] || ($key['kty'] ?? '') !== 'RSA' || empty($key['x5c'][0])) continue;
+        if (($key['kid'] ?? '') !== $header['kid'] || ($key['kty'] ?? '') !== 'RSA' || (isset($key['use']) && $key['use'] !== 'sig') || (isset($key['alg']) && $key['alg'] !== 'RS256') || empty($key['x5c'][0])) continue;
         $certificate = "-----BEGIN CERTIFICATE-----\n" . chunk_split($key['x5c'][0], 64, "\n") . "-----END CERTIFICATE-----\n";
         $publicKey = openssl_pkey_get_public($certificate);
         break;
@@ -237,6 +237,8 @@ function verifyGoogleCredential(string $jwt, string $clientId): array {
     $verified = ($claims['email_verified'] ?? false) === true || ($claims['email_verified'] ?? '') === 'true';
     if (!in_array($issuer, ['accounts.google.com', 'https://accounts.google.com'], true)
         || !$audienceValid
+        || (isset($claims['azp']) && !hash_equals($clientId, (string)$claims['azp']))
+        || (isset($claims['nbf']) && (int)$claims['nbf'] > $now + 60)
         || (int)($claims['exp'] ?? 0) <= $now
         || (int)($claims['iat'] ?? 0) > $now + 60
         || (int)($claims['iat'] ?? 0) < $now - 3600
@@ -527,6 +529,13 @@ if ($method === 'POST' && $path === '/api/v1/google-login') {
                 $activate->execute([$user['id']]);
                 $user['status'] = 'active';
                 $user['email_verified_at'] = $user['email_verified_at'] ?: gmdate('Y-m-d H:i:s');
+            }
+            $existingProvider = $pdo->prepare("SELECT provider_subject FROM user_identities WHERE user_id=? AND provider='google' LIMIT 1 FOR UPDATE");
+            $existingProvider->execute([$user['id']]);
+            $linkedSubject = $existingProvider->fetchColumn();
+            if ($linkedSubject !== false && !hash_equals((string)$linkedSubject, $identity['sub'])) {
+                $pdo->rollBack();
+                fail(409, 'GOOGLE_ACCOUNT_ALREADY_LINKED', 'This SocialBoost account is already linked to a different Google account.');
             }
             $link = $pdo->prepare("INSERT INTO user_identities (user_id, provider, provider_subject, provider_email) VALUES (?, 'google', ?, ?)");
             $link->execute([$user['id'], $identity['sub'], $identity['email']]);
