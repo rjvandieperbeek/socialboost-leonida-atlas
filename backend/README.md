@@ -65,3 +65,17 @@ The merge regression suite tests additive object merging, stable journal IDs, du
 ## Deployment boundary
 
 The backend workflow deploys only `backend/public/api/v1/index.php` and `.htaccess` to `~/player-test.socialboost.nl/api/v1/`. Never deploy this branch to production. Never put credentials in the repository or copy production user data into staging.
+
+
+## Phase 4 community foundation — staging only
+
+Migration `004_community_foundation.sql` prepares:
+- private-by-default profile visibility (existing explicit public/private choices are preserved);
+- opaque hashed share tokens and a moderation state machine for collection/discovery shares;
+- user blocking;
+- user reports with a pending review queue;
+- an auditable moderation-action log.
+
+The profile API no longer turns an omitted visibility field into public visibility. It preserves the current preference and falls back to private if no profile preference is available.
+
+**Important:** this is the data/security foundation, not an enabled public community. Public share submission, public profile discovery, report/block endpoints, moderator authorization and the moderation interface must be implemented and regression-tested before user-generated content can be viewed publicly. The share schema defaults every new share to `pending`; approval must be an explicit moderator action. No user notes or private progress payloads may be exposed by a public endpoint.
