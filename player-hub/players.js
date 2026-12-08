@@ -1,3 +1,4 @@
+/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL */
 (() => {
   'use strict';
   if (window.__sbPlayersLoaded) return;
@@ -73,10 +74,10 @@
       .map((item) => item.ref));
     const placesFound = discovered.filter((ref) => placeRefs.has(ref)).length;
 
-    let tracker = [];
+    let tracker;
     try {
-      tracker = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
-      if (!Array.isArray(tracker)) tracker = [];
+      const trackerItems = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
+      tracker = Array.isArray(trackerItems) ? trackerItems : [];
     } catch { tracker = []; }
     const ticks = readStore('collectible-ticks', {});
     const validCollectibles = new Set(tracker.map((item) => item.entry.slug));
@@ -139,7 +140,6 @@
     const rank = LEVEL_RANKS[levelIndex];
     const levelXP = safeXP - LEVEL_XP_TOTALS[levelIndex];
     const xpForNext = level < 50 ? LEVEL_XP_TOTALS[levelIndex + 1] - LEVEL_XP_TOTALS[levelIndex] : 0;
-    const nextLevelTotal = level < 50 ? LEVEL_XP_TOTALS[levelIndex + 1] : LEVEL_XP_TOTALS[49];
     const progress = level < 50 ? Math.round(levelXP / xpForNext * 100) : 100;
     const progressionRewards = [
       {level:1,type:'badge',title:'Eerste Stap',detail:'Je reis door Leonida begint'},
