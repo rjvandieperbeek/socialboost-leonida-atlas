@@ -1201,6 +1201,7 @@
           password:deleteForm.elements.password.value
         });
         isAccountAuthenticated = false;
+        if (communityPanel) communityPanel.hidden = true;
         updateOnboarding();
         signedIn.hidden = true;
         authForm.hidden = false;
