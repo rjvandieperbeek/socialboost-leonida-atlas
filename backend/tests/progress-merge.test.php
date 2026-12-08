@@ -53,4 +53,18 @@ check($kept === ['same' => 'account'] && $conflicts === 1, 'conflicting scalar v
 check(progressItemCount(['one' => ['nested' => true], 'two' => ['nested' => false]]) === 2, 'record count counts top-level records, not nested fields');
 check(progressItemCount([]) === 0, 'empty progress contains zero records');
 
-echo "Player Hub progress merge tests passed: {$tests} assertions.\n";
+$levelOne = progressionLevelData(0);
+check($levelOne['level'] === 1 && $levelOne['rank'] === 'Nieuwkomer', 'zero XP starts at level one');
+$levelTwo = progressionLevelData(100);
+check($levelTwo['level'] === 2 && $levelTwo['rank'] === 'Rookie', 'first level threshold unlocks Rookie');
+$levelFifty = progressionLevelData(36970);
+check($levelFifty['level'] === 50 && $levelFifty['rank'] === 'Leonida Legend', 'final XP threshold unlocks Leonida Legend');
+$levelCap = progressionLevelData(50000);
+check($levelCap['totalXp'] === 36970 && $levelCap['level'] === 50, 'progression XP is capped at the level fifty ceiling');
+
+$newDiscoveries = progressionNewKeys(['discovered' => ['a', 'b']], ['discovered' => ['a', 'b', 'c', 'c']], 'discovered');
+check($newDiscoveries === ['c'], 'only unique new discovery IDs become XP candidates');
+$newCollectibles = progressionNewKeys(['collectible-ticks' => ['one' => true]], ['collectible-ticks' => ['one' => true, 'two' => true, 'three' => false]], 'collectible-ticks');
+check($newCollectibles === ['two'], 'only newly checked collectible keys become XP candidates');
+
+echo "Player Hub progress and progression tests passed: {$tests} assertions.\n";
