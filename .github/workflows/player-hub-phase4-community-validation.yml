@@ -1,0 +1,37 @@
+name: Player Hub Phase 4 — community foundation validation
+
+on:
+  pull_request:
+    branches:
+      - player-hub/backend-staging
+    paths:
+      - 'backend/public/api/v1/**'
+      - 'backend/database/migrations/004_community_foundation.sql'
+      - 'backend/tests/community-foundation.test.php'
+      - '.github/workflows/player-hub-phase4-community-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP API syntax
+        run: php -l backend/public/api/v1/index.php
+      - name: Run existing progress and progression regression tests
+        run: |
+          php backend/tests/progress-merge.test.php
+          php backend/tests/progression.test.php
+      - name: Run community privacy and moderation checks
+        run: php backend/tests/community-foundation.test.php
+      - name: Validate community migration safeguards
+        run: |
+          test -s backend/database/migrations/004_community_foundation.sql
+          grep -q "DEFAULT 'private'" backend/database/migrations/004_community_foundation.sql
+          grep -q "DEFAULT 'pending'" backend/database/migrations/004_community_foundation.sql
+          grep -q 'player_blocks' backend/database/migrations/004_community_foundation.sql
+          grep -q 'player_reports' backend/database/migrations/004_community_foundation.sql
+          grep -q 'player_moderation_actions' backend/database/migrations/004_community_foundation.sql
+          echo 'Phase 4 community foundation validation passed.'
