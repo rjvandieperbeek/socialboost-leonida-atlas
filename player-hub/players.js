@@ -731,7 +731,7 @@
               const data = await apiRequest('google-login', { credential: response.credential });
               isAccountAuthenticated = true;
               authStatus.textContent = 'Je bent ingelogd met Google. Mijn Leonida is gekoppeld.';
-              authUser.textContent = data.user?.email || 'Your Google account';
+              authUser.textContent = data.user?.email || 'Je Google-account';
               signedIn.hidden = false;
               authForm.hidden = true;
               wrap.hidden = true;
@@ -742,7 +742,7 @@
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
               try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
             } catch (error) {
-              authMessage.textContent = 'Google sign-in could not be completed. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
+              authMessage.textContent = 'Inloggen met Google is niet gelukt. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
               authMessage.classList.add('is-error');
             } finally { wrap.removeAttribute('aria-busy'); }
           }
@@ -753,7 +753,7 @@
         window.google.accounts.id.renderButton(target, {
           type: 'standard', theme: 'outline', size: 'large',
           text: 'continue_with', shape: 'rectangular',
-          logo_alignment: 'left', width, locale: 'en'
+          logo_alignment: 'left', width, locale: 'nl'
         });
         target.dataset.ready = 'true';
         wrap.hidden = false;
