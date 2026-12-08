@@ -344,6 +344,8 @@
               <div class="sb-ph-auth-success" id="sb-ph-register-success" role="status" aria-live="polite" hidden>
                 <span class="sb-ph-auth-success-icon" aria-hidden="true">✓</span>
                 <div><strong>Bijna klaar!</strong><p>Je account is aangemaakt. Open de bevestigingsmail en klik op de link. Daarna kun je direct inloggen.</p></div>
+                <button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-resend-verification">Verificatiemail opnieuw versturen</button>
+                <p class="sb-ph-auth-message" id="sb-ph-resend-message" aria-live="polite"></p>
               </div>
               <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
               <div class="sb-ph-auth-links">
@@ -1001,6 +1003,15 @@
         authMessage.textContent = error.message + (error.code && error.code !== 'INVALID_REGISTRATION' ? ' [' + error.code + ']' : '');
         authMessage.classList.add('is-error');
       } finally { button.disabled = false; }
+    });
+    document.getElementById('sb-ph-resend-verification')?.addEventListener('click', async event => {
+      const button=event.currentTarget; const message=document.getElementById('sb-ph-resend-message');
+      button.disabled=true; message.textContent='Nieuwe bevestigingsmail aanvragen…';
+      try {
+        const result=await apiRequest('resend-verification',{email:authForm.elements.email.value.trim()});
+        message.textContent=result.message || 'Als er nog een account wacht op bevestiging, is een nieuwe mail verstuurd.';
+      } catch(error) { message.textContent=error.message; }
+      finally { button.disabled=false; }
     });
     const resetForm = document.getElementById('sb-ph-reset-form');
     const resetTitle = document.getElementById('sb-ph-reset-title');
