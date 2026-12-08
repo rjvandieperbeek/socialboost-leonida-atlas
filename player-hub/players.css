@@ -1633,7 +1633,7 @@
 }
 .sb-playerhub .sb-ph-progression-next strong{color:#ffd08a}
 .sb-playerhub .sb-ph-rewards-panel{
-  order:6.5;
+  order:6;
   display:grid;
   gap:17px;
   width:100%;
