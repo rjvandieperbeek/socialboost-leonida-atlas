@@ -1801,3 +1801,11 @@
   .sb-playerhub .sb-ph-reward-card{transition:border-color .2s ease,transform .2s ease,background .2s ease}
   .sb-playerhub .sb-ph-reward-card:hover{transform:translateY(-2px);border-color:rgba(255,92,147,.4)}
 }
+
+
+/* Progression metadata: rank, next unlock and account streak */
+.sb-playerhub .sb-ph-progression-meta{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sb-playerhub .sb-ph-progression-streak-wrap strong{color:#5eead4}
+@media(max-width:720px){
+  .sb-playerhub .sb-ph-progression-meta{grid-template-columns:1fr}
+}
