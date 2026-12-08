@@ -29,4 +29,7 @@ jobs:
           grep -q 'uq_player_xp_entity' backend/database/migrations/003_progression_ledger.sql
           grep -q '/api/v1/progression/daily-login' backend/public/api/v1/index.php
           grep -q 'progressionAwardNewProgress' backend/public/api/v1/index.php
+          grep -q '/api/v1/progression/missions' backend/public/api/v1/index.php
+          grep -q '/api/v1/progression/mission-claim' backend/public/api/v1/index.php
+          grep -q '/api/v1/progression/onboarding-complete' backend/public/api/v1/index.php
           echo 'Phase 3 backend validation passed.'
