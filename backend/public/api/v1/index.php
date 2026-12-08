@@ -474,6 +474,8 @@ function communityPublicSlug(): string {
 function communityRateLimit(PDO $pdo, int $userId, string $action, int $limit, int $seconds): void {
     $pdo->beginTransaction();
     try {
+        $seed = $pdo->prepare('INSERT IGNORE INTO player_community_rate_limits (user_id,action_key,window_started_at,action_count) VALUES (?,?,UTC_TIMESTAMP(),0)');
+        $seed->execute([$userId,$action]);
         $q = $pdo->prepare('SELECT window_started_at, action_count FROM player_community_rate_limits WHERE user_id=? AND action_key=? FOR UPDATE');
         $q->execute([$userId, $action]);
         $row = $q->fetch();
@@ -718,7 +720,7 @@ if ($method === 'POST' && $path === '/api/v1/reset-password') {
 
 if ($method === 'GET' && $path === '/api/v1/profile') {
     $user = requireUser($pdo);
-    $q = $pdo->prepare('SELECT gamertag, avatar_key, bio, visibility, updated_at FROM player_profiles WHERE user_id=? LIMIT 1');
+    $q = $pdo->prepare('SELECT gamertag, avatar_key, bio, visibility, stats_visibility, public_slug, updated_at FROM player_profiles WHERE user_id=? LIMIT 1');
     $q->execute([$user['id']]);
     $profile = $q->fetch();
     if (!$profile) fail(404, 'PROFILE_NOT_FOUND', 'Player profile not found.');
@@ -727,6 +729,8 @@ if ($method === 'GET' && $path === '/api/v1/profile') {
         'avatar' => $profile['avatar_key'],
         'bio' => $profile['bio'],
         'visibility' => $profile['visibility'],
+        'statsVisibility' => communityStatsVisibility($profile['stats_visibility'] ?? null),
+        'publicSlug' => $profile['public_slug'] ?? null,
         'updatedAt' => $profile['updated_at']
     ]]]);
 }
@@ -1392,7 +1396,7 @@ if ($method === 'POST' && preg_match('#^/api/v1/community/moderation/reports/(\d
     $q->execute([$status,$user['id'],$note !== ''?$note:null,(int)$m[1]]);
     if ($q->rowCount()===0) fail(404,'REPORT_NOT_FOUND','De melding bestaat niet meer of is al bijgewerkt.');
     $log=$pdo->prepare("INSERT INTO player_moderation_actions (moderator_user_id,action,reason) VALUES (?,?,?)");
-    $log->execute([$user['id'],'warn_user','Report #'.$m[1].' status: '.$status.($note!==''?' — '.$note:'')]);
+    $log->execute([$user['id'],'review_report','Report #'.$m[1].' status: '.$status.($note!==''?' — '.$note:'')]);
     respond(200,['ok'=>true,'data'=>['updated'=>true,'status'=>$status]]);
 }
 
