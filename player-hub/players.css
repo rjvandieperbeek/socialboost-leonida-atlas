@@ -2706,3 +2706,38 @@
   .sb-playerhub #sb-ph-register-success{width:100%;padding:20px 16px;gap:12px}
   .sb-playerhub #sb-ph-register-success #sb-ph-resend-verification{width:100%}
 }
+
+
+/* Full-screen confirmation after following an email verification link. */
+.sb-playerhub #sb-ph-verify-success.is-standalone{
+  position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:22px;width:100vw;height:100vh;
+  min-height:100dvh;margin:0;padding:clamp(24px,6vw,64px);box-sizing:border-box;
+  border:0;border-radius:0;text-align:center;
+  background:radial-gradient(ellipse at 50% 35%,rgba(38,190,115,.17),transparent 48%),rgba(8,10,20,.985);
+  backdrop-filter:blur(18px);
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone>div{flex:0 1 auto;width:min(100%,620px);min-width:0}
+.sb-playerhub #sb-ph-verify-success.is-standalone .sb-ph-auth-success-icon{
+  flex:0 0 76px;width:76px;height:76px;font-size:42px;
+  box-shadow:0 0 0 12px rgba(34,197,94,.07),0 0 48px rgba(34,197,94,.18)
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone strong{
+  display:block;font-size:clamp(28px,5vw,46px);line-height:1.12;letter-spacing:-.035em
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone p{
+  max-width:560px;margin:14px auto 0;font-size:clamp(14px,2vw,17px);line-height:1.75;color:#d9f5e5
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone>.sb-ph-button{
+  min-width:min(280px,100%);min-height:52px;margin-top:4px;font-size:14px
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone.is-error{
+  border:0;background:radial-gradient(ellipse at 50% 35%,rgba(248,113,113,.14),transparent 48%),rgba(8,10,20,.985)
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone.is-error .sb-ph-auth-success-icon{
+  color:#fca5a5;border-color:rgba(248,113,113,.5);background:rgba(127,29,29,.28);
+  box-shadow:0 0 0 12px rgba(248,113,113,.06)
+}
+.sb-playerhub #sb-ph-verify-success.is-standalone.is-error strong{color:#fecaca}
+.sb-playerhub #sb-ph-verify-success.is-standalone.is-error p{color:#e5caca}
+.sb-playerhub .sb-ph-auth-form.is-verification-result>:not(#sb-ph-verify-success){display:none!important}
