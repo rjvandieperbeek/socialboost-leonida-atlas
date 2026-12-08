@@ -1,0 +1,634 @@
+{
+  "schemaVersion": 1,
+  "product": "socialboost-leonida-player-progression",
+  "locale": "nl-NL",
+  "timezone": "UTC",
+  "xp": {
+    "actions": [
+      {
+        "id": "discovery",
+        "label": "Geldige locatie/database-ontdekking",
+        "xp": 10,
+        "dailyLimit": 5,
+        "uniquePerEntity": true
+      },
+      {
+        "id": "collectible",
+        "label": "Collectible afvinken",
+        "xp": 5,
+        "dailyLimit": 10,
+        "uniquePerEntity": true
+      },
+      {
+        "id": "guide_step",
+        "label": "Guide-stap voltooien",
+        "xp": 5,
+        "dailyLimit": 6,
+        "uniquePerEntity": true
+      },
+      {
+        "id": "trophy",
+        "label": "Trophy behalen",
+        "xp": 20,
+        "dailyLimit": null,
+        "uniquePerEntity": true
+      },
+      {
+        "id": "challenge",
+        "label": "Challenge voltooien",
+        "xp": 10,
+        "dailyLimit": 5,
+        "uniquePerEntity": true
+      },
+      {
+        "id": "daily_login",
+        "label": "Dagelijks inloggen",
+        "xp": 5,
+        "dailyLimit": 1,
+        "uniquePerEntity": true
+      }
+    ],
+    "missionRewardCaps": {
+      "daily": 100,
+      "weekly": 300
+    },
+    "dailyMissionCompletionBonus": 25,
+    "weeklyCompletionBonus": 50,
+    "antiAbuse": {
+      "serverAuthoritative": true,
+      "idempotencyRequired": true,
+      "clientXpTotalsAccepted": false,
+      "uniqueEntityEvents": true,
+      "rateLimitByAction": true
+    }
+  },
+  "levelCurve": {
+    "maxLevel": 50,
+    "levels": [
+      {
+        "level": 1,
+        "title": "Nieuwkomer",
+        "totalXpRequired": 0,
+        "band": 1
+      },
+      {
+        "level": 2,
+        "title": "Rookie",
+        "totalXpRequired": 100,
+        "band": 1
+      },
+      {
+        "level": 3,
+        "title": "Street Scout",
+        "totalXpRequired": 230,
+        "band": 1
+      },
+      {
+        "level": 4,
+        "title": "Verkenner",
+        "totalXpRequired": 380,
+        "band": 1
+      },
+      {
+        "level": 5,
+        "title": "Local",
+        "totalXpRequired": 560,
+        "band": 1
+      },
+      {
+        "level": 6,
+        "title": "Runner",
+        "totalXpRequired": 770,
+        "band": 1
+      },
+      {
+        "level": 7,
+        "title": "Navigator",
+        "totalXpRequired": 1010,
+        "band": 1
+      },
+      {
+        "level": 8,
+        "title": "Driver",
+        "totalXpRequired": 1270,
+        "band": 1
+      },
+      {
+        "level": 9,
+        "title": "Tracker",
+        "totalXpRequired": 1560,
+        "band": 1
+      },
+      {
+        "level": 10,
+        "title": "Streetwise",
+        "totalXpRequired": 1880,
+        "band": 1
+      },
+      {
+        "level": 11,
+        "title": "Pathfinder",
+        "totalXpRequired": 2230,
+        "band": 2
+      },
+      {
+        "level": 12,
+        "title": "Wheelman",
+        "totalXpRequired": 2600,
+        "band": 2
+      },
+      {
+        "level": 13,
+        "title": "Road Captain",
+        "totalXpRequired": 3000,
+        "band": 2
+      },
+      {
+        "level": 14,
+        "title": "Outrider",
+        "totalXpRequired": 3430,
+        "band": 2
+      },
+      {
+        "level": 15,
+        "title": "Trailblazer",
+        "totalXpRequired": 3880,
+        "band": 2
+      },
+      {
+        "level": 16,
+        "title": "Specialist",
+        "totalXpRequired": 4360,
+        "band": 2
+      },
+      {
+        "level": 17,
+        "title": "Fixer",
+        "totalXpRequired": 4870,
+        "band": 2
+      },
+      {
+        "level": 18,
+        "title": "Operator",
+        "totalXpRequired": 5410,
+        "band": 2
+      },
+      {
+        "level": 19,
+        "title": "Enforcer",
+        "totalXpRequired": 5970,
+        "band": 2
+      },
+      {
+        "level": 20,
+        "title": "Veteran",
+        "totalXpRequired": 6560,
+        "band": 2
+      },
+      {
+        "level": 21,
+        "title": "Ace",
+        "totalXpRequired": 7180,
+        "band": 3
+      },
+      {
+        "level": 22,
+        "title": "Maverick",
+        "totalXpRequired": 7830,
+        "band": 3
+      },
+      {
+        "level": 23,
+        "title": "Strategist",
+        "totalXpRequired": 8500,
+        "band": 3
+      },
+      {
+        "level": 24,
+        "title": "Shadow",
+        "totalXpRequired": 9200,
+        "band": 3
+      },
+      {
+        "level": 25,
+        "title": "Kingpin",
+        "totalXpRequired": 9930,
+        "band": 3
+      },
+      {
+        "level": 26,
+        "title": "Shotcaller",
+        "totalXpRequired": 10680,
+        "band": 3
+      },
+      {
+        "level": 27,
+        "title": "Underboss",
+        "totalXpRequired": 11460,
+        "band": 3
+      },
+      {
+        "level": 28,
+        "title": "Collector",
+        "totalXpRequired": 12270,
+        "band": 3
+      },
+      {
+        "level": 29,
+        "title": "Mastermind",
+        "totalXpRequired": 13110,
+        "band": 3
+      },
+      {
+        "level": 30,
+        "title": "High Roller",
+        "totalXpRequired": 13970,
+        "band": 3
+      },
+      {
+        "level": 31,
+        "title": "Elite",
+        "totalXpRequired": 14860,
+        "band": 4
+      },
+      {
+        "level": 32,
+        "title": "Ghost",
+        "totalXpRequired": 15780,
+        "band": 4
+      },
+      {
+        "level": 33,
+        "title": "Phantom",
+        "totalXpRequired": 16730,
+        "band": 4
+      },
+      {
+        "level": 34,
+        "title": "Night Runner",
+        "totalXpRequired": 17700,
+        "band": 4
+      },
+      {
+        "level": 35,
+        "title": "Syndicate",
+        "totalXpRequired": 18700,
+        "band": 4
+      },
+      {
+        "level": 36,
+        "title": "Executive",
+        "totalXpRequired": 19730,
+        "band": 4
+      },
+      {
+        "level": 37,
+        "title": "Architect",
+        "totalXpRequired": 20780,
+        "band": 4
+      },
+      {
+        "level": 38,
+        "title": "Legend",
+        "totalXpRequired": 21860,
+        "band": 4
+      },
+      {
+        "level": 39,
+        "title": "Icon",
+        "totalXpRequired": 22970,
+        "band": 4
+      },
+      {
+        "level": 40,
+        "title": "Dominator",
+        "totalXpRequired": 24110,
+        "band": 4
+      },
+      {
+        "level": 41,
+        "title": "Untouchable",
+        "totalXpRequired": 25270,
+        "band": 5
+      },
+      {
+        "level": 42,
+        "title": "Overlord",
+        "totalXpRequired": 26460,
+        "band": 5
+      },
+      {
+        "level": 43,
+        "title": "Magnate",
+        "totalXpRequired": 27680,
+        "band": 5
+      },
+      {
+        "level": 44,
+        "title": "Warlord",
+        "totalXpRequired": 28930,
+        "band": 5
+      },
+      {
+        "level": 45,
+        "title": "Mythic",
+        "totalXpRequired": 30200,
+        "band": 5
+      },
+      {
+        "level": 46,
+        "title": "Immortal",
+        "totalXpRequired": 31500,
+        "band": 5
+      },
+      {
+        "level": 47,
+        "title": "Apex",
+        "totalXpRequired": 32830,
+        "band": 5
+      },
+      {
+        "level": 48,
+        "title": "Grandmaster",
+        "totalXpRequired": 34180,
+        "band": 5
+      },
+      {
+        "level": 49,
+        "title": "Iconic",
+        "totalXpRequired": 35560,
+        "band": 5
+      },
+      {
+        "level": 50,
+        "title": "Leonida Legend",
+        "totalXpRequired": 36970,
+        "band": 5
+      }
+    ]
+  },
+  "rewardCatalog": [
+    {
+      "id": "first-step",
+      "level": 1,
+      "type": "badge",
+      "title": "Eerste Stap",
+      "description": "Je reis door Leonida begint",
+      "tier": "free"
+    },
+    {
+      "id": "neon-accent",
+      "level": 3,
+      "type": "profile_accent",
+      "title": "Neon Pink",
+      "description": "Een roze profielaccent",
+      "tier": "free"
+    },
+    {
+      "id": "local-title",
+      "level": 5,
+      "type": "title",
+      "title": "Local",
+      "description": "Toon je eerste rangtitel",
+      "tier": "free"
+    },
+    {
+      "id": "vice-frame",
+      "level": 7,
+      "type": "profile_frame",
+      "title": "Vice",
+      "description": "Een nieuw profielkader",
+      "tier": "free"
+    },
+    {
+      "id": "streetwise-badge",
+      "level": 10,
+      "type": "badge",
+      "title": "Streetwise",
+      "description": "Erkenning voor je eerste mijlpaal",
+      "tier": "free"
+    },
+    {
+      "id": "neon-palm-frame",
+      "level": 13,
+      "type": "profile_frame",
+      "title": "Neon Palm",
+      "description": "Een opvallend neonprofielkader",
+      "tier": "free"
+    },
+    {
+      "id": "trailblazer-title",
+      "level": 15,
+      "type": "title",
+      "title": "Trailblazer",
+      "description": "Toon je ontdekkersrang",
+      "tier": "free"
+    },
+    {
+      "id": "sunset-theme",
+      "level": 18,
+      "type": "theme",
+      "title": "Sunset",
+      "description": "Een warm dashboardkleurenthema",
+      "tier": "free"
+    },
+    {
+      "id": "veteran-badge",
+      "level": 20,
+      "type": "badge",
+      "title": "Veteran",
+      "description": "Erkenning voor je toewijding",
+      "tier": "free"
+    },
+    {
+      "id": "kingpin-set",
+      "level": 25,
+      "type": "bundle",
+      "title": "Kingpin",
+      "description": "Exclusieve titel en profielkader",
+      "tier": "free"
+    },
+    {
+      "id": "collection-slots",
+      "level": 30,
+      "type": "collection_capacity",
+      "title": "Extra collectiecapaciteit",
+      "description": "Meer ruimte voor persoonlijke collecties, na server-side validatie",
+      "tier": "free"
+    },
+    {
+      "id": "syndicate-badge",
+      "level": 35,
+      "type": "badge",
+      "title": "Syndicate",
+      "description": "Een elite-onderscheiding",
+      "tier": "free"
+    },
+    {
+      "id": "midnight-theme",
+      "level": 40,
+      "type": "theme",
+      "title": "Midnight",
+      "description": "Een donker premium ogend dashboardthema",
+      "tier": "free"
+    },
+    {
+      "id": "mythic-title",
+      "level": 45,
+      "type": "title",
+      "title": "Mythic",
+      "description": "Een zeldzame rangtitel",
+      "tier": "free"
+    },
+    {
+      "id": "leonida-legend",
+      "level": 50,
+      "type": "bundle",
+      "title": "Leonida Legend",
+      "description": "Legendarische titel, kader en badge",
+      "tier": "free"
+    }
+  ],
+  "missionRotation": {
+    "daily": {
+      "reset": "00:00",
+      "timezone": "UTC",
+      "slots": 3,
+      "templates": [
+        {
+          "id": "daily-discover-two",
+          "type": "discovery",
+          "title": "Verken de omgeving",
+          "description": "Ontdek 2 verschillende locaties",
+          "target": 2,
+          "rewardXp": 20,
+          "route": "#/map"
+        },
+        {
+          "id": "daily-guide-one",
+          "type": "guide_step",
+          "title": "Kennis opdoen",
+          "description": "Voltooi 1 guide-stap",
+          "target": 1,
+          "rewardXp": 15,
+          "route": "#/intel"
+        },
+        {
+          "id": "daily-collect-one",
+          "type": "collectible",
+          "title": "Op jacht",
+          "description": "Vink 1 collectible af",
+          "target": 1,
+          "rewardXp": 20,
+          "route": "#/tracker"
+        }
+      ],
+      "rotation": "stable-date-seeded"
+    },
+    "weekly": {
+      "reset": "Monday 00:00",
+      "timezone": "UTC",
+      "slots": 3,
+      "templates": [
+        {
+          "id": "weekly-discover-ten",
+          "type": "discovery",
+          "title": "Leonida verkennen",
+          "description": "Ontdek 10 verschillende locaties",
+          "target": 10,
+          "rewardXp": 75,
+          "route": "#/map"
+        },
+        {
+          "id": "weekly-guides-five",
+          "type": "guide_step",
+          "title": "Veldkennis",
+          "description": "Voltooi 5 guide-stappen",
+          "target": 5,
+          "rewardXp": 60,
+          "route": "#/intel"
+        },
+        {
+          "id": "weekly-collect-ten",
+          "type": "collectible",
+          "title": "Verzamelaar",
+          "description": "Vink 10 collectibles af",
+          "target": 10,
+          "rewardXp": 75,
+          "route": "#/tracker"
+        },
+        {
+          "id": "weekly-challenges-three",
+          "type": "challenge",
+          "title": "Uitdager",
+          "description": "Voltooi 3 verschillende challenges",
+          "target": 3,
+          "rewardXp": 50,
+          "route": "#/challenges"
+        }
+      ],
+      "rotation": "stable-week-seeded"
+    }
+  },
+  "profileModel": {
+    "tier": [
+      "free",
+      "premium"
+    ],
+    "fields": [
+      "userId",
+      "gamertag",
+      "avatar",
+      "bio",
+      "tier",
+      "totalXp",
+      "level",
+      "currentLevelXp",
+      "streakDays",
+      "lastActivityAt",
+      "unlockedRewardIds",
+      "equippedCosmetics",
+      "createdAt",
+      "updatedAt"
+    ]
+  },
+  "eventModel": {
+    "fields": [
+      "eventId",
+      "userId",
+      "eventType",
+      "entityType",
+      "entityId",
+      "xpAwarded",
+      "source",
+      "occurredAt",
+      "idempotencyKey",
+      "metadata"
+    ],
+    "immutable": true
+  },
+  "missionProgressModel": {
+    "fields": [
+      "userId",
+      "missionId",
+      "periodKey",
+      "progress",
+      "completedAt",
+      "rewardClaimedAt"
+    ],
+    "unique": [
+      "userId",
+      "missionId",
+      "periodKey"
+    ]
+  },
+  "rules": {
+    "xpNeverExpires": true,
+    "levelNeverDecreases": true,
+    "freePlayersCanReachLevel50": true,
+    "premiumDoesNotMultiplyXp": true,
+    "cosmeticRewardsOnlyUnlessExplicitlyValidated": true,
+    "missionsAreBackendVerified": true,
+    "clientStorageIsCacheOnly": true
+  }
+}
