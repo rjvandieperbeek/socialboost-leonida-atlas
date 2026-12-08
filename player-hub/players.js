@@ -1010,7 +1010,12 @@
       try {
         const result=await apiRequest('resend-verification',{email:authForm.elements.email.value.trim()});
         message.textContent=result.message || 'Als er nog een account wacht op bevestiging, is een nieuwe mail verstuurd.';
-      } catch(error) { message.textContent=error.message; }
+      } catch(error) {
+        message.textContent = String(error.code || '').startsWith('MAIL_')
+          ? 'De bevestigingsmail kan op dit moment niet worden verstuurd. Probeer het later opnieuw.'
+          : error.message;
+        message.classList.toggle('is-error', true);
+      }
       finally { button.disabled=false; }
     });
     const resetForm = document.getElementById('sb-ph-reset-form');
