@@ -194,7 +194,8 @@
     ];
 
     view.innerHTML = `
-      <section class="sb-playerhub">\n
+      <section class="sb-playerhub">
+        <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n
         <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
             <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren.</p></div>
@@ -411,6 +412,11 @@
           <p class="sb-ph-rewards-note">Beloningen worden pas definitief toegekend na controle door de SocialBoost-accountservice. Je huidige XP-weergave is gebaseerd op lokaal opgeslagen activiteit.</p>
         </section>
 
+        <section class="sb-ph-xp-history" aria-labelledby="sb-ph-xp-history-title">
+          <div class="sb-ph-xp-history-heading"><div><span class="sb-ph-eyebrow">JOUW PRESTATIES</span><h2 id="sb-ph-xp-history-title">Recente XP</h2><p>Een helder overzicht van je laatst verdiende punten.</p></div><span class="sb-ph-tag">XP-LOGBOEK</span></div>
+          <div class="sb-ph-xp-history-list" id="sb-ph-xp-history-list"><p class="sb-ph-xp-history-empty">Je XP-geschiedenis verschijnt zodra je activiteiten met je account synchroniseert.</p></div>
+        </section>
+
         <section class="sb-ph-section sb-ph-quick-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">BLIJF ONTDEKKEN</span><h2>Jouw volgende avontuur</h2></div><span class="sb-ph-tag">SNELKOPPELINGEN</span></div>
           <div class="sb-ph-quick-grid">
@@ -441,6 +447,7 @@
             <span><b>+5 XP</b> Per gidsstap</span>
             <span><b>+20 XP</b> Per trophy</span>
             <span><b>+10 XP</b> Per challenge</span>
+            <span><b>+5 XP</b> Dagelijkse login</span>
           </div>
           <small class="sb-ph-data-note">${counts.discoveries} valid discoveries counted from ${totalEntries} encyclopedia entries · ${counts.collectibles} of ${totalCollectibles} listed collectibles</small>
         </section>
@@ -502,6 +509,7 @@
     };
     const applyServerProgression = (snapshot) => {
       if (!snapshot || !Number.isFinite(Number(snapshot.totalXp))) return;
+      const previous = window.__sbPlayerProgressionSnapshot || null;
       const totalXp = Math.max(0, Math.min(Number(snapshot.totalXp), LEVEL_XP_TOTALS[49]));
       const level = Math.max(1, Math.min(50, Number(snapshot.level) || 1));
       const index = level - 1;
@@ -550,6 +558,38 @@
       if (note) note.textContent = 'Je XP, streak en level worden door de SocialBoost-accountservice bijgehouden. Je voortgang wordt niet bepaald door een lokaal aangepast XP-totaal.';
       const streak = document.querySelector('.sb-ph-progression-streak');
       if (streak) streak.textContent = Math.max(0, Number(snapshot.streakDays) || 0) + ' dagen';
+      const history = document.getElementById('sb-ph-xp-history-list');
+      if (history) {
+        const labels = {
+          discovery:'Locatie ontdekt', collectible:'Collectible gevonden', guide_step:'Gidsstap voltooid',
+          trophy:'Trophy behaald', challenge:'Challenge voltooid', daily_login:'Dagelijkse login',
+          daily_mission_reward:'Dagelijkse missie voltooid', weekly_mission_reward:'Wekelijkse missie voltooid',
+          daily_completion_bonus:'Dagelijkse missies voltooid', weekly_completion_bonus:'Wekelijkse missies voltooid',
+          onboarding_complete:'Startbonus geclaimd'
+        };
+        const events = Array.isArray(snapshot.recentEvents) ? snapshot.recentEvents : [];
+        history.innerHTML = events.length ? events.map(event => {
+          const label = labels[event.event_type] || 'SocialBoost-activiteit';
+          const date = new Date(String(event.created_at || '').replace(' ','T') + 'Z');
+          const when = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+          return '<div class="sb-ph-xp-history-row"><span class="sb-ph-xp-history-mark">' + icon('sparkle') + '</span><span class="sb-ph-xp-history-copy"><strong>' + esc(label) + '</strong><small>' + esc(when) + '</small></span><b>+' + Math.max(0,Number(event.xp_awarded)||0) + ' XP</b></div>';
+        }).join('') : '<p class="sb-ph-xp-history-empty">Nog geen XP verdiend. Rond een missie af of synchroniseer je eerste activiteit.</p>';
+      }
+      window.__sbPlayerProgressionSnapshot = { totalXp, level };
+      if (previous && totalXp > previous.totalXp) {
+        const toast = document.getElementById('sb-ph-xp-toast');
+        if (toast) {
+          const gained = totalXp - previous.totalXp;
+          toast.textContent = level > previous.level ? 'LEVEL UP! ' + level + ' · ' + rank : '+' + gained + ' XP VERDIEND';
+          toast.hidden = false;
+          toast.classList.add('is-visible');
+          window.setTimeout(() => { toast.classList.remove('is-visible'); toast.hidden = true; }, 3200);
+        }
+        if (level > previous.level && bar) {
+          bar.classList.add('is-level-up');
+          window.setTimeout(() => bar.classList.remove('is-level-up'), 1400);
+        }
+      }
     };
     const renderMissionGroup = (targetId, period, periodType) => {
       const target = document.getElementById(targetId);
