@@ -8,6 +8,8 @@ $api = file_get_contents($root . '/public/api/v1/index.php');
 define('SB_PLAYERHUB_TESTING', true);
 require $root . '/public/api/v1/index.php';
 
+$sourceNode = communityFindNodeById([['id'=>'collection-a','items'=>[['id'=>'vehicle-a']]]], 'collection-a');
+$nestedItem = communityFindNodeById($sourceNode, 'vehicle-a');
 $slug = communityPublicSlug();
 $slugValid = preg_match('/^[A-Za-z0-9_-]{22}$/', $slug) === 1;
 $visibleStats = communityStatsVisibility(['level','xp','email','private_notes','trophies']);
@@ -20,6 +22,8 @@ $share = communityCleanShare([
 
 $checks = [
     'public slug uses 128-bit URL-safe opaque token' => $slugValid,
+    'share source must resolve to synced account data' => is_array($sourceNode) && is_array($nestedItem),
+    'share item validation searches only within the selected source' => communityFindNodeById($sourceNode, 'unrelated-item') === null,
     'statistics visibility accepts only public allowlisted metrics' => $visibleStats === ['level','xp','trophies'],
     'share sanitizer drops unapproved/private fields' => $share['payload'] === ['items'=>[['id'=>'vehicle-1','label'=>'Comet S2','category'=>'Voertuig']]],
     'new profiles default to private' => str_contains($migration, "DEFAULT 'private'"),
@@ -35,6 +39,7 @@ $checks = [
     'public profile returns only an explicit stats allowlist' => str_contains($api, "['level','xp','discoveries','collectibles','trophies']"),
     'share submissions are pending by default' => str_contains($api, "'status'=>'pending'") && str_contains($api, "'pending'"),
     'share output is sanitized to item id, label and category' => str_contains($api, "['id'=>\$id, 'label'=>\$label, 'category'=>\$category]"),
+    'shares are validated against synced account progress' => str_contains($api, 'SHARE_SOURCE_NOT_SYNCED') && str_contains($api, 'SHARE_ITEM_NOT_IN_SOURCE'),
     'moderator access fails closed through explicit allowlist' => str_contains($api, "\$config['moderation']['user_ids']"),
     'community actions are rate limited' => str_contains($api, 'communityRateLimit'),
     'report review has a distinct audit action' => str_contains($migration, "'review_report'"),
