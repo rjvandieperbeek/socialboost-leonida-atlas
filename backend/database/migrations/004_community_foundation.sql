@@ -12,6 +12,7 @@ SET time_zone = '+00:00';
 ALTER TABLE player_profiles
   MODIFY visibility ENUM('private', 'public') NOT NULL DEFAULT 'private',
   ADD COLUMN public_slug CHAR(22) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  ADD COLUMN stats_visibility JSON NULL,
   ADD UNIQUE KEY uq_player_profiles_public_slug (public_slug);
 
 CREATE TABLE player_blocks (
@@ -84,4 +85,15 @@ CREATE TABLE player_moderation_actions (
   CONSTRAINT fk_player_moderation_actor FOREIGN KEY (moderator_user_id) REFERENCES users (id) ON DELETE RESTRICT,
   CONSTRAINT fk_player_moderation_target FOREIGN KEY (target_user_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_player_moderation_share FOREIGN KEY (share_id) REFERENCES player_public_shares (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Lightweight per-account action throttling for reports and share submissions.
+CREATE TABLE player_community_rate_limits (
+  user_id BIGINT UNSIGNED NOT NULL,
+  action_key VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  window_started_at DATETIME NOT NULL,
+  action_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, action_key),
+  CONSTRAINT fk_player_community_rate_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
