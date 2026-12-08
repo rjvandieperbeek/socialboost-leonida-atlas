@@ -90,9 +90,18 @@ function db(): PDO {
         );
         return $pdo;
     } catch (Throwable $e) {
-        $sqlState = $e instanceof PDOException ? (string)$e->getCode() : (string)$e->getCode();
-        $safeMessage = preg_replace('/(password|passwd|pwd)\s*[=:]\s*[^\s;]+/i', '$1=[redacted]', $e->getMessage());
-        error_log('Player Hub API database connection failed. SQLSTATE=' . $sqlState . ' ERROR=' . substr((string)$safeMessage, 0, 500));
+        $sqlState = (string)$e->getCode();
+        $safeMessage = preg_replace('/(password|passwd|pwd)\\s*[=:]\\s*[^\\s;]+/i', '$1=[redacted]', $e->getMessage());
+        $safeMessage = str_replace(["\\r", "\\n"], ' ', (string)$safeMessage);
+        $logLine = gmdate('c') . ' Player Hub API database connection failed. SQLSTATE=' . $sqlState . ' ERROR=' . substr($safeMessage, 0, 500) . PHP_EOL;
+        // Store diagnostics outside the public document root; never expose them through an API response.
+        $privateLog = dirname($documentRoot) . '/private/playerhub/database-errors.log';
+        $written = @file_put_contents($privateLog, $logLine, FILE_APPEND | LOCK_EX);
+        if ($written !== false) {
+            @chmod($privateLog, 0600);
+        } else {
+            error_log('Player Hub API database connection failed; private diagnostic log could not be written. SQLSTATE=' . $sqlState);
+        }
         fail(503, 'DATABASE_UNAVAILABLE', 'The account service is temporarily unavailable.');
     }
 }
