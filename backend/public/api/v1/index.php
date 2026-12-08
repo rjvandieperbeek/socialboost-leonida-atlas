@@ -546,7 +546,7 @@ function communityCleanShare(array $data): array {
     $title = trim((string)($data['title'] ?? ''));
     if ($title === '' || mb_strlen($title, 'UTF-8') > 80) fail(400, 'INVALID_SHARE_TITLE', 'Geef een titel op van maximaal 80 tekens.');
     $resourceId = trim((string)($data['resourceId'] ?? ''));
-    if ($resourceId === '' || strlen($resourceId) > 191 || !preg_match('/^[A-Za-z0-9._:-]+$/', $resourceId)) fail(400, 'INVALID_SHARE_RESOURCE', 'De gekozen collectie of ontdekking is ongeldig.');
+    if ($resourceId === '' || strlen($resourceId) > 191 || !preg_match('/^(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._:-]+(?:\/[A-Za-z0-9._:-]+)*$/D', $resourceId)) fail(400, 'INVALID_SHARE_RESOURCE', 'De gekozen collectie of ontdekking is ongeldig.');
     $items = $data['items'] ?? [];
     if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 50) fail(400, 'INVALID_SHARE_ITEMS', 'Een gedeelde inzending moet 1 tot 50 items bevatten.');
     $clean = [];
@@ -555,7 +555,7 @@ function communityCleanShare(array $data): array {
         $id = trim((string)($item['id'] ?? ''));
         $label = trim((string)($item['label'] ?? ''));
         $category = trim((string)($item['category'] ?? ''));
-        if ($id === '' || strlen($id) > 100 || !preg_match('/^[A-Za-z0-9._:-]+$/', $id)
+        if ($id === '' || strlen($id) > 100 || !preg_match('/^(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._:-]+(?:\/[A-Za-z0-9._:-]+)*$/D', $id)
             || $label === '' || mb_strlen($label, 'UTF-8') > 100
             || ($category !== '' && mb_strlen($category, 'UTF-8') > 40)) {
             fail(400, 'INVALID_SHARE_ITEMS', 'Een gedeeld item bevat ongeldige gegevens.');
