@@ -127,10 +127,40 @@
     const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
     const { counts, xp, totalEntries, totalCollectibles } = getStats();
 
-    const xpPerLevel = 250;
-    const level = Math.floor(xp / xpPerLevel) + 1;
-    const levelXP = xp % xpPerLevel;
-    const progress = Math.round(levelXP / xpPerLevel * 100);
+    const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
+    const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
+    const safeXP = Math.max(0, Math.min(Number(xp) || 0, LEVEL_XP_TOTALS[49]));
+    let levelIndex = 0;
+    for (let i = 1; i < LEVEL_XP_TOTALS.length; i++) {
+      if (safeXP >= LEVEL_XP_TOTALS[i]) levelIndex = i;
+      else break;
+    }
+    const level = levelIndex + 1;
+    const rank = LEVEL_RANKS[levelIndex];
+    const levelXP = safeXP - LEVEL_XP_TOTALS[levelIndex];
+    const xpForNext = level < 50 ? LEVEL_XP_TOTALS[levelIndex + 1] - LEVEL_XP_TOTALS[levelIndex] : 0;
+    const nextLevelTotal = level < 50 ? LEVEL_XP_TOTALS[levelIndex + 1] : LEVEL_XP_TOTALS[49];
+    const progress = level < 50 ? Math.round(levelXP / xpForNext * 100) : 100;
+    const progressionRewards = [
+      {level:1,type:'badge',title:'Eerste Stap',detail:'Je reis door Leonida begint'},
+      {level:3,type:'accent',title:'Neon Pink',detail:'Profielaccent'},
+      {level:5,type:'title',title:'Local',detail:'Rangtitel'},
+      {level:7,type:'frame',title:'Vice',detail:'Profielkader'},
+      {level:10,type:'badge',title:'Streetwise',detail:'Prestigebadge'},
+      {level:13,type:'frame',title:'Neon Palm',detail:'Profielkader'},
+      {level:15,type:'title',title:'Trailblazer',detail:'Rangtitel'},
+      {level:18,type:'theme',title:'Sunset',detail:'Dashboardthema'},
+      {level:20,type:'badge',title:'Veteran',detail:'Prestigebadge'},
+      {level:25,type:'bundle',title:'Kingpin',detail:'Titel en profielkader'},
+      {level:30,type:'capacity',title:'Extra collectieruimte',detail:'Uitbreiding voor persoonlijke collecties'},
+      {level:35,type:'badge',title:'Syndicate',detail:'Elite-onderscheiding'},
+      {level:40,type:'theme',title:'Midnight',detail:'Dashboardthema'},
+      {level:45,type:'title',title:'Mythic',detail:'Rangtitel'},
+      {level:50,type:'bundle',title:'Leonida Legend',detail:'Legendarische titel, kader en badge'}
+    ];
+    const nextReward = progressionRewards.find(item => item.level > level) || null;
+    const unlockedRewardCount = progressionRewards.filter(item => item.level <= level).length;
+    const rewardPreview = progressionRewards.filter(item => item.level <= level + 2).slice(-4);
 
     const achievements = [
       { icon:'🧭', title:'First Steps', desc:'Discover your first encyclopedia entry', value:counts.discoveries, target:1 },
@@ -236,14 +266,18 @@
           </div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
-              <span>PLAYER LEVEL <strong>${level}</strong></span>
-              <strong class="sb-ph-xp">${xp.toLocaleString()} XP</strong>
+              <span>PLAYER LEVEL <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
+              <strong class="sb-ph-xp">${safeXP.toLocaleString('nl-NL')} XP</strong>
             </div>
             <div class="sb-ph-progress"><span style="width:${progress}%"></span></div>
             <div class="sb-ph-level-bottom">
-              <small>${levelXP} / ${xpPerLevel} XP to level ${level + 1}</small>
+              <small>${level < 50 ? levelXP.toLocaleString('nl-NL') + ' / ' + xpForNext.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt'}</small>
               <small>${progress}%</small>
             </div>
+          </div>
+          <div class="sb-ph-progression-meta">
+            <span class="sb-ph-progression-rank"><span>HUIDIGE RANG</span><strong>${esc(rank)}</strong></span>
+            <span class="sb-ph-progression-next"><span>${nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD'}</span><strong>${nextReward ? esc(nextReward.title) : 'Leonida Legend'}</strong></span>
           </div>
         </header>
         <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
@@ -340,6 +374,26 @@
             </article>`;
           }).join('')}
         </div>
+        <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
+          <div class="sb-ph-rewards-heading">
+            <div><span class="sb-ph-eyebrow">JOUW VOLGENDE MIJLPALEN</span><h2 id="sb-ph-rewards-title">Beloningen</h2><p>Verdien nieuwe titels, badges en personalisatie door verder te ontdekken.</p></div>
+            <span class="sb-ph-rewards-count">${unlockedRewardCount} / ${progressionRewards.length} vrijgespeeld</span>
+          </div>
+          ${nextReward ? `<div class="sb-ph-next-reward">
+            <span class="sb-ph-next-reward-icon">${icon('gem')}</span>
+            <div><small>EERSTVOLGENDE BELONING · LEVEL ${nextReward.level}</small><strong>${esc(nextReward.title)}</strong><span>${esc(nextReward.detail)} · Nog ${Math.max(0, LEVEL_XP_TOTALS[nextReward.level - 1] - safeXP).toLocaleString('nl-NL')} XP</span></div>
+            <span class="sb-ph-next-reward-lock">${icon('lock')}</span>
+          </div>` : `<div class="sb-ph-next-reward is-complete"><span class="sb-ph-next-reward-icon">${icon('trophy')}</span><div><small>MAXIMALE RANG</small><strong>Leonida Legend</strong><span>Je hebt alle huidige levelbeloningen bereikt.</span></div></div>`}
+          <div class="sb-ph-reward-grid">
+            ${rewardPreview.map(item => `<article class="sb-ph-reward-card ${item.level <= level ? 'is-unlocked' : 'is-locked'}">
+              <span class="sb-ph-reward-card-icon">${item.level <= level ? icon(item.type === 'badge' ? 'trophy' : item.type === 'title' ? 'star' : item.type === 'theme' ? 'sparkle' : 'gem') : icon('lock')}</span>
+              <span class="sb-ph-reward-card-status">${item.level <= level ? 'VRIJGESPEELD' : 'LEVEL ' + item.level}</span>
+              <strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small>
+            </article>`).join('')}
+          </div>
+          <p class="sb-ph-rewards-note">Beloningen worden pas definitief toegekend na controle door de SocialBoost-accountservice. Je huidige XP-weergave is gebaseerd op lokaal opgeslagen activiteit.</p>
+        </section>
+
         <section class="sb-ph-section sb-ph-quick-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next adventure</h2></div><span class="sb-ph-tag">QUICK ACCESS</span></div>
           <div class="sb-ph-quick-grid">
