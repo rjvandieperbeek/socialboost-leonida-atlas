@@ -479,7 +479,7 @@
         </section>
       </section>`;
 
-    const updateOnboarding = (connected = false) => {
+    const updateOnboarding = () => {
       const currentProfile=readProfile();
       const profileDone=String(currentProfile.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfile.avatar||'🎮')!=='🎮'||String(currentProfile.bio||DEFAULT_BIO)!==DEFAULT_BIO && String(currentProfile.bio||DEFAULT_BIO)!==LEGACY_DEFAULT_BIO;
       const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0]];
@@ -488,7 +488,7 @@
       const count=document.getElementById('sb-ph-onboarding-count'),bar=document.getElementById('sb-ph-onboarding-bar'),progress=document.getElementById('sb-ph-onboarding-progress');
       if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
     };
-    updateOnboarding(false);
+    updateOnboarding();
     const dashboardLinks=[...document.querySelectorAll('.sb-ph-dashboard-nav a[data-scroll-target]')];
     const setActiveDashboardSection=(id)=>dashboardLinks.forEach(item=>item.classList.toggle('is-active',item.dataset.scrollTarget===id));
     document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const id=link.dataset.scrollTarget;const target=document.getElementById(id);target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setActiveDashboardSection(id);}));
@@ -703,7 +703,7 @@
         const local = readProfile();
         saveProfile({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
       }
-      updateOnboarding(isAccountAuthenticated);
+      updateOnboarding();
     };
     const loadAccountProfile = async () => {
       const data = await apiRequest('profile', null, 'GET');
@@ -738,7 +738,7 @@
               if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
               if (syncPanel) syncPanel.hidden = false;
               if (accountTools) accountTools.hidden = false;
-              updateOnboarding(true);
+              updateOnboarding();
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
               try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
             } catch (error) {
