@@ -513,6 +513,18 @@ function requireModerator(array $user, array $config): void {
     $allowed = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
     if (!$allowed) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
 }
+function communityFindNodeById($value, string $wanted) {
+    if (is_string($value) || is_int($value)) return (string)$value === $wanted ? $value : null;
+    if (!is_array($value)) return null;
+    foreach (['id','slug','key','ref','itemId','collectionId'] as $key) {
+        if (isset($value[$key]) && (string)$value[$key] === $wanted) return $value;
+    }
+    foreach ($value as $child) {
+        $found = communityFindNodeById($child,$wanted);
+        if ($found !== null) return $found;
+    }
+    return null;
+}
 function communityCleanShare(array $data): array {
     $type = (string)($data['resourceType'] ?? '');
     if (!in_array($type, ['collection','discovery'], true)) fail(400, 'INVALID_SHARE_TYPE', 'Dit type kan niet worden gedeeld.');
@@ -1296,6 +1308,16 @@ if ($method === 'POST' && $path === '/api/v1/community/shares') {
     $user = requireUser($pdo);
     communityRateLimit($pdo,(int)$user['id'],'share_submit',5,3600);
     $clean = communityCleanShare(requestJson());
+    $progressQ=$pdo->prepare('SELECT payload FROM player_progress WHERE user_id=? LIMIT 1');
+    $progressQ->execute([$user['id']]);
+    $savedProgress=json_decode((string)($progressQ->fetchColumn() ?: '{}'),true);
+    if(!is_array($savedProgress)) $savedProgress=[];
+    $sourcePart=$clean['type']==='collection'?'collections':'discovered';
+    $sourceNode=communityFindNodeById($savedProgress[$sourcePart] ?? [],$clean['resourceId']);
+    if($sourceNode===null) fail(409,'SHARE_SOURCE_NOT_SYNCED','Deze collectie of ontdekking staat niet in je gesynchroniseerde accountvoortgang.');
+    foreach($clean['payload']['items'] as $sharedItem) {
+        if(communityFindNodeById($sourceNode,$sharedItem['id'])===null) fail(400,'SHARE_ITEM_NOT_IN_SOURCE','Een gedeeld item hoort niet bij de gekozen collectie of ontdekking.');
+    }
     $token = bin2hex(random_bytes(32));
     $insert = $pdo->prepare("INSERT INTO player_public_shares (owner_user_id,share_token_hash,resource_type,resource_id,title,public_payload,status) VALUES (?,?,?,?,?,?,'pending')");
     $insert->execute([$user['id'],hash('sha256',$token),$clean['type'],$clean['resourceId'],$clean['title'],json_encode($clean['payload'],JSON_UNESCAPED_UNICODE)]);
