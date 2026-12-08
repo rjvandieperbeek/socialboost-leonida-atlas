@@ -260,7 +260,7 @@
             </div>
             <div class="sb-ph-avatar">${esc(avatar)}</div>
           </div>
-          <div class="sb-ph-value-strip" aria-label="What your Player Hub helps you do">
+          <div class="sb-ph-value-strip" aria-label="What your Mijn Leonida helps you do">
             <span><i>01</i> VOLG JE ONTDEKKINGEN</span><span><i>02</i> BOUW JE COLLECTIE</span><span><i>03</i> BEWAAR JE VOORTGANG</span>
           </div>
           <div class="sb-ph-level">
@@ -280,12 +280,12 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
-        <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
+        <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
           <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-progress">Voortgang</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Prestaties</a><a href="#/players" data-scroll-target="player-profile">Profiel</a><a href="#/players" data-scroll-target="player-account">Account</a>
         </nav>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
           <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
-          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Player Hub setup progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
+          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
           <div class="sb-ph-onboarding-grid">
             ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
           </div>
@@ -301,7 +301,7 @@
           <div class="sb-ph-next-move-index"><strong>01</strong><span>KEEP<br>DISCOVERING</span></div>
         </section>
         <div class="sb-ph-section-heading" id="player-profile">
-          <div><span class="sb-ph-eyebrow">YOUR IDENTITY</span><h2>Spelersprofiel</h2></div>
+          <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Spelersprofiel</h2></div>
           <span class="sb-ph-tag">OP DIT APPARAAT</span>
         </div>
         <section class="sb-ph-card sb-ph-profile">
@@ -350,7 +350,7 @@
               <span class="sb-ph-eyebrow">VOLGENDE MIJLPAAL</span>
               <strong>${esc(nextAchievement.title)}</strong>
               <small>${esc(nextAchievement.desc)}</small>
-              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Voortgang towards ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementProgress}%"></span></div>
+              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Voortgang richting ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementProgress}%"></span></div>
             </div>
             <div class="sb-ph-next-milestone-count"><strong>${Math.min(nextAchievement.value,nextAchievement.target)}<span>/${nextAchievement.target}</span></strong><small>${nextAchievementProgress}%</small></div>
           </section>` : `
@@ -483,7 +483,7 @@
       dashboardLinks.forEach(link=>{const section=document.getElementById(link.dataset.scrollTarget);if(section)sectionObserver.observe(section);});
     }
 
-    // Account UI talks only to the isolated Player Hub staging API.
+    // Account UI talks only to the isolated Mijn Leonida staging API.
     const authStatus = document.getElementById('sb-ph-auth-status');
     const authForm = document.getElementById('sb-ph-auth-form');
     const authMessage = document.getElementById('sb-ph-auth-message');
@@ -716,7 +716,7 @@
             try {
               const data = await apiRequest('google-login', { credential: response.credential });
               isAccountAuthenticated = true;
-              authStatus.textContent = 'You are signed in with Google. Your Player Hub is connected.';
+              authStatus.textContent = 'Je bent ingelogd met Google. Mijn Leonida is gekoppeld.';
               authUser.textContent = data.user?.email || 'Your Google account';
               signedIn.hidden = false;
               authForm.hidden = true;
@@ -769,8 +769,8 @@
         if (result.data?.googleClientId) setupGoogleSignIn(result.data.googleClientId);
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
-          authStatus.textContent = 'Your account is connected. Your Player Hub profile is ready.';
-          authUser.textContent = result.data.user?.email || 'Your account';
+          authStatus.textContent = 'Je account is gekoppeld. Je Mijn Leonida-profiel staat klaar.';
+          authUser.textContent = result.data.user?.email || 'Je account';
           signedIn.hidden = false;
           authForm.hidden = true;
           const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
@@ -783,11 +783,11 @@
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profiel details could not be loaded just now.'; }
         } else {
           isAccountAuthenticated = false;
-          authStatus.textContent = 'Choose Google or email to save your profile and progress across devices. Your local Player Hub remains available.';
+          authStatus.textContent = 'Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren. Je kunt Mijn Leonida ook lokaal blijven gebruiken.';
         }
       } catch {
         isAccountAuthenticated = false;
-        authStatus.textContent = 'Account service temporarily unavailable. Your local Player Hub still works.';
+        authStatus.textContent = 'De accountservice is tijdelijk niet beschikbaar. Mijn Leonida blijft lokaal werken.';
         authForm.hidden = true;
       }
     };
@@ -796,7 +796,7 @@
       const button = document.getElementById('sb-ph-login');
       button.disabled = true;
       authMessage.classList.remove('is-error');
-      authMessage.textContent = 'Signing in…';
+      authMessage.textContent = 'Bezig met inloggen…';
       try {
         const form = event.currentTarget;
         const data = await apiRequest('login', {
@@ -806,7 +806,7 @@
         authStatus.textContent = 'You are signed in.';
         updateOnboarding(true);
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
-        authUser.textContent = data.user?.email || 'Your account';
+        authUser.textContent = data.user?.email || 'Je account';
         signedIn.hidden = false;
         authForm.hidden = true;
         const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
@@ -970,8 +970,8 @@
       syncPreviewResult.textContent = 'Preparing a secure preview…';
       try {
         const progress = getLocalProgress();
-        if (!Object.keys(progress).length) throw new Error('No local progress data was found on this device.');
-        if (progressSize(progress) > 200000) throw new Error('Your local progress is larger than the current safe import limit. Nothing was transferred.');
+        if (!Object.keys(progress).length) throw new Error('Er is geen lokale voortgang op dit apparaat gevonden.');
+        if (progressSize(progress) > 200000) throw new Error('Je lokale voortgang is groter dan de huidige veilige importlimiet. Er is niets overgezet.');
         const preview = await apiRequest('progress/preview', { progress });
         pendingProgressImport = { progress, revision:preview.revision };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
@@ -992,7 +992,7 @@
     syncConfirmButton?.addEventListener('click', async () => {
       if (!pendingProgressImport) return;
       syncConfirmButton.disabled = true;
-      syncPreviewResult.textContent = 'Merging your progress securely…';
+      syncPreviewResult.textContent = 'Je voortgang veilig samenvoegen…';
       try {
         const result = await apiRequest('progress', {
           progress:pendingProgressImport.progress,
@@ -1012,7 +1012,7 @@
       const button = event.currentTarget;
       button.disabled = true;
       syncPreviewResult.hidden = false;
-      syncPreviewResult.textContent = 'Loading account progress…';
+      syncPreviewResult.textContent = 'Accountvoortgang laden…';
       try {
         const data = await apiRequest('progress', null, 'GET');
         const remote = data.progress || {};
@@ -1027,8 +1027,8 @@
           }
         });
         syncPreviewResult.textContent = changed
-          ? 'Account progress merged into this device across ' + changed + ' data categories. Your existing local entries were kept. Reload Player Hub to refresh all progress totals.'
-          : 'Your device already contains the account progress. No changes were needed.';
+          ? 'Accountvoortgang is op dit apparaat samengevoegd voor ' + changed + ' gegevenscategorieën. Je bestaande lokale gegevens zijn behouden. Herlaad Mijn Leonida om alle voortgang bij te werken.'
+          : 'Je apparaat bevat deze accountvoortgang al. Er waren geen wijzigingen nodig.';
       } catch (error) {
         syncPreviewResult.textContent = error.message;
       } finally { button.disabled = false; }
@@ -1090,8 +1090,8 @@
         if (syncPanel) syncPanel.hidden = true;
         if (accountTools) accountTools.hidden = true;
         if (accountTag) { accountTag.textContent = 'OPTIONEEL ACCOUNT'; accountTag.classList.remove('is-connected'); }
-        authStatus.textContent = 'Your account has been permanently deleted. Local browser data remains on this device.';
-        authMessage.textContent = 'You can continue using Player Hub locally.';
+        authStatus.textContent = 'Je account has been permanently deleted. Local browser data remains on this device.';
+        authMessage.textContent = 'Je kunt Mijn Leonida lokaal blijven gebruiken.';
       } catch (error) {
         message.textContent = error.message + ' Nothing was deleted.';
       } finally {
@@ -1130,7 +1130,7 @@
           authStatus.textContent = result.message || 'E-mailadres confirmed. You can now sign in.';
           authForm.hidden = false;
           signedIn.hidden = true;
-          authMessage.textContent = 'Your email is verified. Sign in to your Player Hub account.';
+          authMessage.textContent = 'Je e-mailadres is bevestigd. Je kunt nu inloggen op Mijn Leonida.';
         } catch (error) {
           authStatus.textContent = error.message;
         } finally {
@@ -1193,13 +1193,13 @@
     const link = document.createElement('a');
     link.href = '#/players';
     link.dataset.route = 'players';
-    link.title = 'Player Hub';
-    link.setAttribute('aria-label', 'Player Hub');
-    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>Player Hub</span>';
+    link.title = 'Mijn Leonida';
+    link.setAttribute('aria-label', 'Mijn Leonida');
+    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>Mijn Leonida</span>';
     return link;
   };
 
-  // Keep Player Hub reachable from both the primary navigation and the persistent sidebar.
+  // Keep Mijn Leonida reachable from both the primary navigation and the persistent sidebar.
   const primaryNav = document.getElementById('nav');
   if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
     const more = document.getElementById('nav-more');
