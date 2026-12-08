@@ -285,6 +285,114 @@ function verifyGoogleCredential(string $jwt, string $clientId): array {
     return ['sub' => (string)$claims['sub'], 'email' => $email];
 }
 
+
+function progressionLock(PDO $pdo, int $userId): void {
+    $create = $pdo->prepare('INSERT IGNORE INTO player_progression (user_id) VALUES (?)');
+    $create->execute([$userId]);
+    $lock = $pdo->prepare('SELECT user_id FROM player_progression WHERE user_id=? FOR UPDATE');
+    $lock->execute([$userId]);
+    if (!$lock->fetch()) throw new RuntimeException('Progression state could not be locked.');
+}
+
+function progressionAwardEvent(PDO $pdo, int $userId, string $eventType, string $entityType, string $entityId, int $xp, ?int $dailyLimit): bool {
+    $entityId = trim($entityId);
+    if ($entityId === '' || strlen($entityId) > 191 || $xp < 1) return false;
+    $key = hash('sha256', $eventType . '|' . $entityType . '|' . $entityId);
+    $existing = $pdo->prepare('SELECT id FROM player_xp_events WHERE user_id=? AND idempotency_key=? LIMIT 1');
+    $existing->execute([$userId, $key]);
+    if ($existing->fetch()) return false;
+    if ($dailyLimit !== null) {
+        $count = $pdo->prepare('SELECT COUNT(*) FROM player_xp_events WHERE user_id=? AND event_type=? AND period_date=UTC_DATE()');
+        $count->execute([$userId, $eventType]);
+        if ((int)$count->fetchColumn() >= $dailyLimit) return false;
+    }
+    $insert = $pdo->prepare('INSERT INTO player_xp_events (user_id,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (?,?,?,?,?,UTC_DATE(),?)');
+    $insert->execute([$userId, $eventType, $entityType, $entityId, $xp, $key]);
+    return $insert->rowCount() === 1;
+}
+
+function progressionNewKeys(array $before, array $after, string $part): array {
+    $old = isset($before[$part]) && is_array($before[$part]) ? $before[$part] : [];
+    $new = isset($after[$part]) && is_array($after[$part]) ? $after[$part] : [];
+    $ids = [];
+    if ($part === 'discovered') {
+        $known = [];
+        foreach ($old as $value) if (is_string($value)) $known[$value] = true;
+        foreach ($new as $value) {
+            if (is_string($value) && $value !== '' && !isset($known[$value])) {
+                $ids[$value] = true;
+                $known[$value] = true;
+            }
+        }
+        return array_keys($ids);
+    }
+    foreach ($new as $key => $value) {
+        $id = (string)$key;
+        if ($id === '' || array_key_exists($key, $old) || !$value) continue;
+        $ids[$id] = true;
+    }
+    return array_keys($ids);
+}
+
+function progressionAwardNewProgress(PDO $pdo, int $userId, array $before, array $after): int {
+    progressionLock($pdo, $userId);
+    $rules = [
+        ['part' => 'discovered', 'type' => 'discovery', 'entity' => 'encyclopedia_entry', 'xp' => 10, 'limit' => 5],
+        ['part' => 'collectible-ticks', 'type' => 'collectible', 'entity' => 'collectible', 'xp' => 5, 'limit' => 10],
+        ['part' => 'guide-checks', 'type' => 'guide_step', 'entity' => 'guide_step', 'xp' => 5, 'limit' => 6],
+        ['part' => 'trophies-earned', 'type' => 'trophy', 'entity' => 'trophy', 'xp' => 20, 'limit' => null],
+        ['part' => 'challenges-done', 'type' => 'challenge', 'entity' => 'challenge', 'xp' => 10, 'limit' => 5]
+    ];
+    $awarded = 0;
+    foreach ($rules as $rule) {
+        foreach (progressionNewKeys($before, $after, $rule['part']) as $entityId) {
+            if (progressionAwardEvent($pdo, $userId, $rule['type'], $rule['entity'], $entityId, $rule['xp'], $rule['limit'])) {
+                $awarded += $rule['xp'];
+            }
+        }
+    }
+    return $awarded;
+}
+
+function progressionLevelData(int $totalXp): array {
+    $totals = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
+    $ranks = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
+    $totalXp = max(0, min($totalXp, $totals[49]));
+    $index = 0;
+    for ($i = 1; $i < count($totals); $i++) {
+        if ($totalXp >= $totals[$i]) $index = $i;
+        else break;
+    }
+    $level = $index + 1;
+    $start = $totals[$index];
+    $next = $level < 50 ? $totals[$index + 1] : $totals[49];
+    return [
+        'level' => $level,
+        'rank' => $ranks[$index],
+        'totalXp' => $totalXp,
+        'levelStartXp' => $start,
+        'nextLevelXp' => $next,
+        'levelProgressXp' => $totalXp - $start,
+        'xpToNextLevel' => max(0, $next - $totalXp),
+        'progressPercent' => $level < 50 ? (int)round(($totalXp - $start) / max(1, $next - $start) * 100) : 100
+    ];
+}
+
+function progressionSnapshot(PDO $pdo, int $userId): array {
+    $total = $pdo->prepare('SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=?');
+    $total->execute([$userId]);
+    $state = $pdo->prepare('SELECT streak_days,last_login_date FROM player_progression WHERE user_id=? LIMIT 1');
+    $state->execute([$userId]);
+    $progress = $state->fetch() ?: ['streak_days' => 0, 'last_login_date' => null];
+    $recent = $pdo->prepare('SELECT event_type,entity_type,entity_id,xp_awarded,created_at FROM player_xp_events WHERE user_id=? ORDER BY id DESC LIMIT 12');
+    $recent->execute([$userId]);
+    return progressionLevelData((int)$total->fetchColumn()) + [
+        'streakDays' => (int)$progress['streak_days'],
+        'lastLoginDate' => $progress['last_login_date'],
+        'recentEvents' => $recent->fetchAll()
+    ];
+}
+
 function routePath(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     return rtrim($path, '/');
@@ -651,6 +759,43 @@ if ($method === 'POST' && $path === '/api/v1/logout') {
 }
 
 
+
+if ($method === 'GET' && $path === '/api/v1/progression') {
+    $user = requireUser($pdo);
+    $snapshot = progressionSnapshot($pdo, (int)$user['id']);
+    respond(200, ['ok' => true, 'data' => $snapshot]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/progression/daily-login') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $userId = (int)$user['id'];
+    $pdo->beginTransaction();
+    try {
+        progressionLock($pdo, $userId);
+        $today = gmdate('Y-m-d');
+        $q = $pdo->prepare('SELECT streak_days,last_login_date FROM player_progression WHERE user_id=? LIMIT 1 FOR UPDATE');
+        $q->execute([$userId]);
+        $state = $q->fetch() ?: ['streak_days' => 0, 'last_login_date' => null];
+        $awarded = false;
+        if (($state['last_login_date'] ?? null) !== $today) {
+            $yesterday = gmdate('Y-m-d', time() - 86400);
+            $streak = ($state['last_login_date'] ?? null) === $yesterday ? (int)$state['streak_days'] + 1 : 1;
+            $awarded = progressionAwardEvent($pdo, $userId, 'daily_login', 'utc_date', $today, 5, 1);
+            $update = $pdo->prepare('UPDATE player_progression SET streak_days=?,last_login_date=? WHERE user_id=?');
+            $update->execute([$streak, $today, $userId]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        error_log('Player Hub daily login progression failed.');
+        fail(503, 'PROGRESSION_UNAVAILABLE', 'Je dagelijkse voortgang kon niet worden bijgewerkt.');
+    }
+    $snapshot = progressionSnapshot($pdo, $userId);
+    $snapshot['dailyLoginAwarded'] = $awarded;
+    respond(200, ['ok' => true, 'data' => $snapshot]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/progress') {
     $user = requireUser($pdo);
     $q = $pdo->prepare('SELECT schema_version, revision, payload, updated_at FROM player_progress WHERE user_id=? LIMIT 1');
@@ -745,6 +890,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
             $pdo->rollBack();
             fail(413, 'PROGRESS_TOO_LARGE', 'De samengevoegde voortgang is te groot om veilig op te slaan.');
         }
+        $xpAwarded = progressionAwardNewProgress($pdo, (int)$user['id'], $server, $merged);
         $nextRevision = $revision + 1;
         $save = $pdo->prepare('INSERT INTO player_progress (user_id, schema_version, revision, payload) VALUES (?, 1, ?, ?) ON DUPLICATE KEY UPDATE schema_version=VALUES(schema_version), revision=VALUES(revision), payload=VALUES(payload)');
         $save->execute([$user['id'], $nextRevision, $encoded]);
@@ -762,6 +908,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
         'revision' => $nextRevision,
         'addedItems' => $added,
         'conflictsKeptOnAccount' => $conflicts,
+        'xpAwarded' => $xpAwarded,
         'message' => 'Je voortgang is veilig samengevoegd. Bestaande accountgegevens zijn behouden.'
     ]]);
 }
