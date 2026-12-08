@@ -1134,13 +1134,22 @@ if ($method === 'GET' && $path === '/api/v1/export') {
     $progressRow = $progressQuery->fetch();
     $progress = $progressRow ? json_decode((string)$progressRow['payload'], true) : [];
     if (!is_array($progress)) $progress = [];
+    $progressionStateQuery = $pdo->prepare('SELECT streak_days,last_login_date,last_mission_date,created_at,updated_at FROM player_progression WHERE user_id=? LIMIT 1');
+    $progressionStateQuery->execute([$user['id']]);
+    $xpEventsQuery = $pdo->prepare('SELECT event_type,entity_type,entity_id,xp_awarded,period_date,created_at FROM player_xp_events WHERE user_id=? ORDER BY id ASC');
+    $xpEventsQuery->execute([$user['id']]);
+    $missionsQuery = $pdo->prepare('SELECT mission_id,period_key,progress,completed_at,reward_claimed_at,created_at,updated_at FROM player_missions WHERE user_id=? ORDER BY id ASC');
+    $missionsQuery->execute([$user['id']]);
     respond(200, ['ok' => true, 'data' => [
-        'exportVersion' => 1,
+        'exportVersion' => 2,
         'exportedAt' => gmdate('c'),
         'account' => ['email' => $user['email'], 'emailVerified' => true],
         'profile' => $profileQuery->fetch() ?: null,
         'progress' => $progress,
-        'progressRevision' => $progressRow ? (int)$progressRow['revision'] : 0
+        'progressRevision' => $progressRow ? (int)$progressRow['revision'] : 0,
+        'progressionState' => $progressionStateQuery->fetch() ?: null,
+        'xpEvents' => $xpEventsQuery->fetchAll(),
+        'missions' => $missionsQuery->fetchAll()
     ]]);
 }
 
