@@ -1233,3 +1233,5 @@
     menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
   }
 })();
+
+/* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
