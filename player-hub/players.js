@@ -327,15 +327,26 @@
             </div>
             <form id="sb-ph-auth-form" class="sb-ph-auth-form">
               <div class="sb-ph-auth-fields">
+                <input class="sb-ph-honeypot" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="jouw@email.nl" required></label>
                 <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
               </div>
+              <div class="sb-ph-auth-success" id="sb-ph-verify-success" role="status" aria-live="polite" hidden>
+                <span class="sb-ph-auth-success-icon" aria-hidden="true">✓</span>
+                <div><strong>E-mailadres bevestigd!</strong><p>Je account is klaar. Log nu in en begin XP te verdienen in Leonida.</p></div>
+                <button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-verify-login">Log nu in</button>
+              </div>
+              <div class="sb-ph-auth-success" id="sb-ph-register-success" role="status" aria-live="polite" hidden>
+                <span class="sb-ph-auth-success-icon" aria-hidden="true">✓</span>
+                <div><strong>Bijna klaar!</strong><p>Je account is aangemaakt. Open de bevestigingsmail en klik op de link. Daarna kun je direct inloggen.</p></div>
+              </div>
               <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
               <div class="sb-ph-auth-links">
-                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Account aanmaken</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Gratis account aanmaken</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-auth-back" hidden>Terug naar inloggen</button>
                 <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Wachtwoord vergeten?</button>
               </div>
-              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account zijn je profiel en voortgang op meerdere apparaten beschikbaar. Je kunt Mijn Leonida ook zonder account blijven gebruiken.</p>
+              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account bewaar je je XP en voortgang op al je apparaten. Registreren is gratis en je hebt alleen een e-mailadres en wachtwoord nodig.</p>
             </form>
           </div>
           <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
@@ -913,18 +924,58 @@
         authForm.hidden = true;
       }
     };
+    let authMode = 'login';
+    const registerSuccess = document.getElementById('sb-ph-register-success');
+    const verifySuccess = document.getElementById('sb-ph-verify-success');
+    const authBack = document.getElementById('sb-ph-auth-back');
+    const setAuthMode = (mode) => {
+      authMode = mode;
+      const registering = mode === 'register';
+      const submit = document.getElementById('sb-ph-login');
+      const password = authForm.elements.password;
+      submit.innerHTML = registering ? 'Gratis account aanmaken <span>→</span>' : 'Inloggen op Mijn Leonida <span>→</span>';
+      authForm.querySelector('.sb-ph-auth-fields').hidden = false;
+      submit.hidden = false;
+      authForm.querySelector('.sb-ph-auth-links').hidden = false;
+      password.autocomplete = registering ? 'new-password' : 'current-password';
+      document.getElementById('sb-ph-register').hidden = registering;
+      authBack.hidden = !registering;
+      document.getElementById('sb-ph-forgot').hidden = registering;
+      authMessage.classList.remove('is-error','is-success');
+      authMessage.textContent = registering
+        ? 'Maak gratis je account aan. Je hebt alleen je e-mailadres en een wachtwoord van minimaal 12 tekens nodig. Je ontvangt daarna een bevestigingsmail.'
+        : 'Met je account bewaar je je XP en voortgang op al je apparaten. Je kunt Mijn Leonida ook zonder account blijven gebruiken.';
+      if (registerSuccess) registerSuccess.hidden = true;
+      if (verifySuccess) verifySuccess.hidden = true;
+    };
+    document.getElementById('sb-ph-register')?.addEventListener('click', () => setAuthMode('register'));
+    authBack?.addEventListener('click', () => setAuthMode('login'));
     authForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const button = document.getElementById('sb-ph-login');
+      const email = String(authForm.elements.email.value || '').trim();
+      const password = String(authForm.elements.password.value || '');
       button.disabled = true;
-      authMessage.classList.remove('is-error');
-      authMessage.textContent = 'Bezig met inloggen…';
+      authMessage.classList.remove('is-error','is-success');
       try {
-        const form = event.currentTarget;
-        const data = await apiRequest('login', {
-          email:String(form.elements.email.value || '').trim(),
-          password:String(form.elements.password.value || '')
-        });
+        if (authMode === 'register') {
+          if (!email || !authForm.elements.email.validity.valid || password.length < 12) {
+            throw Object.assign(new Error('Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.'), {code:'INVALID_REGISTRATION'});
+          }
+          authMessage.textContent = 'Je account wordt veilig aangemaakt…';
+          const data = await apiRequest('register', { email, password, website:String(authForm.elements.website?.value || '') });
+          authForm.elements.password.value = '';
+          authForm.hidden = false;
+          authForm.querySelector('.sb-ph-auth-fields').hidden = true;
+          button.hidden = true;
+          authForm.querySelector('.sb-ph-auth-links').hidden = true;
+          if (registerSuccess) registerSuccess.hidden = false;
+          authMessage.classList.add('is-success');
+          authMessage.textContent = data.message || 'Bevestigingsmail verstuurd. Controleer je inbox.';
+          return;
+        }
+        authMessage.textContent = 'Bezig met inloggen…';
+        const data = await apiRequest('login', { email, password });
         authStatus.textContent = 'Je bent ingelogd.';
         updateOnboarding();
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
@@ -936,31 +987,11 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
-              refreshCommunityPanel();
-        try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+        refreshCommunityPanel();
+        try { await loadAccountProfile(); } catch { /* profile loading can be retried */ }
       } catch (error) {
-        authMessage.textContent = error.message + (error.code ? ' [' + error.code + ']' : '');
+        authMessage.textContent = error.message + (error.code && error.code !== 'INVALID_REGISTRATION' ? ' [' + error.code + ']' : '');
         authMessage.classList.add('is-error');
-      } finally { button.disabled = false; }
-    });
-    document.getElementById('sb-ph-register')?.addEventListener('click', async () => {
-      const form = authForm;
-      const email = String(form.elements.email.value || '').trim();
-      const password = String(form.elements.password.value || '');
-      if (!email || !form.elements.email.validity.valid || password.length < 12) {
-        authMessage.textContent = 'Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.';
-        return;
-      }
-      const button = document.getElementById('sb-ph-register');
-      button.disabled = true;
-      authMessage.textContent = 'Je account wordt aangemaakt. De verificatiemail wordt verstuurd…';
-      try {
-        const data = await apiRequest('register', { email, password });
-        authMessage.textContent = data.message || 'Controleer je inbox voor de verificatielink.';
-      } catch (error) {
-        authMessage.textContent = error.code === 'MAIL_NOT_CONFIGURED'
-          ? 'Registreren is tijdelijk niet mogelijk. Probeer het straks opnieuw.'
-          : error.message;
       } finally { button.disabled = false; }
     });
     const resetForm = document.getElementById('sb-ph-reset-form');
@@ -1251,19 +1282,37 @@
         showResetForm('token');
         resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
       } else if (accountParams.get('account') === 'verify' && resetToken) {
-        authStatus.textContent = 'Confirming your email address…';
+        authStatus.textContent = 'Je e-mailadres wordt bevestigd…';
         try {
           const result = await apiRequest('verify-email', { token:resetToken });
-          authStatus.textContent = result.message || 'E-mailadres confirmed. You can now sign in.';
+          authStatus.textContent = 'E-mailadres succesvol bevestigd.';
           authForm.hidden = false;
           signedIn.hidden = true;
-          authMessage.textContent = 'Je e-mailadres is bevestigd. Je kunt nu inloggen op Mijn Leonida.';
+          setAuthMode('login');
+          authForm.elements.email.value = result.email || authForm.elements.email.value || '';
+          authForm.elements.password.value = '';
+          authMessage.classList.remove('is-error');
+          authMessage.classList.add('is-success');
+          authMessage.textContent = 'Je e-mailadres is bevestigd. Je account is klaar om te gebruiken.';
+          if (verifySuccess) verifySuccess.hidden = false;
+          if (registerSuccess) registerSuccess.hidden = true;
+          document.getElementById('sb-ph-google-wrap')?.setAttribute('hidden','');
+          authForm.scrollIntoView({behavior:'smooth',block:'center'});
+          window.setTimeout(() => authForm.elements.password.focus({preventScroll:true}), 350);
         } catch (error) {
           authStatus.textContent = error.message;
+          authMessage.classList.add('is-error');
+          authMessage.textContent = error.message + ' Vraag zo nodig een nieuwe bevestigingsmail aan.';
         } finally {
           history.replaceState(null, '', location.pathname + '#/players');
         }
       }
+    });
+
+    document.getElementById('sb-ph-verify-login')?.addEventListener('click', () => {
+      if (verifySuccess) verifySuccess.hidden = true;
+      authForm.hidden = false;
+      authForm.elements.password.focus();
     });
 
     document.querySelectorAll('.sb-ph-avatar-option').forEach((button) => {
