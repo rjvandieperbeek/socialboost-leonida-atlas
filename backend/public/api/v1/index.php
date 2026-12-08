@@ -819,6 +819,45 @@ if ($method === 'POST' && $path === '/api/v1/logout') {
 
 
 
+
+if ($method === 'POST' && $path === '/api/v1/progression/onboarding-complete') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $userId = (int)$user['id'];
+    $pdo->beginTransaction();
+    try {
+        progressionLock($pdo, $userId);
+        $profileQuery = $pdo->prepare('SELECT gamertag FROM player_profiles WHERE user_id=? LIMIT 1');
+        $profileQuery->execute([$userId]);
+        $gamertag = trim((string)$profileQuery->fetchColumn());
+        $progressQuery = $pdo->prepare('SELECT payload FROM player_progress WHERE user_id=? LIMIT 1');
+        $progressQuery->execute([$userId]);
+        $progressPayload = json_decode((string)($progressQuery->fetchColumn() ?: '{}'), true);
+        if (!is_array($progressPayload)) $progressPayload = [];
+        $discoveries = $progressPayload['discovered'] ?? [];
+        $guideSteps = $progressPayload['guide-checks'] ?? [];
+        if ($gamertag === '' || !is_array($discoveries) || count($discoveries) < 1 || !is_array($guideSteps) || count($guideSteps) < 1) {
+            $pdo->rollBack();
+            fail(409, 'ONBOARDING_NOT_COMPLETE', 'Rond eerst je profiel af, ontdek een item en voltooi een gidsstap. Synchroniseer daarna je voortgang.');
+        }
+        $claimed = progressionAwardEvent($pdo, $userId, 'onboarding_complete', 'onboarding', 'v1', 25, null);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($e instanceof PDOException) {
+            error_log('Player Hub onboarding reward failed.');
+            fail(503, 'ONBOARDING_REWARD_UNAVAILABLE', 'De startbonus kon niet worden verwerkt.');
+        }
+        throw $e;
+    }
+    respond(200, ['ok'=>true,'data'=>[
+        'claimed'=>$claimed,
+        'xpAwarded'=>$claimed ? 25 : 0,
+        'message'=>$claimed ? 'Je startbonus van 25 XP is toegevoegd.' : 'Je startbonus is al eerder geclaimd.',
+        'progression'=>progressionSnapshot($pdo, $userId)
+    ]]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/progression/missions') {
     $user = requireUser($pdo);
     respond(200, ['ok' => true, 'data' => [
