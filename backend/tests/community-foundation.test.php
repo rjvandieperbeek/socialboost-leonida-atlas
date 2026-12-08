@@ -5,7 +5,23 @@ $root = dirname(__DIR__);
 $migration = file_get_contents($root . '/database/migrations/004_community_foundation.sql');
 $api = file_get_contents($root . '/public/api/v1/index.php');
 
+define('SB_PLAYERHUB_TESTING', true);
+require $root . '/public/api/v1/index.php';
+
+$slug = communityPublicSlug();
+$slugValid = preg_match('/^[A-Za-z0-9_-]{22}$/', $slug) === 1;
+$visibleStats = communityStatsVisibility(['level','xp','email','private_notes','trophies']);
+$share = communityCleanShare([
+    'resourceType' => 'collection',
+    'resourceId' => 'my-vehicles',
+    'title' => 'Mijn voertuigen',
+    'items' => [['id'=>'vehicle-1','label'=>'Comet S2','category'=>'Voertuig','privateNote'=>'must not pass']]
+]);
+
 $checks = [
+    'public slug uses 128-bit URL-safe opaque token' => $slugValid,
+    'statistics visibility accepts only public allowlisted metrics' => $visibleStats === ['level','xp','trophies'],
+    'share sanitizer drops unapproved/private fields' => $share['payload'] === ['items'=>[['id'=>'vehicle-1','label'=>'Comet S2','category'=>'Voertuig']]],
     'new profiles default to private' => str_contains($migration, "DEFAULT 'private'"),
     'existing explicit visibility is not bulk-reset' => !preg_match('/UPDATE\\s+player_profiles\\s+SET\\s+visibility/i', $migration),
     'public shares require moderation approval' => str_contains($migration, "ENUM('pending', 'approved', 'rejected', 'revoked') NOT NULL DEFAULT 'pending'"),
