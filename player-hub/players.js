@@ -404,7 +404,7 @@
             <button type="submit" class="sb-ph-button">Profiel opslaan <span>→</span></button>
             <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
           </form>
-          <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
+          <p class="sb-ph-note">Je profiel staat op dit apparaat. Met een account kun je je profielprivacy en deelbare community-inhoud beheren. Activiteit en collectibles blijven lokaal totdat je ze synchroniseert.</p>
         </section>
         <section class="sb-ph-community" id="sb-ph-community-tools" hidden aria-labelledby="sb-ph-community-title">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW COMMUNITY</span><h2 id="sb-ph-community-title">Profiel & delen</h2></div><span class="sb-ph-tag">PRIVACY EERST</span></div>
@@ -1359,7 +1359,7 @@
         if (message) message.textContent = 'Je profiel opslaan op dit apparaat en in je account…';
         try {
           await apiRequest('profile', next, 'PUT');
-          if (message) message.textContent = 'Je profiel is op dit apparaat en privé in je account opgeslagen.';
+          if (message) message.textContent = 'Je profiel is op dit apparaat en in je account opgeslagen.';
           try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
         } catch (error) {
           if (message) message.textContent = 'Op dit apparaat opgeslagen. Opslaan in je account is mislukt: ' + error.message;
