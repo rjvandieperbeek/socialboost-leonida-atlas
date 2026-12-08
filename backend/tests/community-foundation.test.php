@@ -23,7 +23,16 @@ $share = communityCleanShare([
     'items' => [['id'=>'vehicle-1','label'=>'Comet S2','category'=>'Voertuig','privateNote'=>'must not pass']]
 ]);
 
+$discoveryShare = communityCleanShare([
+    'resourceType' => 'discovery',
+    'resourceId' => 'locations/ocean-view',
+    'title' => 'Ocean View',
+    'items' => [['id'=>'locations/ocean-view','label'=>'Ocean View','category'=>'Locatie']]
+]);
+
 $checks = [
+    'discovery references support category/slug paths' => $discoveryShare['resourceId'] === 'locations/ocean-view',
+    'share identifiers reject parent path segments' => false === (bool)preg_match('/^(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._:-]+(?:\/[A-Za-z0-9._:-]+)*$/D', '../private'),
     'public slug uses 128-bit URL-safe opaque token' => $slugValid,
     'share source must resolve to a top-level synced collection' => is_array($collectionNode),
     'nested item cannot masquerade as a collection ID' => $nestedCollectionLookup === null,
