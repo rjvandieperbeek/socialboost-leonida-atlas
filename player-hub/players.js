@@ -130,6 +130,30 @@
   }
 
   function renderPlayers() {
+    const publicProfileMatch = location.hash.match(/^#\\/players\\/public\\/([A-Za-z0-9_-]{22})$/);
+    const publicShareMatch = location.hash.match(/^#\\/players\\/share\\/([a-f0-9]{64})$/);
+    if (publicProfileMatch || publicShareMatch) {
+      const isProfile = Boolean(publicProfileMatch);
+      const token = (publicProfileMatch || publicShareMatch)[1];
+      document.title = isProfile ? 'Spelersprofiel | SocialBoost' : 'Gedeelde ontdekking | SocialBoost';
+      view.innerHTML = `<section class="sb-ph-public-profile"><a href="#/players" class="sb-ph-public-back">← Terug naar Mijn Leonida</a><div class="sb-ph-public-content" id="sb-ph-public-content"><span class="sb-ph-eyebrow">SOCIALBOOST COMMUNITY</span><h1>Profiel laden…</h1></div></section>`;
+      const host = document.getElementById('sb-ph-public-content');
+      fetch('/api/v1/' + (isProfile ? 'public-profiles/' : 'community/shares/') + encodeURIComponent(token), {credentials:'same-origin',headers:{'Accept':'application/json'}})
+        .then(async response => { const result=await response.json().catch(()=>({})); if(!response.ok||!result.ok) throw new Error(result.error?.message||'Deze pagina is niet beschikbaar.'); return result.data; })
+        .then(data => {
+          if (isProfile) {
+            const p=data.profile||{}; host.innerHTML='<span class="sb-ph-eyebrow">OPENBAAR SPELERSPROFIEL</span><div class="sb-ph-public-avatar"></div><h1></h1><p class="sb-ph-public-bio"></p><div class="sb-ph-public-stats"></div><form id="sb-ph-public-report" class="sb-ph-public-report"><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500"></textarea></label><button type="submit">Speler melden</button><button type="button" id="sb-ph-public-block">Speler blokkeren</button><p aria-live="polite"></p></form>';
+            host.querySelector('.sb-ph-public-avatar').textContent=p.avatar||'🎮';host.querySelector('h1').textContent=p.gamertag||'Leonida Player';host.querySelector('.sb-ph-public-bio').textContent=p.bio||'';
+            const stats=host.querySelector('.sb-ph-public-stats');Object.entries(p.stats||{}).forEach(([key,value])=>{const card=document.createElement('div');card.className='sb-ph-public-stat';const strong=document.createElement('strong');strong.textContent=String(value);const label=document.createElement('span');label.textContent=({level:'Level',xp:'XP',discoveries:'Ontdekkingen',collectibles:'Collectibles',trophies:'Trophies'})[key]||key;card.append(strong,label);stats.append(card);});
+            const form=host.querySelector('#sb-ph-public-report');form.addEventListener('submit',async e=>{e.preventDefault();const p=e.currentTarget;const msg=p.querySelector('p');try{const session=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json());if(!session.data?.authenticated)throw new Error('Log in om een melding te versturen.');const response=await fetch('/api/v1/community/reports',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':session.data.csrfToken},body:JSON.stringify({publicSlug:token,reason:p.elements.reason.value,details:p.elements.details.value})}).then(r=>r.json());if(!response.ok)throw new Error(response.error?.message||'Melden is niet gelukt.');msg.textContent='Bedankt. Je melding is verstuurd.';}catch(error){msg.textContent=error.message;}});
+            host.querySelector('#sb-ph-public-block').addEventListener('click',async()=>{const msg=form.querySelector('p');try{const session=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json());if(!session.data?.authenticated)throw new Error('Log in om een speler te blokkeren.');const response=await fetch('/api/v1/community/blocks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':session.data.csrfToken},body:JSON.stringify({publicSlug:token})}).then(r=>r.json());if(!response.ok)throw new Error(response.error?.message||'Blokkeren is niet gelukt.');msg.textContent='Speler geblokkeerd.';}catch(error){msg.textContent=error.message;}});
+          } else {
+            const sh=data.share||{};host.innerHTML='<span class="sb-ph-eyebrow">GEDEELDE COMMUNITY-INHOUD</span><h1></h1><p class="sb-ph-public-by"></p><div class="sb-ph-public-items"></div>';host.querySelector('h1').textContent=sh.title||'Gedeelde inhoud';host.querySelector('.sb-ph-public-by').textContent='Gedeeld door '+(sh.player?.gamertag||'SocialBoost-speler');const list=host.querySelector('.sb-ph-public-items');(sh.items||[]).forEach(item=>{const card=document.createElement('article');card.className='sb-ph-public-item';const title=document.createElement('strong');title.textContent=item.label;const category=document.createElement('span');category.textContent=item.category||'';card.append(title,category);list.append(card);});
+          }
+        })
+        .catch(error=>{host.innerHTML='<span class="sb-ph-eyebrow">SOCIALBOOST COMMUNITY</span><h1>Pagina niet beschikbaar</h1><p></p>';host.querySelector('p').textContent=error.message;});
+      return;
+    }
     document.title = 'Mijn Leonida — Jouw reis | SocialBoost';
     const pageDescription = document.querySelector('meta[name="description"]');
     if (pageDescription) pageDescription.content = 'Volg je SocialBoost-level, XP, missies, ontdekkingen en persoonlijke voortgang in Leonida.';
