@@ -19,6 +19,7 @@ This API is deployed only to `player-test.socialboost.nl`. It uses the dedicated
 - `POST /api/v1/progression/daily-login` — claim the once-per-UTC-day login award
 - `GET /api/v1/progression/missions` — read the active daily and weekly mission rotation
 - `POST /api/v1/progression/mission-claim` — claim a completed mission reward exactly once
+- `POST /api/v1/progression/onboarding-complete` — claim the one-time 25 XP welcome reward after the three verified onboarding steps
 
 ## Security and data-integrity controls
 
