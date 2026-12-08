@@ -59,6 +59,9 @@ $checks = [
     'report review has a distinct audit action' => str_contains($migration, "'review_report'"),
     'blocks cannot target the current account' => str_contains($api, '$target === (int)$user[\'id\']'),
     'moderation endpoints are present' => str_contains($api, '/community/moderation/queue') && str_contains($api, '/community/moderation/reports/'),
+    'registration has a server-side honeypot' => str_contains($api, "trim((string)(\$data['website'] ?? ''))"),
+    'registration is rate limited by email and network' => str_contains($api, 'REGISTRATION_RATE_LIMITED') && str_contains($api, 'INTERVAL 15 MINUTE'),
+    'verification returns the confirmed email for sign-in handoff' => str_contains($api, "'email' => (string)\$record['email']"),
 ];
 
 foreach ($checks as $label => $passed) {
