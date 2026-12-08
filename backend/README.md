@@ -43,6 +43,7 @@ Migration `backend/database/migrations/003_progression_ledger.sql` creates the i
 - Progress-sync awards are based on newly merged activity records, with per-action UTC daily caps and unique event keys.
 - Mission progress is calculated from ledger events. Daily missions rotate three of four templates; weekly missions rotate three of four templates.
 - Mission rewards are claimed server-side, idempotently, with daily and weekly reward caps.
+- Account exports include the progression state, complete XP event history and mission claim records.
 - The daily streak advances only after all three active daily missions have been claimed; merely opening the site does not preserve a streak.
 - Free accounts can reach level 50. Premium does not multiply XP or unlock gameplay advantages.
 
