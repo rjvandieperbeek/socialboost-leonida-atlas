@@ -299,7 +299,7 @@
           <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
           <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
           <div class="sb-ph-onboarding-grid">
-            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
+            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
           </div>
         </section>
         <section class="sb-ph-next-move" aria-labelledby="sb-ph-next-move-title">
@@ -791,7 +791,7 @@
           if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
-          updateOnboarding(true);
+          updateOnboarding();
           try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
           try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profiel details could not be loaded just now.'; }
@@ -818,7 +818,7 @@
           password:String(form.elements.password.value || '')
         });
         authStatus.textContent = 'You are signed in.';
-        updateOnboarding(true);
+        updateOnboarding();
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
         authUser.textContent = data.user?.email || 'Je account';
         signedIn.hidden = false;
@@ -1098,7 +1098,7 @@
           password:deleteForm.elements.password.value
         });
         isAccountAuthenticated = false;
-        updateOnboarding(false);
+        updateOnboarding();
         signedIn.hidden = true;
         authForm.hidden = false;
         if (syncPanel) syncPanel.hidden = true;
@@ -1120,7 +1120,7 @@
       try {
         await apiRequest('logout', {});
         isAccountAuthenticated = false;
-        updateOnboarding(false);
+        updateOnboarding();
         signedIn.hidden = true;
         authForm.hidden = false;
         if (accountTag) { accountTag.textContent = 'OPTIONEEL ACCOUNT'; accountTag.classList.remove('is-connected'); }
@@ -1184,7 +1184,7 @@
         return;
       }
       applyProfileToPage(next);
-      updateOnboarding(isAccountAuthenticated);
+      updateOnboarding();
       if (isAccountAuthenticated) {
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = true;
