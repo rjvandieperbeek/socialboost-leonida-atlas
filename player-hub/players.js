@@ -224,6 +224,7 @@
           <div class="sb-ph-value-strip" aria-label="What your Mijn Leonida helps you do">
             <span><i>01</i> VOLG JE ONTDEKKINGEN</span><span><i>02</i> BOUW JE COLLECTIE</span><span><i>03</i> BEWAAR JE VOORTGANG</span>
           </div>
+          <div class="sb-ph-hero-actions"><a class="sb-ph-hero-account" href="#/players" data-scroll-target="player-account"><span class="sb-ph-hero-action-icon">✦</span><span><strong>Bewaar je XP en voortgang</strong><small>Maak gratis een account of log in</small></span><span class="sb-ph-hero-action-arrow">→</span></a><a class="sb-ph-hero-map" href="#/map"><span>⌖</span> Ontdek Leonida</a></div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
               <span>SPELERNIVEAU <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
@@ -241,57 +242,10 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
-        <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
-          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-progress">Voortgang</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Prestaties</a><a href="#/players" data-scroll-target="player-profile">Profiel</a><a href="#/players" data-scroll-target="player-account">Account</a>
-        </nav>
-        <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
-          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
-          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
-          <div class="sb-ph-onboarding-grid">
-            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
-          </div>
-        </section>
-        <section class="sb-ph-next-move" aria-labelledby="sb-ph-next-move-title">
-          <div class="sb-ph-next-move-art" aria-hidden="true"><span class="sb-ph-next-move-orbit"></span><span class="sb-ph-next-move-symbol">${icon("compass")}</span><span class="sb-ph-next-move-coordinate">LEONIDA · FIELD GUIDE</span></div>
-          <div class="sb-ph-next-move-copy">
-            <span class="sb-ph-eyebrow">JOUW VOLGENDE ACTIE</span>
-            <h2 id="sb-ph-next-move-title">${esc(counts.discoveries === 0 ? 'Je eerste ontdekking wacht op je.' : counts.guideSteps === 0 ? 'Zet ontdekkingen om in kennis.' : counts.collectibles === 0 ? 'Begin met verzamelen.' : counts.trophies === 0 ? 'Kies je volgende mijlpaal.' : 'Leonida ligt aan je voeten.')}</h2>
-            <p>${esc(counts.discoveries === 0 ? 'Begin in de database: ontdek een locatie, personage of voertuig dat je aanspreekt en voeg het toe aan je voortgang.' : counts.guideSteps === 0 ? 'Kies een gids en voltooi een stap. Mijn Leonida houdt je voortgang overzichtelijk bij.' : counts.collectibles === 0 ? 'Gebruik de tracker om al je gevonden collectibles op één plek te bewaren.' : counts.trophies === 0 ? 'Blijf ontdekken en bouw je eigen overzicht van ontdekkingen, gidsen en prestaties op.' : 'Open de kaart en bepaal waar jouw volgende avontuur in Leonida begint.')}</p>
-            <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Ontdek de database' : counts.guideSteps === 0 ? 'Gidsen openen & intel' : counts.collectibles === 0 ? 'Open collectibletracker' : 'Verken de kaart'} <span>↗</span></a>
-          </div>
-          <div class="sb-ph-next-move-index"><strong>01</strong><span>BLIJF<br>ONTDEKKEN</span></div>
-        </section>
-        <div class="sb-ph-section-heading" id="player-profile">
-          <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Spelersprofiel</h2></div>
-          <span class="sb-ph-tag">OP DIT APPARAAT</span>
-        </div>
-        <section class="sb-ph-card sb-ph-profile">
-          <div class="sb-ph-profile-main">
-            <div class="sb-ph-avatar sb-ph-avatar-small">${esc(avatar)}</div>
-            <div class="sb-ph-profile-copy">
-              <h3>${esc(gamertag)}</h3>
-              <p>${esc(bio)}</p>
-            </div>
-          </div>
-          <form id="sb-ph-profile-form" class="sb-ph-form">
-            <label>Gamertag<input name="gamertag" maxlength="24" value="${esc(gamertag)}" required></label>
-            <div class="sb-ph-avatar-field">
-              <span class="sb-ph-field-label">Kies je avatar</span>
-              <input type="hidden" name="avatar" value="${esc(avatar)}">
-              <div class="sb-ph-avatar-picker" role="group" aria-label="Choose your player avatar">
-                ${AVATARS.map((item, index) => `<button type="button" class="sb-ph-avatar-option ${item === avatar ? 'is-selected' : ''}" data-avatar="${esc(item)}" aria-label="Avatar ${index + 1}" aria-pressed="${item === avatar ? 'true' : 'false'}"><span>${item}</span></button>`).join('')}
-              </div>
-            </div>
-            <label class="sb-ph-bio">Spelersbio<input name="bio" maxlength="100" value="${esc(bio)}" placeholder="Tell other players something about you"></label>
-            <button type="submit" class="sb-ph-button">Profiel opslaan <span>→</span></button>
-            <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
-          </form>
-          <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
-        </section>
-        <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
+                <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
-            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren.</p></div>
-            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONEEL ACCOUNT</span>
+            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Log in of maak gratis een account. Bewaar je voortgang, synchroniseer je ontdekkingen en speel dagelijkse en wekelijkse XP-missies.</p></div>
+            <span class="sb-ph-tag" id="sb-ph-account-tag">GRATIS ACCOUNT</span>
           </div>
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
             <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
@@ -342,6 +296,71 @@
           </form>
         </section>
 
+        <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
+          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/map">Ontdek de kaart</a><a href="#/players" data-scroll-target="player-rewards">Beloningen</a><a href="#/players" data-scroll-target="player-profile">Profiel</a>
+        </nav>
+
+                <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
+          <div class="sb-ph-missions-heading">
+            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
+            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#/players" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
+            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/players" data-scroll-target="player-account">Verbind je account →</a></p></div>
+            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
+          </div>
+          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
+        </section>
+        <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
+          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
+          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
+          <div class="sb-ph-onboarding-grid">
+            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
+          </div>
+        </section>
+        <section class="sb-ph-next-move" aria-labelledby="sb-ph-next-move-title">
+          <div class="sb-ph-next-move-art" aria-hidden="true"><span class="sb-ph-next-move-orbit"></span><span class="sb-ph-next-move-symbol">${icon("compass")}</span><span class="sb-ph-next-move-coordinate">LEONIDA · FIELD GUIDE</span></div>
+          <div class="sb-ph-next-move-copy">
+            <span class="sb-ph-eyebrow">JOUW VOLGENDE ACTIE</span>
+            <h2 id="sb-ph-next-move-title">${esc(counts.discoveries === 0 ? 'Je eerste ontdekking wacht op je.' : counts.guideSteps === 0 ? 'Zet ontdekkingen om in kennis.' : counts.collectibles === 0 ? 'Begin met verzamelen.' : counts.trophies === 0 ? 'Kies je volgende mijlpaal.' : 'Leonida ligt aan je voeten.')}</h2>
+            <p>${esc(counts.discoveries === 0 ? 'Begin in de database: ontdek een locatie, personage of voertuig dat je aanspreekt en voeg het toe aan je voortgang.' : counts.guideSteps === 0 ? 'Kies een gids en voltooi een stap. Mijn Leonida houdt je voortgang overzichtelijk bij.' : counts.collectibles === 0 ? 'Gebruik de tracker om al je gevonden collectibles op één plek te bewaren.' : counts.trophies === 0 ? 'Blijf ontdekken en bouw je eigen overzicht van ontdekkingen, gidsen en prestaties op.' : 'Open de kaart en bepaal waar jouw volgende avontuur in Leonida begint.')}</p>
+            <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Ontdek de database' : counts.guideSteps === 0 ? 'Gidsen openen & intel' : counts.collectibles === 0 ? 'Open collectibletracker' : 'Verken de kaart'} <span>↗</span></a>
+          </div>
+          <div class="sb-ph-next-move-index"><strong>01</strong><span>BLIJF<br>ONTDEKKEN</span></div>
+        </section>
+        <div class="sb-ph-section-heading" id="player-profile">
+          <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Spelersprofiel</h2></div>
+          <span class="sb-ph-tag">OP DIT APPARAAT</span>
+        </div>
+        <section class="sb-ph-card sb-ph-profile">
+          <div class="sb-ph-profile-main">
+            <div class="sb-ph-avatar sb-ph-avatar-small">${esc(avatar)}</div>
+            <div class="sb-ph-profile-copy">
+              <h3>${esc(gamertag)}</h3>
+              <p>${esc(bio)}</p>
+            </div>
+          </div>
+          <form id="sb-ph-profile-form" class="sb-ph-form">
+            <label>Gamertag<input name="gamertag" maxlength="24" value="${esc(gamertag)}" required></label>
+            <div class="sb-ph-avatar-field">
+              <span class="sb-ph-field-label">Kies je avatar</span>
+              <input type="hidden" name="avatar" value="${esc(avatar)}">
+              <div class="sb-ph-avatar-picker" role="group" aria-label="Choose your player avatar">
+                ${AVATARS.map((item, index) => `<button type="button" class="sb-ph-avatar-option ${item === avatar ? 'is-selected' : ''}" data-avatar="${esc(item)}" aria-label="Avatar ${index + 1}" aria-pressed="${item === avatar ? 'true' : 'false'}"><span>${item}</span></button>`).join('')}
+              </div>
+            </div>
+            <label class="sb-ph-bio">Spelersbio<input name="bio" maxlength="100" value="${esc(bio)}" placeholder="Tell other players something about you"></label>
+            <button type="submit" class="sb-ph-button">Profiel opslaan <span>→</span></button>
+            <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
+          </form>
+          <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
+        </section>
         <div class="sb-ph-section-heading" id="player-progress">
           <div><span class="sb-ph-eyebrow">JOUW LEONIDA-ACTIVITEIT</span><h2>Mijn voortgang</h2></div>
           <a href="#/progress">Bekijk alle voortgang <span>→</span></a>
@@ -389,24 +408,6 @@
             </article>`;
           }).join('')}
         </div>
-        <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
-          <div class="sb-ph-missions-heading">
-            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
-            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
-          </div>
-          <div class="sb-ph-mission-period">
-            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om je dagelijkse missies te laden.</p></div>
-            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
-          </div>
-          <div class="sb-ph-mission-period">
-            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden.</p></div>
-            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
-          </div>
-          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
-        </section>
-
         <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
           <div class="sb-ph-rewards-heading">
             <div><span class="sb-ph-eyebrow">JOUW VOLGENDE MIJLPALEN</span><h2 id="sb-ph-rewards-title">Beloningen</h2><p>Verdien nieuwe titels, badges en personalisatie door verder te ontdekken.</p></div>
