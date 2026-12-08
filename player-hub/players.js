@@ -30,12 +30,12 @@
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
 
-  const readProfiel = () => {
+  const readProfile = () => {
     try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; }
     catch { return {}; }
   };
 
-  const saveProfiel = (profile) => {
+  const saveProfile = (profile) => {
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       return true;
@@ -122,7 +122,7 @@
   }
 
   function renderPlayers() {
-    const profile = readProfiel();
+    const profile = readProfile();
     const gamertag = String(profile.gamertag || 'Leonida Player').trim().slice(0, 24) || 'Leonida Player';
     const bio = String(profile.bio || 'Your journey through Leonida starts here.').trim().slice(0, 100);
     const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
@@ -459,8 +459,8 @@
       </section>`;
 
     const updateOnboarding = (connected = false) => {
-      const currentProfiel=readProfiel();
-      const profileDone=String(currentProfiel.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfiel.avatar||'🎮')!=='🎮'||String(currentProfiel.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
+      const currentProfile=readProfile();
+      const profileDone=String(currentProfile.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfile.avatar||'🎮')!=='🎮'||String(currentProfile.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
       const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0]];
       let completed=0;
       tasks.forEach(([id,done])=>{const node=document.querySelector('[data-onboarding-task="'+id+'"]');if(!node)return;node.classList.toggle('is-done',Boolean(done));node.setAttribute('aria-label',(node.querySelector('strong')?.textContent||'Task')+(done?', completed':''));const mark=node.querySelector('.sb-ph-onboarding-check');if(mark)mark.innerHTML=done?icon('check'):'<span class="sb-ph-onboarding-number"></span>';const action=node.querySelector('.sb-ph-onboarding-action');if(action&&done)action.textContent='Completed';if(done)completed++;});
@@ -616,7 +616,7 @@
       } catch { /* onboarding bonus remains available until all three verified steps are saved */ }
       return snapshot;
     };
-    const applyProfielToPage = (profile) => {
+    const applyProfileToPage = (profile) => {
       if (!profile || typeof profile !== 'object') return;
       const gamertag = String(profile.gamertag || '').trim().slice(0,24);
       // A newly created server profile is intentionally blank; never let it overwrite
@@ -644,16 +644,16 @@
         button.classList.toggle('is-selected', selected);
         button.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
-      if (gamertag) saveProfiel({ gamertag, avatar, bio });
+      if (gamertag) saveProfile({ gamertag, avatar, bio });
       else if (profile.bio !== null && profile.bio !== undefined) {
-        const local = readProfiel();
-        saveProfiel({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
+        const local = readProfile();
+        saveProfile({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
       }
       updateOnboarding(isAccountAuthenticated);
     };
-    const loadAccountProfiel = async () => {
+    const loadAccountProfile = async () => {
       const data = await apiRequest('profile', null, 'GET');
-      if (data.profile) applyProfielToPage(data.profile);
+      if (data.profile) applyProfileToPage(data.profile);
       return data.profile || null;
     };
 
@@ -685,7 +685,7 @@
               if (syncPanel) syncPanel.hidden = false;
               if (accountTools) accountTools.hidden = false;
               updateOnboarding(true);
-              try { await loadAccountProfiel(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+              try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
               try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
             } catch (error) {
               authMessage.textContent = 'Google sign-in could not be completed. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
@@ -739,7 +739,7 @@
           if (accountTools) accountTools.hidden = false;
           updateOnboarding(true);
           try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
-          try { await loadAccountProfiel(); }
+          try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profiel details could not be loaded just now.'; }
         } else {
           isAccountAuthenticated = false;
@@ -774,7 +774,7 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
-        try { await loadAccountProfiel(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+        try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
         authMessage.textContent = error.message + (error.code ? ' [' + error.code + ']' : '');
         authMessage.classList.add('is-error');
@@ -849,7 +849,7 @@
     document.getElementById('sb-ph-cloud-save')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-cloud-save');
       const status = document.getElementById('sb-ph-cloud-status');
-      const local = readProfiel();
+      const local = readProfile();
       const profile = {
         gamertag:String(local.gamertag || 'Leonida Player').trim().slice(0,24) || 'Leonida Player',
         avatar:AVATARS.includes(local.avatar) ? local.avatar : '🎮',
@@ -1125,11 +1125,11 @@
         bio: String(form.elements.bio.value || '').trim().slice(0, 100)
       };
       const message = document.getElementById('sb-ph-save-message');
-      if (!saveProfiel(next)) {
+      if (!saveProfile(next)) {
         if (message) message.textContent = 'Could not save. Check your browser storage.';
         return;
       }
-      applyProfielToPage(next);
+      applyProfileToPage(next);
       updateOnboarding(isAccountAuthenticated);
       if (isAccountAuthenticated) {
         const button = form.querySelector('button[type="submit"]');
