@@ -310,11 +310,10 @@
             <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#/players" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
             <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
           </div>
-          <div class="sb-ph-mission-period">
-            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/players" data-scroll-target="player-account">Verbind je account →</a></p></div>
-            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
-          </div>
+          <details class="sb-ph-weekly-details">
+            <summary>Wekelijkse missies <span>Bekijk opdrachten en bonus-XP</span></summary>
+            ${week}
+          </details>
           <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
         </section>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
@@ -323,16 +322,6 @@
           <div class="sb-ph-onboarding-grid">
             ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
           </div>
-        </section>
-        <section class="sb-ph-next-move" aria-labelledby="sb-ph-next-move-title">
-          <div class="sb-ph-next-move-art" aria-hidden="true"><span class="sb-ph-next-move-orbit"></span><span class="sb-ph-next-move-symbol">${icon("compass")}</span><span class="sb-ph-next-move-coordinate">LEONIDA · FIELD GUIDE</span></div>
-          <div class="sb-ph-next-move-copy">
-            <span class="sb-ph-eyebrow">JOUW VOLGENDE ACTIE</span>
-            <h2 id="sb-ph-next-move-title">${esc(counts.discoveries === 0 ? 'Je eerste ontdekking wacht op je.' : counts.guideSteps === 0 ? 'Zet ontdekkingen om in kennis.' : counts.collectibles === 0 ? 'Begin met verzamelen.' : counts.trophies === 0 ? 'Kies je volgende mijlpaal.' : 'Leonida ligt aan je voeten.')}</h2>
-            <p>${esc(counts.discoveries === 0 ? 'Begin in de database: ontdek een locatie, personage of voertuig dat je aanspreekt en voeg het toe aan je voortgang.' : counts.guideSteps === 0 ? 'Kies een gids en voltooi een stap. Mijn Leonida houdt je voortgang overzichtelijk bij.' : counts.collectibles === 0 ? 'Gebruik de tracker om al je gevonden collectibles op één plek te bewaren.' : counts.trophies === 0 ? 'Blijf ontdekken en bouw je eigen overzicht van ontdekkingen, gidsen en prestaties op.' : 'Open de kaart en bepaal waar jouw volgende avontuur in Leonida begint.')}</p>
-            <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Ontdek de database' : counts.guideSteps === 0 ? 'Gidsen openen & intel' : counts.collectibles === 0 ? 'Open collectibletracker' : 'Verken de kaart'} <span>↗</span></a>
-          </div>
-          <div class="sb-ph-next-move-index"><strong>01</strong><span>BLIJF<br>ONTDEKKEN</span></div>
         </section>
         <div class="sb-ph-section-heading" id="player-profile">
           <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Spelersprofiel</h2></div>
@@ -366,13 +355,24 @@
           <a href="#/progress">Bekijk alle voortgang <span>→</span></a>
         </div>
         <div class="sb-ph-stats">
-          ${statCards.map(([iconName, value, label, href]) => `
+          ${statCards.slice(0,3).map(([iconName, value, label, href]) => `
             <a class="sb-ph-stat" href="${href}">
               <span class="sb-ph-stat-icon">${icon(iconName)}</span>
               <strong>${value}</strong>
               <small>${label}</small>
             </a>`).join('')}
         </div>
+        <details class="sb-ph-collapsible sb-ph-extra-stats">
+          <summary>Bekijk alle voortgang <span>${Math.max(0,statCards.length-3)} extra statistieken</span></summary>
+          <div class="sb-ph-stats">
+            ${statCards.slice(3).map(([iconName, value, label, href]) => `
+              <a class="sb-ph-stat" href="${href}">
+                <span class="sb-ph-stat-icon">${icon(iconName)}</span>
+                <strong>${value}</strong>
+                <small>${label}</small>
+              </a>`).join('')}
+          </div>
+        </details>
         <div class="sb-ph-section-heading" id="player-achievements">
           <div><span class="sb-ph-eyebrow">BLIJF ONTDEKKEN</span><h2>Jouw volgende mijlpalen</h2></div>
           <span class="sb-ph-tag">${unlocked} / ${achievements.length} VRIJGESPEELD</span>
@@ -392,23 +392,11 @@
             <div class="sb-ph-next-milestone-icon">${icon("trophy")}</div>
             <div class="sb-ph-next-milestone-copy"><span class="sb-ph-eyebrow">ALLE MIJLPALEN BEREIKT</span><strong>Indrukwekkende ontdekkingstocht</strong><small>Je hebt alle huidige SocialBoost-mijlpalen vrijgespeeld.</small></div>
           </section>`}
-        <div class="sb-ph-achievements">
-          ${achievements.map((item) => {
-            const itemProgress = Math.min(100, Math.round(item.value / item.target * 100));
-            return `
-            <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
-              <span class="sb-ph-achievement-icon">${item.done ? icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[item.icon] || "sparkle") : icon("lock")}</span>
-              <div class="sb-ph-achievement-copy">
-                <strong>${esc(item.title)}</strong>
-                <small>${esc(item.desc)}</small>
-                <div class="sb-ph-achievement-meter"><span style="width:${itemProgress}%"></span></div>
-                <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
-              </div>
-              <span class="sb-ph-achievement-status">${item.done ? 'VRIJGESPEELD' : 'NOG NIET VRIJGESPEELD'}</span>
-            </article>`;
-          }).join('')}
-        </div>
-        <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
+        <details class="sb-ph-collapsible sb-ph-achievements-details">
+          <summary>Bekijk alle prestaties <span>${achievements.length} mijlpalen</span></summary>
+          ${ach}
+        </details>
+                <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
           <div class="sb-ph-rewards-heading">
             <div><span class="sb-ph-eyebrow">JOUW VOLGENDE MIJLPALEN</span><h2 id="sb-ph-rewards-title">Beloningen</h2><p>Verdien nieuwe titels, badges en personalisatie door verder te ontdekken.</p></div>
             <span class="sb-ph-rewards-count">${unlockedRewardCount} / ${progressionRewards.length} vrijgespeeld</span>
@@ -418,13 +406,10 @@
             <div><small>EERSTVOLGENDE BELONING · LEVEL ${nextReward.level}</small><strong>${esc(nextReward.title)}</strong><span>${esc(nextReward.detail)} · Nog ${Math.max(0, LEVEL_XP_TOTALS[nextReward.level - 1] - safeXP).toLocaleString('nl-NL')} XP</span></div>
             <span class="sb-ph-next-reward-lock">${icon('lock')}</span>
           </div>` : `<div class="sb-ph-next-reward is-complete"><span class="sb-ph-next-reward-icon">${icon('trophy')}</span><div><small>MAXIMALE RANG</small><strong>Leonida Legend</strong><span>Je hebt alle huidige levelbeloningen bereikt.</span></div></div>`}
-          <div class="sb-ph-reward-grid">
-            ${rewardPreview.map(item => `<article class="sb-ph-reward-card ${item.level <= level ? 'is-unlocked' : 'is-locked'}" data-reward-level="${item.level}">
-              <span class="sb-ph-reward-card-icon">${item.level <= level ? icon(item.type === 'badge' ? 'trophy' : item.type === 'title' ? 'star' : item.type === 'theme' ? 'sparkle' : 'gem') : icon('lock')}</span>
-              <span class="sb-ph-reward-card-status">${item.level <= level ? 'VRIJGESPEELD' : 'LEVEL ' + item.level}</span>
-              <strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small>
-            </article>`).join('')}
-          </div>
+          <details class="sb-ph-collapsible sb-ph-rewards-details">
+            <summary>Bekijk alle levelbeloningen <span>${progressionRewards.length} levels</span></summary>
+            ${rew}
+          </details>
           <p class="sb-ph-rewards-note">Beloningen worden pas definitief toegekend na controle door de SocialBoost-accountservice. Je huidige XP-weergave is gebaseerd op lokaal opgeslagen activiteit.</p>
         </section>
 
