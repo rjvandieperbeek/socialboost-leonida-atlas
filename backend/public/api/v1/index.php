@@ -90,7 +90,9 @@ function db(): PDO {
         );
         return $pdo;
     } catch (Throwable $e) {
-        error_log('Player Hub API database connection failed.');
+        $sqlState = $e instanceof PDOException ? (string)$e->getCode() : (string)$e->getCode();
+        $safeMessage = preg_replace('/(password|passwd|pwd)\s*[=:]\s*[^\s;]+/i', '$1=[redacted]', $e->getMessage());
+        error_log('Player Hub API database connection failed. SQLSTATE=' . $sqlState . ' ERROR=' . substr((string)$safeMessage, 0, 500));
         fail(503, 'DATABASE_UNAVAILABLE', 'The account service is temporarily unavailable.');
     }
 }
