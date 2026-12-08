@@ -461,6 +461,74 @@ function routePath(): string {
     return rtrim($path, '/');
 }
 
+
+function communityStatsVisibility($raw): array {
+    $allowed = ['level','xp','discoveries','collectibles','trophies'];
+    $value = is_string($raw) ? json_decode($raw, true) : $raw;
+    if (!is_array($value)) return [];
+    return array_values(array_intersect($allowed, array_unique(array_filter($value, 'is_string'))));
+}
+function communityPublicSlug(): string {
+    return rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=');
+}
+function communityRateLimit(PDO $pdo, int $userId, string $action, int $limit, int $seconds): void {
+    $pdo->beginTransaction();
+    try {
+        $q = $pdo->prepare('SELECT window_started_at, action_count FROM player_community_rate_limits WHERE user_id=? AND action_key=? FOR UPDATE');
+        $q->execute([$userId, $action]);
+        $row = $q->fetch();
+        if (!$row) {
+            $i = $pdo->prepare('INSERT INTO player_community_rate_limits (user_id,action_key,window_started_at,action_count) VALUES (?,?,UTC_TIMESTAMP(),1)');
+            $i->execute([$userId, $action]);
+        } else {
+            $started = strtotime((string)$row['window_started_at'] . ' UTC') ?: 0;
+            if ($started + $seconds <= time()) {
+                $u = $pdo->prepare('UPDATE player_community_rate_limits SET window_started_at=UTC_TIMESTAMP(),action_count=1 WHERE user_id=? AND action_key=?');
+                $u->execute([$userId, $action]);
+            } elseif ((int)$row['action_count'] >= $limit) {
+                $pdo->rollBack();
+                fail(429, 'COMMUNITY_RATE_LIMITED', 'Je doet dit momenteel te vaak. Probeer het later opnieuw.');
+            } else {
+                $u = $pdo->prepare('UPDATE player_community_rate_limits SET action_count=action_count+1 WHERE user_id=? AND action_key=?');
+                $u->execute([$userId, $action]);
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+function requireModerator(array $user, array $config): void {
+    $ids = $config['moderation']['user_ids'] ?? [];
+    $allowed = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
+    if (!$allowed) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
+}
+function communityCleanShare(array $data): array {
+    $type = (string)($data['resourceType'] ?? '');
+    if (!in_array($type, ['collection','discovery'], true)) fail(400, 'INVALID_SHARE_TYPE', 'Dit type kan niet worden gedeeld.');
+    $title = trim((string)($data['title'] ?? ''));
+    if ($title === '' || mb_strlen($title, 'UTF-8') > 80) fail(400, 'INVALID_SHARE_TITLE', 'Geef een titel op van maximaal 80 tekens.');
+    $resourceId = trim((string)($data['resourceId'] ?? ''));
+    if ($resourceId === '' || strlen($resourceId) > 191 || !preg_match('/^[A-Za-z0-9._:-]+$/', $resourceId)) fail(400, 'INVALID_SHARE_RESOURCE', 'De gekozen collectie of ontdekking is ongeldig.');
+    $items = $data['items'] ?? [];
+    if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 50) fail(400, 'INVALID_SHARE_ITEMS', 'Een gedeelde inzending moet 1 tot 50 items bevatten.');
+    $clean = [];
+    foreach ($items as $item) {
+        if (!is_array($item)) fail(400, 'INVALID_SHARE_ITEMS', 'Een gedeeld item heeft een ongeldig formaat.');
+        $id = trim((string)($item['id'] ?? ''));
+        $label = trim((string)($item['label'] ?? ''));
+        $category = trim((string)($item['category'] ?? ''));
+        if ($id === '' || strlen($id) > 100 || !preg_match('/^[A-Za-z0-9._:-]+$/', $id)
+            || $label === '' || mb_strlen($label, 'UTF-8') > 100
+            || ($category !== '' && mb_strlen($category, 'UTF-8') > 40)) {
+            fail(400, 'INVALID_SHARE_ITEMS', 'Een gedeeld item bevat ongeldige gegevens.');
+        }
+        $clean[] = ['id'=>$id, 'label'=>$label, 'category'=>$category];
+    }
+    return ['type'=>$type,'resourceId'=>$resourceId,'title'=>$title,'payload'=>['items'=>$clean]];
+}
+
 // Keep pure domain helpers loadable by the CLI regression suite without booting HTTP/DB services.
 if (!defined('SB_PLAYERHUB_TESTING')) {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -1137,6 +1205,195 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
         'xpAwarded' => $xpAwarded,
         'message' => 'Je voortgang is veilig samengevoegd. Bestaande accountgegevens zijn behouden.'
     ]]);
+}
+
+
+
+/* Phase 4 — public profiles are explicit opt-in and expose only allowlisted fields. */
+if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22})$#', $path, $m)) {
+    $q = $pdo->prepare("SELECT p.user_id,p.gamertag,p.avatar_key,p.bio,p.stats_visibility,p.visibility,p.public_slug FROM player_profiles p JOIN users u ON u.id=p.user_id WHERE p.public_slug=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
+    $q->execute([$m[1]]);
+    $p = $q->fetch();
+    if (!$p) fail(404, 'PUBLIC_PROFILE_NOT_FOUND', 'Dit spelersprofiel is niet beschikbaar.');
+    $visible = communityStatsVisibility($p['stats_visibility'] ?? null);
+    $profile = ['gamertag'=>$p['gamertag'],'avatar'=>$p['avatar_key'],'bio'=>$p['bio']];
+    if ($visible) {
+        $stateQ = $pdo->prepare('SELECT payload FROM player_progress WHERE user_id=? LIMIT 1');
+        $stateQ->execute([$p['user_id']]);
+        $state = json_decode((string)($stateQ->fetchColumn() ?: '{}'), true);
+        if (!is_array($state)) $state = [];
+        $xpQ = $pdo->prepare('SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=?');
+        $xpQ->execute([$p['user_id']]);
+        $xp = (int)$xpQ->fetchColumn();
+        $level = progressionLevelData($xp);
+        $stats = [];
+        if (in_array('level',$visible,true)) $stats['level'] = (int)($level['level'] ?? 1);
+        if (in_array('xp',$visible,true)) $stats['xp'] = $xp;
+        if (in_array('discoveries',$visible,true)) $stats['discoveries'] = is_array($state['discovered'] ?? null) ? count($state['discovered']) : 0;
+        if (in_array('collectibles',$visible,true)) $stats['collectibles'] = is_array($state['collectible-ticks'] ?? null) ? count($state['collectible-ticks']) : 0;
+        if (in_array('trophies',$visible,true)) $stats['trophies'] = is_array($state['trophies-earned'] ?? null) ? count($state['trophies-earned']) : 0;
+        $profile['stats'] = $stats;
+    }
+    respond(200, ['ok'=>true,'data'=>['profile'=>$profile]]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/profile/share-link') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $q = $pdo->prepare("SELECT visibility,public_slug FROM player_profiles WHERE user_id=? LIMIT 1");
+    $q->execute([$user['id']]);
+    $p = $q->fetch();
+    if (!$p || $p['visibility'] !== 'public') fail(409, 'PROFILE_NOT_PUBLIC', 'Zet je profiel eerst op openbaar om een deelbare profielpagina te maken.');
+    $slug = (string)($p['public_slug'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{22}$/', $slug)) {
+        $slug = communityPublicSlug();
+        $save = $pdo->prepare('UPDATE player_profiles SET public_slug=? WHERE user_id=? AND visibility=\'public\'');
+        $save->execute([$slug,$user['id']]);
+    }
+    respond(200, ['ok'=>true,'data'=>['slug'=>$slug,'url'=>SB_ALLOWED_ORIGIN . '/#/players/public/' . $slug]]);
+}
+
+if ($method === 'PUT' && $path === '/api/v1/profile/privacy') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $data = requestJson();
+    $visibility = (string)($data['visibility'] ?? '');
+    $stats = $data['statsVisibility'] ?? [];
+    $allowed = ['level','xp','discoveries','collectibles','trophies'];
+    if (!in_array($visibility,['private','public'],true) || !is_array($stats) || !array_is_list($stats) || count(array_diff($stats,$allowed)) > 0) fail(400,'INVALID_PRIVACY_SETTINGS','Controleer je profielzichtbaarheid en statistiekkeuze.');
+    $statsJson = json_encode(array_values(array_unique($stats)));
+    $slug = null;
+    if ($visibility === 'public') {
+        $q = $pdo->prepare('SELECT public_slug FROM player_profiles WHERE user_id=? LIMIT 1');
+        $q->execute([$user['id']]);
+        $existing = $q->fetchColumn();
+        $slug = is_string($existing) && preg_match('/^[A-Za-z0-9_-]{22}$/',$existing) ? $existing : communityPublicSlug();
+    }
+    $save = $pdo->prepare('UPDATE player_profiles SET visibility=?,stats_visibility=?,public_slug=? WHERE user_id=?');
+    $save->execute([$visibility,$statsJson,$slug,$user['id']]);
+    respond(200,['ok'=>true,'data'=>['saved'=>true,'visibility'=>$visibility,'statsVisibility'=>array_values(array_unique($stats)),'slug'=>$slug]]);
+}
+
+if ($method === 'GET' && $path === '/api/v1/community/shares/mine') {
+    $user = requireUser($pdo);
+    $q = $pdo->prepare('SELECT id,resource_type,title,status,moderation_note,created_at,updated_at FROM player_public_shares WHERE owner_user_id=? ORDER BY created_at DESC LIMIT 50');
+    $q->execute([$user['id']]);
+    respond(200,['ok'=>true,'data'=>['shares'=>$q->fetchAll()]]);
+}
+if ($method === 'POST' && $path === '/api/v1/community/shares') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    communityRateLimit($pdo,(int)$user['id'],'share_submit',5,3600);
+    $clean = communityCleanShare(requestJson());
+    $token = bin2hex(random_bytes(32));
+    $insert = $pdo->prepare("INSERT INTO player_public_shares (owner_user_id,share_token_hash,resource_type,resource_id,title,public_payload,status) VALUES (?,?,?,?,?,?,'pending')");
+    $insert->execute([$user['id'],hash('sha256',$token),$clean['type'],$clean['resourceId'],$clean['title'],json_encode($clean['payload'],JSON_UNESCAPED_UNICODE)]);
+    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'message'=>'Je inzending staat klaar voor moderatie.']]);
+}
+if ($method === 'GET' && preg_match('#^/api/v1/community/shares/([a-f0-9]{64})$#',$path,$m)) {
+    $q = $pdo->prepare("SELECT s.title,s.resource_type,s.public_payload,p.gamertag FROM player_public_shares s JOIN users u ON u.id=s.owner_user_id JOIN player_profiles p ON p.user_id=s.owner_user_id WHERE s.share_token_hash=? AND s.status='approved' AND u.status='active' AND p.visibility='public' LIMIT 1");
+    $q->execute([hash('sha256',$m[1])]);
+    $share = $q->fetch();
+    if (!$share) fail(404,'SHARE_NOT_AVAILABLE','Deze gedeelde inhoud is niet beschikbaar.');
+    respond(200,['ok'=>true,'data'=>['share'=>['title'=>$share['title'],'resourceType'=>$share['resource_type'],'items'=>json_decode((string)$share['public_payload'],true)['items'] ?? [],'player'=>['gamertag'=>$share['gamertag']]]]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/community/shares/(\d+)$#',$path,$m)) {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $q = $pdo->prepare("UPDATE player_public_shares SET status='revoked' WHERE id=? AND owner_user_id=?");
+    $q->execute([(int)$m[1],$user['id']]);
+    respond(200,['ok'=>true,'data'=>['revoked'=>$q->rowCount()===1]]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/community/blocks') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $data = requestJson();
+    $slug = (string)($data['publicSlug'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{22}$/',$slug)) fail(400,'INVALID_BLOCK_TARGET','Kies een geldig openbaar spelersprofiel.');
+    $q = $pdo->prepare('SELECT user_id FROM player_profiles WHERE public_slug=? AND visibility=\'public\' LIMIT 1');
+    $q->execute([$slug]);
+    $target = (int)$q->fetchColumn();
+    if (!$target || $target === (int)$user['id']) fail(404,'BLOCK_TARGET_NOT_FOUND','Deze speler kan niet worden geblokkeerd.');
+    $insert = $pdo->prepare('INSERT IGNORE INTO player_blocks (blocker_user_id,blocked_user_id) VALUES (?,?)');
+    $insert->execute([$user['id'],$target]);
+    respond(200,['ok'=>true,'data'=>['blocked'=>true]]);
+}
+if ($method === 'GET' && $path === '/api/v1/community/blocks') {
+    $user = requireUser($pdo);
+    $q = $pdo->prepare('SELECT p.public_slug,p.gamertag,b.created_at FROM player_blocks b JOIN player_profiles p ON p.user_id=b.blocked_user_id WHERE b.blocker_user_id=? ORDER BY b.created_at DESC');
+    $q->execute([$user['id']]);
+    respond(200,['ok'=>true,'data'=>['blocks'=>$q->fetchAll()]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/community/blocks/([A-Za-z0-9_-]{22})$#',$path,$m)) {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $q = $pdo->prepare('DELETE b FROM player_blocks b JOIN player_profiles p ON p.user_id=b.blocked_user_id WHERE b.blocker_user_id=? AND p.public_slug=?');
+    $q->execute([$user['id'],$m[1]]);
+    respond(200,['ok'=>true,'data'=>['unblocked'=>$q->rowCount()===1]]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/community/reports') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    communityRateLimit($pdo,(int)$user['id'],'report_submit',5,3600);
+    $data = requestJson();
+    $reason = (string)($data['reason'] ?? '');
+    $details = trim((string)($data['details'] ?? ''));
+    $allowedReasons = ['spam','harassment','inappropriate','personal_information','impersonation','other'];
+    if (!in_array($reason,$allowedReasons,true) || mb_strlen($details,'UTF-8') > 500) fail(400,'INVALID_REPORT','Controleer de reden en toelichting van je melding.');
+    $targetUser = null; $shareId = null;
+    if (!empty($data['publicSlug'])) {
+        $q = $pdo->prepare('SELECT user_id FROM player_profiles WHERE public_slug=? AND visibility=\'public\' LIMIT 1');
+        $q->execute([(string)$data['publicSlug']]);
+        $targetUser = $q->fetchColumn();
+    } elseif (!empty($data['shareToken']) && preg_match('/^[a-f0-9]{64}$/',(string)$data['shareToken'])) {
+        $q = $pdo->prepare('SELECT id,owner_user_id FROM player_public_shares WHERE share_token_hash=? LIMIT 1');
+        $q->execute([hash('sha256',(string)$data['shareToken'])]);
+        $found = $q->fetch();
+        if ($found) { $shareId=(int)$found['id']; $targetUser=(int)$found['owner_user_id']; }
+    }
+    if (!$targetUser && !$shareId) fail(404,'REPORT_TARGET_NOT_FOUND','De gemelde inhoud is niet meer beschikbaar.');
+    if ((int)$targetUser === (int)$user['id']) fail(400,'INVALID_REPORT_TARGET','Je kunt jezelf niet rapporteren.');
+    $insert = $pdo->prepare('INSERT INTO player_reports (reporter_user_id,target_user_id,share_id,reason,details) VALUES (?,?,?,?,?)');
+    $insert->execute([$user['id'],$targetUser,$shareId,$reason,$details !== '' ? $details : null]);
+    respond(202,['ok'=>true,'data'=>['reported'=>true,'message'=>'Bedankt. Je melding is veilig doorgestuurd voor beoordeling.']]);
+}
+
+/* Moderator endpoints fail closed unless the user ID is explicitly allowlisted in private staging config. */
+if ($method === 'GET' && $path === '/api/v1/community/moderation/queue') {
+    $user = requireUser($pdo); requireModerator($user,$config);
+    $shares = $pdo->query("SELECT s.id,s.title,s.resource_type,s.public_payload,s.created_at,p.gamertag FROM player_public_shares s JOIN player_profiles p ON p.user_id=s.owner_user_id WHERE s.status='pending' ORDER BY s.created_at ASC LIMIT 100")->fetchAll();
+    $reports = $pdo->query("SELECT r.id,r.reason,r.details,r.status,r.created_at,p.gamertag,s.title AS share_title FROM player_reports r LEFT JOIN player_profiles p ON p.user_id=r.target_user_id LEFT JOIN player_public_shares s ON s.id=r.share_id WHERE r.status IN ('pending','reviewing') ORDER BY r.created_at ASC LIMIT 100")->fetchAll();
+    respond(200,['ok'=>true,'data'=>['shares'=>$shares,'reports'=>$reports]]);
+}
+if ($method === 'POST' && preg_match('#^/api/v1/community/moderation/shares/(\d+)$#',$path,$m)) {
+    requireCsrf(); $user=requireUser($pdo); requireModerator($user,$config);
+    $data=requestJson(); $decision=(string)($data['decision'] ?? ''); $reason=trim((string)($data['reason'] ?? ''));
+    $map=['approve'=>'approved','reject'=>'rejected','remove'=>'revoked'];
+    if (!isset($map[$decision]) || $reason==='' || mb_strlen($reason,'UTF-8')>500) fail(400,'INVALID_MODERATION_ACTION','Kies een geldige beslissing en leg de reden vast.');
+    $pdo->beginTransaction();
+    try {
+        $q=$pdo->prepare('SELECT id,owner_user_id,status FROM player_public_shares WHERE id=? FOR UPDATE'); $q->execute([(int)$m[1]]); $share=$q->fetch();
+        if (!$share) { $pdo->rollBack(); fail(404,'SHARE_NOT_FOUND','De inzending bestaat niet meer.'); }
+        $upd=$pdo->prepare('UPDATE player_public_shares SET status=?,reviewed_by=?,reviewed_at=UTC_TIMESTAMP(),moderation_note=? WHERE id=?');
+        $upd->execute([$map[$decision],$user['id'],$reason,$share['id']]);
+        $log=$pdo->prepare('INSERT INTO player_moderation_actions (moderator_user_id,target_user_id,share_id,action,reason) VALUES (?,?,?,?,?)');
+        $log->execute([$user['id'],$share['owner_user_id'],$share['id'],$decision==='approve'?'approve_share':($decision==='reject'?'reject_share':'remove_share'),$reason]);
+        $pdo->commit();
+    } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
+    respond(200,['ok'=>true,'data'=>['moderated'=>true,'status'=>$map[$decision]]]);
+}
+if ($method === 'POST' && preg_match('#^/api/v1/community/moderation/reports/(\d+)$#',$path,$m)) {
+    requireCsrf(); $user=requireUser($pdo); requireModerator($user,$config);
+    $data=requestJson(); $status=(string)($data['status'] ?? ''); $note=trim((string)($data['note'] ?? ''));
+    if (!in_array($status,['reviewing','resolved','dismissed'],true) || mb_strlen($note,'UTF-8')>255) fail(400,'INVALID_REPORT_STATUS','Kies een geldige status voor deze melding.');
+    $q=$pdo->prepare('UPDATE player_reports SET status=?,reviewed_by=?,reviewed_at=UTC_TIMESTAMP(),resolution_note=? WHERE id=?');
+    $q->execute([$status,$user['id'],$note !== ''?$note:null,(int)$m[1]]);
+    if ($q->rowCount()===0) fail(404,'REPORT_NOT_FOUND','De melding bestaat niet meer of is al bijgewerkt.');
+    $log=$pdo->prepare("INSERT INTO player_moderation_actions (moderator_user_id,action,reason) VALUES (?,?,?)");
+    $log->execute([$user['id'],'warn_user','Report #'.$m[1].' status: '.$status.($note!==''?' — '.$note:'')]);
+    respond(200,['ok'=>true,'data'=>['updated'=>true,'status'=>$status]]);
 }
 
 
