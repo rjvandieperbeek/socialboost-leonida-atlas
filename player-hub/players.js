@@ -5,6 +5,8 @@
   window.__sbPlayersLoaded = true;
 
   const PROFILE_KEY = 'socialboost-player-profile-v1';
+  const DEFAULT_BIO = 'Jouw reis door Leonida begint hier.';
+  const LEGACY_DEFAULT_BIO = 'Your journey through Leonida starts here.';
   const AVATARS = ['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬'];
 
   const ICONS = {
@@ -124,7 +126,7 @@
   function renderPlayers() {
     const profile = readProfile();
     const gamertag = String(profile.gamertag || 'Leonida Player').trim().slice(0, 24) || 'Leonida Player';
-    const bio = String(profile.bio || 'Your journey through Leonida starts here.').trim().slice(0, 100);
+    const bio = String(profile.bio || DEFAULT_BIO).trim().slice(0, 100);
     const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
     const { counts, xp, totalEntries, totalCollectibles } = getStats();
 
@@ -178,7 +180,7 @@
     const nextAchievement = achievements.find((item) => !item.done) || null;
     const nextAchievementProgress = nextAchievement
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
-    const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== 'Your journey through Leonida starts here.';
+    const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== DEFAULT_BIO && bio !== LEGACY_DEFAULT_BIO;
     const onboardingItems = [
       { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies je gamertag en avatar.', href:'#/players', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
       { id:'discover', title:'Ontdek je eerste item', detail:'Verken de Leonida-database.', href:'#/wiki', action:'Database openen', done:counts.discoveries > 0 },
@@ -467,7 +469,7 @@
 
     const updateOnboarding = (connected = false) => {
       const currentProfile=readProfile();
-      const profileDone=String(currentProfile.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfile.avatar||'🎮')!=='🎮'||String(currentProfile.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
+      const profileDone=String(currentProfile.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfile.avatar||'🎮')!=='🎮'||String(currentProfile.bio||DEFAULT_BIO)!==DEFAULT_BIO && String(currentProfile.bio||DEFAULT_BIO)!==LEGACY_DEFAULT_BIO;
       const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0]];
       let completed=0;
       tasks.forEach(([id,done])=>{const node=document.querySelector('[data-onboarding-task="'+id+'"]');if(!node)return;node.classList.toggle('is-done',Boolean(done));node.setAttribute('aria-label',(node.querySelector('strong')?.textContent||'Task')+(done?', completed':''));const mark=node.querySelector('.sb-ph-onboarding-check');if(mark)mark.innerHTML=done?icon('check'):'<span class="sb-ph-onboarding-number"></span>';const action=node.querySelector('.sb-ph-onboarding-action');if(action&&done)action.textContent='Completed';if(done)completed++;});
