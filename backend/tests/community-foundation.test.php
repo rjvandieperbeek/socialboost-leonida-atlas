@@ -15,6 +15,15 @@ $checks = [
     'moderation actions are auditable' => str_contains($migration, 'CREATE TABLE player_moderation_actions'),
     'profile edits preserve omitted visibility' => str_contains($api, 'If an older client omits visibility, preserve the'),
     'profile updates do not default to public' => !preg_match("/visibility[^;]{0,80}\\?\\?\\s*'public'/", $api),
+    'public profile endpoint uses an opaque slug and opt-in visibility' => str_contains($api, '/api/v1/public-profiles/') && str_contains($api, "p.visibility='public'"),
+    'public profile returns only an explicit stats allowlist' => str_contains($api, "['level','xp','discoveries','collectibles','trophies']"),
+    'share submissions are pending by default' => str_contains($api, "'status'=>'pending'") && str_contains($api, "'pending'"),
+    'share output is sanitized to item id, label and category' => str_contains($api, "['id'=>$id, 'label'=>$label, 'category'=>$category]"),
+    'moderator access fails closed through explicit allowlist' => str_contains($api, "\$config['moderation']['user_ids']"),
+    'community actions are rate limited' => str_contains($api, 'communityRateLimit'),
+    'report review has a distinct audit action' => str_contains($migration, "'review_report'"),
+    'blocks cannot target the current account' => str_contains($api, '$target === (int)$user[\'id\']'),
+    'moderation endpoints are present' => str_contains($api, '/community/moderation/queue') && str_contains($api, '/community/moderation/reports/'),
 ];
 
 foreach ($checks as $label => $passed) {
