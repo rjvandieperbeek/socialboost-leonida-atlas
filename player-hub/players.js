@@ -101,6 +101,10 @@
     const favourites = readStore('favourites', []);
     const collections = readStore('collections', []);
     const garage = readStore('garage', {});
+    const journal = readStore('journal', []);
+    const journalEntries = Array.isArray(journal) ? journal.length : objectCount(journal);
+    const cardRefs = new Set(entries.filter((item) => /card/i.test(String(item.section || ''))).map((item) => item.ref));
+    const cardsFound = discovered.filter((ref) => cardRefs.has(ref)).length;
 
     const counts = {
       discoveries: discovered.length,
@@ -109,6 +113,8 @@
       guideSteps,
       trophies,
       challenges,
+      journal: journalEntries,
+      cards: cardsFound,
       favourites: Array.isArray(favourites) ? favourites.length : 0,
       collections: Array.isArray(collections) ? collections.length : 0,
       garage: objectCount(garage)
@@ -190,9 +196,13 @@
       ['star', counts.favourites, 'Favorieten', '#/saved'],
       ['pin', counts.places, 'Locaties ontdekt', '#/progress'],
       ['gem', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles gevonden', '#/tracker'],
+      ['book', counts.guideSteps, 'Gidsstappen voltooid', '#/intel'],
+      ['activity', counts.journal, 'Journal-items', '#/progress'],
+      ['star', counts.cards, 'Kaarten ontdekt', '#/wiki'],
       ['folder', counts.collections, 'Collecties', '#/saved'],
       ['car', counts.garage, 'Voertuigen in garage', '#/progress'],
-      ['trophy', counts.trophies, 'Trophies behaald', '#/progress']
+      ['trophy', counts.trophies, 'Trophies behaald', '#/progress'],
+      ['target', counts.challenges, 'Challenges voltooid', '#/progress']
     ];
 
     view.innerHTML = `
@@ -435,7 +445,9 @@
             <div class="sb-ph-activity-item"><span>${icon("pin")}</span><div><strong>${counts.discoveries}</strong><small>Database-ontdekkingen</small></div></div>
             <div class="sb-ph-activity-item"><span>${icon("compass")}</span><div><strong>${counts.places}</strong><small>Locaties ontdekt</small></div></div>
             <div class="sb-ph-activity-item"><span>${icon("book")}</span><div><strong>${counts.guideSteps}</strong><small>Gidsstappen voltooid</small></div></div>
-            <div class="sb-ph-activity-item"><span>${icon("target")}</span><div><strong>${counts.challenges}</strong><small>Challenges geregistreerd</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("target")}</span><div><strong>${counts.challenges}</strong><small>Challenges voltooid</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("activity")}</span><div><strong>${counts.journal}</strong><small>Journal-items</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("star")}</span><div><strong>${counts.cards}</strong><small>Kaarten ontdekt</small></div></div>
           </div>
           <p class="sb-ph-activity-note">Deze cijfers zijn gebaseerd op opgeslagen SocialBoost-activiteit. Het zijn geen live spelstatistieken uit GTA VI.</p>
         </section>
