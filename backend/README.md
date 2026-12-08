@@ -15,6 +15,11 @@ This API is deployed only to `player-test.socialboost.nl`. It uses the dedicated
 - `PUT /api/v1/progress` — commit a confirmed merge using revision compare-and-swap
 - `GET /api/v1/export` — export the authenticated account/profile/progress data
 - `POST /api/v1/delete-account` — permanently delete the authenticated account after password and explicit confirmation
+- `GET /api/v1/progression` — read server-authoritative XP, level, rank, streak and recent XP events
+- `POST /api/v1/progression/daily-login` — claim the once-per-UTC-day login award
+- `GET /api/v1/progression/missions` — read the active daily and weekly mission rotation
+- `POST /api/v1/progression/mission-claim` — claim a completed mission reward exactly once
+- `POST /api/v1/progression/onboarding-complete` — claim the one-time 25 XP welcome reward after the three verified onboarding steps
 
 ## Security and data-integrity controls
 
@@ -29,6 +34,18 @@ This API is deployed only to `player-test.socialboost.nl`. It uses the dedicated
 - Progress imports validate allowed data categories and size limits, preview conflicts, preserve existing account values, and require the expected revision at commit time.
 - Export and deletion require an authenticated account; deletion additionally requires the password and exact confirmation phrase.
 - Application logs intentionally avoid writing passwords, bearer tokens, or reset/verification tokens.
+
+## Phase 3 progression
+
+Migration `backend/database/migrations/003_progression_ledger.sql` creates the immutable XP event ledger, per-player streak state and mission-claim records. Apply it manually to the isolated `sb_playerhub_test` database before deploying the Phase 3 API. Do not apply it to production.
+
+- XP totals are derived from ledger rows; no client-supplied XP total is accepted.
+- Progress-sync awards are based on newly merged activity records, with per-action UTC daily caps and unique event keys.
+- Mission progress is calculated from ledger events. Daily missions rotate three of four templates; weekly missions rotate three of four templates.
+- Mission rewards are claimed server-side, idempotently, with daily and weekly reward caps.
+- Account exports include the progression state, complete XP event history and mission claim records.
+- The daily streak advances only after all three active daily missions have been claimed; merely opening the site does not preserve a streak.
+- Free accounts can reach level 50. Premium does not multiply XP or unlock gameplay advantages.
 
 ## Email transport
 

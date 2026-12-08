@@ -1,3 +1,4 @@
+/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL */
 (() => {
   'use strict';
   if (window.__sbPlayersLoaded) return;
@@ -54,10 +55,10 @@
       .map((item) => item.ref));
     const placesFound = discovered.filter((ref) => placeRefs.has(ref)).length;
 
-    let tracker = [];
+    let tracker;
     try {
-      tracker = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
-      if (!Array.isArray(tracker)) tracker = [];
+      const trackerItems = typeof window.trackerItems === 'function' ? window.trackerItems() : [];
+      tracker = Array.isArray(trackerItems) ? trackerItems : [];
     } catch { tracker = []; }
     const ticks = readStore('collectible-ticks', {});
     const validCollectibles = new Set(tracker.map((item) => item.entry.slug));
