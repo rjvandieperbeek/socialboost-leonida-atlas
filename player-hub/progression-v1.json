@@ -60,6 +60,11 @@
       "clientXpTotalsAccepted": false,
       "uniqueEntityEvents": true,
       "rateLimitByAction": true
+    },
+    "bonuses": {
+      "onboardingCompletion": 25,
+      "dailyMissionCompletion": 25,
+      "weeklyMissionCompletion": 50
     }
   },
   "levelCurve": {
