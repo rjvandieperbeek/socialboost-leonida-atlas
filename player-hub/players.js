@@ -811,7 +811,7 @@
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Je account is gekoppeld, maar je profielgegevens konden nu niet worden geladen.'; }
         } else {
           isAccountAuthenticated = false;
-          authStatus.textContent = 'Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren. Je kunt Mijn Leonida ook lokaal blijven gebruiken.';
+          authStatus.textContent = 'Log in of maak gratis een account om je XP-missies te spelen en je voortgang op al je apparaten te bewaren.';
         }
       } catch {
         isAccountAuthenticated = false;
@@ -1118,11 +1118,11 @@
         authForm.hidden = false;
         if (syncPanel) syncPanel.hidden = true;
         if (accountTools) accountTools.hidden = true;
-        if (accountTag) { accountTag.textContent = 'OPTIONEEL ACCOUNT'; accountTag.classList.remove('is-connected'); }
-        authStatus.textContent = 'Je account has been permanently deleted. Local browser data remains on this device.';
+        if (accountTag) { accountTag.textContent = 'GRATIS ACCOUNT'; accountTag.classList.remove('is-connected'); }
+        authStatus.textContent = 'Je account is definitief verwijderd. Lokale browsergegevens blijven op dit apparaat staan.';
         authMessage.textContent = 'Je kunt Mijn Leonida lokaal blijven gebruiken.';
       } catch (error) {
-        message.textContent = error.message + ' Nothing was deleted.';
+        message.textContent = error.message + ' Er is niets verwijderd.';
       } finally {
         button.disabled = false;
         deleteForm.reset();
@@ -1143,8 +1143,8 @@
         if (accountTools) accountTools.hidden = true;
         pendingProgressImport = null;
         authForm.reset();
-        authStatus.textContent = 'You are signed out. Your local profile remains available.';
-        authMessage.textContent = 'You can sign in again whenever you like.';
+        authStatus.textContent = 'Je bent uitgelogd. Je lokale profiel blijft beschikbaar.';
+        authMessage.textContent = 'Je kunt altijd opnieuw inloggen.';
       } catch (error) { authStatus.textContent = error.message; }
       finally { button.disabled = false; }
     });
