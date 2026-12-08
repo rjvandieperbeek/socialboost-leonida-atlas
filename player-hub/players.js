@@ -1405,7 +1405,7 @@
       button.disabled=true;
       try{
         const resourceType=items.length===1?'discovery':'collection';
-        const resourceId=items.length===1?items[0].id:'collection:'+crypto.randomUUID();
+        const resourceId=items.length===1?items[0].id:'collection:'+window.crypto.randomUUID();
         const result=await apiRequest('community/shares',{resourceType,resourceId,title:form.elements.title.value.trim(),items});
         communityMessage('sb-ph-community-share-message','Ingestuurd voor moderatie. Na goedkeuring kun je de deelpagina gebruiken: '+result.shareUrl);
         form.reset();
