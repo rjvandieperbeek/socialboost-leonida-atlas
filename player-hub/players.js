@@ -828,6 +828,7 @@
             try {
               const data = await apiRequest('google-login', { credential: response.credential });
               isAccountAuthenticated = true;
+              refreshCommunityPanel();
               authStatus.textContent = 'Je bent ingelogd met Google. Mijn Leonida is gekoppeld.';
               authUser.textContent = data.user?.email || 'Je Google-account';
               signedIn.hidden = false;
@@ -881,6 +882,7 @@
         if (result.data?.googleClientId) setupGoogleSignIn(result.data.googleClientId);
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
+              refreshCommunityPanel();
           authStatus.textContent = 'Je account is gekoppeld. Je Mijn Leonida-profiel staat klaar.';
           authUser.textContent = result.data.user?.email || 'Je account';
           signedIn.hidden = false;
@@ -926,6 +928,7 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
+              refreshCommunityPanel();
         try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
         authMessage.textContent = error.message + (error.code ? ' [' + error.code + ']' : '');
@@ -1013,6 +1016,7 @@
       try {
         await apiRequest('profile', profile, 'PUT');
         isAccountAuthenticated = true;
+              refreshCommunityPanel();
         status.textContent = 'Je profiel is privé opgeslagen in je account. Activiteit, collectibles en XP staan nog op dit apparaat.';
         try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
       } catch (error) {
@@ -1233,6 +1237,7 @@
       finally { button.disabled = false; }
     });
     loadAccountState().then(async () => {
+      await refreshCommunityPanel();
       if (accountParams.get('account') === 'reset-password' && resetToken) {
         showResetForm('token');
         resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
@@ -1331,7 +1336,6 @@
         renderQueue(data.shares||[],'share');renderQueue(data.reports||[],'report');if(!host.children.length)host.textContent='De moderatiewachtrij is leeg.';
       }catch(error){host.textContent=error.message;}
     });
-    loadAccountState().then(refreshCommunityPanel).catch(()=>{if(communityPanel)communityPanel.hidden=true;});
 
     document.getElementById('sb-ph-profile-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
