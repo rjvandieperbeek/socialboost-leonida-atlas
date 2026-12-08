@@ -30,19 +30,19 @@
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   })[c]);
 
-  const readProfile = () => {
+  const readProfiel = () => {
     try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; }
     catch { return {}; }
   };
 
-  const saveProfile = (profile) => {
+  const saveProfiel = (profile) => {
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
       return true;
     } catch { return false; }
   };
 
-  // Match the existing Progress page: tracked records are counted by their stored keys.
+  // Match the existing Voortgang page: tracked records are counted by their stored keys.
   const objectCount = (value) => value && typeof value === 'object' && !Array.isArray(value)
     ? Object.keys(value).length : 0;
 
@@ -90,7 +90,7 @@
     const trophyEntries = state.wiki.achievements || [];
     const validTrophies = new Set(trophyEntries.map((entry) => entry.slug));
     const earnedRaw = readStore('trophies-earned', {});
-    // The existing Progress page counts valid trophy keys, so keep both screens identical.
+    // The existing Voortgang page counts valid trophy keys, so keep both screens identical.
     const trophies = Object.keys(earnedRaw || {})
       .filter((slug) => validTrophies.has(slug)).length;
 
@@ -122,7 +122,7 @@
   }
 
   function renderPlayers() {
-    const profile = readProfile();
+    const profile = readProfiel();
     const gamertag = String(profile.gamertag || 'Leonida Player').trim().slice(0, 24) || 'Leonida Player';
     const bio = String(profile.bio || 'Your journey through Leonida starts here.').trim().slice(0, 100);
     const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
@@ -163,90 +163,90 @@
     const rewardPreview = progressionRewards;
 
     const achievements = [
-      { icon:'🧭', title:'First Steps', desc:'Discover your first encyclopedia entry', value:counts.discoveries, target:1 },
-      { icon:'📍', title:'Leonida Explorer', desc:'Discover 10 encyclopedia entries', value:counts.discoveries, target:10 },
-      { icon:'🗺️', title:'Local Legend', desc:'Discover 50 encyclopedia entries', value:counts.discoveries, target:50 },
-      { icon:'💎', title:'Treasure Hunter', desc:'Find 10 listed collectibles', value:counts.collectibles, target:10 },
-      { icon:'🏆', title:'Trophy Starter', desc:'Earn your first tracked trophy', value:counts.trophies, target:1 },
-      { icon:'📖', title:'Dedicated Reader', desc:'Complete 10 guide steps', value:counts.guideSteps, target:10 },
-      { icon:'🚘', title:'Garage Owner', desc:'Save your first vehicle', value:counts.garage, target:1 },
-      { icon:'🎯', title:'Challenge Accepted', desc:'Complete 10 tracked challenges', value:counts.challenges, target:10 },
-      { icon:'⭐', title:'Rising Player', desc:'Reach SocialBoost level 5', value:level, target:5 }
+      { icon:'🧭', title:'Eerste stappen', desc:'Ontdek je eerste database-item', value:counts.discoveries, target:1 },
+      { icon:'📍', title:'Leonida-verkenner', desc:'Ontdek 10 database-items', value:counts.discoveries, target:10 },
+      { icon:'🗺️', title:'Lokale legende', desc:'Ontdek 50 database-items', value:counts.discoveries, target:50 },
+      { icon:'💎', title:'Schattenjager', desc:'Vind 10 collectibles', value:counts.collectibles, target:10 },
+      { icon:'🏆', title:'Trophy-verzamelaar', desc:'Behaal je eerste geregistreerde trophy', value:counts.trophies, target:1 },
+      { icon:'📖', title:'Gidskenner', desc:'Voltooi 10 gidsstappen', value:counts.guideSteps, target:10 },
+      { icon:'🚘', title:'Garagehouder', desc:'Sla je eerste voertuig op', value:counts.garage, target:1 },
+      { icon:'🎯', title:'Uitdager', desc:'Voltooi 10 geregistreerde challenges', value:counts.challenges, target:10 },
+      { icon:'⭐', title:'Opkomende speler', desc:'Bereik SocialBoost-level 5', value:level, target:5 }
     ].map((item) => ({ ...item, done:item.value >= item.target }));
 
     const unlocked = achievements.filter((item) => item.done).length;
     const nextAchievement = achievements.find((item) => !item.done) || null;
-    const nextAchievementProgress = nextAchievement
+    const nextAchievementVoortgang = nextAchievement
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
     const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== 'Your journey through Leonida starts here.';
     const onboardingItems = [
-      { id:'profile', title:'Make your profile yours', detail:'Choose a gamertag and avatar.', href:'#/players', target:'player-profile', action:'Edit profile', done:profileIsPersonalised },
-      { id:'discover', title:'Discover your first entry', detail:'Explore the Leonida database.', href:'#/wiki', action:'Explore database', done:counts.discoveries > 0 },
-      { id:'guide', title:'Complete a guide step', detail:'Save your first step in a guide.', href:'#/intel', action:'Open guides', done:counts.guideSteps > 0 },
-      { id:'collectible', title:'Find your first collectible', detail:'Track your discoveries across Leonida.', href:'#/tracker', action:'Open tracker', done:counts.collectibles > 0 },
-      { id:'account', title:'Connect your player account', detail:'Keep your journey available across devices.', href:'#/players', target:'player-account', action:'Connect account', done:false }
+      { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies een gamertag en avatar.', href:'#/players', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
+      { id:'discover', title:'Ontdek je eerste item', detail:'Verken de Leonida-database.', href:'#/wiki', action:'Database openen', done:counts.discoveries > 0 },
+      { id:'guide', title:'Voltooi een gidsstap', detail:'Vink je eerste stap in een gids af.', href:'#/intel', action:'Gidsen openen', done:counts.guideSteps > 0 },
+      { id:'collectible', title:'Vind je eerste collectible', detail:'Houd je ontdekkingen in Leonida bij.', href:'#/tracker', action:'Tracker openen', done:counts.collectibles > 0 },
+      { id:'account', title:'Koppel je spelersaccount', detail:'Bewaar je voortgang op al je apparaten.', href:'#/players', target:'player-account', action:'Account koppelen', done:false }
     ];
     const statCards = [
-      ['star', counts.favourites, 'Favourites', '#/saved'],
-      ['pin', counts.places, 'Places discovered', '#/progress'],
-      ['gem', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles found', '#/tracker'],
-      ['folder', counts.collections, 'Collections', '#/saved'],
-      ['car', counts.garage, 'Garage vehicles', '#/progress'],
-      ['trophy', counts.trophies, 'Trophies earned', '#/progress']
+      ['star', counts.favourites, 'Favorieten', '#/saved'],
+      ['pin', counts.places, 'Locaties ontdekt', '#/progress'],
+      ['gem', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles gevonden', '#/tracker'],
+      ['folder', counts.collections, 'Collecties', '#/saved'],
+      ['car', counts.garage, 'Voertuigen in garage', '#/progress'],
+      ['trophy', counts.trophies, 'Trophies behaald', '#/progress']
     ];
 
     view.innerHTML = `
       <section class="sb-playerhub">\n
         <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
-            <div><span class="sb-ph-eyebrow">SOCIALBOOST ACCOUNT</span><h2 id="sb-ph-auth-title">Save your Player Hub</h2><p id="sb-ph-auth-status" aria-live="polite">Choose Google or email to keep your profile and progress available across devices.</p></div>
-            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONAL ACCOUNT</span>
+            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren.</p></div>
+            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONEEL ACCOUNT</span>
           </div>
           <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
-            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">SIGNED IN AS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Your profile is ready to save securely.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Save profile to account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Sign out</button></div>
+            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
           </div>
           <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
-            <div><span class="sb-ph-account-label">CLOUD PROGRESS</span><h3 id="sb-ph-sync-title">Keep your journey in sync</h3><p>Preview your device data before adding it to your account, or restore progress already saved there.</p></div>
-            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Preview device import</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Restore account progress</button></div>
+            <div><span class="sb-ph-account-label">CLOUDVOORTGANG</span><h3 id="sb-ph-sync-title">Synchroniseer je voortgang</h3><p>Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.</p></div>
+            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Import vooraf bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
             <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
-            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Confirm and merge progress</button>
-            <p class="sb-ph-sync-footnote">Nothing is transferred until you confirm. Existing account entries are preserved; conflicting values already in your account take priority. XP is recalculated from SocialBoost activity and is never imported as a client-supplied total.</p>
+            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Bevestig en voeg voortgang samen</button>
+            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.</p>
           </section>
           <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
-            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">YOUR DATA</span><h3>Account & privacy</h3><p>Download a copy of your account data or permanently delete your account.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Export my data</button></div>
-            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Delete my account</button>
+            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">JOUW GEGEVENS</span><h3>Account & privacy</h3><p>Download een kopie van je accountgegevens of verwijder je account definitief.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Mijn gegevens exporteren</button></div>
+            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Mijn account verwijderen</button>
             <form class="sb-ph-delete-form" id="sb-ph-delete-form" hidden>
-              <p>This permanently deletes your account, profile and cloud progress. Your local browser data is not deleted.</p>
-              <label>Type DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
-              <label>Confirm with your password<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
-              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Permanently delete account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Cancel</button></div>
+              <p>Hiermee verwijder je definitief je account, profiel en cloudvoortgang. Lokale browsergegevens blijven op dit apparaat staan.</p>
+              <label>Typ DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
+              <label>Bevestig met je wachtwoord<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Account definitief verwijderen</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Annuleren</button></div>
               <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
             </form>
           </section>
           <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
             <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
               <div id="sb-ph-google-button"></div>
-              <div class="sb-ph-auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+              <div class="sb-ph-auth-divider"><span>OF GA VERDER MET E-MAIL</span></div>
             </div>
             <form id="sb-ph-auth-form" class="sb-ph-auth-form">
               <div class="sb-ph-auth-fields">
-                <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
-                <label>Password<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Your password" required></label>
+                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+                <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
               </div>
-              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Sign in to Player Hub <span>→</span></button>
+              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
               <div class="sb-ph-auth-links">
-                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Create an account</button>
-                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Forgot password?</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Account aanmaken</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Wachtwoord vergeten?</button>
               </div>
-              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Your account keeps your Player Hub profile and progress available across devices. You can also keep using Player Hub without an account.</p>
+              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account zijn je profiel en voortgang op meerdere apparaten beschikbaar. Je kunt Mijn Leonida ook zonder account blijven gebruiken.</p>
             </form>
           </div>
           <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
-            <strong id="sb-ph-reset-title">Reset your password</strong>
-            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            <strong id="sb-ph-reset-title">Stel je wachtwoord opnieuw in</strong>
+            <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254"></label>
             <label class="sb-ph-reset-new-password" hidden>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024"></label>
-            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Continue</button>
-            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Back to sign in</button>
+            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Verder</button>
+            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Terug naar inloggen</button>
             <p class="sb-ph-auth-message" id="sb-ph-reset-message" aria-live="polite"></p>
           </form>
         </section>
@@ -255,18 +255,18 @@
           <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
           <div class="sb-ph-hero-row">
             <div class="sb-ph-welcome">
-              <p class="sb-ph-overline">YOUR WORLD. YOUR PROGRESS. YOUR LEONIDA.</p>
-              <h1>YOUR LEONIDA<br><span>JOURNEY</span></h1>
-              <p class="sb-ph-player-line">PLAYER PROFILE <strong class="sb-ph-player-name">${esc(gamertag)}</strong><span class="sb-ph-player-separator">·</span> YOUR PERSONAL GAMING HQ</p>
+              <p class="sb-ph-overline">JOUW WERELD. JOUW VOORTGANG. JOUW LEONIDA.</p>
+              <h1>MIJN LEONIDA<br><span>JOUW REIS</span></h1>
+              <p class="sb-ph-player-line">SPELERSPROFIEL <strong class="sb-ph-player-name">${esc(gamertag)}</strong><span class="sb-ph-player-separator">·</span> JOUW PERSOONLIJKE GAMING-HQ</p>
             </div>
             <div class="sb-ph-avatar">${esc(avatar)}</div>
           </div>
           <div class="sb-ph-value-strip" aria-label="What your Player Hub helps you do">
-            <span><i>01</i> TRACK YOUR DISCOVERIES</span><span><i>02</i> BUILD YOUR COLLECTION</span><span><i>03</i> KEEP YOUR PROGRESS</span>
+            <span><i>01</i> VOLG JE ONTDEKKINGEN</span><span><i>02</i> BOUW JE COLLECTIE</span><span><i>03</i> BEWAAR JE VOORTGANG</span>
           </div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
-              <span>PLAYER LEVEL <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
+              <span>SPELERNIVEAU <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
               <strong class="sb-ph-xp">${safeXP.toLocaleString('nl-NL')} XP</strong>
             </div>
             <div class="sb-ph-progress"><span style="width:${progress}%"></span></div>
@@ -282,10 +282,10 @@
           </div>
         </header>
         <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
-          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overview</a><a href="#/players" data-scroll-target="player-progress">Progress</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Achievements</a><a href="#/players" data-scroll-target="player-profile">Profile</a><a href="#/players" data-scroll-target="player-account">Account</a>
+          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-progress">Voortgang</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Prestaties</a><a href="#/players" data-scroll-target="player-profile">Profiel</a><a href="#/players" data-scroll-target="player-account">Account</a>
         </nav>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
-          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">YOUR NEXT STEPS</span><h2 id="sb-ph-onboarding-title">Get started in Leonida</h2><p>A few small steps to make your Player Hub your own.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 5</strong><span>COMPLETED</span></div></div>
+          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 5</strong><span>VOLTOOID</span></div></div>
           <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Player Hub setup progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
           <div class="sb-ph-onboarding-grid">
             ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
@@ -294,16 +294,16 @@
         <section class="sb-ph-next-move" aria-labelledby="sb-ph-next-move-title">
           <div class="sb-ph-next-move-art" aria-hidden="true"><span class="sb-ph-next-move-orbit"></span><span class="sb-ph-next-move-symbol">${icon("compass")}</span><span class="sb-ph-next-move-coordinate">LEONIDA · FIELD GUIDE</span></div>
           <div class="sb-ph-next-move-copy">
-            <span class="sb-ph-eyebrow">YOUR NEXT MOVE</span>
-            <h2 id="sb-ph-next-move-title">${esc(counts.discoveries === 0 ? 'Your first discovery is waiting.' : counts.guideSteps === 0 ? 'Turn discoveries into know-how.' : counts.collectibles === 0 ? 'Start building your collection.' : counts.trophies === 0 ? 'Set your next personal milestone.' : 'Leonida is yours to explore.')}</h2>
-            <p>${esc(counts.discoveries === 0 ? 'Start with the database: find a place, character or vehicle that catches your eye and save it to your journey.' : counts.guideSteps === 0 ? 'Pick a guide and complete a step. Your Player Hub turns useful progress into a journey you can track.' : counts.collectibles === 0 ? 'Use the tracker to keep the collectibles you find organised in one place.' : counts.trophies === 0 ? 'Keep exploring and build your own record of discoveries, guides and achievements.' : 'Open the map and decide where your next story in Leonida begins.')}</p>
-            <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Explore the database' : counts.guideSteps === 0 ? 'Open guides & intel' : counts.collectibles === 0 ? 'Open collectible tracker' : 'Explore the map'} <span>↗</span></a>
+            <span class="sb-ph-eyebrow">JOUW VOLGENDE ACTIE</span>
+            <h2 id="sb-ph-next-move-title">${esc(counts.discoveries === 0 ? 'Je eerste ontdekking wacht op je.' : counts.guideSteps === 0 ? 'Zet ontdekkingen om in kennis.' : counts.collectibles === 0 ? 'Begin met verzamelen.' : counts.trophies === 0 ? 'Kies je volgende mijlpaal.' : 'Leonida ligt aan je voeten.')}</h2>
+            <p>${esc(counts.discoveries === 0 ? 'Begin in de database: ontdek een locatie, personage of voertuig dat je aanspreekt en voeg het toe aan je voortgang.' : counts.guideSteps === 0 ? 'Kies een gids en voltooi een stap. Mijn Leonida houdt je voortgang overzichtelijk bij.' : counts.collectibles === 0 ? 'Gebruik de tracker om al je gevonden collectibles op één plek te bewaren.' : counts.trophies === 0 ? 'Blijf ontdekken en bouw je eigen overzicht van ontdekkingen, gidsen en prestaties op.' : 'Open de kaart en bepaal waar jouw volgende avontuur in Leonida begint.')}</p>
+            <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Ontdek de database' : counts.guideSteps === 0 ? 'Gidsen openen & intel' : counts.collectibles === 0 ? 'Open collectibletracker' : 'Verken de kaart'} <span>↗</span></a>
           </div>
           <div class="sb-ph-next-move-index"><strong>01</strong><span>KEEP<br>DISCOVERING</span></div>
         </section>
         <div class="sb-ph-section-heading" id="player-profile">
-          <div><span class="sb-ph-eyebrow">YOUR IDENTITY</span><h2>Player profile</h2></div>
-          <span class="sb-ph-tag">ON THIS DEVICE</span>
+          <div><span class="sb-ph-eyebrow">YOUR IDENTITY</span><h2>Spelersprofiel</h2></div>
+          <span class="sb-ph-tag">OP DIT APPARAAT</span>
         </div>
         <section class="sb-ph-card sb-ph-profile">
           <div class="sb-ph-profile-main">
@@ -316,21 +316,21 @@
           <form id="sb-ph-profile-form" class="sb-ph-form">
             <label>Gamertag<input name="gamertag" maxlength="24" value="${esc(gamertag)}" required></label>
             <div class="sb-ph-avatar-field">
-              <span class="sb-ph-field-label">Choose your avatar</span>
+              <span class="sb-ph-field-label">Kies je avatar</span>
               <input type="hidden" name="avatar" value="${esc(avatar)}">
               <div class="sb-ph-avatar-picker" role="group" aria-label="Choose your player avatar">
                 ${AVATARS.map((item, index) => `<button type="button" class="sb-ph-avatar-option ${item === avatar ? 'is-selected' : ''}" data-avatar="${esc(item)}" aria-label="Avatar ${index + 1}" aria-pressed="${item === avatar ? 'true' : 'false'}"><span>${item}</span></button>`).join('')}
               </div>
             </div>
-            <label class="sb-ph-bio">Player bio<input name="bio" maxlength="100" value="${esc(bio)}" placeholder="Tell other players something about you"></label>
-            <button type="submit" class="sb-ph-button">Save profile <span>→</span></button>
+            <label class="sb-ph-bio">Spelersbio<input name="bio" maxlength="100" value="${esc(bio)}" placeholder="Tell other players something about you"></label>
+            <button type="submit" class="sb-ph-button">Profiel opslaan <span>→</span></button>
             <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
           </form>
-          <p class="sb-ph-note">Your profile is stored on this device. You can save your player identity privately to your account; activity and collectibles remain on this device for now.</p>
+          <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
         </section>
         <div class="sb-ph-section-heading" id="player-progress">
-          <div><span class="sb-ph-eyebrow">YOUR LEONIDA ACTIVITY</span><h2>Player dashboard</h2></div>
-          <a href="#/progress">View full progress <span>→</span></a>
+          <div><span class="sb-ph-eyebrow">JOUW LEONIDA-ACTIVITEIT</span><h2>Mijn voortgang</h2></div>
+          <a href="#/progress">Bekijk alle voortgang <span>→</span></a>
         </div>
         <div class="sb-ph-stats">
           ${statCards.map(([iconName, value, label, href]) => `
@@ -341,37 +341,37 @@
             </a>`).join('')}
         </div>
         <div class="sb-ph-section-heading" id="player-achievements">
-          <div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next milestones</h2></div>
-          <span class="sb-ph-tag">${unlocked} / ${achievements.length} UNLOCKED</span>
+          <div><span class="sb-ph-eyebrow">BLIJF ONTDEKKEN</span><h2>Jouw volgende mijlpalen</h2></div>
+          <span class="sb-ph-tag">${unlocked} / ${achievements.length} VRIJGESPEELD</span>
         </div>
         ${nextAchievement ? `
           <section class="sb-ph-next-milestone" aria-label="Next SocialBoost milestone">
             <div class="sb-ph-next-milestone-icon">${icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[nextAchievement.icon] || "sparkle")}</div>
             <div class="sb-ph-next-milestone-copy">
-              <span class="sb-ph-eyebrow">UP NEXT</span>
+              <span class="sb-ph-eyebrow">VOLGENDE MIJLPAAL</span>
               <strong>${esc(nextAchievement.title)}</strong>
               <small>${esc(nextAchievement.desc)}</small>
-              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Progress towards ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementProgress}%"></span></div>
+              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Voortgang towards ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementVoortgang}%"></span></div>
             </div>
-            <div class="sb-ph-next-milestone-count"><strong>${Math.min(nextAchievement.value,nextAchievement.target)}<span>/${nextAchievement.target}</span></strong><small>${nextAchievementProgress}%</small></div>
+            <div class="sb-ph-next-milestone-count"><strong>${Math.min(nextAchievement.value,nextAchievement.target)}<span>/${nextAchievement.target}</span></strong><small>${nextAchievementVoortgang}%</small></div>
           </section>` : `
           <section class="sb-ph-next-milestone sb-ph-all-milestones">
             <div class="sb-ph-next-milestone-icon">${icon("trophy")}</div>
-            <div class="sb-ph-next-milestone-copy"><span class="sb-ph-eyebrow">ALL MILESTONES REACHED</span><strong>Outstanding exploration</strong><small>You have unlocked every current SocialBoost Player Hub milestone.</small></div>
+            <div class="sb-ph-next-milestone-copy"><span class="sb-ph-eyebrow">ALLE MIJLPALEN BEREIKT</span><strong>Indrukwekkende ontdekkingstocht</strong><small>Je hebt alle huidige SocialBoost-mijlpalen vrijgespeeld.</small></div>
           </section>`}
         <div class="sb-ph-achievements">
           ${achievements.map((item) => {
-            const itemProgress = Math.min(100, Math.round(item.value / item.target * 100));
+            const itemVoortgang = Math.min(100, Math.round(item.value / item.target * 100));
             return `
             <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
               <span class="sb-ph-achievement-icon">${item.done ? icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[item.icon] || "sparkle") : icon("lock")}</span>
               <div class="sb-ph-achievement-copy">
                 <strong>${esc(item.title)}</strong>
                 <small>${esc(item.desc)}</small>
-                <div class="sb-ph-achievement-meter"><span style="width:${itemProgress}%"></span></div>
+                <div class="sb-ph-achievement-meter"><span style="width:${itemVoortgang}%"></span></div>
                 <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
               </div>
-              <span class="sb-ph-achievement-status">${item.done ? 'UNLOCKED' : 'LOCKED'}</span>
+              <span class="sb-ph-achievement-status">${item.done ? 'VRIJGESPEELD' : 'LOCKED'}</span>
             </article>`;
           }).join('')}
         </div>
@@ -414,55 +414,55 @@
         </section>
 
         <section class="sb-ph-section sb-ph-quick-section">
-          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">KEEP EXPLORING</span><h2>Your next adventure</h2></div><span class="sb-ph-tag">QUICK ACCESS</span></div>
+          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">BLIJF ONTDEKKEN</span><h2>Jouw volgende avontuur</h2></div><span class="sb-ph-tag">SNELKOPPELINGEN</span></div>
           <div class="sb-ph-quick-grid">
-            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">${icon("map")}</span><strong>Explore the map</strong><small>Discover places across Leonida</small><span>Open map <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">${icon("book")}</span><strong>Leonida database</strong><small>Browse locations, vehicles and more</small><span>Browse entries <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">${icon("gem")}</span><strong>Collectible tracker</strong><small>Continue your collection</small><span>View tracker <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">${icon("compass")}</span><strong>Guides & intel</strong><small>Find tips and useful information</small><span>Read guides <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">${icon("map")}</span><strong>Verken de kaart</strong><small>Discover places across Leonida</small><span>Open map <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">${icon("book")}</span><strong>Leonida-database</strong><small>Ontdek locaties, voertuigen en meer</small><span>Items bekijken <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">${icon("gem")}</span><strong>Collectible tracker</strong><small>Verder your collection</small><span>Bekijk tracker <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">${icon("compass")}</span><strong>Gidsen & intel</strong><small>Vind tips en handige informatie</small><span>Lees gidsen <b>↗</b></span></a>
           </div>
         </section>
 
         <section class="sb-ph-section sb-ph-activity-section">
-          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">YOUR SOCIALBOOST FOOTPRINT</span><h2>Activity overview</h2></div><a href="#/progress">Full progress →</a></div>
+          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW SOCIALBOOST-ACTIVITEIT</span><h2>Activiteitsoverzicht</h2></div><a href="#/progress">Alle voortgang →</a></div>
           <div class="sb-ph-activity-grid">
-            <div class="sb-ph-activity-item"><span>${icon("pin")}</span><div><strong>${counts.discoveries}</strong><small>Encyclopedia discoveries</small></div></div>
-            <div class="sb-ph-activity-item"><span>${icon("compass")}</span><div><strong>${counts.places}</strong><small>Places discovered</small></div></div>
-            <div class="sb-ph-activity-item"><span>${icon("book")}</span><div><strong>${counts.guideSteps}</strong><small>Guide steps completed</small></div></div>
-            <div class="sb-ph-activity-item"><span>${icon("target")}</span><div><strong>${counts.challenges}</strong><small>Challenges recorded</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("pin")}</span><div><strong>${counts.discoveries}</strong><small>Database-ontdekkingen</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("compass")}</span><div><strong>${counts.places}</strong><small>Locaties ontdekt</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("book")}</span><div><strong>${counts.guideSteps}</strong><small>Gidsstappen voltooid</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("target")}</span><div><strong>${counts.challenges}</strong><small>Challenges geregistreerd</small></div></div>
           </div>
-          <p class="sb-ph-activity-note">These figures are calculated from saved SocialBoost activity. They are not live gameplay statistics.</p>
+          <p class="sb-ph-activity-note">Deze cijfers zijn gebaseerd op opgeslagen SocialBoost-activiteit. Het zijn geen live spelstatistieken uit GTA VI.</p>
         </section>
 
         <section class="sb-ph-xp-info">
-          <div><span class="sb-ph-eyebrow">HOW IT WORKS</span><h3>Earn SocialBoost XP</h3></div>
-          <p>XP reflects activity saved in your SocialBoost profile. It is a site progress score, not progress measured inside GTA VI.</p>
+          <div><span class="sb-ph-eyebrow">ZO WERKT HET</span><h3>Verdien SocialBoost XP</h3></div>
+          <p>XP weerspiegelt activiteiten die in je SocialBoost-profiel zijn opgeslagen. Het is een voortgangsscore van deze website, geen voortgang in GTA VI zelf.</p>
           <div class="sb-ph-xp-rules">
-            <span><b>+10 XP</b> Per discovery</span>
+            <span><b>+10 XP</b> Per ontdekking</span>
             <span><b>+5 XP</b> Per collectible</span>
-            <span><b>+5 XP</b> Per guide step</span>
+            <span><b>+5 XP</b> Per gidsstap</span>
             <span><b>+20 XP</b> Per trophy</span>
             <span><b>+10 XP</b> Per challenge</span>
           </div>
           <small class="sb-ph-data-note">${counts.discoveries} valid discoveries counted from ${totalEntries} encyclopedia entries · ${counts.collectibles} of ${totalCollectibles} listed collectibles</small>
         </section>
         <div class="sb-ph-section-heading">
-          <div><span class="sb-ph-eyebrow">THE NEXT LEVEL</span><h2>SocialBoost Premium</h2></div>
-          <span class="sb-ph-tag sb-ph-tag-gold">PREVIEW</span>
+          <div><span class="sb-ph-eyebrow">HET VOLGENDE NIVEAU</span><h2>SocialBoost Premium</h2></div>
+          <span class="sb-ph-tag sb-ph-tag-gold">VOORBEELD</span>
         </div>
         <section class="sb-ph-premium">
           <div class="sb-ph-premium-icon">${icon("sparkle")}</div>
           <div>
-            <h3>More room for your player journey</h3>
-            <p>Ad-free browsing, expanded player statistics and extra profile customisation are ideas planned for a future Premium experience.</p>
-            <span class="sb-ph-coming">Preview only · Premium is not available · No payment is taken</span>
+            <h3>Meer ruimte voor jouw Leonida-reis</h3>
+            <p>Advertentievrij browsen, uitgebreidere spelersstatistieken en extra profielpersonalisatie zijn mogelijke onderdelen van een toekomstige Premium-ervaring.</p>
+            <span class="sb-ph-coming">Alleen voorbeeld · Premium is nog niet beschikbaar · Er worden geen betalingen verwerkt</span>
           </div>
         </section>
       </section>`;
 
     const updateOnboarding = (connected = false) => {
-      const currentProfile=readProfile();
-      const profileDone=String(currentProfile.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfile.avatar||'🎮')!=='🎮'||String(currentProfile.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
+      const currentProfiel=readProfiel();
+      const profileDone=String(currentProfiel.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfiel.avatar||'🎮')!=='🎮'||String(currentProfiel.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
       const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0],['collectible',counts.collectibles>0],['account',connected]];
       let completed=0;
       tasks.forEach(([id,done])=>{const node=document.querySelector('[data-onboarding-task="'+id+'"]');if(!node)return;node.classList.toggle('is-done',Boolean(done));node.setAttribute('aria-label',(node.querySelector('strong')?.textContent||'Task')+(done?', completed':''));const mark=node.querySelector('.sb-ph-onboarding-check');if(mark)mark.innerHTML=done?icon('check'):'<span class="sb-ph-onboarding-number"></span>';const action=node.querySelector('.sb-ph-onboarding-action');if(action&&done)action.textContent='Completed';if(done)completed++;});
@@ -502,7 +502,7 @@
       }
       return result.data || {};
     };
-    const applyServerProgression = (snapshot) => {
+    const applyServerVoortgangion = (snapshot) => {
       if (!snapshot || !Number.isFinite(Number(snapshot.totalXp))) return;
       const totalXp = Math.max(0, Math.min(Number(snapshot.totalXp), LEVEL_XP_TOTALS[49]));
       const level = Math.max(1, Math.min(50, Number(snapshot.level) || 1));
@@ -584,7 +584,7 @@
         button.textContent = 'Beloning ophalen…';
         try {
           const result = await apiRequest('progression/mission-claim', { missionId:button.dataset.claimMission, periodKey:button.dataset.periodKey });
-          if (result.progression) applyServerProgression(result.progression);
+          if (result.progression) applyServerVoortgangion(result.progression);
           if (result.daily) renderMissionGroup('sb-ph-daily-missions', result.daily, 'daily');
           if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly, 'weekly');
           const footnote = document.getElementById('sb-ph-mission-footnote');
@@ -605,14 +605,14 @@
       if (footnote) footnote.textContent = 'Missies worden gecontroleerd op basis van je opgeslagen SocialBoost-activiteiten. Synchroniseer je voortgang om nieuwe opdrachten bij te werken.';
       return data;
     };
-    const loadCloudProgression = async () => {
+    const loadCloudVoortgangion = async () => {
       await apiRequest('progression/daily-login', {});
       const snapshot = await apiRequest('progression', null, 'GET');
-      applyServerProgression(snapshot);
+      applyServerVoortgangion(snapshot);
       try { await loadCloudMissions(); } catch { /* mission routes require the progression migration */ }
       return snapshot;
     };
-    const applyProfileToPage = (profile) => {
+    const applyProfielToPage = (profile) => {
       if (!profile || typeof profile !== 'object') return;
       const gamertag = String(profile.gamertag || '').trim().slice(0,24);
       // A newly created server profile is intentionally blank; never let it overwrite
@@ -640,16 +640,16 @@
         button.classList.toggle('is-selected', selected);
         button.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
-      if (gamertag) saveProfile({ gamertag, avatar, bio });
+      if (gamertag) saveProfiel({ gamertag, avatar, bio });
       else if (profile.bio !== null && profile.bio !== undefined) {
-        const local = readProfile();
-        saveProfile({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
+        const local = readProfiel();
+        saveProfiel({ gamertag:local.gamertag || 'Leonida Player', avatar, bio });
       }
       updateOnboarding(isAccountAuthenticated);
     };
-    const loadAccountProfile = async () => {
+    const loadAccountProfiel = async () => {
       const data = await apiRequest('profile', null, 'GET');
-      if (data.profile) applyProfileToPage(data.profile);
+      if (data.profile) applyProfielToPage(data.profile);
       return data.profile || null;
     };
 
@@ -681,8 +681,8 @@
               if (syncPanel) syncPanel.hidden = false;
               if (accountTools) accountTools.hidden = false;
               updateOnboarding(true);
-              try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
-              try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+              try { await loadAccountProfiel(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+              try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
             } catch (error) {
               authMessage.textContent = 'Google sign-in could not be completed. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
               authMessage.classList.add('is-error');
@@ -734,9 +734,9 @@
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
           updateOnboarding(true);
-          try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
-          try { await loadAccountProfile(); }
-          catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
+          try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+          try { await loadAccountProfiel(); }
+          catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profiel details could not be loaded just now.'; }
         } else {
           isAccountAuthenticated = false;
           authStatus.textContent = 'Choose Google or email to save your profile and progress across devices. Your local Player Hub remains available.';
@@ -761,7 +761,7 @@
         });
         authStatus.textContent = 'You are signed in.';
         updateOnboarding(true);
-        try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+        try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
         authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
@@ -770,7 +770,7 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
-        try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+        try { await loadAccountProfiel(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
         authMessage.textContent = error.message + (error.code ? ' [' + error.code + ']' : '');
         authMessage.classList.add('is-error');
@@ -825,10 +825,10 @@
         if (resetForm.dataset.mode === 'token') {
           const token = accountParams.get('token') || '';
           await apiRequest('reset-password', { token, password:String(resetForm.elements.password.value || '') });
-          resetMessage.textContent = 'Your password has been updated. You can now sign in.';
+          resetMessage.textContent = 'Je wachtwoord has been updated. You can now sign in.';
           resetForm.hidden = true;
           authForm.hidden = false;
-          authMessage.textContent = 'Password updated. Please sign in with your new password.';
+          authMessage.textContent = 'Wachtwoord updated. Please sign in with your new password.';
           history.replaceState(null, '', location.pathname + '#/players');
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
@@ -845,7 +845,7 @@
     document.getElementById('sb-ph-cloud-save')?.addEventListener('click', async () => {
       const button = document.getElementById('sb-ph-cloud-save');
       const status = document.getElementById('sb-ph-cloud-status');
-      const local = readProfile();
+      const local = readProfiel();
       const profile = {
         gamertag:String(local.gamertag || 'Leonida Player').trim().slice(0,24) || 'Leonida Player',
         avatar:AVATARS.includes(local.avatar) ? local.avatar : '🎮',
@@ -857,7 +857,7 @@
       try {
         await apiRequest('profile', profile, 'PUT');
         isAccountAuthenticated = true;
-        status.textContent = 'Profile saved privately to your account. Activity, collectibles and XP remain on this device.';
+        status.textContent = 'Profiel saved privately to your account. Activity, collectibles and XP remain on this device.';
       } catch (error) {
         status.textContent = error.message;
       } finally { button.disabled = false; }
@@ -867,8 +867,8 @@
     const syncPreviewResult = document.getElementById('sb-ph-sync-preview-result');
     const syncConfirmButton = document.getElementById('sb-ph-sync-confirm');
     const syncableParts = ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
-    let pendingProgressImport = null;
-    const getLocalProgress = () => {
+    let pendingVoortgangImport = null;
+    const getLocalVoortgang = () => {
       const progress = {};
       syncableParts.forEach(part => {
         const current = readStore(part, null);
@@ -920,23 +920,23 @@
     document.getElementById('sb-ph-sync-preview')?.addEventListener('click', async event => {
       const button = event.currentTarget;
       button.disabled = true;
-      pendingProgressImport = null;
+      pendingVoortgangImport = null;
       syncConfirmButton.hidden = true;
       syncPreviewResult.hidden = false;
       syncPreviewResult.textContent = 'Preparing a secure preview…';
       try {
-        const progress = getLocalProgress();
+        const progress = getLocalVoortgang();
         if (!Object.keys(progress).length) throw new Error('No local progress data was found on this device.');
         if (progressSize(progress) > 200000) throw new Error('Your local progress is larger than the current safe import limit. Nothing was transferred.');
         const preview = await apiRequest('progress/preview', { progress });
-        pendingProgressImport = { progress, revision:preview.revision };
+        pendingVoortgangImport = { progress, revision:preview.revision };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
         const summary = parts.map(([key,v]) =>
           key.replaceAll('-',' ') + ': ' + v.localItems + ' on device, ' +
           (v.wouldAddItems || 0) + ' new, ' + (v.conflictsKeptOnAccount || 0) + ' conflicts kept in account'
         );
         syncPreviewResult.textContent =
-          'PREVIEW ONLY — ' + (preview.wouldAddItems || 0) + ' records would be added; ' +
+          'VOORBEELD ONLY — ' + (preview.wouldAddItems || 0) + ' records would be added; ' +
           (preview.conflictsKeptOnAccount || 0) + ' conflicting values would remain unchanged in your account. ' +
           (summary.join(' | ') || 'No records found.') + ' Nothing has been saved yet.';
         syncConfirmButton.hidden = false;
@@ -946,20 +946,20 @@
       } finally { button.disabled = false; }
     });
     syncConfirmButton?.addEventListener('click', async () => {
-      if (!pendingProgressImport) return;
+      if (!pendingVoortgangImport) return;
       syncConfirmButton.disabled = true;
       syncPreviewResult.textContent = 'Merging your progress securely…';
       try {
         const result = await apiRequest('progress', {
-          progress:pendingProgressImport.progress,
-          expectedRevision:pendingProgressImport.revision
+          progress:pendingVoortgangImport.progress,
+          expectedRevision:pendingVoortgangImport.revision
         }, 'PUT');
-        pendingProgressImport = null;
+        pendingVoortgangImport = null;
         syncConfirmButton.hidden = true;
         syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Account values preserved in conflicts: ' + result.conflictsKeptOnAccount + '. XP awarded: ' + (result.xpAwarded || 0) + '.';
-        try { await loadCloudProgression(); } catch { /* progression refresh is non-blocking for progress sync */ }
+        try { await loadCloudVoortgangion(); } catch { /* progression refresh is non-blocking for progress sync */ }
       } catch (error) {
-        pendingProgressImport = null;
+        pendingVoortgangImport = null;
         syncConfirmButton.hidden = true;
         syncPreviewResult.textContent = error.message + ' Please create a new preview before trying again.';
       } finally { syncConfirmButton.disabled = false; }
@@ -1012,7 +1012,7 @@
       } catch (error) {
         button.textContent = error.message;
       } finally {
-        window.setTimeout(() => { button.disabled = false; button.textContent = 'Export my data'; }, 3500);
+        window.setTimeout(() => { button.disabled = false; button.textContent = 'Mijn gegevens exporteren'; }, 3500);
       }
     });
     document.getElementById('sb-ph-delete-open')?.addEventListener('click', () => {
@@ -1045,7 +1045,7 @@
         authForm.hidden = false;
         if (syncPanel) syncPanel.hidden = true;
         if (accountTools) accountTools.hidden = true;
-        if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
+        if (accountTag) { accountTag.textContent = 'OPTIONEEL ACCOUNT'; accountTag.classList.remove('is-connected'); }
         authStatus.textContent = 'Your account has been permanently deleted. Local browser data remains on this device.';
         authMessage.textContent = 'You can continue using Player Hub locally.';
       } catch (error) {
@@ -1065,10 +1065,10 @@
         updateOnboarding(false);
         signedIn.hidden = true;
         authForm.hidden = false;
-        if (accountTag) { accountTag.textContent = 'OPTIONAL ACCOUNT'; accountTag.classList.remove('is-connected'); }
+        if (accountTag) { accountTag.textContent = 'OPTIONEEL ACCOUNT'; accountTag.classList.remove('is-connected'); }
         if (syncPanel) syncPanel.hidden = true;
         if (accountTools) accountTools.hidden = true;
-        pendingProgressImport = null;
+        pendingVoortgangImport = null;
         authForm.reset();
         authStatus.textContent = 'You are signed out. Your local profile remains available.';
         authMessage.textContent = 'You can sign in again whenever you like.';
@@ -1083,7 +1083,7 @@
         authStatus.textContent = 'Confirming your email address…';
         try {
           const result = await apiRequest('verify-email', { token:resetToken });
-          authStatus.textContent = result.message || 'Email address confirmed. You can now sign in.';
+          authStatus.textContent = result.message || 'E-mailadres confirmed. You can now sign in.';
           authForm.hidden = false;
           signedIn.hidden = true;
           authMessage.textContent = 'Your email is verified. Sign in to your Player Hub account.';
@@ -1121,11 +1121,11 @@
         bio: String(form.elements.bio.value || '').trim().slice(0, 100)
       };
       const message = document.getElementById('sb-ph-save-message');
-      if (!saveProfile(next)) {
+      if (!saveProfiel(next)) {
         if (message) message.textContent = 'Could not save. Check your browser storage.';
         return;
       }
-      applyProfileToPage(next);
+      applyProfielToPage(next);
       updateOnboarding(isAccountAuthenticated);
       if (isAccountAuthenticated) {
         const button = form.querySelector('button[type="submit"]');
@@ -1133,12 +1133,12 @@
         if (message) message.textContent = 'Saving your profile to this device and your account…';
         try {
           await apiRequest('profile', { ...next, visibility:'private' }, 'PUT');
-          if (message) message.textContent = 'Profile saved on this device and privately to your account.';
+          if (message) message.textContent = 'Profiel saved on this device and privately to your account.';
         } catch (error) {
           if (message) message.textContent = 'Saved on this device. Account save failed: ' + error.message;
         } finally { if (button) button.disabled = false; }
       } else if (message) {
-        message.textContent = 'Profile saved on this device. Sign in to save it to your account.';
+        message.textContent = 'Profiel saved on this device. Sign in to save it to your account.';
       }
     });
   }
