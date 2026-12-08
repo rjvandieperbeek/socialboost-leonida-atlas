@@ -180,11 +180,9 @@
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
     const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== 'Your journey through Leonida starts here.';
     const onboardingItems = [
-      { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies een gamertag en avatar.', href:'#/players', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
+      { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies je gamertag en avatar.', href:'#/players', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
       { id:'discover', title:'Ontdek je eerste item', detail:'Verken de Leonida-database.', href:'#/wiki', action:'Database openen', done:counts.discoveries > 0 },
-      { id:'guide', title:'Voltooi een gidsstap', detail:'Vink je eerste stap in een gids af.', href:'#/intel', action:'Gidsen openen', done:counts.guideSteps > 0 },
-      { id:'collectible', title:'Vind je eerste collectible', detail:'Houd je ontdekkingen in Leonida bij.', href:'#/tracker', action:'Tracker openen', done:counts.collectibles > 0 },
-      { id:'account', title:'Koppel je spelersaccount', detail:'Bewaar je voortgang op al je apparaten.', href:'#/players', target:'player-account', action:'Account koppelen', done:false }
+      { id:'guide', title:'Voltooi je eerste gidsstap', detail:'Vink een stap af in een gids.', href:'#/intel', action:'Gidsen openen', done:counts.guideSteps > 0 }
     ];
     const statCards = [
       ['star', counts.favourites, 'Favorieten', '#/saved'],
@@ -285,7 +283,7 @@
           <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-progress">Voortgang</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Prestaties</a><a href="#/players" data-scroll-target="player-profile">Profiel</a><a href="#/players" data-scroll-target="player-account">Account</a>
         </nav>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
-          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 5</strong><span>VOLTOOID</span></div></div>
+          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
           <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Player Hub setup progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
           <div class="sb-ph-onboarding-grid">
             ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', completed' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Completed' : esc(item.action)}</span></a>`).join('')}
@@ -463,7 +461,7 @@
     const updateOnboarding = (connected = false) => {
       const currentProfiel=readProfiel();
       const profileDone=String(currentProfiel.gamertag||'Leonida Player')!=='Leonida Player'||String(currentProfiel.avatar||'🎮')!=='🎮'||String(currentProfiel.bio||'Your journey through Leonida starts here.')!=='Your journey through Leonida starts here.';
-      const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0],['collectible',counts.collectibles>0],['account',connected]];
+      const tasks = [['profile',profileDone],['discover',counts.discoveries>0],['guide',counts.guideSteps>0]];
       let completed=0;
       tasks.forEach(([id,done])=>{const node=document.querySelector('[data-onboarding-task="'+id+'"]');if(!node)return;node.classList.toggle('is-done',Boolean(done));node.setAttribute('aria-label',(node.querySelector('strong')?.textContent||'Task')+(done?', completed':''));const mark=node.querySelector('.sb-ph-onboarding-check');if(mark)mark.innerHTML=done?icon('check'):'<span class="sb-ph-onboarding-number"></span>';const action=node.querySelector('.sb-ph-onboarding-action');if(action&&done)action.textContent='Completed';if(done)completed++;});
       const count=document.getElementById('sb-ph-onboarding-count'),bar=document.getElementById('sb-ph-onboarding-bar'),progress=document.getElementById('sb-ph-onboarding-progress');
@@ -610,6 +608,12 @@
       const snapshot = await apiRequest('progression', null, 'GET');
       applyServerVoortgangion(snapshot);
       try { await loadCloudMissions(); } catch { /* mission routes require the progression migration */ }
+      try {
+        const onboarding = await apiRequest('progression/onboarding-complete', {});
+        if (onboarding.progression) applyServerProgression(onboarding.progression);
+        const onboardingNote = document.querySelector('.sb-ph-onboarding-bonus');
+        if (onboardingNote && onboarding.claimed) onboardingNote.textContent = 'STARTBONUS +25 XP VERDIEND';
+      } catch { /* onboarding bonus remains available until all three verified steps are saved */ }
       return snapshot;
     };
     const applyProfielToPage = (profile) => {
