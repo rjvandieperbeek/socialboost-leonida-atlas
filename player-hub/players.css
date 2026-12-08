@@ -1633,7 +1633,7 @@
 }
 .sb-playerhub .sb-ph-progression-next strong{color:#ffd08a}
 .sb-playerhub .sb-ph-rewards-panel{
-  order:6;
+  order:6.5;
   display:grid;
   gap:17px;
   width:100%;
@@ -1813,7 +1813,7 @@
 
 /* Phase 3 — daily and weekly mission experience */
 .sb-playerhub .sb-ph-missions{
-  order:6;
+  order:5.5;
   display:grid;
   gap:20px;
   width:100%;
@@ -2037,3 +2037,15 @@
   .sb-playerhub .sb-ph-mission-card-bottom{align-items:center}
   .sb-playerhub .sb-ph-mission-claim,.sb-playerhub .sb-ph-mission-action{min-height:44px}
 }
+
+
+/* Align the main hero with the approved Leonida visual direction */
+.sb-playerhub .sb-ph-hero{
+  border-color:rgba(255,92,147,.22);
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(255,92,147,.22),transparent 40%),
+    radial-gradient(ellipse at 5% 100%,rgba(255,179,71,.12),transparent 42%),
+    linear-gradient(120deg,#2a1f4d,#4a1f54 60%,#542447);
+}
+.sb-playerhub .sb-ph-kicker,.sb-playerhub .sb-ph-eyebrow{color:#ff8fb3}
+.sb-playerhub .sb-ph-progress>span{background:linear-gradient(90deg,#ff5c93,#ffb347)}
