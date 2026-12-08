@@ -37,3 +37,5 @@ jobs:
           grep -q 'sb-ph-xp-history-list' player-hub/players.js
           grep -q 'progression/onboarding-complete' player-hub/players.js
           grep -q 'sb-ph-mission-grid' player-hub/players.css
+          grep -q 'counts.journal' player-hub/players.js
+          grep -q 'counts.cards' player-hub/players.js
