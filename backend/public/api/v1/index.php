@@ -896,7 +896,13 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
         $claimedAt = $missionRow->fetchColumn();
         if (is_string($claimedAt) && $claimedAt !== '') {
             $pdo->commit();
-            respond(200, ['ok'=>true,'data'=>['claimed'=>false,'message'=>'Deze beloning is al eerder geclaimd.']]);
+            respond(200, ['ok'=>true,'data'=>[
+                'claimed'=>false,
+                'message'=>'Deze beloning is al eerder geclaimd.',
+                'progression'=>progressionSnapshot($pdo, $userId),
+                'daily'=>progressionMissionList($pdo, $userId, 'daily'),
+                'weekly'=>progressionMissionList($pdo, $userId, 'weekly')
+            ]]);
         }
         $rewardEventType = $periodType === 'daily' ? 'daily_mission_reward' : 'weekly_mission_reward';
         $cap = $periodType === 'daily' ? 100 : 300;
