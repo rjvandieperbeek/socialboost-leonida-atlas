@@ -55,13 +55,15 @@ jobs:
 
       - name: Prepare isolated staging artifact
         run: |
-          mkdir -p dist
+          mkdir -p dist/assets/gta6-leonida-atlas
+          test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/players.js
           cp player-hub/players.css dist/players.css
-          test "$(find dist -maxdepth 1 -type f | wc -l)" -eq 2
-          (cd dist && sha256sum players.js players.css > SHA256SUMS)
+          cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
+          test -s dist/assets/gta6-leonida-atlas/basemap.webp
+          (cd dist && sha256sum players.js players.css assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
-          echo "Artifact contains only the two Player Hub assets and checksum manifest."
+          echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
 
       - name: Upload staging artifact
@@ -87,7 +89,7 @@ jobs:
         run: |
           rsync -av --itemize-changes \
             -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-            dist/players.js dist/players.css \
+            dist/players.js dist/players.css dist/assets \
             "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
 
       - name: Inspect the live staging page in Chromium

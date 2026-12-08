@@ -224,10 +224,6 @@
           <div class="sb-ph-value-strip" aria-label="What your Mijn Leonida helps you do">
             <span><i>01</i> VOLG JE ONTDEKKINGEN</span><span><i>02</i> BOUW JE COLLECTIE</span><span><i>03</i> BEWAAR JE VOORTGANG</span>
           </div>
-          <div class="sb-ph-hero-actions"><a class="sb-ph-hero-account" href="#/players" data-scroll-target="player-account"><span class="sb-ph-hero-action-icon">✦</span><span><strong>Account & XP veiligstellen</strong><small>Inloggen, registreren of voortgang synchroniseren</small></span><span class="sb-ph-hero-action-arrow">→</span></a><a class="sb-ph-hero-map" href="#/map" aria-label="Open de interactieve Leonida-kaart">
-            <span class="sb-ph-map-art" aria-hidden="true"><svg viewBox="0 0 220 104" role="presentation"><path d="M-8 22 C28 8 45 38 74 25 S120 4 142 25 S185 45 230 13" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/><path d="M-8 58 C24 39 48 78 79 58 S128 37 151 59 S192 77 230 47" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/><path d="M8 104 C34 74 59 92 83 77 S126 61 147 82 S184 98 220 74" fill="none" stroke="rgba(255,179,71,.35)" stroke-width="2"/><path d="M26 -8 L52 112 M94 -8 L112 112 M165 -8 L181 112" fill="none" stroke="rgba(112,220,227,.2)" stroke-width="1.5" stroke-dasharray="5 6"/><path d="M44 76 C74 61 83 43 112 49 S152 74 182 34" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 7"/><circle cx="112" cy="49" r="8" fill="#ff6d9b" stroke="#fff" stroke-width="2"/><circle cx="182" cy="34" r="5" fill="#70dce3" stroke="#fff" stroke-width="1.5"/></svg></span>
-            <span class="sb-ph-map-copy"><small>LEONIDA · INTERACTIEVE KAART</small><strong>Ontdek Leonida</strong><em>Locaties, collectibles en geheimen</em></span><span class="sb-ph-map-arrow">↗</span>
-          </a></div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
               <span>SPELERNIVEAU <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
@@ -245,18 +241,31 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
-                <section class="sb-ph-map-feature" aria-labelledby="sb-ph-map-feature-title">
+        <section class="sb-ph-map-feature" aria-labelledby="sb-ph-map-feature-title">
           <div class="sb-ph-map-feature-visual">
-            <img src="/assets/gta6-leonida-atlas/basemap.webp" alt="Kaartoverzicht van Leonida" loading="lazy" decoding="async">
-            <span class="sb-ph-map-feature-vignette"></span>
-            <div class="sb-ph-map-feature-label"><span class="sb-ph-live-dot"></span> SOCIALBOOST · LEONIDA ATLAS</div>
-            <div class="sb-ph-map-feature-copy">
-              <span class="sb-ph-eyebrow">JOUW WERELD OM TE ONTDEKKEN</span>
-              <h2 id="sb-ph-map-feature-title">Leonida wacht op je.</h2>
-              <p>Verken de kaart, ontdek locaties en verzamel vondsten. Elke ontdekking brengt je dichter bij je volgende level.</p>
-              <a href="#/map" class="sb-ph-map-feature-cta">Open de interactieve kaart <span aria-hidden="true">↗</span></a>
+            <img src="/assets/gta6-leonida-atlas/basemap.webp" alt="De SocialBoost Leonida-kaart" loading="eager" fetchpriority="high" decoding="async">
+            <span class="sb-ph-map-feature-vignette" aria-hidden="true"></span>
+            <div class="sb-ph-map-feature-label"><span class="sb-ph-live-dot"></span> SOCIALBOOST <i> / </i> LEONIDA ATLAS</div>
+            <div class="sb-ph-map-feature-layout">
+              <div class="sb-ph-map-feature-copy">
+                <span class="sb-ph-eyebrow">JOUW PERSOONLIJKE GTA VI-HUB</span>
+                <h2 id="sb-ph-map-feature-title">Leonida ligt<br><em>aan je voeten.</em></h2>
+                <p>Ontdek de wereld, houd je vondsten bij en bouw aan jouw eigen spelersprofiel. Iedere ontdekking telt mee.</p>
+                <div class="sb-ph-map-feature-actions">
+                  <a href="#/map" class="sb-ph-map-feature-cta">Verken de interactieve kaart <span aria-hidden="true">↗</span></a>
+                  <a href="#player-account" class="sb-ph-map-feature-account" data-scroll-target="player-account">Gratis account <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+              <aside class="sb-ph-map-player-card" aria-label="Jouw spelersvoortgang">
+                <span class="sb-ph-map-player-kicker">JOUW REIS BEGINT HIER</span>
+                <div class="sb-ph-map-player-identity"><span class="sb-ph-map-player-avatar">${esc(avatar)}</span><span><small>SPELER</small><strong>${esc(gamertag)}</strong></span></div>
+                <div class="sb-ph-map-player-level"><span>LEVEL ${level} · ${esc(rank)}</span><strong>${safeXP.toLocaleString('nl-NL')} <small>XP</small></strong></div>
+                <div class="sb-ph-map-player-progress"><span style="width:${progress}%"></span></div>
+                <small class="sb-ph-map-player-next">${level < 50 ? levelXP.toLocaleString('nl-NL') + ' / ' + xpForNext.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt'}</small>
+                <a href="#player-account" data-scroll-target="player-account">Bewaar je voortgang <span aria-hidden="true">↗</span></a>
+              </aside>
             </div>
-            <span class="sb-ph-map-feature-coordinates" aria-hidden="true">VICE CITY · LEONIDA · 2026</span>
+            <span class="sb-ph-map-feature-coordinates" aria-hidden="true">VICE CITY · LEONIDA · SOCIALBOOST</span>
           </div>
         </section>
 
