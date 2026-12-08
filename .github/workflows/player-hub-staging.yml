@@ -108,7 +108,13 @@ jobs:
             page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
             page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForTimeout(3000);
+            await page.waitForTimeout(1500);
+            const startupButton = page.getByRole('button', { name: /continue|doorgaan/i }).first();
+            const startupPromptVisible = await startupButton.isVisible().catch(() => false);
+            if (startupPromptVisible) {
+              await startupButton.click().catch(() => {});
+              await page.waitForTimeout(1000);
+            }
             await page.screenshot({ path: 'artifacts/player-hub-players-desktop.png', fullPage: true });
             const report = {
               requestedUrl: 'https://player-test.socialboost.nl/#/players',
@@ -118,6 +124,7 @@ jobs:
               bodyText: (await page.locator('body').innerText()).slice(0, 12000),
               viewport: page.viewportSize(),
               documentHeight: await page.locator('body').evaluate(el => el.scrollHeight),
+              startupPromptVisible,
               assets,
               pageErrors: errors
             };
@@ -147,7 +154,7 @@ jobs:
             page.on('response', r => { if (/players\\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForTimeout(1500);
-            const continueButton = page.getByRole('button', { name: /continue/i }).first();
+            const continueButton = page.getByRole('button', { name: /continue|doorgaan/i }).first();
             const startupPromptVisible = await continueButton.isVisible().catch(() => false);
             if (startupPromptVisible) {
               await continueButton.click().catch(() => {});
