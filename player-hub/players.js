@@ -282,7 +282,7 @@
           </div>
         </header>
         <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
-          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overview</a><a href="#/players" data-scroll-target="player-progress">Progress</a><a href="#/players" data-scroll-target="player-achievements">Achievements</a><a href="#/players" data-scroll-target="player-profile">Profile</a><a href="#/players" data-scroll-target="player-account">Account</a>
+          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overview</a><a href="#/players" data-scroll-target="player-progress">Progress</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Achievements</a><a href="#/players" data-scroll-target="player-profile">Profile</a><a href="#/players" data-scroll-target="player-account">Account</a>
         </nav>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
           <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">YOUR NEXT STEPS</span><h2 id="sb-ph-onboarding-title">Get started in Leonida</h2><p>A few small steps to make your Player Hub your own.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 5</strong><span>COMPLETED</span></div></div>
@@ -375,6 +375,24 @@
             </article>`;
           }).join('')}
         </div>
+        <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
+          <div class="sb-ph-missions-heading">
+            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
+            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om je dagelijkse missies te laden.</p></div>
+            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden.</p></div>
+            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
+          </div>
+          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
+        </section>
+
         <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
           <div class="sb-ph-rewards-heading">
             <div><span class="sb-ph-eyebrow">JOUW VOLGENDE MIJLPALEN</span><h2 id="sb-ph-rewards-title">Beloningen</h2><p>Verdien nieuwe titels, badges en personalisatie door verder te ontdekken.</p></div>
@@ -535,10 +553,63 @@
       const streak = document.querySelector('.sb-ph-progression-streak');
       if (streak) streak.textContent = Math.max(0, Number(snapshot.streakDays) || 0) + ' dagen';
     };
+    const renderMissionGroup = (targetId, period, periodType) => {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const missions = Array.isArray(period?.missions) ? period.missions : [];
+      const routes = { discovery:'#/map', guide_step:'#/intel', collectible:'#/tracker', challenge:'#/challenges' };
+      if (!missions.length) {
+        target.innerHTML = '<p class="sb-ph-mission-empty">Er zijn op dit moment geen opdrachten beschikbaar.</p>';
+        return;
+      }
+      target.innerHTML = missions.map(mission => {
+        const progress = Math.max(0, Math.min(Number(mission.progress) || 0, Number(mission.target) || 1));
+        const targetCount = Math.max(1, Number(mission.target) || 1);
+        const percent = Math.round(progress / targetCount * 100);
+        const claimed = Boolean(mission.claimed);
+        const completed = Boolean(mission.completed);
+        const action = claimed
+          ? '<span class="sb-ph-mission-claimed">BELONING GECLAIMD ✓</span>'
+          : completed
+            ? '<button type="button" class="sb-ph-mission-claim" data-claim-mission="' + esc(mission.id) + '" data-period-key="' + esc(mission.periodKey) + '">Claim +' + Number(mission.rewardXp) + ' XP</button>'
+            : '<a class="sb-ph-mission-action" href="' + routes[mission.type] + '">Start missie <span>↗</span></a>';
+        return '<article class="sb-ph-mission-card ' + (completed ? 'is-complete' : '') + '">' +
+          '<div class="sb-ph-mission-card-top"><span class="sb-ph-mission-symbol">' + icon(mission.type === 'discovery' ? 'compass' : mission.type === 'guide_step' ? 'book' : mission.type === 'collectible' ? 'gem' : 'target') + '</span><span class="sb-ph-mission-xp">+' + Number(mission.rewardXp) + ' XP</span></div>' +
+          '<strong>' + esc(mission.title) + '</strong><p>' + esc(mission.description) + '</p>' +
+          '<div class="sb-ph-mission-meter" role="progressbar" aria-label="Missievoortgang ' + esc(mission.title) + '" aria-valuemin="0" aria-valuemax="' + targetCount + '" aria-valuenow="' + progress + '"><span style="width:' + percent + '%"></span></div>' +
+          '<div class="sb-ph-mission-card-bottom"><small>' + progress + ' / ' + targetCount + ' voltooid</small>' + action + '</div></article>';
+      }).join('');
+      target.querySelectorAll('[data-claim-mission]').forEach(button => button.addEventListener('click', async () => {
+        button.disabled = true;
+        button.textContent = 'Beloning ophalen…';
+        try {
+          const result = await apiRequest('progression/mission-claim', { missionId:button.dataset.claimMission, periodKey:button.dataset.periodKey });
+          if (result.progression) applyServerProgression(result.progression);
+          if (result.daily) renderMissionGroup('sb-ph-daily-missions', result.daily, 'daily');
+          if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly, 'weekly');
+          const footnote = document.getElementById('sb-ph-mission-footnote');
+          if (footnote) footnote.textContent = result.claimed ? 'Beloning toegevoegd aan je XP-totaal.' : (result.message || 'Deze beloning was al geclaimd.');
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = 'Probeer opnieuw';
+          const footnote = document.getElementById('sb-ph-mission-footnote');
+          if (footnote) footnote.textContent = error.message;
+        }
+      }));
+    };
+    const loadCloudMissions = async () => {
+      const data = await apiRequest('progression/missions', null, 'GET');
+      renderMissionGroup('sb-ph-daily-missions', data.daily, 'daily');
+      renderMissionGroup('sb-ph-weekly-missions', data.weekly, 'weekly');
+      const footnote = document.getElementById('sb-ph-mission-footnote');
+      if (footnote) footnote.textContent = 'Missies worden gecontroleerd op basis van je opgeslagen SocialBoost-activiteiten. Synchroniseer je voortgang om nieuwe opdrachten bij te werken.';
+      return data;
+    };
     const loadCloudProgression = async () => {
       await apiRequest('progression/daily-login', {});
       const snapshot = await apiRequest('progression', null, 'GET');
       applyServerProgression(snapshot);
+      try { await loadCloudMissions(); } catch { /* mission routes require the progression migration */ }
       return snapshot;
     };
     const applyProfileToPage = (profile) => {
