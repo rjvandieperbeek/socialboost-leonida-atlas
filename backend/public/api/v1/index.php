@@ -57,6 +57,17 @@ function smtpCommand($socket, string $command, array $expected): bool {
     if (fwrite($socket, $command . "\r\n") === false) return false;
     return smtpRead($socket, $expected);
 }
+function smtpConfigured(array $config): bool {
+    $mail = $config['mail'] ?? [];
+    $smtp = $mail['smtp'] ?? [];
+    return !empty($mail['enabled'])
+        && filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL) !== false
+        && trim((string)($smtp['host'] ?? '')) !== ''
+        && in_array((int)($smtp['port'] ?? 0), [465,587], true)
+        && in_array(strtolower((string)($smtp['encryption'] ?? '')), ['ssl','tls'], true)
+        && trim((string)($smtp['username'] ?? '')) !== ''
+        && (string)($smtp['password'] ?? '') !== '';
+}
 function sendSmtpEmail(string $email, string $subject, string $body, array $config): bool {
     $mail = $config['mail'] ?? [];
     $smtp = $mail['smtp'] ?? [];
@@ -676,8 +687,8 @@ if ($method === 'POST' && $path === '/api/v1/register') {
     }
     $config = appConfig();
     $mail = $config['mail'] ?? [];
-    if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) {
-        fail(503, 'MAIL_NOT_CONFIGURED', 'Accountregistratie is nog niet beschikbaar. E-mailverificatie wordt nog ingericht.');
+    if (!smtpConfigured($config)) {
+        fail(503, 'MAIL_NOT_CONFIGURED', 'Accountregistratie is tijdelijk niet beschikbaar. De beveiligde mailverbinding is nog niet volledig ingesteld.');
     }
     // Registration throttling reuses the existing login_attempts table.
     // Hashes are stored instead of raw email addresses or IP addresses.
