@@ -176,7 +176,7 @@
 
     const unlocked = achievements.filter((item) => item.done).length;
     const nextAchievement = achievements.find((item) => !item.done) || null;
-    const nextAchievementVoortgang = nextAchievement
+    const nextAchievementProgress = nextAchievement
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
     const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== 'Your journey through Leonida starts here.';
     const onboardingItems = [
@@ -350,9 +350,9 @@
               <span class="sb-ph-eyebrow">VOLGENDE MIJLPAAL</span>
               <strong>${esc(nextAchievement.title)}</strong>
               <small>${esc(nextAchievement.desc)}</small>
-              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Voortgang towards ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementVoortgang}%"></span></div>
+              <div class="sb-ph-milestone-track" role="progressbar" aria-label="Voortgang towards ${esc(nextAchievement.title)}" aria-valuemin="0" aria-valuemax="${nextAchievement.target}" aria-valuenow="${Math.min(nextAchievement.value,nextAchievement.target)}"><span style="width:${nextAchievementProgress}%"></span></div>
             </div>
-            <div class="sb-ph-next-milestone-count"><strong>${Math.min(nextAchievement.value,nextAchievement.target)}<span>/${nextAchievement.target}</span></strong><small>${nextAchievementVoortgang}%</small></div>
+            <div class="sb-ph-next-milestone-count"><strong>${Math.min(nextAchievement.value,nextAchievement.target)}<span>/${nextAchievement.target}</span></strong><small>${nextAchievementProgress}%</small></div>
           </section>` : `
           <section class="sb-ph-next-milestone sb-ph-all-milestones">
             <div class="sb-ph-next-milestone-icon">${icon("trophy")}</div>
@@ -360,14 +360,14 @@
           </section>`}
         <div class="sb-ph-achievements">
           ${achievements.map((item) => {
-            const itemVoortgang = Math.min(100, Math.round(item.value / item.target * 100));
+            const itemProgress = Math.min(100, Math.round(item.value / item.target * 100));
             return `
             <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
               <span class="sb-ph-achievement-icon">${item.done ? icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[item.icon] || "sparkle") : icon("lock")}</span>
               <div class="sb-ph-achievement-copy">
                 <strong>${esc(item.title)}</strong>
                 <small>${esc(item.desc)}</small>
-                <div class="sb-ph-achievement-meter"><span style="width:${itemVoortgang}%"></span></div>
+                <div class="sb-ph-achievement-meter"><span style="width:${itemProgress}%"></span></div>
                 <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
               </div>
               <span class="sb-ph-achievement-status">${item.done ? 'VRIJGESPEELD' : 'LOCKED'}</span>
@@ -912,7 +912,7 @@
     const syncConfirmButton = document.getElementById('sb-ph-sync-confirm');
     const syncableParts = ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
     let pendingProgressImport = null;
-    const getLocalVoortgang = () => {
+    const getLocalProgress = () => {
       const progress = {};
       syncableParts.forEach(part => {
         const current = readStore(part, null);
@@ -969,7 +969,7 @@
       syncPreviewResult.hidden = false;
       syncPreviewResult.textContent = 'Preparing a secure preview…';
       try {
-        const progress = getLocalVoortgang();
+        const progress = getLocalProgress();
         if (!Object.keys(progress).length) throw new Error('No local progress data was found on this device.');
         if (progressSize(progress) > 200000) throw new Error('Your local progress is larger than the current safe import limit. Nothing was transferred.');
         const preview = await apiRequest('progress/preview', { progress });
