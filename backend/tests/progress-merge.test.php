@@ -67,4 +67,12 @@ check($newDiscoveries === ['c'], 'only unique new discovery IDs become XP candid
 $newCollectibles = progressionNewKeys(['collectible-ticks' => ['one' => true]], ['collectible-ticks' => ['one' => true, 'two' => true, 'three' => false]], 'collectible-ticks');
 check($newCollectibles === ['two'], 'only newly checked collectible keys become XP candidates');
 
+$dailyMissions = progressionMissionTemplates('daily', '2026-12-08');
+$dailyMissionsAgain = progressionMissionTemplates('daily', '2026-12-08');
+check(count($dailyMissions) === 3, 'daily rotation always selects three missions');
+check(array_column($dailyMissions, 'id') === array_column($dailyMissionsAgain, 'id'), 'daily rotation is deterministic within a UTC date');
+$weeklyMissions = progressionMissionTemplates('weekly', '2026-W50');
+check(count($weeklyMissions) === 3, 'weekly rotation always selects three missions');
+check(count(array_unique(array_column($weeklyMissions, 'id'))) === 3, 'weekly rotation does not repeat a mission');
+
 echo "Player Hub progress and progression tests passed: {$tests} assertions.\n";
