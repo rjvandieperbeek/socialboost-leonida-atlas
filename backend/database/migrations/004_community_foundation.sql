@@ -76,7 +76,7 @@ CREATE TABLE player_moderation_actions (
   moderator_user_id BIGINT UNSIGNED NOT NULL,
   target_user_id BIGINT UNSIGNED NULL,
   share_id BIGINT UNSIGNED NULL,
-  action ENUM('approve_share', 'reject_share', 'remove_share', 'restore_share', 'warn_user', 'suspend_user') NOT NULL,
+  action ENUM('approve_share', 'reject_share', 'remove_share', 'restore_share', 'warn_user', 'suspend_user', 'review_report') NOT NULL,
   reason VARCHAR(500) NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
