@@ -312,7 +312,11 @@
           </div>
           <details class="sb-ph-weekly-details">
             <summary>Wekelijkse missies <span>Bekijk opdrachten en bonus-XP</span></summary>
-            ${week}
+                      <div class="sb-ph-mission-period">
+            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/players" data-scroll-target="player-account">Verbind je account →</a></p></div>
+            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
+          </div>
           </details>
           <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
         </section>
@@ -394,7 +398,22 @@
           </section>`}
         <details class="sb-ph-collapsible sb-ph-achievements-details">
           <summary>Bekijk alle prestaties <span>${achievements.length} mijlpalen</span></summary>
-          ${ach}
+                  <div class="sb-ph-achievements">
+          ${achievements.map((item) => {
+            const itemProgress = Math.min(100, Math.round(item.value / item.target * 100));
+            return `
+            <article class="sb-ph-achievement ${item.done ? 'is-unlocked' : 'is-locked'}">
+              <span class="sb-ph-achievement-icon">${item.done ? icon({"🧭":'compass',"📍":'pin',"🗺️":'map',"💎":'gem',"🏆":'trophy',"📖":'book',"🚘":'car',"🎯":'target',"⭐":'star'}[item.icon] || "sparkle") : icon("lock")}</span>
+              <div class="sb-ph-achievement-copy">
+                <strong>${esc(item.title)}</strong>
+                <small>${esc(item.desc)}</small>
+                <div class="sb-ph-achievement-meter"><span style="width:${itemProgress}%"></span></div>
+                <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
+              </div>
+              <span class="sb-ph-achievement-status">${item.done ? 'VRIJGESPEELD' : 'NOG NIET VRIJGESPEELD'}</span>
+            </article>`;
+          }).join('')}
+        </div>
         </details>
                 <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
           <div class="sb-ph-rewards-heading">
@@ -408,7 +427,13 @@
           </div>` : `<div class="sb-ph-next-reward is-complete"><span class="sb-ph-next-reward-icon">${icon('trophy')}</span><div><small>MAXIMALE RANG</small><strong>Leonida Legend</strong><span>Je hebt alle huidige levelbeloningen bereikt.</span></div></div>`}
           <details class="sb-ph-collapsible sb-ph-rewards-details">
             <summary>Bekijk alle levelbeloningen <span>${progressionRewards.length} levels</span></summary>
-            ${rew}
+                      <div class="sb-ph-reward-grid">
+            ${rewardPreview.map(item => `<article class="sb-ph-reward-card ${item.level <= level ? 'is-unlocked' : 'is-locked'}" data-reward-level="${item.level}">
+              <span class="sb-ph-reward-card-icon">${item.level <= level ? icon(item.type === 'badge' ? 'trophy' : item.type === 'title' ? 'star' : item.type === 'theme' ? 'sparkle' : 'gem') : icon('lock')}</span>
+              <span class="sb-ph-reward-card-status">${item.level <= level ? 'VRIJGESPEELD' : 'LEVEL ' + item.level}</span>
+              <strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small>
+            </article>`).join('')}
+          </div>
           </details>
           <p class="sb-ph-rewards-note">Beloningen worden pas definitief toegekend na controle door de SocialBoost-accountservice. Je huidige XP-weergave is gebaseerd op lokaal opgeslagen activiteit.</p>
         </section>
