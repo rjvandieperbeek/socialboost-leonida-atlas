@@ -45,7 +45,7 @@ $checks = [
     'share submissions are pending by default' => str_contains($api, "'status'=>'pending'") && str_contains($api, "'pending'"),
     'share output is sanitized to item id, label and category' => str_contains($api, "['id'=>\$id, 'label'=>\$label, 'category'=>\$category]"),
     'shares are validated against synced account progress' => str_contains($api, 'SHARE_SOURCE_NOT_SYNCED') && str_contains($api, 'SHARE_ITEM_NOT_IN_SOURCE'),
-    'moderator access fails closed through explicit allowlist' => str_contains($api, "\$config['moderation']['user_ids']"),
+    'moderator access fails closed through explicit ID/email allowlist' => str_contains($api, 'if (!$allowedById && !$allowedByEmail) fail(403'),
     'community actions are rate limited' => str_contains($api, 'communityRateLimit'),
     'report review has a distinct audit action' => str_contains($migration, "'review_report'"),
     'blocks cannot target the current account' => str_contains($api, '$target === (int)$user[\'id\']'),
