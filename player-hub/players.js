@@ -160,7 +160,7 @@
     ];
     const nextReward = progressionRewards.find(item => item.level > level) || null;
     const unlockedRewardCount = progressionRewards.filter(item => item.level <= level).length;
-    const rewardPreview = progressionRewards.filter(item => item.level <= level + 2).slice(-4);
+    const rewardPreview = progressionRewards;
 
     const achievements = [
       { icon:'🧭', title:'First Steps', desc:'Discover your first encyclopedia entry', value:counts.discoveries, target:1 },
@@ -278,6 +278,7 @@
           <div class="sb-ph-progression-meta">
             <span class="sb-ph-progression-rank"><span>HUIDIGE RANG</span><strong>${esc(rank)}</strong></span>
             <span class="sb-ph-progression-next"><span>${nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD'}</span><strong>${nextReward ? esc(nextReward.title) : 'Leonida Legend'}</strong></span>
+            <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
         <nav class="sb-ph-dashboard-nav" aria-label="Player Hub sections">
@@ -385,7 +386,7 @@
             <span class="sb-ph-next-reward-lock">${icon('lock')}</span>
           </div>` : `<div class="sb-ph-next-reward is-complete"><span class="sb-ph-next-reward-icon">${icon('trophy')}</span><div><small>MAXIMALE RANG</small><strong>Leonida Legend</strong><span>Je hebt alle huidige levelbeloningen bereikt.</span></div></div>`}
           <div class="sb-ph-reward-grid">
-            ${rewardPreview.map(item => `<article class="sb-ph-reward-card ${item.level <= level ? 'is-unlocked' : 'is-locked'}">
+            ${rewardPreview.map(item => `<article class="sb-ph-reward-card ${item.level <= level ? 'is-unlocked' : 'is-locked'}" data-reward-level="${item.level}">
               <span class="sb-ph-reward-card-icon">${item.level <= level ? icon(item.type === 'badge' ? 'trophy' : item.type === 'title' ? 'star' : item.type === 'theme' ? 'sparkle' : 'gem') : icon('lock')}</span>
               <span class="sb-ph-reward-card-status">${item.level <= level ? 'VRIJGESPEELD' : 'LEVEL ' + item.level}</span>
               <strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small>
@@ -483,6 +484,63 @@
       }
       return result.data || {};
     };
+    const applyServerProgression = (snapshot) => {
+      if (!snapshot || !Number.isFinite(Number(snapshot.totalXp))) return;
+      const totalXp = Math.max(0, Math.min(Number(snapshot.totalXp), LEVEL_XP_TOTALS[49]));
+      const level = Math.max(1, Math.min(50, Number(snapshot.level) || 1));
+      const index = level - 1;
+      const rank = String(snapshot.rank || LEVEL_RANKS[index]);
+      const currentLevelXp = totalXp - LEVEL_XP_TOTALS[index];
+      const nextLevelXp = level < 50 ? LEVEL_XP_TOTALS[index + 1] - LEVEL_XP_TOTALS[index] : 0;
+      const percent = level < 50 ? Math.max(0, Math.min(100, Number(snapshot.progressPercent) || 0)) : 100;
+      const levelNumber = document.querySelector('.sb-ph-level-top > span > strong');
+      const rankNode = document.querySelector('.sb-ph-rank-label');
+      const xpNode = document.querySelector('.sb-ph-xp');
+      const bar = document.querySelector('.sb-ph-progress > span');
+      const bottom = document.querySelectorAll('.sb-ph-level-bottom small');
+      if (levelNumber) levelNumber.textContent = String(level);
+      if (rankNode) rankNode.textContent = rank;
+      if (xpNode) xpNode.textContent = totalXp.toLocaleString('nl-NL') + ' XP';
+      if (bar) bar.style.width = percent + '%';
+      if (bottom[0]) bottom[0].textContent = level < 50 ? currentLevelXp.toLocaleString('nl-NL') + ' / ' + nextLevelXp.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt';
+      if (bottom[1]) bottom[1].textContent = percent + '%';
+      const meta = document.querySelectorAll('.sb-ph-progression-meta strong');
+      if (meta[0]) meta[0].textContent = rank;
+      const nextReward = progressionRewards.find(item => item.level > level) || null;
+      if (meta[1]) meta[1].textContent = nextReward ? nextReward.title : 'Leonida Legend';
+      const metaLabel = document.querySelector('.sb-ph-progression-next > span');
+      if (metaLabel) metaLabel.textContent = nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD';
+      const rewardCount = document.querySelector('.sb-ph-rewards-count');
+      const unlockedCount = progressionRewards.filter(item => item.level <= level).length;
+      if (rewardCount) rewardCount.textContent = unlockedCount + ' / ' + progressionRewards.length + ' vrijgespeeld';
+      document.querySelectorAll('.sb-ph-reward-card[data-reward-level]').forEach(card => {
+        const unlocked = Number(card.dataset.rewardLevel) <= level;
+        card.classList.toggle('is-unlocked', unlocked);
+        card.classList.toggle('is-locked', !unlocked);
+        const status = card.querySelector('.sb-ph-reward-card-status');
+        if (status) status.textContent = unlocked ? 'VRIJGESPEELD' : 'LEVEL ' + card.dataset.rewardLevel;
+      });
+      const nextPanel = document.querySelector('.sb-ph-next-reward');
+      if (nextPanel) {
+        nextPanel.classList.toggle('is-complete', !nextReward);
+        const small = nextPanel.querySelector('small');
+        const strong = nextPanel.querySelector('strong');
+        const detail = nextPanel.querySelector('div span');
+        if (small) small.textContent = nextReward ? 'EERSTVOLGENDE BELONING · LEVEL ' + nextReward.level : 'MAXIMALE RANG';
+        if (strong) strong.textContent = nextReward ? nextReward.title : 'Leonida Legend';
+        if (detail) detail.textContent = nextReward ? nextReward.detail + ' · Nog ' + Math.max(0, LEVEL_XP_TOTALS[nextReward.level - 1] - totalXp).toLocaleString('nl-NL') + ' XP' : 'Je hebt alle huidige levelbeloningen bereikt.';
+      }
+      const note = document.querySelector('.sb-ph-rewards-note');
+      if (note) note.textContent = 'Je XP, streak en level worden door de SocialBoost-accountservice bijgehouden. Je voortgang wordt niet bepaald door een lokaal aangepast XP-totaal.';
+      const streak = document.querySelector('.sb-ph-progression-streak');
+      if (streak) streak.textContent = Math.max(0, Number(snapshot.streakDays) || 0) + ' dagen';
+    };
+    const loadCloudProgression = async () => {
+      await apiRequest('progression/daily-login', {});
+      const snapshot = await apiRequest('progression', null, 'GET');
+      applyServerProgression(snapshot);
+      return snapshot;
+    };
     const applyProfileToPage = (profile) => {
       if (!profile || typeof profile !== 'object') return;
       const gamertag = String(profile.gamertag || '').trim().slice(0,24);
@@ -553,6 +611,7 @@
               if (accountTools) accountTools.hidden = false;
               updateOnboarding(true);
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
+              try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
             } catch (error) {
               authMessage.textContent = 'Google sign-in could not be completed. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
               authMessage.classList.add('is-error');
@@ -604,6 +663,7 @@
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
           updateOnboarding(true);
+          try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
           try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profile details could not be loaded just now.'; }
         } else {
@@ -630,6 +690,7 @@
         });
         authStatus.textContent = 'You are signed in.';
         updateOnboarding(true);
+        try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
         authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
@@ -824,7 +885,8 @@
         }, 'PUT');
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
-        syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Account values preserved in conflicts: ' + result.conflictsKeptOnAccount + '.';
+        syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Account values preserved in conflicts: ' + result.conflictsKeptOnAccount + '. XP awarded: ' + (result.xpAwarded || 0) + '.';
+        try { await loadCloudProgression(); } catch { /* progression refresh is non-blocking for progress sync */ }
       } catch (error) {
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
