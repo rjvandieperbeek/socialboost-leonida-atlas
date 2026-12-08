@@ -424,12 +424,12 @@
               <p class="sb-ph-save-message" id="sb-ph-community-privacy-message" aria-live="polite"></p>
             </form>
             <form class="sb-ph-community-card" id="sb-ph-share-form">
-              <h3>Collectie of ontdekking delen</h3><p>Inzendingen worden eerst gecontroleerd. Deel alleen collecties of ontdekkingen die met je account zijn gesynchroniseerd. Privénotities en accountgegevens worden niet gedeeld.</p>
-              <label>Type<select name="resourceType"><option value="collection">Collectie</option><option value="discovery">Ontdekking</option></select></label>
-              <label>Eigen referentie<input name="resourceId" maxlength="191" required placeholder="bijv. mijn-voertuigen"></label>
-              <label>Titel<input name="title" maxlength="80" required placeholder="Mijn favoriete plekken"></label>
-              <label>Items (JSON)<textarea name="items" rows="4" required placeholder='[{"id":"item-1","label":"Ocean View","category":"Locatie"}]'></textarea></label>
-              <button class="sb-ph-button" type="submit">Ter beoordeling insturen</button>
+              <h3>Deel je ontdekkingen</h3>
+              <p>Kies plekken die je al hebt ontdekt. Eén plek wordt als ontdekking gedeeld; meerdere plekken vormen samen een inzending. Privénotities en accountgegevens worden nooit meegestuurd. Elke inzending wordt eerst gecontroleerd.</p>
+              <label>Titel van je inzending<input name="title" maxlength="80" required placeholder="Bijv. Mijn favoriete plekken in Vice City"></label>
+              <div class="sb-ph-share-picker-heading"><strong>Kies je ontdekkingen</strong><span id="sb-ph-share-count">0 geselecteerd · maximaal 50</span></div>
+              <div id="sb-ph-share-picker" class="sb-ph-share-picker" role="group" aria-label="Ontdekkingen om te delen"></div>
+              <button class="sb-ph-button" type="submit" disabled>Ter beoordeling insturen</button>
               <p class="sb-ph-save-message" id="sb-ph-community-share-message" aria-live="polite"></p>
             </form>
             <section class="sb-ph-community-card"><h3>Mijn gedeelde inzendingen</h3><div id="sb-ph-my-shares" class="sb-ph-community-list">Nog geen inzendingen geladen.</div></section>
@@ -1278,6 +1278,81 @@
 
     const communityPanel = document.getElementById('sb-ph-community-tools');
     const communityMessage = (id, value) => { const node=document.getElementById(id); if(node) node.textContent=value; };
+    const getShareableDiscoveries = () => {
+      const categories = Array.isArray(state?.wiki?.categories) ? state.wiki.categories : [];
+      const raw = readStore('discovered', []);
+      const discovered = new Set(Array.isArray(raw) ? raw : []);
+      return categories.flatMap(category => {
+        const entries = Array.isArray(state.wiki[category.key]) ? state.wiki[category.key] : [];
+        return entries.map(entry => ({
+          id: String(category.key) + '/' + String(entry.slug || ''),
+          label: String(entry.title || entry.name || entry.label || entry.slug || 'Onbekende locatie').trim(),
+          category: String(category.label || category.title || category.name || category.key || 'Ontdekking').trim()
+        }));
+      }).filter(item => item.id.endsWith('/') === false && discovered.has(item.id));
+    };
+    const renderSharePicker = () => {
+      const host = document.getElementById('sb-ph-share-picker');
+      const form = document.getElementById('sb-ph-share-form');
+      if (!host || !form) return;
+      const selected = new Set([...host.querySelectorAll('input[name="shareItem"]:checked')].map(input => input.value));
+      const items = getShareableDiscoveries();
+      host.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement('p');
+        empty.className = 'sb-ph-share-empty';
+        empty.textContent = 'Je hebt nog geen ontdekkingen om te delen. Ontdek eerst locaties in de Leonida-database.';
+        const link = document.createElement('a');
+        link.href = '#/wiki';
+        link.textContent = 'Open de database';
+        empty.append(' ', link);
+        host.append(empty);
+      } else {
+        items.forEach(item => {
+          const label = document.createElement('label');
+          label.className = 'sb-ph-share-option';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.name = 'shareItem';
+          checkbox.value = item.id;
+          checkbox.checked = selected.has(item.id);
+          const copy = document.createElement('span');
+          copy.className = 'sb-ph-share-option-copy';
+          const title = document.createElement('strong');
+          title.textContent = item.label;
+          const category = document.createElement('small');
+          category.textContent = item.category;
+          copy.append(title, category);
+          label.append(checkbox, copy);
+          host.append(label);
+        });
+      }
+      const count = host.querySelectorAll('input[name="shareItem"]:checked').length;
+      const countNode = document.getElementById('sb-ph-share-count');
+      if (countNode) countNode.textContent = count + ' geselecteerd · maximaal 50';
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = count < 1 || count > 50;
+    };
+    const sharePicker = document.getElementById('sb-ph-share-picker');
+    sharePicker?.addEventListener('change', () => {
+      const count = sharePicker.querySelectorAll('input[name="shareItem"]:checked').length;
+      const countNode = document.getElementById('sb-ph-share-count');
+      if (countNode) countNode.textContent = count + ' geselecteerd · maximaal 50';
+      const submit = document.querySelector('#sb-ph-share-form button[type="submit"]');
+      if (submit) submit.disabled = count < 1 || count > 50;
+      if (count > 50) {
+        const last = [...sharePicker.querySelectorAll('input[name="shareItem"]:checked')].pop();
+        if (last) last.checked = false;
+        const nextCount = sharePicker.querySelectorAll('input[name="shareItem"]:checked').length;
+        if (countNode) countNode.textContent = nextCount + ' geselecteerd · maximaal 50';
+        if (submit) submit.disabled = nextCount < 1 || nextCount > 50;
+        communityMessage('sb-ph-community-share-message', 'Je kunt maximaal 50 ontdekkingen tegelijk delen.');
+      } else {
+        communityMessage('sb-ph-community-share-message', '');
+      }
+    });
+    renderSharePicker();
+
     const loadCommunityShares = async () => {
       const host=document.getElementById('sb-ph-my-shares'); if(!host) return;
       const data=await apiRequest('community/shares/mine',null,'GET');
@@ -1320,9 +1395,24 @@
       catch(error){communityMessage('sb-ph-community-privacy-message',error.message);}
     });
     document.getElementById('sb-ph-share-form')?.addEventListener('submit',async e=>{
-      e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button[type="submit"]');button.disabled=true;
-      try{const items=JSON.parse(form.elements.items.value);const result=await apiRequest('community/shares',{resourceType:form.elements.resourceType.value,resourceId:form.elements.resourceId.value,title:form.elements.title.value,items});communityMessage('sb-ph-community-share-message','Ingestuurd voor moderatie. Deelcode: '+result.shareToken+' · Deelpagina: '+result.shareUrl);form.reset();await loadCommunityShares();}
-      catch(error){communityMessage('sb-ph-community-share-message',error instanceof SyntaxError?'De items moeten geldige JSON zijn.':error.message);}finally{button.disabled=false;}
+      e.preventDefault();
+      const form=e.currentTarget;
+      const button=form.querySelector('button[type="submit"]');
+      const selected=[...document.querySelectorAll('#sb-ph-share-picker input[name="shareItem"]:checked')].map(input=>input.value);
+      const available=new Map(getShareableDiscoveries().map(item=>[item.id,item]));
+      const items=selected.map(id=>available.get(id)).filter(Boolean);
+      if(items.length<1||items.length>50){communityMessage('sb-ph-community-share-message','Kies minimaal 1 en maximaal 50 ontdekkingen.');return;}
+      button.disabled=true;
+      try{
+        const resourceType=items.length===1?'discovery':'collection';
+        const resourceId=items.length===1?items[0].id:'collection:'+crypto.randomUUID();
+        const result=await apiRequest('community/shares',{resourceType,resourceId,title:form.elements.title.value.trim(),items});
+        communityMessage('sb-ph-community-share-message','Ingestuurd voor moderatie. Na goedkeuring kun je de deelpagina gebruiken: '+result.shareUrl);
+        form.reset();
+        renderSharePicker();
+        await loadCommunityShares();
+      }catch(error){communityMessage('sb-ph-community-share-message',error.message);}
+      finally{renderSharePicker();}
     });
     document.getElementById('sb-ph-block-form')?.addEventListener('submit',async e=>{
       e.preventDefault();try{await apiRequest('community/blocks',{publicSlug:e.currentTarget.elements.publicSlug.value});e.currentTarget.reset();communityMessage('sb-ph-block-message','Speler geblokkeerd.');await loadCommunityBlocks();}catch(error){communityMessage('sb-ph-block-message',error.message);}
