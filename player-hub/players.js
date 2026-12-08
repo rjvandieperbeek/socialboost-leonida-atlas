@@ -911,11 +911,12 @@
         visibility:'private'
       };
       button.disabled = true;
-      status.textContent = 'Saving your profile securely to your account…';
+      status.textContent = 'Je profiel veilig opslaan in je account…';
       try {
         await apiRequest('profile', profile, 'PUT');
         isAccountAuthenticated = true;
-        status.textContent = 'Profiel saved privately to your account. Activity, collectibles and XP remain on this device.';
+        status.textContent = 'Je profiel is privé opgeslagen in je account. Activiteit, collectibles en XP staan nog op dit apparaat.';
+        try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
       } catch (error) {
         status.textContent = error.message;
       } finally { button.disabled = false; }
@@ -1188,15 +1189,16 @@
       if (isAccountAuthenticated) {
         const button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = true;
-        if (message) message.textContent = 'Saving your profile to this device and your account…';
+        if (message) message.textContent = 'Je profiel opslaan op dit apparaat en in je account…';
         try {
           await apiRequest('profile', { ...next, visibility:'private' }, 'PUT');
-          if (message) message.textContent = 'Profiel saved on this device and privately to your account.';
+          if (message) message.textContent = 'Je profiel is op dit apparaat en privé in je account opgeslagen.';
+          try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
         } catch (error) {
-          if (message) message.textContent = 'Saved on this device. Account save failed: ' + error.message;
+          if (message) message.textContent = 'Op dit apparaat opgeslagen. Opslaan in je account is mislukt: ' + error.message;
         } finally { if (button) button.disabled = false; }
       } else if (message) {
-        message.textContent = 'Profiel saved on this device. Sign in to save it to your account.';
+        message.textContent = 'Je profiel is op dit apparaat opgeslagen. Log in om het ook in je account te bewaren.';
       }
     });
   }
