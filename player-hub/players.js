@@ -339,7 +339,8 @@
               <div class="sb-ph-auth-success" id="sb-ph-verify-success" role="status" aria-live="polite" hidden>
                 <span class="sb-ph-auth-success-icon" aria-hidden="true">✓</span>
                 <div><strong>E-mailadres bevestigd!</strong><p>Je account is klaar. Log nu in en begin XP te verdienen in Leonida.</p></div>
-                <button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-verify-login">Log nu in</button>
+                <button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-verify-confirm" hidden>E-mailadres bevestigen</button>
+                <button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-verify-login" hidden>Verder naar Mijn Leonida</button>
               </div>
               <div class="sb-ph-auth-success" id="sb-ph-register-success" role="status" aria-live="polite" hidden>
                 <span class="sb-ph-auth-success-icon" aria-hidden="true">✓</span>
@@ -906,7 +907,7 @@
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error('De accountservice is niet beschikbaar.');
         csrfToken = result.data?.csrfToken || '';
-        if (result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com') setupGoogleSignIn(result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
+        setupGoogleSignIn(result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
               refreshCommunityPanel();
@@ -1353,37 +1354,79 @@
         showResetForm('token');
         resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
       } else if (accountParams.get('account') === 'verify' && resetToken) {
-        authStatus.textContent = 'Je e-mailadres wordt bevestigd…';
-        try {
-          const result = await apiRequest('verify-email', { token:resetToken });
-          authStatus.textContent = 'E-mailadres succesvol bevestigd.';
-          authForm.hidden = false;
-          signedIn.hidden = true;
-          setAuthMode('login');
-          authForm.elements.email.value = result.email || authForm.elements.email.value || '';
-          authForm.elements.password.value = '';
-          authMessage.classList.remove('is-error');
-          authMessage.classList.add('is-success');
-          authMessage.textContent = 'Je e-mailadres is bevestigd. Je account is klaar om te gebruiken.';
-          if (verifySuccess) verifySuccess.hidden = false;
-          if (registerSuccess) registerSuccess.hidden = true;
-          document.getElementById('sb-ph-google-wrap')?.setAttribute('hidden','');
-          authForm.scrollIntoView({behavior:'smooth',block:'center'});
-          window.setTimeout(() => authForm.elements.password.focus({preventScroll:true}), 350);
-        } catch (error) {
-          authStatus.textContent = error.message;
-          authMessage.classList.add('is-error');
-          authMessage.textContent = error.message + ' Vraag zo nodig een nieuwe bevestigingsmail aan.';
-        } finally {
-          history.replaceState(null, '', location.pathname + '#/players');
+        // Do not consume the token automatically on page load. Mail security
+        // scanners may open links; require an explicit action from the player.
+        authStatus.textContent = 'Bevestig je e-mailadres om je account te activeren.';
+        authForm.classList.add('is-verification-result');
+        if (verifySuccess) {
+          verifySuccess.hidden = false;
+          verifySuccess.classList.add('is-standalone');
+          verifySuccess.classList.remove('is-error');
+          verifySuccess.querySelector('.sb-ph-auth-success-icon').textContent = '✉';
+          verifySuccess.querySelector('strong').textContent = 'Nog één stap, Leonida wacht op je!';
+          verifySuccess.querySelector('p').textContent = 'Klik hieronder om je e-mailadres te bevestigen. Daarna is je account actief en kun je verder met Mijn Leonida.';
+          document.getElementById('sb-ph-verify-confirm').hidden = false;
+          document.getElementById('sb-ph-verify-login').hidden = true;
         }
       }
     });
 
+    document.getElementById('sb-ph-verify-confirm')?.addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = 'E-mailadres bevestigen…';
+      try {
+        const result = await apiRequest('verify-email', { token:resetToken });
+        authStatus.textContent = 'E-mailadres succesvol bevestigd.';
+        authForm.elements.email.value = result.email || authForm.elements.email.value || '';
+        authForm.elements.password.value = '';
+        if (verifySuccess) {
+          verifySuccess.classList.remove('is-error');
+          verifySuccess.querySelector('.sb-ph-auth-success-icon').textContent = '✓';
+          verifySuccess.querySelector('strong').textContent = 'Je e-mailadres is bevestigd!';
+          verifySuccess.querySelector('p').textContent = 'Je SocialBoost-account is nu actief. Je kunt verder met Mijn Leonida en op elk moment inloggen om je voortgang te bewaren en XP te verdienen.';
+          button.hidden = true;
+          const continueButton = document.getElementById('sb-ph-verify-login');
+          continueButton.hidden = false;
+          continueButton.textContent = 'Verder naar Mijn Leonida';
+        }
+        authMessage.classList.remove('is-error','is-success');
+        authMessage.textContent = '';
+        history.replaceState(null, '', location.pathname + '#/players');
+      } catch (error) {
+        authStatus.textContent = 'Verificatie niet afgerond';
+        if (verifySuccess) {
+          verifySuccess.classList.add('is-error');
+          verifySuccess.querySelector('.sb-ph-auth-success-icon').textContent = '!';
+          verifySuccess.querySelector('strong').textContent = error.code === 'INVALID_VERIFICATION_TOKEN'
+            ? 'Deze bevestigingslink is niet meer geldig'
+            : 'We konden je e-mailadres nu niet bevestigen';
+          verifySuccess.querySelector('p').textContent = error.code === 'INVALID_VERIFICATION_TOKEN'
+            ? 'De link kan al zijn gebruikt of is niet meer geldig. Vraag een nieuwe bevestigingsmail aan.'
+            : 'Er ging iets mis bij het bevestigen. Probeer het opnieuw. Je account is nog niet als bevestigd aangemerkt.';
+          button.textContent = 'Opnieuw proberen';
+          button.disabled = error.code === 'INVALID_VERIFICATION_TOKEN';
+          if (error.code === 'INVALID_VERIFICATION_TOKEN') {
+            document.getElementById('sb-ph-verify-login').hidden = false;
+            document.getElementById('sb-ph-verify-login').textContent = 'Terug naar Mijn Leonida';
+          }
+        }
+        authMessage.classList.add('is-error');
+        authMessage.textContent = '';
+      } finally {
+        if (!button.disabled) {
+          button.disabled = false;
+          if (!button.hidden && button.textContent === 'E-mailadres bevestigen…') button.textContent = 'E-mailadres bevestigen';
+        }
+      }
+    });
     document.getElementById('sb-ph-verify-login')?.addEventListener('click', () => {
-      if (verifySuccess) verifySuccess.hidden = true;
+      if (verifySuccess) {
+        verifySuccess.hidden = true;
+        verifySuccess.classList.remove('is-standalone','is-error');
+      }
+      authForm.classList.remove('is-verification-result');
       authForm.hidden = false;
-      authForm.elements.password.focus();
     });
 
     document.querySelectorAll('.sb-ph-avatar-option').forEach((button) => {
