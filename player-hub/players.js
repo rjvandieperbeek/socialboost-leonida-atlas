@@ -130,8 +130,9 @@
   }
 
   function renderPlayers() {
-    const publicProfileToken = location.hash.startsWith('#/players/public/') ? location.hash.slice('#/players/public/'.length) : ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
-    const publicShareToken = location.hash.startsWith('#/players/share/') ? location.hash.slice('#/players/share/'.length) : ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
+    const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
+    const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
+    const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
     if (publicProfileMatch || publicShareMatch) {
       const isProfile = Boolean(publicProfileMatch);
       const token = (publicProfileMatch || publicShareMatch)[1];
