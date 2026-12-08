@@ -1297,13 +1297,11 @@ if ($method === 'PUT' && $path === '/api/v1/profile/privacy') {
     $allowed = ['level','xp','discoveries','collectibles','trophies'];
     if (!in_array($visibility,['private','public'],true) || !is_array($stats) || !array_is_list($stats) || count(array_diff($stats,$allowed)) > 0) fail(400,'INVALID_PRIVACY_SETTINGS','Controleer je profielzichtbaarheid en statistiekkeuze.');
     $statsJson = json_encode(array_values(array_unique($stats)));
-    $slug = null;
-    if ($visibility === 'public') {
-        $q = $pdo->prepare('SELECT public_slug FROM player_profiles WHERE user_id=? LIMIT 1');
-        $q->execute([$user['id']]);
-        $existing = $q->fetchColumn();
-        $slug = is_string($existing) && preg_match('/^[A-Za-z0-9_-]{22}$/',$existing) ? $existing : communityPublicSlug();
-    }
+    $q = $pdo->prepare('SELECT public_slug FROM player_profiles WHERE user_id=? LIMIT 1');
+    $q->execute([$user['id']]);
+    $existing = $q->fetchColumn();
+    $slug = is_string($existing) && preg_match('/^[A-Za-z0-9_-]{22}$/',$existing) ? $existing : null;
+    if ($visibility === 'public' && $slug === null) $slug = communityPublicSlug();
     $save = $pdo->prepare('UPDATE player_profiles SET visibility=?,stats_visibility=?,public_slug=? WHERE user_id=?');
     $save->execute([$visibility,$statsJson,$slug,$user['id']]);
     respond(200,['ok'=>true,'data'=>['saved'=>true,'visibility'=>$visibility,'statsVisibility'=>array_values(array_unique($stats)),'slug'=>$slug]]);
