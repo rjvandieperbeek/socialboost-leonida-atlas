@@ -67,8 +67,10 @@ CREATE TABLE player_reports (
   CONSTRAINT fk_player_reports_reporter FOREIGN KEY (reporter_user_id) REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT fk_player_reports_target FOREIGN KEY (target_user_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_player_reports_share FOREIGN KEY (share_id) REFERENCES player_public_shares (id) ON DELETE SET NULL,
-  CONSTRAINT fk_player_reports_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT chk_player_reports_target CHECK (target_user_id IS NOT NULL OR share_id IS NOT NULL)
+  CONSTRAINT fk_player_reports_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL
+  -- The API enforces that at least one target is supplied. This CHECK is omitted
+  -- because the hosted MariaDB/MySQL compatibility layer rejects this FK-column
+  -- expression even though the condition is valid SQL on other versions.
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE player_moderation_actions (
@@ -86,7 +88,6 @@ CREATE TABLE player_moderation_actions (
   CONSTRAINT fk_player_moderation_target FOREIGN KEY (target_user_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT fk_player_moderation_share FOREIGN KEY (share_id) REFERENCES player_public_shares (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 -- Lightweight per-account action throttling for reports and share submissions.
 CREATE TABLE player_community_rate_limits (
