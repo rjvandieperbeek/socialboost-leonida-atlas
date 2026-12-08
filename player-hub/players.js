@@ -591,7 +591,7 @@
         }
       }
     };
-    const renderMissionGroup = (targetId, period, periodType) => {
+    const renderMissionGroup = (targetId, period) => {
       const target = document.getElementById(targetId);
       if (!target) return;
       const missions = Array.isArray(period?.missions) ? period.missions : [];
@@ -623,8 +623,8 @@
         try {
           const result = await apiRequest('progression/mission-claim', { missionId:button.dataset.claimMission, periodKey:button.dataset.periodKey });
           if (result.progression) applyServerProgression(result.progression);
-          if (result.daily) renderMissionGroup('sb-ph-daily-missions', result.daily, 'daily');
-          if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly, 'weekly');
+          if (result.daily) renderMissionGroup('sb-ph-daily-missions', result.daily);
+          if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly);
           const footnote = document.getElementById('sb-ph-mission-footnote');
           if (footnote) footnote.textContent = result.claimed ? 'Beloning toegevoegd aan je XP-totaal.' : (result.message || 'Deze beloning was al geclaimd.');
         } catch (error) {
@@ -637,8 +637,8 @@
     };
     const loadCloudMissions = async () => {
       const data = await apiRequest('progression/missions', null, 'GET');
-      renderMissionGroup('sb-ph-daily-missions', data.daily, 'daily');
-      renderMissionGroup('sb-ph-weekly-missions', data.weekly, 'weekly');
+      renderMissionGroup('sb-ph-daily-missions', data.daily);
+      renderMissionGroup('sb-ph-weekly-missions', data.weekly);
       const footnote = document.getElementById('sb-ph-mission-footnote');
       if (footnote) footnote.textContent = 'Missies worden gecontroleerd op basis van je opgeslagen SocialBoost-activiteiten. Synchroniseer je voortgang om nieuwe opdrachten bij te werken.';
       return data;
