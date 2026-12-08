@@ -521,9 +521,18 @@
           "target": 1,
           "rewardXp": 20,
           "route": "#/tracker"
+        },
+        {
+          "id": "daily-challenge-one",
+          "type": "challenge",
+          "title": "Even testen",
+          "description": "Voltooi 1 verschillende challenge",
+          "target": 1,
+          "rewardXp": 25,
+          "route": "#/challenges"
         }
       ],
-      "rotation": "stable-date-seeded"
+      "rotation": "stable-date-seeded-select-three-from-four"
     },
     "weekly": {
       "reset": "Monday 00:00",
