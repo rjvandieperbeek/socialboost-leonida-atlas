@@ -320,6 +320,11 @@
               <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
             </form>
           </section>
+          <section class="sb-ph-owner-tools" id="sb-ph-owner-tools" hidden aria-label="Gebruikersbeheer">
+            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">ALLEEN EIGENAAR</span><h3>Gebruikersbeheer</h3><p>Bekijk registraties, verificatiestatus en verwijder ongewenste accounts.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-owner-users-refresh">Gebruikers laden</button></div>
+            <div class="sb-ph-owner-counts" id="sb-ph-owner-counts" aria-live="polite"></div>
+            <div class="sb-ph-owner-users" id="sb-ph-owner-users" aria-live="polite"><p>Klik op ‘Gebruikers laden’ om het overzicht te openen.</p></div>
+          </section>
           <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
             <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
               <div id="sb-ph-google-button"></div>
@@ -339,6 +344,8 @@
               <div class="sb-ph-auth-success" id="sb-ph-register-success" role="status" aria-live="polite" hidden>
                 <span class="sb-ph-auth-success-icon" aria-hidden="true">✓</span>
                 <div><strong>Bijna klaar!</strong><p>Je account is aangemaakt. Open de bevestigingsmail en klik op de link. Daarna kun je direct inloggen.</p></div>
+                <button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-resend-verification">Verificatiemail opnieuw versturen</button>
+                <p class="sb-ph-auth-message" id="sb-ph-resend-message" aria-live="polite"></p>
               </div>
               <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
               <div class="sb-ph-auth-links">
@@ -856,6 +863,7 @@
               if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
               if (syncPanel) syncPanel.hidden = false;
               if (accountTools) accountTools.hidden = false;
+              loadOwnerUsers();
               updateOnboarding();
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
               try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
@@ -910,6 +918,7 @@
           if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
+          loadOwnerUsers();
           updateOnboarding();
           try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
           try { await loadAccountProfile(); }
@@ -987,12 +996,22 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
+        loadOwnerUsers();
         refreshCommunityPanel();
         try { await loadAccountProfile(); } catch { /* profile loading can be retried */ }
       } catch (error) {
         authMessage.textContent = error.message + (error.code && error.code !== 'INVALID_REGISTRATION' ? ' [' + error.code + ']' : '');
         authMessage.classList.add('is-error');
       } finally { button.disabled = false; }
+    });
+    document.getElementById('sb-ph-resend-verification')?.addEventListener('click', async event => {
+      const button=event.currentTarget; const message=document.getElementById('sb-ph-resend-message');
+      button.disabled=true; message.textContent='Nieuwe bevestigingsmail aanvragen…';
+      try {
+        const result=await apiRequest('resend-verification',{email:authForm.elements.email.value.trim()});
+        message.textContent=result.message || 'Als er nog een account wacht op bevestiging, is een nieuwe mail verstuurd.';
+      } catch(error) { message.textContent=error.message; }
+      finally { button.disabled=false; }
     });
     const resetForm = document.getElementById('sb-ph-reset-form');
     const resetTitle = document.getElementById('sb-ph-reset-title');
@@ -1192,6 +1211,48 @@
 
 
     const accountTools = document.getElementById('sb-ph-account-tools');
+    const ownerTools = document.getElementById('sb-ph-owner-tools');
+    const ownerUsersHost = document.getElementById('sb-ph-owner-users');
+    const ownerCountsHost = document.getElementById('sb-ph-owner-counts');
+    const ownerUsersRefresh = document.getElementById('sb-ph-owner-users-refresh');
+    const loadOwnerUsers = async () => {
+      if (!ownerUsersHost || !ownerUsersRefresh) return;
+      ownerUsersRefresh.disabled = true;
+      ownerUsersHost.textContent = 'Gebruikers worden geladen…';
+      try {
+        const data = await apiRequest('admin/users', null, 'GET');
+        if (ownerTools) ownerTools.hidden = false;
+        const counts = data.counts || {};
+        if (ownerCountsHost) ownerCountsHost.innerHTML = [
+          ['Totaal', counts.total || 0], ['Actief', counts.active || 0],
+          ['Wachten op verificatie', counts.pending || 0], ['Uitgeschakeld', counts.disabled || 0]
+        ].map(([label,value]) => '<div class="sb-ph-owner-count"><strong>' + esc(value) + '</strong><small>' + esc(label) + '</small></div>').join('');
+        ownerUsersHost.replaceChildren();
+        (data.users || []).forEach(item => {
+          const row = document.createElement('article'); row.className = 'sb-ph-owner-user';
+          const info = document.createElement('div'); info.className = 'sb-ph-owner-user-info';
+          const email = document.createElement('strong'); email.textContent = item.email;
+          const meta = document.createElement('small');
+          const verified = item.email_verified_at ? 'E-mailadres bevestigd' : 'Nog niet bevestigd';
+          meta.textContent = verified + ' · ' + (item.status || 'onbekend') + ' · ' + new Date(item.created_at + ' UTC').toLocaleString('nl-NL');
+          info.append(email,meta);
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'sb-ph-button sb-ph-button-danger sb-ph-owner-delete'; remove.textContent = 'Verwijderen';
+          remove.disabled = String(item.id) === String(data.currentUserId || '');
+          remove.addEventListener('click', async () => {
+            if (!window.confirm('Weet je zeker dat je het account van ' + item.email + ' definitief wilt verwijderen?')) return;
+            remove.disabled = true;
+            try { await apiRequest('admin/users/' + encodeURIComponent(item.id), null, 'DELETE'); await loadOwnerUsers(); }
+            catch (error) { window.alert(error.message); remove.disabled = false; }
+          });
+          row.append(info,remove); ownerUsersHost.append(row);
+        });
+        if (!ownerUsersHost.children.length) ownerUsersHost.textContent = 'Er zijn nog geen accounts geregistreerd.';
+      } catch (error) {
+        if (error.status === 403 || /geen toegang|eigenaar/i.test(error.message)) { if (ownerTools) ownerTools.hidden = true; return; }
+        ownerUsersHost.textContent = error.message;
+      } finally { ownerUsersRefresh.disabled = false; }
+    };
+    ownerUsersRefresh?.addEventListener('click', loadOwnerUsers);
     const deleteForm = document.getElementById('sb-ph-delete-form');
     document.getElementById('sb-ph-export')?.addEventListener('click', async event => {
       const button = event.currentTarget;

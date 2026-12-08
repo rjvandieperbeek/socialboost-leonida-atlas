@@ -2670,3 +2670,17 @@
  .sb-playerhub .sb-ph-auth-success>div{min-width:calc(100% - 60px)}
  .sb-playerhub .sb-ph-auth-success>.sb-ph-button{width:100%}
 }
+
+
+/* Owner-only account management */
+.sb-ph-owner-tools{margin-top:22px;padding:20px;border:1px solid rgba(243,160,188,.18);border-radius:14px;background:var(--bg-panel,#17102a)}
+.sb-ph-owner-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+.sb-ph-owner-count{display:grid;gap:4px;padding:12px;border:1px solid rgba(243,160,188,.12);border-radius:9px;background:rgba(8,7,19,.35)}
+.sb-ph-owner-count strong{font-size:21px;color:var(--text-primary,#f7f3f7)}
+.sb-ph-owner-count small,.sb-ph-owner-user small{font-size:10px;color:var(--text-muted,#8f86a0);line-height:1.45}
+.sb-ph-owner-users{display:grid;gap:8px}
+.sb-ph-owner-user{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border:1px solid rgba(243,160,188,.12);border-radius:9px;background:rgba(8,7,19,.25)}
+.sb-ph-owner-user-info{display:grid;gap:5px;min-width:0}
+.sb-ph-owner-user-info strong{font-size:12px;color:var(--text-primary,#f7f3f7);overflow-wrap:anywhere}
+.sb-ph-owner-delete{flex:0 0 auto}
+@media(max-width:620px){.sb-ph-owner-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-ph-owner-user{align-items:flex-start;flex-direction:column}.sb-ph-owner-delete{width:100%}}
