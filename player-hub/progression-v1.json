@@ -534,7 +534,7 @@
           "description": "Voltooi 1 verschillende challenge",
           "target": 1,
           "rewardXp": 25,
-          "route": "#/challenges"
+          "route": "#/progress"
         }
       ],
       "rotation": "stable-date-seeded-select-three-from-four"
@@ -578,7 +578,7 @@
           "description": "Voltooi 3 verschillende challenges",
           "target": 3,
           "rewardXp": 50,
-          "route": "#/challenges"
+          "route": "#/progress"
         }
       ],
       "rotation": "stable-week-seeded"
