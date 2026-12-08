@@ -609,7 +609,7 @@
       const target = document.getElementById(targetId);
       if (!target) return;
       const missions = Array.isArray(period?.missions) ? period.missions : [];
-      const routes = { discovery:'#/map', guide_step:'#/intel', collectible:'#/tracker', challenge:'#/challenges' };
+      const routes = { discovery:'#/map', guide_step:'#/intel', collectible:'#/tracker', challenge:'#/progress' };
       if (!missions.length) {
         target.innerHTML = '<p class="sb-ph-mission-empty">Er zijn op dit moment geen opdrachten beschikbaar.</p>';
         return;
