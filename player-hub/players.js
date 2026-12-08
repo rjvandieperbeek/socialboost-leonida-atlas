@@ -130,6 +130,9 @@
   }
 
   function renderPlayers() {
+    document.title = 'Mijn Leonida — Jouw reis | SocialBoost';
+    const pageDescription = document.querySelector('meta[name="description"]');
+    if (pageDescription) pageDescription.content = 'Volg je SocialBoost-level, XP, missies, ontdekkingen en persoonlijke voortgang in Leonida.';
     const profile = readProfile();
     const gamertag = String(profile.gamertag || 'Leonida Player').trim().slice(0, 24) || 'Leonida Player';
     const bio = String(profile.bio || DEFAULT_BIO).trim().slice(0, 100);
