@@ -509,9 +509,12 @@ function communityViewerBlocked(PDO $pdo, int $ownerUserId): bool {
     return (bool)$q->fetchColumn();
 }
 function requireModerator(array $user, array $config): void {
-    $ids = $config['moderation']['user_ids'] ?? [];
-    $allowed = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
-    if (!$allowed) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
+    $moderation = $config['moderation'] ?? [];
+    $ids = $moderation['user_ids'] ?? [];
+    $emails = $moderation['emails'] ?? [];
+    $allowedById = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
+    $allowedByEmail = is_array($emails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $emails), true);
+    if (!$allowedById && !$allowedByEmail) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
 }
 function communityFindCollectionById($collections, string $wanted) {
     if (!is_array($collections)) return null;
