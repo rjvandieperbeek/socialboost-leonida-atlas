@@ -381,14 +381,19 @@ function progressionLevelData(int $totalXp): array {
 function progressionSnapshot(PDO $pdo, int $userId): array {
     $total = $pdo->prepare('SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=?');
     $total->execute([$userId]);
-    $state = $pdo->prepare('SELECT streak_days,last_login_date FROM player_progression WHERE user_id=? LIMIT 1');
+    $state = $pdo->prepare('SELECT streak_days,last_login_date,last_mission_date FROM player_progression WHERE user_id=? LIMIT 1');
     $state->execute([$userId]);
-    $progress = $state->fetch() ?: ['streak_days' => 0, 'last_login_date' => null];
+    $progress = $state->fetch() ?: ['streak_days' => 0, 'last_login_date' => null, 'last_mission_date' => null];
+    $today = gmdate('Y-m-d');
+    $yesterday = gmdate('Y-m-d', time() - 86400);
+    $lastMissionDate = $progress['last_mission_date'] ?? null;
+    $streakDays = in_array($lastMissionDate, [$today, $yesterday], true) ? (int)$progress['streak_days'] : 0;
     $recent = $pdo->prepare('SELECT event_type,entity_type,entity_id,xp_awarded,created_at FROM player_xp_events WHERE user_id=? ORDER BY id DESC LIMIT 12');
     $recent->execute([$userId]);
     return progressionLevelData((int)$total->fetchColumn()) + [
-        'streakDays' => (int)$progress['streak_days'],
+        'streakDays' => $streakDays,
         'lastLoginDate' => $progress['last_login_date'],
+        'lastMissionDate' => $lastMissionDate,
         'recentEvents' => $recent->fetchAll()
     ];
 }
