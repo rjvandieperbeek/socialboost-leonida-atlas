@@ -501,6 +501,13 @@ function communityRateLimit(PDO $pdo, int $userId, string $action, int $limit, i
         throw $e;
     }
 }
+function communityViewerBlocked(PDO $pdo, int $ownerUserId): bool {
+    $viewer = currentUser($pdo);
+    if (!$viewer || (int)$viewer['id'] === $ownerUserId) return false;
+    $q = $pdo->prepare('SELECT 1 FROM player_blocks WHERE (blocker_user_id=? AND blocked_user_id=?) OR (blocker_user_id=? AND blocked_user_id=?) LIMIT 1');
+    $q->execute([$viewer['id'],$ownerUserId,$ownerUserId,$viewer['id']]);
+    return (bool)$q->fetchColumn();
+}
 function requireModerator(array $user, array $config): void {
     $ids = $config['moderation']['user_ids'] ?? [];
     $allowed = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
@@ -1218,7 +1225,7 @@ if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22
     $q = $pdo->prepare("SELECT p.user_id,p.gamertag,p.avatar_key,p.bio,p.stats_visibility,p.visibility,p.public_slug FROM player_profiles p JOIN users u ON u.id=p.user_id WHERE p.public_slug=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
     $q->execute([$m[1]]);
     $p = $q->fetch();
-    if (!$p) fail(404, 'PUBLIC_PROFILE_NOT_FOUND', 'Dit spelersprofiel is niet beschikbaar.');
+    if (!$p || communityViewerBlocked($pdo,(int)$p['user_id'])) fail(404, 'PUBLIC_PROFILE_NOT_FOUND', 'Dit spelersprofiel is niet beschikbaar.');
     $visible = communityStatsVisibility($p['stats_visibility'] ?? null);
     $profile = ['gamertag'=>$p['gamertag'],'avatar'=>$p['avatar_key'],'bio'=>$p['bio']];
     if ($visible) {
@@ -1299,6 +1306,8 @@ if ($method === 'GET' && preg_match('#^/api/v1/community/shares/([a-f0-9]{64})$#
     $q->execute([hash('sha256',$m[1])]);
     $share = $q->fetch();
     if (!$share) fail(404,'SHARE_NOT_AVAILABLE','Deze gedeelde inhoud is niet beschikbaar.');
+    $ownerQ=$pdo->prepare('SELECT owner_user_id FROM player_public_shares WHERE share_token_hash=? LIMIT 1'); $ownerQ->execute([hash('sha256',$m[1])]);
+    if (communityViewerBlocked($pdo,(int)$ownerQ->fetchColumn())) fail(404,'SHARE_NOT_AVAILABLE','Deze gedeelde inhoud is niet beschikbaar.');
     respond(200,['ok'=>true,'data'=>['share'=>['title'=>$share['title'],'resourceType'=>$share['resource_type'],'items'=>json_decode((string)$share['public_payload'],true)['items'] ?? [],'player'=>['gamertag'=>$share['gamertag']]]]]);
 }
 if ($method === 'DELETE' && preg_match('#^/api/v1/community/shares/(\d+)$#',$path,$m)) {
