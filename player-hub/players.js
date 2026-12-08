@@ -1285,7 +1285,7 @@
       if(!data.shares?.length){host.textContent='Je hebt nog geen gedeelde inzendingen.';return;}
       data.shares.forEach(item=>{
         const row=document.createElement('div'); row.className='sb-ph-community-row';
-        const title=document.createElement('strong'); title.textContent=item.title+' · '+item.status;
+        const title=document.createElement('strong'); title.textContent=item.title+' · '+item.status+(item.moderation_note?' · '+item.moderation_note:'');
         const revoke=document.createElement('button'); revoke.type='button'; revoke.textContent='Intrekken'; revoke.disabled=item.status==='revoked';
         revoke.addEventListener('click',async()=>{try{await apiRequest('community/shares/'+item.id,{},'DELETE');await loadCommunityShares();}catch(e){host.textContent=e.message;}});
         row.append(title,revoke);host.append(row);
