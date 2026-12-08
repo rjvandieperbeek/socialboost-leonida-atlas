@@ -1,0 +1,32 @@
+name: Player Hub Phase 3 — backend validation
+
+on:
+  pull_request:
+    branches:
+      - player-hub/backend-staging
+    paths:
+      - 'backend/public/api/v1/**'
+      - 'backend/database/migrations/003_progression_ledger.sql'
+      - 'backend/tests/**'
+      - '.github/workflows/player-hub-phase3-backend-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP API syntax
+        run: php -l backend/public/api/v1/index.php
+      - name: Run progression and progress regression tests
+        run: php backend/tests/progress-merge.test.php
+      - name: Validate migration and route contract
+        run: |
+          test -s backend/database/migrations/003_progression_ledger.sql
+          grep -q 'uq_player_xp_idempotency' backend/database/migrations/003_progression_ledger.sql
+          grep -q 'uq_player_xp_entity' backend/database/migrations/003_progression_ledger.sql
+          grep -q '/api/v1/progression/daily-login' backend/public/api/v1/index.php
+          grep -q 'progressionAwardNewProgress' backend/public/api/v1/index.php
+          echo 'Phase 3 backend validation passed.'
