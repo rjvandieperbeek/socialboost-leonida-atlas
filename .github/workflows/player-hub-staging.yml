@@ -105,7 +105,7 @@ jobs:
             const errors = [];
             const assets = [];
             page.on('pageerror', e => errors.push(e.message));
-            page.on('console', m => { if (m.type() !== 'error') return; if (/report-only Content Security Policy|Framing 'https:\\/\\/accounts\\.google\\.com\\//i.test(m.text())) return; errors.push(m.text()); });
+            page.on('console', m => { if (m.type() !== 'error') return; const message = m.text(); if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return; errors.push(message); });
             page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForTimeout(1500);
@@ -150,7 +150,7 @@ jobs:
             const errors = [];
             const assets = [];
             page.on('pageerror', e => errors.push(e.message));
-            page.on('console', m => { if (m.type() !== 'error') return; if (/report-only Content Security Policy|Framing 'https:\\/\\/accounts\\.google\\.com\\//i.test(m.text())) return; errors.push(m.text()); });
+            page.on('console', m => { if (m.type() !== 'error') return; const message = m.text(); if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return; errors.push(message); });
             page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForTimeout(1500);
