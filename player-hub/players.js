@@ -130,6 +130,31 @@
   }
 
   function renderPlayers() {
+    const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
+    const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
+    const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
+    if (publicProfileMatch || publicShareMatch) {
+      const isProfile = Boolean(publicProfileMatch);
+      const token = (publicProfileMatch || publicShareMatch)[1];
+      document.title = isProfile ? 'Spelersprofiel | SocialBoost' : 'Gedeelde ontdekking | SocialBoost';
+      view.innerHTML = `<section class="sb-ph-public-profile"><a href="#/players" class="sb-ph-public-back">← Terug naar Mijn Leonida</a><div class="sb-ph-public-content" id="sb-ph-public-content"><span class="sb-ph-eyebrow">SOCIALBOOST COMMUNITY</span><h1>Profiel laden…</h1></div></section>`;
+      const host = document.getElementById('sb-ph-public-content');
+      fetch('/api/v1/' + (isProfile ? 'public-profiles/' : 'community/shares/') + encodeURIComponent(token), {credentials:'same-origin',headers:{'Accept':'application/json'}})
+        .then(async response => { const result=await response.json().catch(()=>({})); if(!response.ok||!result.ok) throw new Error(result.error?.message||'Deze pagina is niet beschikbaar.'); return result.data; })
+        .then(data => {
+          if (isProfile) {
+            const p=data.profile||{}; host.innerHTML='<span class="sb-ph-eyebrow">OPENBAAR SPELERSPROFIEL</span><div class="sb-ph-public-avatar"></div><h1></h1><p class="sb-ph-public-bio"></p><div class="sb-ph-public-stats"></div><form id="sb-ph-public-report" class="sb-ph-public-report"><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500"></textarea></label><button type="submit">Speler melden</button><button type="button" id="sb-ph-public-block">Speler blokkeren</button><p aria-live="polite"></p></form>';
+            host.querySelector('.sb-ph-public-avatar').textContent=p.avatar||'🎮';host.querySelector('h1').textContent=p.gamertag||'Leonida Player';host.querySelector('.sb-ph-public-bio').textContent=p.bio||'';
+            const stats=host.querySelector('.sb-ph-public-stats');Object.entries(p.stats||{}).forEach(([key,value])=>{const card=document.createElement('div');card.className='sb-ph-public-stat';const strong=document.createElement('strong');strong.textContent=String(value);const label=document.createElement('span');label.textContent=({level:'Level',xp:'XP',discoveries:'Ontdekkingen',collectibles:'Collectibles',trophies:'Trophies'})[key]||key;card.append(strong,label);stats.append(card);});
+            const form=host.querySelector('#sb-ph-public-report');form.addEventListener('submit',async e=>{e.preventDefault();const p=e.currentTarget;const msg=p.querySelector('p');try{const session=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json());if(!session.data?.authenticated)throw new Error('Log in om een melding te versturen.');const response=await fetch('/api/v1/community/reports',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':session.data.csrfToken},body:JSON.stringify({publicSlug:token,reason:p.elements.reason.value,details:p.elements.details.value})}).then(r=>r.json());if(!response.ok)throw new Error(response.error?.message||'Melden is niet gelukt.');msg.textContent='Bedankt. Je melding is verstuurd.';}catch(error){msg.textContent=error.message;}});
+            host.querySelector('#sb-ph-public-block').addEventListener('click',async()=>{const msg=form.querySelector('p');try{const session=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json());if(!session.data?.authenticated)throw new Error('Log in om een speler te blokkeren.');const response=await fetch('/api/v1/community/blocks',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':session.data.csrfToken},body:JSON.stringify({publicSlug:token})}).then(r=>r.json());if(!response.ok)throw new Error(response.error?.message||'Blokkeren is niet gelukt.');msg.textContent='Speler geblokkeerd.';}catch(error){msg.textContent=error.message;}});
+          } else {
+            const sh=data.share||{};host.innerHTML='<span class="sb-ph-eyebrow">GEDEELDE COMMUNITY-INHOUD</span><h1></h1><p class="sb-ph-public-by"></p><div class="sb-ph-public-items"></div><form id="sb-ph-share-report" class="sb-ph-public-report"><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500"></textarea></label><button type="submit">Gedeelde inhoud melden</button><p aria-live="polite"></p></form>';host.querySelector('h1').textContent=sh.title||'Gedeelde inhoud';host.querySelector('.sb-ph-public-by').textContent='Gedeeld door '+(sh.player?.gamertag||'SocialBoost-speler');const list=host.querySelector('.sb-ph-public-items');(sh.items||[]).forEach(item=>{const card=document.createElement('article');card.className='sb-ph-public-item';const title=document.createElement('strong');title.textContent=item.label;const category=document.createElement('span');category.textContent=item.category||'';card.append(title,category);list.append(card);});host.querySelector('#sb-ph-share-report').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const msg=form.querySelector('p');try{const session=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json());if(!session.data?.authenticated)throw new Error('Log in om een melding te versturen.');const response=await fetch('/api/v1/community/reports',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':session.data.csrfToken},body:JSON.stringify({shareToken:token,reason:form.elements.reason.value,details:form.elements.details.value})}).then(r=>r.json());if(!response.ok)throw new Error(response.error?.message||'Melden is niet gelukt.');msg.textContent='Bedankt. Je melding is verstuurd.';}catch(error){msg.textContent=error.message;}});
+          }
+        })
+        .catch(error=>{host.innerHTML='<span class="sb-ph-eyebrow">SOCIALBOOST COMMUNITY</span><h1>Pagina niet beschikbaar</h1><p></p>';host.querySelector('p').textContent=error.message;});
+      return;
+    }
     document.title = 'Mijn Leonida — Jouw reis | SocialBoost';
     const pageDescription = document.querySelector('meta[name="description"]');
     if (pageDescription) pageDescription.content = 'Volg je SocialBoost-level, XP, missies, ontdekkingen en persoonlijke voortgang in Leonida.';
@@ -379,7 +404,39 @@
             <button type="submit" class="sb-ph-button">Profiel opslaan <span>→</span></button>
             <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
           </form>
-          <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
+          <p class="sb-ph-note">Je profiel staat op dit apparaat. Met een account kun je je profielprivacy en deelbare community-inhoud beheren. Activiteit en collectibles blijven lokaal totdat je ze synchroniseert.</p>
+        </section>
+        <section class="sb-ph-community" id="sb-ph-community-tools" hidden aria-labelledby="sb-ph-community-title">
+          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW COMMUNITY</span><h2 id="sb-ph-community-title">Profiel & delen</h2></div><span class="sb-ph-tag">PRIVACY EERST</span></div>
+          <div class="sb-ph-community-grid">
+            <form class="sb-ph-community-card" id="sb-ph-privacy-form">
+              <h3>Profielprivacy</h3><p>Kies zelf wat andere spelers mogen zien. Je profiel is standaard privé.</p>
+              <label>Profielzichtbaarheid<select name="visibility"><option value="private">Privé — alleen jij</option><option value="public">Openbaar — deelbare profielpagina</option></select></label>
+              <fieldset><legend>Zichtbare statistieken</legend>
+                <label><input type="checkbox" name="statsVisibility" value="level"> Level</label>
+                <label><input type="checkbox" name="statsVisibility" value="xp"> XP</label>
+                <label><input type="checkbox" name="statsVisibility" value="discoveries"> Ontdekkingen</label>
+                <label><input type="checkbox" name="statsVisibility" value="collectibles"> Collectibles</label>
+                <label><input type="checkbox" name="statsVisibility" value="trophies"> Trophies</label>
+              </fieldset>
+              <button class="sb-ph-button" type="submit">Privacy opslaan</button>
+              <button class="sb-ph-button sb-ph-button-secondary" type="button" id="sb-ph-profile-link">Deelbare profielpagina maken</button>
+              <p class="sb-ph-save-message" id="sb-ph-community-privacy-message" aria-live="polite"></p>
+            </form>
+            <form class="sb-ph-community-card" id="sb-ph-share-form">
+              <h3>Deel je ontdekkingen</h3>
+              <p>Kies plekken die je al hebt ontdekt. Eén plek wordt als ontdekking gedeeld; meerdere plekken vormen samen een inzending. Privénotities en accountgegevens worden nooit meegestuurd. Elke inzending wordt eerst gecontroleerd.</p>
+              <label>Titel van je inzending<input name="title" maxlength="80" required placeholder="Bijv. Mijn favoriete plekken in Vice City"></label>
+              <div class="sb-ph-share-picker-heading"><strong>Kies je ontdekkingen</strong><span id="sb-ph-share-count">0 geselecteerd · maximaal 50</span></div>
+              <div id="sb-ph-share-picker" class="sb-ph-share-picker" role="group" aria-label="Ontdekkingen om te delen"></div>
+              <button class="sb-ph-button" type="submit" disabled>Ter beoordeling insturen</button>
+              <p class="sb-ph-save-message" id="sb-ph-community-share-message" aria-live="polite"></p>
+            </form>
+            <section class="sb-ph-community-card"><h3>Mijn gedeelde inzendingen</h3><div id="sb-ph-my-shares" class="sb-ph-community-list">Nog geen inzendingen geladen.</div></section>
+            <form class="sb-ph-community-card" id="sb-ph-block-form"><h3>Speler blokkeren</h3><p>Vul de profielcode in van een openbare speler. Je kunt blokkades later opheffen.</p><label>Profielcode<input name="publicSlug" maxlength="22" required></label><button class="sb-ph-button sb-ph-button-secondary" type="submit">Speler blokkeren</button><div id="sb-ph-block-list" class="sb-ph-community-list"></div><p class="sb-ph-save-message" id="sb-ph-block-message" aria-live="polite"></p></form>
+            <form class="sb-ph-community-card" id="sb-ph-report-form"><h3>Content of speler melden</h3><label>Profielcode (optioneel)<input name="publicSlug" maxlength="22"></label><label>Deelcode (optioneel)<input name="shareToken" maxlength="64"></label><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500" rows="3"></textarea></label><button class="sb-ph-button sb-ph-button-secondary" type="submit">Melding versturen</button><p class="sb-ph-save-message" id="sb-ph-report-message" aria-live="polite"></p></form>
+          </div>
+          <section class="sb-ph-community-card sb-ph-moderation" id="sb-ph-moderation-panel" hidden><h3>Moderatieomgeving</h3><p>Alleen geautoriseerde moderators kunnen meldingen en inzendingen beoordelen.</p><button class="sb-ph-button sb-ph-button-secondary" type="button" id="sb-ph-moderation-refresh">Wachtrij laden</button><div id="sb-ph-moderation-queue" class="sb-ph-community-list" aria-live="polite"></div></section>
         </section>
         <div class="sb-ph-section-heading" id="player-progress">
           <div><span class="sb-ph-eyebrow">JOUW LEONIDA-ACTIVITEIT</span><h2>Mijn voortgang</h2></div>
@@ -771,6 +828,7 @@
             try {
               const data = await apiRequest('google-login', { credential: response.credential });
               isAccountAuthenticated = true;
+              refreshCommunityPanel();
               authStatus.textContent = 'Je bent ingelogd met Google. Mijn Leonida is gekoppeld.';
               authUser.textContent = data.user?.email || 'Je Google-account';
               signedIn.hidden = false;
@@ -824,6 +882,7 @@
         if (result.data?.googleClientId) setupGoogleSignIn(result.data.googleClientId);
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
+              refreshCommunityPanel();
           authStatus.textContent = 'Je account is gekoppeld. Je Mijn Leonida-profiel staat klaar.';
           authUser.textContent = result.data.user?.email || 'Je account';
           signedIn.hidden = false;
@@ -869,6 +928,7 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
+              refreshCommunityPanel();
         try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
       } catch (error) {
         authMessage.textContent = error.message + (error.code ? ' [' + error.code + ']' : '');
@@ -956,6 +1016,7 @@
       try {
         await apiRequest('profile', profile, 'PUT');
         isAccountAuthenticated = true;
+              refreshCommunityPanel();
         status.textContent = 'Je profiel is privé opgeslagen in je account. Activiteit, collectibles en XP staan nog op dit apparaat.';
         try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
       } catch (error) {
@@ -1140,6 +1201,7 @@
           password:deleteForm.elements.password.value
         });
         isAccountAuthenticated = false;
+        if (communityPanel) communityPanel.hidden = true;
         updateOnboarding();
         signedIn.hidden = true;
         authForm.hidden = false;
@@ -1176,6 +1238,7 @@
       finally { button.disabled = false; }
     });
     loadAccountState().then(async () => {
+      await refreshCommunityPanel();
       if (accountParams.get('account') === 'reset-password' && resetToken) {
         showResetForm('token');
         resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
@@ -1212,6 +1275,159 @@
       });
     });
 
+
+    const communityPanel = document.getElementById('sb-ph-community-tools');
+    const communityMessage = (id, value) => { const node=document.getElementById(id); if(node) node.textContent=value; };
+    const getShareableDiscoveries = () => {
+      const categories = Array.isArray(state?.wiki?.categories) ? state.wiki.categories : [];
+      const raw = readStore('discovered', []);
+      const discovered = new Set(Array.isArray(raw) ? raw : []);
+      return categories.flatMap(category => {
+        const entries = Array.isArray(state.wiki[category.key]) ? state.wiki[category.key] : [];
+        return entries.map(entry => ({
+          id: String(category.key) + '/' + String(entry.slug || ''),
+          label: String(entry.title || entry.name || entry.label || entry.slug || 'Onbekende locatie').trim(),
+          category: String(category.label || category.title || category.name || category.key || 'Ontdekking').trim()
+        }));
+      }).filter(item => item.id.endsWith('/') === false && discovered.has(item.id));
+    };
+    const renderSharePicker = () => {
+      const host = document.getElementById('sb-ph-share-picker');
+      const form = document.getElementById('sb-ph-share-form');
+      if (!host || !form) return;
+      const selected = new Set([...host.querySelectorAll('input[name="shareItem"]:checked')].map(input => input.value));
+      const items = getShareableDiscoveries();
+      host.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement('p');
+        empty.className = 'sb-ph-share-empty';
+        empty.textContent = 'Je hebt nog geen ontdekkingen om te delen. Ontdek eerst locaties in de Leonida-database.';
+        const link = document.createElement('a');
+        link.href = '#/wiki';
+        link.textContent = 'Open de database';
+        empty.append(' ', link);
+        host.append(empty);
+      } else {
+        items.forEach(item => {
+          const label = document.createElement('label');
+          label.className = 'sb-ph-share-option';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.name = 'shareItem';
+          checkbox.value = item.id;
+          checkbox.checked = selected.has(item.id);
+          const copy = document.createElement('span');
+          copy.className = 'sb-ph-share-option-copy';
+          const title = document.createElement('strong');
+          title.textContent = item.label;
+          const category = document.createElement('small');
+          category.textContent = item.category;
+          copy.append(title, category);
+          label.append(checkbox, copy);
+          host.append(label);
+        });
+      }
+      const count = host.querySelectorAll('input[name="shareItem"]:checked').length;
+      const countNode = document.getElementById('sb-ph-share-count');
+      if (countNode) countNode.textContent = count + ' geselecteerd · maximaal 50';
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = count < 1 || count > 50;
+    };
+    const sharePicker = document.getElementById('sb-ph-share-picker');
+    sharePicker?.addEventListener('change', () => {
+      const count = sharePicker.querySelectorAll('input[name="shareItem"]:checked').length;
+      const countNode = document.getElementById('sb-ph-share-count');
+      if (countNode) countNode.textContent = count + ' geselecteerd · maximaal 50';
+      const submit = document.querySelector('#sb-ph-share-form button[type="submit"]');
+      if (submit) submit.disabled = count < 1 || count > 50;
+      if (count > 50) {
+        const last = [...sharePicker.querySelectorAll('input[name="shareItem"]:checked')].pop();
+        if (last) last.checked = false;
+        const nextCount = sharePicker.querySelectorAll('input[name="shareItem"]:checked').length;
+        if (countNode) countNode.textContent = nextCount + ' geselecteerd · maximaal 50';
+        if (submit) submit.disabled = nextCount < 1 || nextCount > 50;
+        communityMessage('sb-ph-community-share-message', 'Je kunt maximaal 50 ontdekkingen tegelijk delen.');
+      } else {
+        communityMessage('sb-ph-community-share-message', '');
+      }
+    });
+    renderSharePicker();
+
+    const loadCommunityShares = async () => {
+      const host=document.getElementById('sb-ph-my-shares'); if(!host) return;
+      const data=await apiRequest('community/shares/mine',null,'GET');
+      host.replaceChildren();
+      if(!data.shares?.length){host.textContent='Je hebt nog geen gedeelde inzendingen.';return;}
+      data.shares.forEach(item=>{
+        const row=document.createElement('div'); row.className='sb-ph-community-row';
+        const title=document.createElement('strong'); title.textContent=item.title+' · '+item.status+(item.moderation_note?' · '+item.moderation_note:'');
+        const revoke=document.createElement('button'); revoke.type='button'; revoke.textContent='Intrekken'; revoke.disabled=item.status==='revoked';
+        revoke.addEventListener('click',async()=>{try{await apiRequest('community/shares/'+item.id,{},'DELETE');await loadCommunityShares();}catch(e){host.textContent=e.message;}});
+        row.append(title,revoke);host.append(row);
+      });
+    };
+    const loadCommunityBlocks = async () => {
+      const host=document.getElementById('sb-ph-block-list'); if(!host)return;
+      const data=await apiRequest('community/blocks',null,'GET'); host.replaceChildren();
+      (data.blocks||[]).forEach(item=>{const row=document.createElement('div');row.className='sb-ph-community-row';const label=document.createElement('span');label.textContent=item.gamertag||'Geblokkeerde speler';const btn=document.createElement('button');btn.type='button';btn.textContent='Deblokkeren';btn.addEventListener('click',async()=>{await apiRequest('community/blocks/'+item.public_slug,{},'DELETE');await loadCommunityBlocks();});row.append(label,btn);host.append(row);});
+      if(!data.blocks?.length)host.textContent='Je blokkeert momenteel niemand.';
+    };
+    const refreshCommunityPanel = async () => {
+      if(communityPanel) communityPanel.hidden=!isAccountAuthenticated;
+      if(!isAccountAuthenticated)return;
+      try {
+        const profileData=await apiRequest('profile',null,'GET');
+        const privacy=document.getElementById('sb-ph-privacy-form');
+        if(privacy){privacy.elements.visibility.value=profileData.profile.visibility||'private';privacy.querySelectorAll('[name="statsVisibility"]').forEach(c=>c.checked=(profileData.profile.statsVisibility||[]).includes(c.value));}
+        await Promise.all([loadCommunityShares(),loadCommunityBlocks()]);
+      } catch(error) { communityMessage('sb-ph-community-privacy-message',error.message); }
+      const mod=document.getElementById('sb-ph-moderation-panel');
+      try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; }
+      catch(error){ if(mod)mod.hidden=true; }
+    };
+    document.getElementById('sb-ph-privacy-form')?.addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button[type="submit"]');button.disabled=true;
+      try{const stats=[...form.querySelectorAll('[name="statsVisibility"]:checked')].map(x=>x.value);const result=await apiRequest('profile/privacy',{visibility:form.elements.visibility.value,statsVisibility:stats},'PUT');communityMessage('sb-ph-community-privacy-message','Privacy opgeslagen. '+(result.visibility==='public'?'Je profiel staat openbaar.':'Je profiel is privé.'));}
+      catch(error){communityMessage('sb-ph-community-privacy-message',error.message);}finally{button.disabled=false;}
+    });
+    document.getElementById('sb-ph-profile-link')?.addEventListener('click',async()=>{
+      try{const result=await apiRequest('profile/share-link',{});communityMessage('sb-ph-community-privacy-message','Deel je profiel: '+result.url+' (code: '+result.slug+')');}
+      catch(error){communityMessage('sb-ph-community-privacy-message',error.message);}
+    });
+    document.getElementById('sb-ph-share-form')?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const form=e.currentTarget;
+      const button=form.querySelector('button[type="submit"]');
+      const selected=[...document.querySelectorAll('#sb-ph-share-picker input[name="shareItem"]:checked')].map(input=>input.value);
+      const available=new Map(getShareableDiscoveries().map(item=>[item.id,item]));
+      const items=selected.map(id=>available.get(id)).filter(Boolean);
+      if(items.length<1||items.length>50){communityMessage('sb-ph-community-share-message','Kies minimaal 1 en maximaal 50 ontdekkingen.');return;}
+      button.disabled=true;
+      try{
+        const resourceType=items.length===1?'discovery':'collection';
+        const resourceId=items.length===1?items[0].id:'collection:'+window.crypto.randomUUID();
+        const result=await apiRequest('community/shares',{resourceType,resourceId,title:form.elements.title.value.trim(),items});
+        communityMessage('sb-ph-community-share-message','Ingestuurd voor moderatie. Na goedkeuring kun je de deelpagina gebruiken: '+result.shareUrl);
+        form.reset();
+        renderSharePicker();
+        await loadCommunityShares();
+      }catch(error){communityMessage('sb-ph-community-share-message',error.message);}
+      finally{renderSharePicker();}
+    });
+    document.getElementById('sb-ph-block-form')?.addEventListener('submit',async e=>{
+      e.preventDefault();try{await apiRequest('community/blocks',{publicSlug:e.currentTarget.elements.publicSlug.value});e.currentTarget.reset();communityMessage('sb-ph-block-message','Speler geblokkeerd.');await loadCommunityBlocks();}catch(error){communityMessage('sb-ph-block-message',error.message);}
+    });
+    document.getElementById('sb-ph-report-form')?.addEventListener('submit',async e=>{
+      e.preventDefault();const f=e.currentTarget;try{const payload={reason:f.elements.reason.value,details:f.elements.details.value};if(f.elements.publicSlug.value)payload.publicSlug=f.elements.publicSlug.value;if(f.elements.shareToken.value)payload.shareToken=f.elements.shareToken.value;await apiRequest('community/reports',payload);f.reset();communityMessage('sb-ph-report-message','Je melding is doorgestuurd voor beoordeling.');}catch(error){communityMessage('sb-ph-report-message',error.message);}
+    });
+    document.getElementById('sb-ph-moderation-refresh')?.addEventListener('click',async()=>{
+      const host=document.getElementById('sb-ph-moderation-queue');host.textContent='Wachtrij laden…';
+      try{const data=await apiRequest('community/moderation/queue',null,'GET');host.replaceChildren();
+        const renderQueue=(items,type)=>items.forEach(item=>{const row=document.createElement('article');row.className='sb-ph-community-row';const title=document.createElement('strong');title.textContent=(type==='share'?'Inzending: ':'Melding: ')+(item.title||item.reason||'#'+item.id);row.append(title);const detail=document.createElement('p');detail.textContent=type==='share'?(typeof item.public_payload==='string'?item.public_payload:JSON.stringify(item.public_payload||{})):(item.details||'Geen aanvullende toelichting.');row.append(detail);if(type==='share'){[['approve','Goedkeuren'],['reject','Afwijzen']].forEach(([decision,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',async()=>{const reason='Beoordeeld via moderatieomgeving';await apiRequest('community/moderation/shares/'+item.id,{decision,reason});document.getElementById('sb-ph-moderation-refresh').click();});row.append(b);});}else{[['reviewing','In behandeling'],['resolved','Afgerond'],['dismissed','Afwijzen']].forEach(([status,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',async()=>{await apiRequest('community/moderation/reports/'+item.id,{status,note:'Beoordeeld via moderatieomgeving'});document.getElementById('sb-ph-moderation-refresh').click();});row.append(b);});}host.append(row);});
+        renderQueue(data.shares||[],'share');renderQueue(data.reports||[],'report');if(!host.children.length)host.textContent='De moderatiewachtrij is leeg.';
+      }catch(error){host.textContent=error.message;}
+    });
+
     document.getElementById('sb-ph-profile-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -1232,8 +1448,8 @@
         if (button) button.disabled = true;
         if (message) message.textContent = 'Je profiel opslaan op dit apparaat en in je account…';
         try {
-          await apiRequest('profile', { ...next, visibility:'private' }, 'PUT');
-          if (message) message.textContent = 'Je profiel is op dit apparaat en privé in je account opgeslagen.';
+          await apiRequest('profile', next, 'PUT');
+          if (message) message.textContent = 'Je profiel is op dit apparaat en in je account opgeslagen.';
           try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
         } catch (error) {
           if (message) message.textContent = 'Op dit apparaat opgeslagen. Opslaan in je account is mislukt: ' + error.message;
