@@ -1235,3 +1235,5 @@
 })();
 
 /* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
+
+/* Browser inspection runner compatibility fix. */
