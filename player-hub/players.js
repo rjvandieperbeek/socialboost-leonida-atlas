@@ -1298,7 +1298,7 @@
           if (registerSuccess) registerSuccess.hidden = true;
           document.getElementById('sb-ph-google-wrap')?.setAttribute('hidden','');
           authForm.scrollIntoView({behavior:'smooth',block:'center'});
-          setTimeout(() => authForm.elements.password.focus({preventScroll:true}), 350);
+          window.setTimeout(() => authForm.elements.password.focus({preventScroll:true}), 350);
         } catch (error) {
           authStatus.textContent = error.message;
           authMessage.classList.add('is-error');
