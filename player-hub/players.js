@@ -906,7 +906,7 @@
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error('De accountservice is niet beschikbaar.');
         csrfToken = result.data?.csrfToken || '';
-        if (result.data?.googleClientId) setupGoogleSignIn(result.data.googleClientId);
+        if (result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com') setupGoogleSignIn(result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
               refreshCommunityPanel();
@@ -929,8 +929,13 @@
         }
       } catch {
         isAccountAuthenticated = false;
-        authStatus.textContent = 'De accountservice is tijdelijk niet beschikbaar. Mijn Leonida blijft lokaal werken.';
-        authForm.hidden = true;
+        // Keep account controls usable when the API/session check is temporarily unavailable.
+        // Google Identity can still render; the API will report a clear error if sign-in cannot complete.
+        setupGoogleSignIn('590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
+        authForm.hidden = false;
+        authStatus.textContent = 'De accountservice reageert momenteel niet. Je kunt het formulier blijven gebruiken; aanmelden lukt zodra de verbinding is hersteld.';
+        authMessage.textContent = 'Verbinding met de accountservice mislukt. Probeer het later opnieuw of controleer de serverconfiguratie.';
+        authMessage.classList.add('is-error');
       }
     };
     let authMode = 'login';
