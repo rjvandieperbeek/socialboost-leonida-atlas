@@ -934,6 +934,9 @@
       const submit = document.getElementById('sb-ph-login');
       const password = authForm.elements.password;
       submit.innerHTML = registering ? 'Gratis account aanmaken <span>→</span>' : 'Inloggen op Mijn Leonida <span>→</span>';
+      authForm.querySelector('.sb-ph-auth-fields').hidden = false;
+      submit.hidden = false;
+      authForm.querySelector('.sb-ph-auth-links').hidden = false;
       password.autocomplete = registering ? 'new-password' : 'current-password';
       document.getElementById('sb-ph-register').hidden = registering;
       authBack.hidden = !registering;
@@ -962,7 +965,10 @@
           authMessage.textContent = 'Je account wordt veilig aangemaakt…';
           const data = await apiRequest('register', { email, password, website:String(authForm.elements.website?.value || '') });
           authForm.elements.password.value = '';
-          authForm.hidden = true;
+          authForm.hidden = false;
+          authForm.querySelector('.sb-ph-auth-fields').hidden = true;
+          button.hidden = true;
+          authForm.querySelector('.sb-ph-auth-links').hidden = true;
           if (registerSuccess) registerSuccess.hidden = false;
           authMessage.classList.add('is-success');
           authMessage.textContent = data.message || 'Bevestigingsmail verstuurd. Controleer je inbox.';
