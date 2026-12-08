@@ -1586,3 +1586,613 @@
   .sb-playerhub .sb-ph-auth-links{justify-content:flex-start;gap:18px}
   .sb-playerhub #sb-ph-google-button{min-height:50px}
 }
+
+
+/* Phase 3 — Leonida progression and rewards */
+.sb-playerhub .sb-ph-rank-label{
+  display:inline-flex;
+  align-items:center;
+  margin-left:10px;
+  padding:5px 10px;
+  border:1px solid rgba(255,179,71,.34);
+  border-radius:999px;
+  background:rgba(255,179,71,.10);
+  color:#ffd08a;
+  font-size:11px;
+  font-style:normal;
+  font-weight:800;
+  letter-spacing:.04em;
+  vertical-align:middle;
+}
+.sb-playerhub .sb-ph-progression-meta{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:17px;
+}
+.sb-playerhub .sb-ph-progression-meta>span{
+  display:grid;
+  gap:5px;
+  min-width:0;
+  padding:13px 15px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;
+  background:rgba(8,7,19,.38);
+}
+.sb-playerhub .sb-ph-progression-meta span span{
+  color:#b9b3d6;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.13em;
+}
+.sb-playerhub .sb-ph-progression-meta strong{
+  overflow-wrap:anywhere;
+  color:#fff;
+  font-size:15px;
+  line-height:1.3;
+}
+.sb-playerhub .sb-ph-progression-next strong{color:#ffd08a}
+.sb-playerhub .sb-ph-rewards-panel{
+  order:6;
+  display:grid;
+  gap:17px;
+  width:100%;
+  margin:22px 0;
+  padding:clamp(18px,3vw,26px);
+  border:1px solid rgba(255,92,147,.18);
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(255,92,147,.09),transparent 38%),
+    linear-gradient(145deg,#221c3a,#171426 75%);
+  box-shadow:0 16px 42px rgba(0,0,0,.16);
+}
+.sb-playerhub .sb-ph-rewards-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.sb-playerhub .sb-ph-rewards-heading h2{
+  margin:5px 0 6px;
+  color:#f4f1ff;
+  font-size:clamp(21px,2.4vw,27px);
+  line-height:1.15;
+  letter-spacing:-.03em;
+}
+.sb-playerhub .sb-ph-rewards-heading p{
+  margin:0;
+  color:#b9b3d6;
+  font-size:13px;
+  line-height:1.55;
+}
+.sb-playerhub .sb-ph-rewards-count{
+  padding:8px 11px;
+  border:1px solid rgba(255,179,71,.25);
+  border-radius:999px;
+  background:rgba(255,179,71,.08);
+  color:#ffd08a;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.sb-playerhub .sb-ph-next-reward{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  padding:16px;
+  border:1px solid rgba(255,179,71,.24);
+  border-radius:14px;
+  background:linear-gradient(110deg,rgba(255,92,147,.12),rgba(255,179,71,.08));
+}
+.sb-playerhub .sb-ph-next-reward-icon{
+  display:grid;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  place-items:center;
+  border-radius:13px;
+  background:rgba(255,179,71,.13);
+  color:#ffb347;
+}
+.sb-playerhub .sb-ph-next-reward-icon svg{width:22px;height:22px}
+.sb-playerhub .sb-ph-next-reward>div{
+  display:grid;
+  flex:1;
+  gap:4px;
+  min-width:0;
+}
+.sb-playerhub .sb-ph-next-reward small{
+  color:#ffd08a;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.13em;
+}
+.sb-playerhub .sb-ph-next-reward strong{
+  color:#fff;
+  font-size:17px;
+}
+.sb-playerhub .sb-ph-next-reward>div span{
+  color:#c8c1df;
+  font-size:12px;
+  line-height:1.45;
+}
+.sb-playerhub .sb-ph-next-reward-lock{color:#a69fbe}
+.sb-playerhub .sb-ph-next-reward-lock svg{width:19px;height:19px}
+.sb-playerhub .sb-ph-next-reward.is-complete{
+  border-color:rgba(45,212,191,.3);
+  background:rgba(45,212,191,.07);
+}
+.sb-playerhub .sb-ph-reward-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.sb-playerhub .sb-ph-reward-card{
+  display:grid;
+  align-content:start;
+  gap:7px;
+  min-width:0;
+  min-height:142px;
+  padding:13px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;
+  background:rgba(8,7,19,.45);
+}
+.sb-playerhub .sb-ph-reward-card.is-unlocked{
+  border-color:rgba(45,212,191,.27);
+  background:linear-gradient(150deg,rgba(45,212,191,.08),rgba(8,7,19,.5));
+}
+.sb-playerhub .sb-ph-reward-card-icon{
+  display:grid;
+  width:32px;
+  height:32px;
+  place-items:center;
+  border-radius:9px;
+  background:rgba(255,92,147,.11);
+  color:#ff8fb3;
+}
+.sb-playerhub .sb-ph-reward-card.is-unlocked .sb-ph-reward-card-icon{
+  background:rgba(45,212,191,.12);
+  color:#5eead4;
+}
+.sb-playerhub .sb-ph-reward-card-icon svg{width:17px;height:17px}
+.sb-playerhub .sb-ph-reward-card-status{
+  color:#a9a2c2;
+  font-size:8px;
+  font-weight:850;
+  letter-spacing:.12em;
+}
+.sb-playerhub .sb-ph-reward-card.is-unlocked .sb-ph-reward-card-status{color:#5eead4}
+.sb-playerhub .sb-ph-reward-card strong{
+  color:#f4f1ff;
+  font-size:13px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+.sb-playerhub .sb-ph-reward-card small{
+  color:#a9a2c2;
+  font-size:10px;
+  line-height:1.4;
+}
+.sb-playerhub .sb-ph-rewards-note{
+  margin:0;
+  padding-top:12px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#9f98b8;
+  font-size:10px;
+  line-height:1.55;
+}
+@media(max-width:900px){
+  .sb-playerhub .sb-ph-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .sb-playerhub .sb-ph-progression-meta{grid-template-columns:1fr;gap:8px}
+  .sb-playerhub .sb-ph-progression-meta>span{padding:11px 12px}
+  .sb-playerhub .sb-ph-rank-label{margin:8px 0 0;display:table}
+  .sb-playerhub .sb-ph-next-reward{align-items:flex-start;padding:13px;gap:11px}
+  .sb-playerhub .sb-ph-next-reward-icon{width:38px;height:38px;flex-basis:38px}
+  .sb-playerhub .sb-ph-next-reward strong{font-size:15px}
+  .sb-playerhub .sb-ph-reward-grid{gap:8px}
+  .sb-playerhub .sb-ph-reward-card{min-height:132px;padding:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sb-playerhub .sb-ph-reward-card{transition:border-color .2s ease,transform .2s ease,background .2s ease}
+  .sb-playerhub .sb-ph-reward-card:hover{transform:translateY(-2px);border-color:rgba(255,92,147,.4)}
+}
+
+
+/* Progression metadata: rank, next unlock and account streak */
+.sb-playerhub .sb-ph-progression-meta{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sb-playerhub .sb-ph-progression-streak-wrap strong{color:#5eead4}
+@media(max-width:720px){
+  .sb-playerhub .sb-ph-progression-meta{grid-template-columns:1fr}
+}
+
+
+/* Phase 3 — daily and weekly mission experience */
+.sb-playerhub .sb-ph-missions{
+  order:5;
+  display:grid;
+  gap:20px;
+  width:100%;
+  margin:22px 0;
+  padding:clamp(18px,3vw,26px);
+  border:1px solid rgba(255,92,147,.18);
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 92% 0,rgba(255,92,147,.10),transparent 34%),
+    linear-gradient(145deg,#221c3a,#171426 78%);
+  box-shadow:0 16px 42px rgba(0,0,0,.16);
+}
+.sb-playerhub .sb-ph-missions-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.sb-playerhub .sb-ph-missions-heading h2{
+  margin:5px 0 6px;
+  color:#f4f1ff;
+  font-size:clamp(21px,2.4vw,27px);
+  line-height:1.15;
+  letter-spacing:-.03em;
+}
+.sb-playerhub .sb-ph-missions-heading p{
+  margin:0;
+  color:#b9b3d6;
+  font-size:13px;
+  line-height:1.55;
+}
+.sb-playerhub .sb-ph-missions-live{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 11px;
+  border:1px solid rgba(45,212,191,.22);
+  border-radius:999px;
+  background:rgba(45,212,191,.07);
+  color:#8ce9d9;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.12em;
+  white-space:nowrap;
+}
+.sb-playerhub .sb-ph-missions-live i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#2dd4bf;
+  box-shadow:0 0 12px rgba(45,212,191,.7);
+}
+.sb-playerhub .sb-ph-mission-period{
+  display:grid;
+  gap:12px;
+}
+.sb-playerhub .sb-ph-mission-period>div:first-child{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.sb-playerhub .sb-ph-mission-period>div:first-child strong{
+  color:#f4f1ff;
+  font-size:16px;
+}
+.sb-playerhub .sb-ph-mission-period>div:first-child span{
+  color:#9e97b9;
+  font-size:10px;
+}
+.sb-playerhub .sb-ph-mission-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
+}
+.sb-playerhub .sb-ph-mission-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:205px;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:13px;
+  background:rgba(8,7,19,.48);
+}
+.sb-playerhub .sb-ph-mission-card.is-complete{
+  border-color:rgba(45,212,191,.28);
+  background:linear-gradient(145deg,rgba(45,212,191,.075),rgba(8,7,19,.5));
+}
+.sb-playerhub .sb-ph-mission-card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:13px;
+}
+.sb-playerhub .sb-ph-mission-symbol{
+  display:grid;
+  width:34px;
+  height:34px;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(255,92,147,.12);
+  color:#ff8fb3;
+}
+.sb-playerhub .sb-ph-mission-symbol svg{width:18px;height:18px}
+.sb-playerhub .sb-ph-mission-xp{
+  color:#ffca7c;
+  font-size:12px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.sb-playerhub .sb-ph-mission-card>strong{
+  color:#f4f1ff;
+  font-size:14px;
+  line-height:1.3;
+}
+.sb-playerhub .sb-ph-mission-card>p{
+  flex:1;
+  margin:6px 0 14px;
+  color:#aaa3c4;
+  font-size:11px;
+  line-height:1.5;
+}
+.sb-playerhub .sb-ph-mission-meter{
+  height:7px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#342b50;
+}
+.sb-playerhub .sb-ph-mission-meter span{
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#ff5c93,#ffb347);
+  transition:width .25s ease;
+}
+.sb-playerhub .sb-ph-mission-card.is-complete .sb-ph-mission-meter span{
+  background:linear-gradient(90deg,#2dd4bf,#78e5c7);
+}
+.sb-playerhub .sb-ph-mission-card-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:11px;
+}
+.sb-playerhub .sb-ph-mission-card-bottom>small{
+  color:#a9a2c2;
+  font-size:10px;
+  font-weight:700;
+}
+.sb-playerhub .sb-ph-mission-action,
+.sb-playerhub .sb-ph-mission-claim{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:40px;
+  padding:9px 12px;
+  border:1px solid rgba(255,92,147,.3);
+  border-radius:9px;
+  background:rgba(255,92,147,.10);
+  color:#ff9cba;
+  font-size:10px;
+  font-weight:850;
+  text-decoration:none;
+  cursor:pointer;
+}
+.sb-playerhub .sb-ph-mission-claim{
+  border-color:transparent;
+  background:#ff5c93;
+  color:#171426;
+}
+.sb-playerhub .sb-ph-mission-action:hover,
+.sb-playerhub .sb-ph-mission-claim:hover{filter:brightness(1.08)}
+.sb-playerhub .sb-ph-mission-claim:disabled{opacity:.6;cursor:wait}
+.sb-playerhub .sb-ph-mission-claimed{
+  color:#5eead4;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.05em;
+}
+.sb-playerhub .sb-ph-mission-bonus{
+  margin:0;
+  padding:11px 13px;
+  border-left:3px solid #ffb347;
+  border-radius:0 9px 9px 0;
+  background:rgba(255,179,71,.07);
+  color:#c8c1df;
+  font-size:11px;
+  line-height:1.5;
+}
+.sb-playerhub .sb-ph-mission-bonus strong{color:#ffd08a}
+.sb-playerhub .sb-ph-mission-footnote,
+.sb-playerhub .sb-ph-mission-empty{
+  margin:0;
+  color:#928baa;
+  font-size:10px;
+  line-height:1.55;
+}
+.sb-playerhub .sb-ph-mission-empty{
+  grid-column:1/-1;
+  padding:18px;
+  border:1px dashed rgba(255,255,255,.12);
+  border-radius:11px;
+  text-align:center;
+}
+@media(max-width:900px){
+  .sb-playerhub .sb-ph-mission-grid{grid-template-columns:1fr}
+  .sb-playerhub .sb-ph-mission-card{min-height:0}
+}
+@media(max-width:620px){
+  .sb-playerhub .sb-ph-missions{gap:17px;margin:16px 0;padding:16px;border-radius:14px}
+  .sb-playerhub .sb-ph-missions-heading{align-items:flex-start}
+  .sb-playerhub .sb-ph-mission-period>div:first-child{align-items:flex-start;flex-direction:column;gap:4px}
+  .sb-playerhub .sb-ph-mission-card{padding:13px}
+  .sb-playerhub .sb-ph-mission-card-bottom{align-items:center}
+  .sb-playerhub .sb-ph-mission-claim,.sb-playerhub .sb-ph-mission-action{min-height:44px}
+}
+
+
+/* Align the main hero with the approved Leonida visual direction */
+.sb-playerhub .sb-ph-hero{
+  border-color:rgba(255,92,147,.22);
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(255,92,147,.22),transparent 40%),
+    radial-gradient(ellipse at 5% 100%,rgba(255,179,71,.12),transparent 42%),
+    linear-gradient(120deg,#2a1f4d,#4a1f54 60%,#542447);
+}
+.sb-playerhub .sb-ph-kicker,.sb-playerhub .sb-ph-eyebrow{color:#ff8fb3}
+.sb-playerhub .sb-ph-progress>span{background:linear-gradient(90deg,#ff5c93,#ffb347)}
+
+
+/* Phase 3 — onboarding bonus, XP history and live progression feedback */
+.sb-playerhub .sb-ph-onboarding-bonus{
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  padding:8px 11px;
+  border:1px solid rgba(255,179,71,.3);
+  border-radius:999px;
+  background:rgba(255,179,71,.09);
+  color:#ffd08a;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.1em;
+  white-space:nowrap;
+}
+.sb-playerhub .sb-ph-progress>span{
+  transition:width .55s cubic-bezier(.2,.8,.2,1);
+}
+.sb-playerhub .sb-ph-progress>span.is-level-up{
+  animation:sb-ph-level-flash 1.25s ease;
+}
+.sb-playerhub .sb-ph-xp-toast{
+  position:sticky;
+  z-index:20;
+  top:12px;
+  width:max-content;
+  max-width:min(100%,440px);
+  margin:0 auto 12px;
+  padding:12px 18px;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;
+  background:linear-gradient(100deg,#ff5c93,#ffb347);
+  box-shadow:0 12px 32px rgba(0,0,0,.32);
+  color:#171426;
+  font-size:12px;
+  font-weight:950;
+  letter-spacing:.08em;
+  text-align:center;
+  opacity:0;
+  transform:translateY(-8px) scale(.98);
+}
+.sb-playerhub .sb-ph-xp-toast[hidden]{display:none}
+.sb-playerhub .sb-ph-xp-toast.is-visible{
+  animation:sb-ph-xp-toast-in .28s ease forwards;
+}
+.sb-playerhub .sb-ph-xp-history{
+  order:7;
+  display:grid;
+  gap:15px;
+  width:100%;
+  margin:20px 0;
+  padding:clamp(18px,3vw,25px);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:17px;
+  background:linear-gradient(145deg,#221c3a,#171426 82%);
+}
+.sb-playerhub .sb-ph-xp-history-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.sb-playerhub .sb-ph-xp-history-heading h2{
+  margin:5px 0 6px;
+  color:#f4f1ff;
+  font-size:clamp(20px,2.2vw,25px);
+  letter-spacing:-.03em;
+}
+.sb-playerhub .sb-ph-xp-history-heading p{
+  margin:0;
+  color:#aaa3c4;
+  font-size:12px;
+  line-height:1.5;
+}
+.sb-playerhub .sb-ph-xp-history-list{display:grid}
+.sb-playerhub .sb-ph-xp-history-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  padding:12px 2px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.sb-playerhub .sb-ph-xp-history-row:last-child{border-bottom:0}
+.sb-playerhub .sb-ph-xp-history-mark{
+  display:grid;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  place-items:center;
+  border-radius:10px;
+  background:rgba(255,92,147,.1);
+  color:#ff8fb3;
+}
+.sb-playerhub .sb-ph-xp-history-mark svg{width:17px;height:17px}
+.sb-playerhub .sb-ph-xp-history-copy{
+  display:grid;
+  flex:1;
+  gap:3px;
+  min-width:0;
+}
+.sb-playerhub .sb-ph-xp-history-copy strong{
+  color:#f4f1ff;
+  font-size:12px;
+}
+.sb-playerhub .sb-ph-xp-history-copy small{
+  color:#928baa;
+  font-size:10px;
+}
+.sb-playerhub .sb-ph-xp-history-row>b{
+  color:#5eead4;
+  font-size:13px;
+  font-weight:900;
+  white-space:nowrap;
+}
+.sb-playerhub .sb-ph-xp-history-empty{
+  margin:0;
+  padding:16px;
+  border:1px dashed rgba(255,255,255,.12);
+  border-radius:11px;
+  color:#9f98b8;
+  font-size:11px;
+  line-height:1.5;
+  text-align:center;
+}
+@keyframes sb-ph-xp-toast-in{
+  from{opacity:0;transform:translateY(-8px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes sb-ph-level-flash{
+  0%,100%{filter:none}
+  30%{filter:brightness(1.7) drop-shadow(0 0 9px rgba(255,179,71,.85))}
+  65%{filter:brightness(1.35) drop-shadow(0 0 5px rgba(255,92,147,.65))}
+}
+@media(max-width:620px){
+  .sb-playerhub .sb-ph-xp-toast{top:8px;padding:11px 14px;font-size:10px}
+  .sb-playerhub .sb-ph-xp-history{padding:16px;border-radius:14px}
+  .sb-playerhub .sb-ph-xp-history-row{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sb-playerhub .sb-ph-xp-toast.is-visible,
+  .sb-playerhub .sb-ph-progress>span.is-level-up{animation:none}
+  .sb-playerhub .sb-ph-progress>span{transition:none}
+}

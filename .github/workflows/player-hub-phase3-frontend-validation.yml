@@ -1,0 +1,41 @@
+name: Player Hub Phase 3 — frontend validation
+
+on:
+  pull_request:
+    branches:
+      - player-hub/staging-foundation
+    paths:
+      - 'player-hub/players.js'
+      - 'player-hub/players.css'
+      - 'player-hub/progression-v1.json'
+      - '.github/workflows/player-hub-phase3-frontend-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: node --check player-hub/players.js
+      - name: Validate progression configuration
+        run: |
+          python3 -m json.tool player-hub/progression-v1.json > /dev/null
+          python3 - <<'PY'
+          import json
+          with open('player-hub/progression-v1.json', encoding='utf-8') as f:
+              data = json.load(f)
+          assert len(data['levelCurve']['levels']) == 50
+          assert data['levelCurve']['levels'][-1]['totalXpRequired'] == 36970
+          assert len(data['rewardCatalog']) == 15
+          assert data['xp']['antiAbuse']['serverAuthoritative'] is True
+          print('Progression configuration validation passed.')
+          PY
+          grep -q 'sb-ph-daily-missions' player-hub/players.js
+          grep -q 'sb-ph-xp-history-list' player-hub/players.js
+          grep -q 'progression/onboarding-complete' player-hub/players.js
+          grep -q 'sb-ph-mission-grid' player-hub/players.css
+          grep -q 'counts.journal' player-hub/players.js
+          grep -q 'counts.cards' player-hub/players.js
