@@ -861,6 +861,7 @@
               if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
               if (syncPanel) syncPanel.hidden = false;
               if (accountTools) accountTools.hidden = false;
+              loadOwnerUsers();
               updateOnboarding();
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
               try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
@@ -915,6 +916,7 @@
           if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
+          loadOwnerUsers();
           updateOnboarding();
           try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
           try { await loadAccountProfile(); }
@@ -992,6 +994,7 @@
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
+        loadOwnerUsers();
         refreshCommunityPanel();
         try { await loadAccountProfile(); } catch { /* profile loading can be retried */ }
       } catch (error) {
