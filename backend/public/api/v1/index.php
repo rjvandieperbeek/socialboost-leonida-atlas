@@ -398,7 +398,8 @@ function progressionMissionTemplates(string $periodType, string $periodKey): arr
     $daily = [
         ['id'=>'daily-discover-two','type'=>'discovery','title'=>'Verken de omgeving','description'=>'Ontdek 2 verschillende locaties','target'=>2,'rewardXp'=>20,'route'=>'#/map'],
         ['id'=>'daily-guide-one','type'=>'guide_step','title'=>'Kennis opdoen','description'=>'Voltooi 1 guide-stap','target'=>1,'rewardXp'=>15,'route'=>'#/intel'],
-        ['id'=>'daily-collect-one','type'=>'collectible','title'=>'Op jacht','description'=>'Vink 1 collectible af','target'=>1,'rewardXp'=>20,'route'=>'#/tracker']
+        ['id'=>'daily-collect-one','type'=>'collectible','title'=>'Op jacht','description'=>'Vink 1 collectible af','target'=>1,'rewardXp'=>20,'route'=>'#/tracker'],
+        ['id'=>'daily-challenge-one','type'=>'challenge','title'=>'Even testen','description'=>'Voltooi 1 verschillende challenge','target'=>1,'rewardXp'=>25,'route'=>'#/challenges']
     ];
     $weekly = [
         ['id'=>'weekly-discover-ten','type'=>'discovery','title'=>'Leonida verkennen','description'=>'Ontdek 10 verschillende locaties','target'=>10,'rewardXp'=>75,'route'=>'#/map'],
@@ -406,7 +407,10 @@ function progressionMissionTemplates(string $periodType, string $periodKey): arr
         ['id'=>'weekly-collect-ten','type'=>'collectible','title'=>'Verzamelaar','description'=>'Vink 10 collectibles af','target'=>10,'rewardXp'=>75,'route'=>'#/tracker'],
         ['id'=>'weekly-challenges-three','type'=>'challenge','title'=>'Uitdager','description'=>'Voltooi 3 verschillende challenges','target'=>3,'rewardXp'=>50,'route'=>'#/challenges']
     ];
-    if ($periodType === 'daily') return $daily;
+    if ($periodType === 'daily') {
+        $offset = (int)(sprintf('%u', crc32($periodKey)) % count($daily));
+        return array_slice(array_merge($daily, $daily), $offset, 3);
+    }
     $offset = (int)(sprintf('%u', crc32($periodKey)) % count($weekly));
     return array_slice(array_merge($weekly, $weekly), $offset, 3);
 }
