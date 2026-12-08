@@ -8,7 +8,8 @@ $api = file_get_contents($root . '/public/api/v1/index.php');
 define('SB_PLAYERHUB_TESTING', true);
 require $root . '/public/api/v1/index.php';
 
-$sourceNode = communityFindNodeById([['id'=>'collection-a','items'=>[['id'=>'vehicle-a']]]], 'collection-a');
+$collectionNode = communityFindCollectionById([['id'=>'collection-a','items'=>[['id'=>'vehicle-a']]]], 'collection-a');
+$sourceNode = communityFindNodeById($collectionNode, 'collection-a');
 $nestedItem = communityFindNodeById($sourceNode, 'vehicle-a');
 $slug = communityPublicSlug();
 $slugValid = preg_match('/^[A-Za-z0-9_-]{22}$/', $slug) === 1;
@@ -22,6 +23,7 @@ $share = communityCleanShare([
 
 $checks = [
     'public slug uses 128-bit URL-safe opaque token' => $slugValid,
+    'share source must resolve to a top-level synced collection' => is_array($collectionNode),
     'share source must resolve to synced account data' => is_array($sourceNode) && is_array($nestedItem),
     'share item validation searches only within the selected source' => communityFindNodeById($sourceNode, 'unrelated-item') === null,
     'statistics visibility accepts only public allowlisted metrics' => $visibleStats === ['level','xp','trophies'],
