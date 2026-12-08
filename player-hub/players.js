@@ -224,6 +224,7 @@
           <div class="sb-ph-value-strip" aria-label="What your Mijn Leonida helps you do">
             <span><i>01</i> VOLG JE ONTDEKKINGEN</span><span><i>02</i> BOUW JE COLLECTIE</span><span><i>03</i> BEWAAR JE VOORTGANG</span>
           </div>
+          <div class="sb-ph-hero-actions"><a class="sb-ph-hero-account" href="#/players" data-scroll-target="player-account"><span class="sb-ph-hero-action-icon">✦</span><span><strong>Account & XP veiligstellen</strong><small>Inloggen, registreren of voortgang synchroniseren</small></span><span class="sb-ph-hero-action-arrow">→</span></a><a class="sb-ph-hero-map" href="#/map"><span>⌖</span> Ontdek Leonida</a></div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
               <span>SPELERNIVEAU <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
@@ -241,9 +242,81 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
+                <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
+          <div class="sb-ph-auth-heading">
+            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Log in of maak gratis een account. Bewaar je voortgang, synchroniseer je ontdekkingen en speel dagelijkse en wekelijkse XP-missies.</p></div>
+            <span class="sb-ph-tag" id="sb-ph-account-tag">GRATIS ACCOUNT</span>
+          </div>
+          <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
+            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
+          </div>
+          <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
+            <div><span class="sb-ph-account-label">CLOUDVOORTGANG</span><h3 id="sb-ph-sync-title">Synchroniseer je voortgang</h3><p>Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.</p></div>
+            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Import vooraf bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
+            <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
+            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Bevestig en voeg voortgang samen</button>
+            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.</p>
+          </section>
+          <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
+            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">JOUW GEGEVENS</span><h3>Account & privacy</h3><p>Download een kopie van je accountgegevens of verwijder je account definitief.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Mijn gegevens exporteren</button></div>
+            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Mijn account verwijderen</button>
+            <form class="sb-ph-delete-form" id="sb-ph-delete-form" hidden>
+              <p>Hiermee verwijder je definitief je account, profiel en cloudvoortgang. Lokale browsergegevens blijven op dit apparaat staan.</p>
+              <label>Typ DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
+              <label>Bevestig met je wachtwoord<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Account definitief verwijderen</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Annuleren</button></div>
+              <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
+            </form>
+          </section>
+          <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
+            <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
+              <div id="sb-ph-google-button"></div>
+              <div class="sb-ph-auth-divider"><span>OF GA VERDER MET E-MAIL</span></div>
+            </div>
+            <form id="sb-ph-auth-form" class="sb-ph-auth-form">
+              <div class="sb-ph-auth-fields">
+                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="jouw@email.nl" required></label>
+                <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
+              </div>
+              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
+              <div class="sb-ph-auth-links">
+                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Account aanmaken</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Wachtwoord vergeten?</button>
+              </div>
+              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account zijn je profiel en voortgang op meerdere apparaten beschikbaar. Je kunt Mijn Leonida ook zonder account blijven gebruiken.</p>
+            </form>
+          </div>
+          <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
+            <strong id="sb-ph-reset-title">Stel je wachtwoord opnieuw in</strong>
+            <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            <label class="sb-ph-reset-new-password" hidden>Nieuw wachtwoord<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024"></label>
+            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Verder</button>
+            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Terug naar inloggen</button>
+            <p class="sb-ph-auth-message" id="sb-ph-reset-message" aria-live="polite"></p>
+          </form>
+        </section>
+
         <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
-          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-progress">Voortgang</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/players" data-scroll-target="player-achievements">Prestaties</a><a href="#/players" data-scroll-target="player-profile">Profiel</a><a href="#/players" data-scroll-target="player-account">Account</a>
+          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/map">Ontdek de kaart</a><a href="#/players" data-scroll-target="player-rewards">Beloningen</a><a href="#/players" data-scroll-target="player-profile">Profiel</a>
         </nav>
+
+                <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
+          <div class="sb-ph-missions-heading">
+            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
+            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#/players" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
+            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/players" data-scroll-target="player-account">Verbind je account →</a></p></div>
+            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
+          </div>
+          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
+        </section>
         <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
           <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
           <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
@@ -288,60 +361,6 @@
           </form>
           <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
         </section>
-        <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
-          <div class="sb-ph-auth-heading">
-            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren.</p></div>
-            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONEEL ACCOUNT</span>
-          </div>
-          <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
-            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
-          </div>
-          <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
-            <div><span class="sb-ph-account-label">CLOUDVOORTGANG</span><h3 id="sb-ph-sync-title">Synchroniseer je voortgang</h3><p>Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.</p></div>
-            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Import vooraf bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
-            <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
-            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Bevestig en voeg voortgang samen</button>
-            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.</p>
-          </section>
-          <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
-            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">JOUW GEGEVENS</span><h3>Account & privacy</h3><p>Download een kopie van je accountgegevens of verwijder je account definitief.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Mijn gegevens exporteren</button></div>
-            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Mijn account verwijderen</button>
-            <form class="sb-ph-delete-form" id="sb-ph-delete-form" hidden>
-              <p>Hiermee verwijder je definitief je account, profiel en cloudvoortgang. Lokale browsergegevens blijven op dit apparaat staan.</p>
-              <label>Typ DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
-              <label>Bevestig met je wachtwoord<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
-              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Account definitief verwijderen</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Annuleren</button></div>
-              <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
-            </form>
-          </section>
-          <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
-            <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
-              <div id="sb-ph-google-button"></div>
-              <div class="sb-ph-auth-divider"><span>OF GA VERDER MET E-MAIL</span></div>
-            </div>
-            <form id="sb-ph-auth-form" class="sb-ph-auth-form">
-              <div class="sb-ph-auth-fields">
-                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
-                <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
-              </div>
-              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
-              <div class="sb-ph-auth-links">
-                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Account aanmaken</button>
-                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Wachtwoord vergeten?</button>
-              </div>
-              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account zijn je profiel en voortgang op meerdere apparaten beschikbaar. Je kunt Mijn Leonida ook zonder account blijven gebruiken.</p>
-            </form>
-          </div>
-          <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
-            <strong id="sb-ph-reset-title">Stel je wachtwoord opnieuw in</strong>
-            <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254"></label>
-            <label class="sb-ph-reset-new-password" hidden>Nieuw wachtwoord<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024"></label>
-            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Verder</button>
-            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Terug naar inloggen</button>
-            <p class="sb-ph-auth-message" id="sb-ph-reset-message" aria-live="polite"></p>
-          </form>
-        </section>
-
         <div class="sb-ph-section-heading" id="player-progress">
           <div><span class="sb-ph-eyebrow">JOUW LEONIDA-ACTIVITEIT</span><h2>Mijn voortgang</h2></div>
           <a href="#/progress">Bekijk alle voortgang <span>→</span></a>
@@ -389,24 +408,6 @@
             </article>`;
           }).join('')}
         </div>
-        <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
-          <div class="sb-ph-missions-heading">
-            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
-            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
-          </div>
-          <div class="sb-ph-mission-period">
-            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om je dagelijkse missies te laden.</p></div>
-            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
-          </div>
-          <div class="sb-ph-mission-period">
-            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden.</p></div>
-            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
-          </div>
-          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
-        </section>
-
         <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
           <div class="sb-ph-rewards-heading">
             <div><span class="sb-ph-eyebrow">JOUW VOLGENDE MIJLPALEN</span><h2 id="sb-ph-rewards-title">Beloningen</h2><p>Verdien nieuwe titels, badges en personalisatie door verder te ontdekken.</p></div>
