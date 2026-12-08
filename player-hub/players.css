@@ -2319,3 +2319,22 @@
  .sb-playerhub .sb-ph-collapsible>summary span,.sb-playerhub .sb-ph-weekly-details>summary span{font-size:9px}
  .sb-playerhub .sb-ph-collapsible>.sb-ph-achievements,.sb-playerhub .sb-ph-collapsible>.sb-ph-reward-grid,.sb-playerhub .sb-ph-extra-stats>.sb-ph-stats{padding:0 10px 10px}
 }
+
+
+/* Final visual ordering — account, navigation, missions, onboarding */
+.sb-playerhub .sb-ph-hero{order:1}
+.sb-playerhub .sb-ph-auth{order:2}
+.sb-playerhub .sb-ph-dashboard-nav{order:3}
+.sb-playerhub .sb-ph-missions{order:4}
+.sb-playerhub .sb-ph-onboarding{order:5}
+.sb-playerhub .sb-ph-section-heading,
+.sb-playerhub .sb-ph-profile,
+.sb-playerhub .sb-ph-stats,
+.sb-playerhub .sb-ph-extra-stats,
+.sb-playerhub .sb-ph-next-milestone,
+.sb-playerhub .sb-ph-achievements-details,
+.sb-playerhub .sb-ph-rewards-panel,
+.sb-playerhub .sb-ph-section,
+.sb-playerhub .sb-ph-xp-info,
+.sb-playerhub .sb-ph-premium{order:6}
+.sb-playerhub .sb-ph-xp-history{order:7}
