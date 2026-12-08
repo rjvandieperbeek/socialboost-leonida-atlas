@@ -625,8 +625,8 @@ if ($method === 'POST' && $path === '/api/v1/register') {
     }
     // Registration throttling reuses the existing login_attempts table.
     // Hashes are stored instead of raw email addresses or IP addresses.
-    $identifierHash = hash('sha256', $email);
-    $networkHash = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $identifierHash = hash('sha256', 'registration:' . $email);
+    $networkHash = hash('sha256', 'registration-network:' . (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     $identifierLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE identifier_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
     $identifierLimit->execute([$identifierHash]);
     $networkLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE network_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
