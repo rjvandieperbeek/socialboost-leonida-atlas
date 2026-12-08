@@ -33,3 +33,8 @@ jobs:
           assert data['xp']['antiAbuse']['serverAuthoritative'] is True
           print('Progression configuration validation passed.')
           PY
+          grep -q 'sb-ph-daily-missions' player-hub/players.js
+          grep -q 'sb-ph-xp-history-list' player-hub/players.js
+          grep -q 'progression/onboarding-complete' player-hub/players.js
+          grep -q 'sb-ph-mission-grid' player-hub/players.css
+          PY
