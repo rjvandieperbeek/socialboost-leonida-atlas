@@ -60,7 +60,7 @@ Migration `backend/database/migrations/003_progression_ledger.sql` creates the i
 - POST /api/v1/community/moderation/shares/{id} — approve, reject or remove a share
 - POST /api/v1/community/moderation/reports/{id} — update report review status
 
-Moderator authorization is fail-closed. Add a moderation.user_ids array to the private staging config at $HOME/private/playerhub/config.php containing the exact numeric account IDs of authorized staff, for example: ['moderation' => ['user_ids' => ['123']]]. Do not put moderator IDs or secrets in the repository. Without this explicit allowlist, moderator endpoints return 403.
+Moderator authorization is fail-closed. Add either a moderation.user_ids array or moderation.emails array to the private staging config at $HOME/private/playerhub/config.php, containing exact account IDs or verified account email addresses for authorized staff. Example: ['moderation' => ['emails' => ['moderator@example.com']]]. Do not put moderator identities or secrets in the repository. Without this explicit allowlist, moderator endpoints return 403.
 
 Apply migration 004_community_foundation.sql manually to the isolated sb_playerhub_test database before deploying the Phase 4 API. It adds public-stat preferences, share/block/report/moderation tables and community rate limits. Never apply it to production.
 
