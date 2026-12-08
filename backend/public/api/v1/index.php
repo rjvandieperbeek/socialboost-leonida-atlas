@@ -1498,7 +1498,7 @@ if ($method === 'GET' && $path === '/api/v1/admin/users') {
     $user = requireUser($pdo); requireOwner($user,$config);
     $users = $pdo->query("SELECT id,email,status,email_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 250")->fetchAll();
     $counts = $pdo->query("SELECT COUNT(*) AS total, SUM(status='active') AS active, SUM(status='pending_verification') AS pending, SUM(status='disabled') AS disabled FROM users")->fetch();
-    respond(200,['ok'=>true,'data'=>['users'=>$users,'counts'=>$counts ?: []]]);
+    respond(200,['ok'=>true,'data'=>['users'=>$users,'counts'=>$counts ?: [],'currentUserId'=>(int)$user['id']]]);
 }
 if ($method === 'DELETE' && preg_match('#^/api/v1/admin/users/(\\d+)$#',$path,$m)) {
     requireCsrf(); $user=requireUser($pdo); requireOwner($user,$config);
