@@ -47,6 +47,25 @@ Migration `backend/database/migrations/003_progression_ledger.sql` creates the i
 - The daily streak advances only after all three active daily missions have been claimed; merely opening the site does not preserve a streak.
 - Free accounts can reach level 50. Premium does not multiply XP or unlock gameplay advantages.
 
+## Phase 4 community API
+
+- GET /api/v1/public-profiles/{slug} — read an explicitly public profile and only its opted-in, allowlisted statistics
+- PUT /api/v1/profile/privacy — save private/public visibility and visible-stat selection
+- POST /api/v1/profile/share-link — create/retrieve the opaque public profile link
+- GET /api/v1/community/shares/mine / POST /api/v1/community/shares — list or submit a sanitized collection/discovery share
+- GET /api/v1/community/shares/{token} / DELETE /api/v1/community/shares/{id} — read approved share or revoke own share
+- GET /api/v1/community/blocks / POST /api/v1/community/blocks / DELETE /api/v1/community/blocks/{slug} — manage blocked players
+- POST /api/v1/community/reports — report a public profile or share
+- GET /api/v1/community/moderation/queue — authorized moderation queue
+- POST /api/v1/community/moderation/shares/{id} — approve, reject or remove a share
+- POST /api/v1/community/moderation/reports/{id} — update report review status
+
+Moderator authorization is fail-closed. Add a moderation.user_ids array to the private staging config at $HOME/private/playerhub/config.php containing the exact numeric account IDs of authorized staff, for example: ['moderation' => ['user_ids' => ['123']]]. Do not put moderator IDs or secrets in the repository. Without this explicit allowlist, moderator endpoints return 403.
+
+Apply migration 004_community_foundation.sql manually to the isolated sb_playerhub_test database before deploying the Phase 4 API. It adds public-stat preferences, share/block/report/moderation tables and community rate limits. Never apply it to production.
+
+Public profiles require explicit public visibility. Statistics are hidden unless individually selected. Share submissions are sanitized to item ID, label and category and remain pending until moderator approval. Public profile/share reads respect blocks between the viewing and owning accounts. Reports and share submissions are rate limited. Moderator decisions are written to the moderation audit log.
+
 ## Email transport
 
 The current staging implementation hands email to PHP `mail()`. A successful handoff does not guarantee inbox delivery or acceptable delivery time. Registration should remain a staging-only feature until repeatable delivery tests are satisfactory. Authenticated SMTP is the preferred next improvement if supported by the hosting provider.
@@ -78,4 +97,4 @@ Migration `004_community_foundation.sql` prepares:
 
 The profile API no longer turns an omitted visibility field into public visibility. It preserves the current preference and falls back to private if no profile preference is available.
 
-**Important:** this is the data/security foundation, not an enabled public community. Public share submission, public profile discovery, report/block endpoints, moderator authorization and the moderation interface must be implemented and regression-tested before user-generated content can be viewed publicly. The share schema defaults every new share to `pending`; approval must be an explicit moderator action. No user notes or private progress payloads may be exposed by a public endpoint.
+**Important:** API routes and the first Player Hub UI are now implemented in Phase 4 pull requests. They remain staging-only until both pull requests pass the full repository checks, the migration is applied to the staging database, and the staging API is deployed. No production user data is used.
