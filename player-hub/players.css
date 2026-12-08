@@ -2576,3 +2576,18 @@
 .sb-ph-public-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:24px;text-align:left}
 .sb-ph-public-item strong{color:#fff}
 @media(max-width:600px){.sb-ph-public-profile{margin:16px 10px;padding:18px;border-radius:18px}.sb-ph-public-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Share picker: select real discoveries instead of entering raw JSON. */
+.sb-ph-share-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px;color:#e8eff2;font-size:.84rem}
+.sb-ph-share-picker-heading span{color:#9eabb5;font-size:.76rem;font-variant-numeric:tabular-nums}
+.sb-ph-share-picker{display:grid;gap:7px;max-height:280px;overflow:auto;padding:8px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.18)}
+.sb-ph-community-card .sb-ph-share-option{display:flex;grid-template-columns:none;align-items:center;gap:11px;margin:0;padding:10px;border:1px solid transparent;border-radius:9px;background:rgba(255,255,255,.025);cursor:pointer}
+.sb-ph-community-card .sb-ph-share-option:has(input:checked){border-color:rgba(118,217,220,.35);background:rgba(118,217,220,.08)}
+.sb-ph-share-option input{flex:none;width:16px;height:16px;margin:0;accent-color:#76d9dc}
+.sb-ph-share-option-copy{display:grid;min-width:0;gap:3px}
+.sb-ph-share-option-copy strong{overflow-wrap:anywhere;color:#e8eff2;font-size:.84rem}
+.sb-ph-share-option-copy small{color:#91a1ac;font-size:.74rem}
+.sb-ph-share-empty{margin:8px;color:#aab7c2;font-size:.84rem;line-height:1.55}
+.sb-ph-share-empty a{color:#91dfe1;text-decoration:underline}
+.sb-ph-community-card .sb-ph-button:disabled{opacity:.45;cursor:not-allowed}
