@@ -2362,3 +2362,76 @@
  .sb-playerhub .sb-ph-hero-map{min-height:82px;padding:12px 14px}
  .sb-playerhub .sb-ph-map-art{width:58%;right:0}
 }
+
+
+/* Map-first Player Hub: let the actual Leonida atlas lead the experience */
+.sb-playerhub .sb-ph-map-feature{order:2;width:100%;margin:18px 0 24px}
+.sb-playerhub .sb-ph-map-feature-visual{
+  position:relative;isolation:isolate;min-height:clamp(300px,38vw,470px);overflow:hidden;
+  display:flex;align-items:flex-end;border:1px solid rgba(112,220,227,.28);border-radius:22px;
+  background:#101421;box-shadow:0 24px 70px rgba(0,0,0,.32)
+}
+.sb-playerhub .sb-ph-map-feature-visual>img{
+  position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%;
+  opacity:.88;transform:scale(1.015)
+}
+.sb-playerhub .sb-ph-map-feature-vignette{
+  position:absolute;z-index:-2;inset:0;
+  background:linear-gradient(90deg,rgba(10,9,20,.96) 0%,rgba(10,9,20,.78) 34%,rgba(10,9,20,.12) 76%),
+    linear-gradient(0deg,rgba(10,9,20,.72),transparent 42%)
+}
+.sb-playerhub .sb-ph-map-feature-label{
+  position:absolute;top:18px;left:20px;display:flex;align-items:center;gap:8px;
+  padding:8px 11px;border:1px solid rgba(255,255,255,.18);border-radius:999px;
+  background:rgba(9,12,22,.72);backdrop-filter:blur(12px);color:#e8fafa;
+  font-size:9px;font-weight:900;letter-spacing:.14em
+}
+.sb-playerhub .sb-ph-live-dot{width:7px;height:7px;border-radius:50%;background:#5eead4;box-shadow:0 0 12px #5eead4}
+.sb-playerhub .sb-ph-map-feature-copy{position:relative;z-index:1;max-width:510px;padding:clamp(22px,4vw,42px)}
+.sb-playerhub .sb-ph-map-feature-copy h2{margin:8px 0 10px;color:#fff;font-size:clamp(30px,4.2vw,52px);line-height:1.02;letter-spacing:-.045em}
+.sb-playerhub .sb-ph-map-feature-copy p{max-width:430px;margin:0 0 22px;color:#d4d0df;font-size:14px;line-height:1.65}
+.sb-playerhub .sb-ph-map-feature-cta{
+  display:inline-flex;align-items:center;gap:16px;min-height:48px;padding:0 19px;border-radius:12px;
+  background:linear-gradient(110deg,#ff6d9b,#f4a35f);color:#171426;font-size:12px;font-weight:950;
+  text-decoration:none;box-shadow:0 10px 28px rgba(255,109,155,.25);transition:transform .18s ease,filter .18s ease
+}
+.sb-playerhub .sb-ph-map-feature-cta:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.sb-playerhub .sb-ph-map-feature-cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sb-playerhub .sb-ph-map-feature-coordinates{position:absolute;right:18px;bottom:15px;color:rgba(255,255,255,.72);font-size:8px;font-weight:850;letter-spacing:.18em}
+.sb-playerhub .sb-ph-hero{order:1}
+.sb-playerhub .sb-ph-map-feature{order:2}
+.sb-playerhub .sb-ph-auth{order:3}
+.sb-playerhub .sb-ph-dashboard-nav{order:4}
+.sb-playerhub .sb-ph-missions{order:5}
+.sb-playerhub .sb-ph-onboarding{order:6}
+
+/* Reward tiles: balanced, centered grid with consistent card alignment */
+.sb-playerhub .sb-ph-rewards-panel{justify-items:center;text-align:center}
+.sb-playerhub .sb-ph-rewards-heading{width:100%;align-items:center;justify-content:center;text-align:center}
+.sb-playerhub .sb-ph-rewards-heading>div{display:grid;justify-items:center}
+.sb-playerhub .sb-ph-rewards-heading p{max-width:560px}
+.sb-playerhub .sb-ph-next-reward{width:min(100%,760px);text-align:left}
+.sb-playerhub .sb-ph-rewards-details{width:100%;max-width:980px;text-align:left}
+.sb-playerhub .sb-ph-rewards-details>summary{justify-content:center}
+.sb-playerhub .sb-ph-reward-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));
+  justify-content:center;justify-items:stretch;width:100%;max-width:920px;margin:0 auto
+}
+.sb-playerhub .sb-ph-reward-card{justify-items:center;align-content:center;text-align:center;min-height:158px;padding:16px}
+.sb-playerhub .sb-ph-reward-card-icon{margin:0 auto 2px}
+.sb-playerhub .sb-ph-reward-card-status{text-align:center}
+.sb-playerhub .sb-ph-reward-card strong,.sb-playerhub .sb-ph-reward-card small{max-width:100%;text-align:center}
+.sb-playerhub .sb-ph-rewards-note{width:100%;text-align:center}
+@media(max-width:680px){
+ .sb-playerhub .sb-ph-map-feature-visual{min-height:360px;border-radius:16px}
+ .sb-playerhub .sb-ph-map-feature-visual>img{object-position:58% center}
+ .sb-playerhub .sb-ph-map-feature-vignette{background:linear-gradient(0deg,rgba(10,9,20,.96),rgba(10,9,20,.64) 56%,rgba(10,9,20,.08))}
+ .sb-playerhub .sb-ph-map-feature-copy{padding:22px 18px}
+ .sb-playerhub .sb-ph-map-feature-copy h2{font-size:34px}
+ .sb-playerhub .sb-ph-map-feature-copy p{font-size:12px}
+ .sb-playerhub .sb-ph-map-feature-label{top:12px;left:12px}
+ .sb-playerhub .sb-ph-map-feature-coordinates{right:12px;bottom:10px;font-size:7px}
+ .sb-playerhub .sb-ph-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .sb-playerhub .sb-ph-reward-card{min-height:145px;padding:12px 9px}
+}
+@media(prefers-reduced-motion:reduce){.sb-playerhub .sb-ph-map-feature-cta{transition:none}}

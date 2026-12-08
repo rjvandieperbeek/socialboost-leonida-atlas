@@ -245,7 +245,22 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
-                <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
+                <section class="sb-ph-map-feature" aria-labelledby="sb-ph-map-feature-title">
+          <div class="sb-ph-map-feature-visual">
+            <img src="/assets/gta6-leonida-atlas/basemap.webp" alt="Kaartoverzicht van Leonida" loading="lazy" decoding="async">
+            <span class="sb-ph-map-feature-vignette"></span>
+            <div class="sb-ph-map-feature-label"><span class="sb-ph-live-dot"></span> SOCIALBOOST · LEONIDA ATLAS</div>
+            <div class="sb-ph-map-feature-copy">
+              <span class="sb-ph-eyebrow">JOUW WERELD OM TE ONTDEKKEN</span>
+              <h2 id="sb-ph-map-feature-title">Leonida wacht op je.</h2>
+              <p>Verken de kaart, ontdek locaties en verzamel vondsten. Elke ontdekking brengt je dichter bij je volgende level.</p>
+              <a href="#/map" class="sb-ph-map-feature-cta">Open de interactieve kaart <span aria-hidden="true">↗</span></a>
+            </div>
+            <span class="sb-ph-map-feature-coordinates" aria-hidden="true">VICE CITY · LEONIDA · 2026</span>
+          </div>
+        </section>
+
+        <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
             <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Log in of maak gratis een account. Bewaar je voortgang, synchroniseer je ontdekkingen en speel dagelijkse en wekelijkse XP-missies.</p></div>
             <span class="sb-ph-tag" id="sb-ph-account-tag">GRATIS ACCOUNT</span>
