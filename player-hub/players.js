@@ -1314,7 +1314,7 @@
     });
     document.getElementById('sb-ph-share-form')?.addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button[type="submit"]');button.disabled=true;
-      try{const items=JSON.parse(form.elements.items.value);const result=await apiRequest('community/shares',{resourceType:form.elements.resourceType.value,resourceId:form.elements.resourceId.value,title:form.elements.title.value,items});communityMessage('sb-ph-community-share-message','Ingestuurd voor moderatie. Bewaar deze deelcode: '+result.shareToken);form.reset();await loadCommunityShares();}
+      try{const items=JSON.parse(form.elements.items.value);const result=await apiRequest('community/shares',{resourceType:form.elements.resourceType.value,resourceId:form.elements.resourceId.value,title:form.elements.title.value,items});communityMessage('sb-ph-community-share-message','Ingestuurd voor moderatie. Deelcode: '+result.shareToken+' · Deelpagina: '+result.shareUrl);form.reset();await loadCommunityShares();}
       catch(error){communityMessage('sb-ph-community-share-message',error instanceof SyntaxError?'De items moeten geldige JSON zijn.':error.message);}finally{button.disabled=false;}
     });
     document.getElementById('sb-ph-block-form')?.addEventListener('submit',async e=>{
@@ -1352,7 +1352,7 @@
         if (button) button.disabled = true;
         if (message) message.textContent = 'Je profiel opslaan op dit apparaat en in je account…';
         try {
-          await apiRequest('profile', { ...next, visibility:'private' }, 'PUT');
+          await apiRequest('profile', next, 'PUT');
           if (message) message.textContent = 'Je profiel is op dit apparaat en privé in je account opgeslagen.';
           try { await loadCloudProgression(); } catch { /* onboarding bonus refresh is non-blocking */ }
         } catch (error) {
