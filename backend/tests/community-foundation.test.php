@@ -63,7 +63,7 @@ $checks = [
     'registration is rate limited by email and network' => str_contains($api, 'REGISTRATION_RATE_LIMITED') && str_contains($api, 'INTERVAL 15 MINUTE'),
     'verification returns the confirmed email for sign-in handoff' => str_contains($api, "'email' => (string)\$record['email']"),
     'verification mail uses authenticated SMTP instead of PHP mail()' => str_contains($api, 'sendSmtpEmail') && str_contains($api, 'AUTH LOGIN') && !preg_match('/\\bmail\\s*\\(/', $api),
-    'SMTP supports Cloud86 SSL and STARTTLS ports' => str_contains($api, "[465,587]") && str_contains($api, "['ssl','tls']"),
+    'SMTP supports Cloud86 SSL and STARTTLS ports' => str_contains($api, "[465,587]") && str_contains($api, "['ssl','tls']") && str_contains($api, 'smtpConfigured'),
     'user administration is owner-only' => str_contains($api, '/api/v1/admin/users') && str_contains($api, 'requireOwner($user,$config)'),
     'owner account cannot delete itself or another owner' => str_contains($api, 'INVALID_USER_DELETE') && str_contains($api, 'PROTECTED_OWNER_ACCOUNT'),
 
