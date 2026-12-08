@@ -404,14 +404,21 @@
             <button type="submit" class="sb-ph-button">Profiel opslaan <span>→</span></button>
             <p class="sb-ph-save-message" id="sb-ph-save-message" aria-live="polite"></p>
           </form>
-          <p class="sb-ph-note">Je profiel staat op dit apparaat. Met een account kun je je profielprivacy en deelbare community-inhoud beheren. Activiteit en collectibles blijven lokaal totdat je ze synchroniseert.</p>
+          <p class="sb-ph-note">Je spelersprofiel is jouw visitekaartje in Leonida. Je voortgang en collectibles worden hier bijgehouden.</p>
+          <button class="sb-ph-community-launch" id="sb-ph-community-open" type="button" hidden><span class="sb-ph-community-launch-icon">✦</span><span><strong>Deel & speel samen</strong><small>Maak je profiel zichtbaar en deel jouw ontdekkingen</small></span><span class="sb-ph-community-launch-arrow">→</span></button>
         </section>
-        <section class="sb-ph-community" id="sb-ph-community-tools" hidden aria-labelledby="sb-ph-community-title">
-          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW COMMUNITY</span><h2 id="sb-ph-community-title">Profiel & delen</h2></div><span class="sb-ph-tag">PRIVACY EERST</span></div>
+        <section class="sb-ph-community" id="sb-ph-community-tools" hidden aria-labelledby="sb-ph-community-title" role="dialog" aria-modal="true">
+          <div class="sb-ph-community-dialog">
+          <button class="sb-ph-community-close" id="sb-ph-community-close" type="button" aria-label="Sluit communityvenster">✕</button>
+          <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">SOCIAAL SPELEN</span><h2 id="sb-ph-community-title">Deel jouw Leonida</h2><p class="sb-ph-community-intro">Laat andere spelers zien wie je bent, toon de prestaties waar je trots op bent of deel ontdekkingen uit de wereld. Jij bepaalt wat openbaar wordt. Je profiel is standaard privé.</p></div><span class="sb-ph-tag">JIJ HEBT DE REGIE</span></div>
           <div class="sb-ph-community-grid">
             <form class="sb-ph-community-card" id="sb-ph-privacy-form">
               <h3>Profielprivacy</h3><p>Kies zelf wat andere spelers mogen zien. Je profiel is standaard privé.</p>
-              <label>Profielzichtbaarheid<select name="visibility"><option value="private">Privé — alleen jij</option><option value="public">Openbaar — deelbare profielpagina</option></select></label>
+              <fieldset class="sb-ph-visibility-options"><legend>Wie mag jouw profiel bekijken?</legend>
+                <label class="sb-ph-visibility-option"><input type="radio" name="visibility" value="private" checked><span class="sb-ph-visibility-indicator"></span><span><strong>Alleen ik</strong><small>Je profiel en gekozen statistieken blijven privé.</small></span><b>PRIVÉ</b></label>
+                <label class="sb-ph-visibility-option"><input type="radio" name="visibility" value="public"><span class="sb-ph-visibility-indicator"></span><span><strong>Iedereen</strong><small>Andere spelers kunnen je openbare profiel bekijken via een deelbare link.</small></span><b>OPENBAAR</b></label>
+              </fieldset>
+              <p class="sb-ph-privacy-hint">Je gamertag en avatar vormen je openbare profiel. Vink hieronder alleen statistieken aan die je wilt laten zien. Je e-mailadres, privénotities en accountgegevens worden nooit gepubliceerd.</p>
               <fieldset><legend>Zichtbare statistieken</legend>
                 <label><input type="checkbox" name="statsVisibility" value="level"> Level</label>
                 <label><input type="checkbox" name="statsVisibility" value="xp"> XP</label>
@@ -437,6 +444,7 @@
             <form class="sb-ph-community-card" id="sb-ph-report-form"><h3>Content of speler melden</h3><label>Profielcode (optioneel)<input name="publicSlug" maxlength="22"></label><label>Deelcode (optioneel)<input name="shareToken" maxlength="64"></label><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500" rows="3"></textarea></label><button class="sb-ph-button sb-ph-button-secondary" type="submit">Melding versturen</button><p class="sb-ph-save-message" id="sb-ph-report-message" aria-live="polite"></p></form>
           </div>
           <section class="sb-ph-community-card sb-ph-moderation" id="sb-ph-moderation-panel" hidden><h3>Moderatieomgeving</h3><p>Alleen geautoriseerde moderators kunnen meldingen en inzendingen beoordelen.</p><button class="sb-ph-button sb-ph-button-secondary" type="button" id="sb-ph-moderation-refresh">Wachtrij laden</button><div id="sb-ph-moderation-queue" class="sb-ph-community-list" aria-live="polite"></div></section>
+          </div>
         </section>
         <div class="sb-ph-section-heading" id="player-progress">
           <div><span class="sb-ph-eyebrow">JOUW LEONIDA-ACTIVITEIT</span><h2>Mijn voortgang</h2></div>
@@ -501,7 +509,7 @@
         </details>
                 <section class="sb-ph-rewards-panel" id="player-rewards" aria-labelledby="sb-ph-rewards-title">
           <div class="sb-ph-rewards-heading">
-            <div><span class="sb-ph-eyebrow">JOUW VOLGENDE MIJLPALEN</span><h2 id="sb-ph-rewards-title">Beloningen</h2><p>Verdien nieuwe titels, badges en personalisatie door verder te ontdekken.</p></div>
+            <div><span class="sb-ph-eyebrow">DIT KUN JE VRIJSPELEN</span><h2 id="sb-ph-rewards-title">Jouw beloningen</h2><p>Verdien XP door Leonida te ontdekken. Met hogere levels speel je titels, badges en nieuwe profielstijlen vrij.</p></div>
             <span class="sb-ph-rewards-count">${unlockedRewardCount} / ${progressionRewards.length} vrijgespeeld</span>
           </div>
           ${nextReward ? `<div class="sb-ph-next-reward">
@@ -1373,7 +1381,9 @@
       if(!data.blocks?.length)host.textContent='Je blokkeert momenteel niemand.';
     };
     const refreshCommunityPanel = async () => {
-      if(communityPanel) communityPanel.hidden=!isAccountAuthenticated;
+      if(communityPanel) communityPanel.hidden=true;
+      const communityLaunch=document.getElementById('sb-ph-community-open');
+      if(communityLaunch) communityLaunch.hidden=!isAccountAuthenticated;
       if(!isAccountAuthenticated)return;
       try {
         const profileData=await apiRequest('profile',null,'GET');
@@ -1385,6 +1395,12 @@
       try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; }
       catch(error){ if(mod)mod.hidden=true; }
     };
+    const openCommunity=()=>{if(!isAccountAuthenticated)return;if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}};
+    const closeCommunity=()=>{if(communityPanel)communityPanel.hidden=true;document.getElementById('sb-ph-community-open')?.focus();};
+    document.getElementById('sb-ph-community-open')?.addEventListener('click',openCommunity);
+    document.getElementById('sb-ph-community-close')?.addEventListener('click',closeCommunity);
+    communityPanel?.addEventListener('click',event=>{if(event.target===communityPanel)closeCommunity();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityPanel&&!communityPanel.hidden)closeCommunity();});
     document.getElementById('sb-ph-privacy-form')?.addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button[type="submit"]');button.disabled=true;
       try{const stats=[...form.querySelectorAll('[name="statsVisibility"]:checked')].map(x=>x.value);const result=await apiRequest('profile/privacy',{visibility:form.elements.visibility.value,statsVisibility:stats},'PUT');communityMessage('sb-ph-community-privacy-message','Privacy opgeslagen. '+(result.visibility==='public'?'Je profiel staat openbaar.':'Je profiel is privé.'));}
