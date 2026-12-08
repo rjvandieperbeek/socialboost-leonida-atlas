@@ -424,7 +424,7 @@
               <p class="sb-ph-save-message" id="sb-ph-community-privacy-message" aria-live="polite"></p>
             </form>
             <form class="sb-ph-community-card" id="sb-ph-share-form">
-              <h3>Collectie of ontdekking delen</h3><p>Inzendingen worden eerst gecontroleerd. Privénotities en accountgegevens worden niet gedeeld.</p>
+              <h3>Collectie of ontdekking delen</h3><p>Inzendingen worden eerst gecontroleerd. Deel alleen collecties of ontdekkingen die met je account zijn gesynchroniseerd. Privénotities en accountgegevens worden niet gedeeld.</p>
               <label>Type<select name="resourceType"><option value="collection">Collectie</option><option value="discovery">Ontdekking</option></select></label>
               <label>Eigen referentie<input name="resourceId" maxlength="191" required placeholder="bijv. mijn-voertuigen"></label>
               <label>Titel<input name="title" maxlength="80" required placeholder="Mijn favoriete plekken"></label>
