@@ -670,13 +670,23 @@ if ($method === 'PUT' && $path === '/api/v1/profile') {
     $gamertag = trim((string)($data['gamertag'] ?? ''));
     $avatar = (string)($data['avatar'] ?? 'default');
     $bio = trim((string)($data['bio'] ?? ''));
-    $visibility = (string)($data['visibility'] ?? 'public');
+    // Privacy is opt-in. If an older client omits visibility, preserve the
+    // current preference; never silently publish a profile on a profile edit.
+    $visibility = isset($data['visibility']) ? (string)$data['visibility'] : '';
     $allowedAvatars = ['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'];
     if (mb_strlen($gamertag, 'UTF-8') > 24 || mb_strlen($bio, 'UTF-8') > 100 || $gamertag === '') {
         fail(400, 'INVALID_PROFILE', 'Gamertag is verplicht (maximaal 24 tekens); bio maximaal 100 tekens.');
     }
-    if (!in_array($avatar, $allowedAvatars, true) || !in_array($visibility, ['public','private'], true)) {
-        fail(400, 'INVALID_PROFILE', 'De gekozen avatar of zichtbaarheid is ongeldig.');
+    if (!in_array($avatar, $allowedAvatars, true)) {
+        fail(400, 'INVALID_PROFILE', 'De gekozen avatar is ongeldig.');
+    }
+    if ($visibility === '') {
+        $currentVisibility = $pdo->prepare('SELECT visibility FROM player_profiles WHERE user_id=? LIMIT 1');
+        $currentVisibility->execute([$user['id']]);
+        $visibility = (string)($currentVisibility->fetchColumn() ?: 'private');
+    }
+    if (!in_array($visibility, ['public','private'], true)) {
+        fail(400, 'INVALID_PROFILE', 'De gekozen profielzichtbaarheid is ongeldig.');
     }
     $save = $pdo->prepare('UPDATE player_profiles SET gamertag=?, avatar_key=?, bio=?, visibility=? WHERE user_id=?');
     $save->execute([$gamertag, $avatar, $bio, $visibility, $user['id']]);
