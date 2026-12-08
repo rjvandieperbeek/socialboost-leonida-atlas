@@ -606,6 +606,10 @@ if ($method === 'GET' && $path === '/api/v1/session') {
 if ($method === 'POST' && $path === '/api/v1/register') {
     requireCsrf();
     $data = requestJson();
+    // Honeypot: real visitors never see or fill this field.
+    if (trim((string)($data['website'] ?? '')) !== '') {
+        respond(202, ['ok' => true, 'data' => ['message' => 'Als registratie mogelijk is, ontvang je instructies per e-mail.']]);
+    }
     $email = strtolower(trim((string)($data['email'] ?? '')));
     $password = (string)($data['password'] ?? '');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
@@ -619,6 +623,19 @@ if ($method === 'POST' && $path === '/api/v1/register') {
     if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) {
         fail(503, 'MAIL_NOT_CONFIGURED', 'Accountregistratie is nog niet beschikbaar. E-mailverificatie wordt nog ingericht.');
     }
+    // Registration throttling reuses the existing login_attempts table.
+    // Hashes are stored instead of raw email addresses or IP addresses.
+    $identifierHash = hash('sha256', $email);
+    $networkHash = hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $identifierLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE identifier_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
+    $identifierLimit->execute([$identifierHash]);
+    $networkLimit = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE network_hash=? AND attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0');
+    $networkLimit->execute([$networkHash]);
+    if ((int)$identifierLimit->fetchColumn() >= 3 || (int)$networkLimit->fetchColumn() >= 10) {
+        fail(429, 'REGISTRATION_RATE_LIMITED', 'Er zijn te veel registratiepogingen gedaan. Wacht 15 minuten en probeer het opnieuw.');
+    }
+    $logRegistration = $pdo->prepare('INSERT INTO login_attempts (identifier_hash, network_hash, succeeded) VALUES (?, ?, 0)');
+    $logRegistration->execute([$identifierHash, $networkHash]);
     $pdo->beginTransaction();
     try {
         $exists = $pdo->prepare('SELECT id FROM users WHERE email=? LIMIT 1');
@@ -659,7 +676,7 @@ if ($method === 'POST' && $path === '/api/v1/verify-email') {
     if (!preg_match('/^[a-f0-9]{64}$/', $token)) fail(400, 'INVALID_VERIFICATION_TOKEN', 'Deze verificatielink is ongeldig of verlopen.');
     $pdo->beginTransaction();
     try {
-        $q = $pdo->prepare("SELECT id, user_id FROM email_tokens WHERE token_hash=? AND purpose='verify_email' AND consumed_at IS NULL AND expires_at > UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");
+        $q = $pdo->prepare("SELECT et.id, et.user_id, u.email FROM email_tokens et JOIN users u ON u.id=et.user_id WHERE et.token_hash=? AND et.purpose='verify_email' AND et.consumed_at IS NULL AND et.expires_at > UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");
         $q->execute([hash('sha256', $token)]);
         $record = $q->fetch();
         if (!$record) {
@@ -683,7 +700,7 @@ if ($method === 'POST' && $path === '/api/v1/verify-email') {
         }
         throw $e;
     }
-    respond(200, ['ok' => true, 'data' => ['verified' => true, 'message' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.']]);
+    respond(200, ['ok' => true, 'data' => ['verified' => true, 'email' => (string)$record['email'], 'message' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.']]);
 }
 
 if ($method === 'POST' && $path === '/api/v1/forgot-password') {
