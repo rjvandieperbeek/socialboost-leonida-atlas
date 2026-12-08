@@ -18,7 +18,7 @@ $checks = [
     'public profile endpoint uses an opaque slug and opt-in visibility' => str_contains($api, '/api/v1/public-profiles/') && str_contains($api, "p.visibility='public'"),
     'public profile returns only an explicit stats allowlist' => str_contains($api, "['level','xp','discoveries','collectibles','trophies']"),
     'share submissions are pending by default' => str_contains($api, "'status'=>'pending'") && str_contains($api, "'pending'"),
-    'share output is sanitized to item id, label and category' => str_contains($api, "['id'=>$id, 'label'=>$label, 'category'=>$category]"),
+    'share output is sanitized to item id, label and category' => str_contains($api, "['id'=>\$id, 'label'=>\$label, 'category'=>\$category]"),
     'moderator access fails closed through explicit allowlist' => str_contains($api, "\$config['moderation']['user_ids']"),
     'community actions are rate limited' => str_contains($api, 'communityRateLimit'),
     'report review has a distinct audit action' => str_contains($migration, "'review_report'"),
