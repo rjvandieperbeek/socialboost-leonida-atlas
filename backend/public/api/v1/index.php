@@ -513,6 +513,18 @@ function requireModerator(array $user, array $config): void {
     $allowed = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
     if (!$allowed) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
 }
+function communityFindCollectionById($collections, string $wanted) {
+    if (!is_array($collections)) return null;
+    foreach ($collections as $key=>$collection) {
+        if ((string)$key === $wanted) return $collection;
+        if (is_array($collection)) {
+            foreach (['id','slug','collectionId'] as $field) {
+                if (isset($collection[$field]) && (string)$collection[$field] === $wanted) return $collection;
+            }
+        }
+    }
+    return null;
+}
 function communityFindNodeById($value, string $wanted) {
     if (is_string($value) || is_int($value)) return (string)$value === $wanted ? $value : null;
     if (!is_array($value)) return null;
@@ -1312,8 +1324,9 @@ if ($method === 'POST' && $path === '/api/v1/community/shares') {
     $progressQ->execute([$user['id']]);
     $savedProgress=json_decode((string)($progressQ->fetchColumn() ?: '{}'),true);
     if(!is_array($savedProgress)) $savedProgress=[];
-    $sourcePart=$clean['type']==='collection'?'collections':'discovered';
-    $sourceNode=communityFindNodeById($savedProgress[$sourcePart] ?? [],$clean['resourceId']);
+    $sourceNode = $clean['type']==='collection'
+        ? communityFindCollectionById($savedProgress['collections'] ?? [],$clean['resourceId'])
+        : (in_array($clean['resourceId'], is_array($savedProgress['discovered'] ?? null) ? $savedProgress['discovered'] : [], true) ? $clean['resourceId'] : null);
     if($sourceNode===null) fail(409,'SHARE_SOURCE_NOT_SYNCED','Deze collectie of ontdekking staat niet in je gesynchroniseerde accountvoortgang.');
     foreach($clean['payload']['items'] as $sharedItem) {
         if(communityFindNodeById($sourceNode,$sharedItem['id'])===null) fail(400,'SHARE_ITEM_NOT_IN_SOURCE','Een gedeeld item hoort niet bij de gekozen collectie of ontdekking.');
