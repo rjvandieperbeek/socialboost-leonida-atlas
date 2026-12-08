@@ -500,7 +500,7 @@
       }
       return result.data || {};
     };
-    const applyServerVoortgangion = (snapshot) => {
+    const applyServerProgression = (snapshot) => {
       if (!snapshot || !Number.isFinite(Number(snapshot.totalXp))) return;
       const totalXp = Math.max(0, Math.min(Number(snapshot.totalXp), LEVEL_XP_TOTALS[49]));
       const level = Math.max(1, Math.min(50, Number(snapshot.level) || 1));
@@ -582,7 +582,7 @@
         button.textContent = 'Beloning ophalen…';
         try {
           const result = await apiRequest('progression/mission-claim', { missionId:button.dataset.claimMission, periodKey:button.dataset.periodKey });
-          if (result.progression) applyServerVoortgangion(result.progression);
+          if (result.progression) applyServerProgression(result.progression);
           if (result.daily) renderMissionGroup('sb-ph-daily-missions', result.daily, 'daily');
           if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly, 'weekly');
           const footnote = document.getElementById('sb-ph-mission-footnote');
@@ -603,10 +603,10 @@
       if (footnote) footnote.textContent = 'Missies worden gecontroleerd op basis van je opgeslagen SocialBoost-activiteiten. Synchroniseer je voortgang om nieuwe opdrachten bij te werken.';
       return data;
     };
-    const loadCloudVoortgangion = async () => {
+    const loadCloudProgression = async () => {
       await apiRequest('progression/daily-login', {});
       const snapshot = await apiRequest('progression', null, 'GET');
-      applyServerVoortgangion(snapshot);
+      applyServerProgression(snapshot);
       try { await loadCloudMissions(); } catch { /* mission routes require the progression migration */ }
       try {
         const onboarding = await apiRequest('progression/onboarding-complete', {});
@@ -686,7 +686,7 @@
               if (accountTools) accountTools.hidden = false;
               updateOnboarding(true);
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
-              try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+              try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
             } catch (error) {
               authMessage.textContent = 'Google sign-in could not be completed. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
               authMessage.classList.add('is-error');
@@ -738,7 +738,7 @@
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
           updateOnboarding(true);
-          try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+          try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
           try { await loadAccountProfile(); }
           catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profiel details could not be loaded just now.'; }
         } else {
@@ -765,7 +765,7 @@
         });
         authStatus.textContent = 'You are signed in.';
         updateOnboarding(true);
-        try { await loadCloudVoortgangion(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+        try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
         authUser.textContent = data.user?.email || 'Your account';
         signedIn.hidden = false;
         authForm.hidden = true;
@@ -871,7 +871,7 @@
     const syncPreviewResult = document.getElementById('sb-ph-sync-preview-result');
     const syncConfirmButton = document.getElementById('sb-ph-sync-confirm');
     const syncableParts = ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
-    let pendingVoortgangImport = null;
+    let pendingProgressImport = null;
     const getLocalVoortgang = () => {
       const progress = {};
       syncableParts.forEach(part => {
@@ -924,7 +924,7 @@
     document.getElementById('sb-ph-sync-preview')?.addEventListener('click', async event => {
       const button = event.currentTarget;
       button.disabled = true;
-      pendingVoortgangImport = null;
+      pendingProgressImport = null;
       syncConfirmButton.hidden = true;
       syncPreviewResult.hidden = false;
       syncPreviewResult.textContent = 'Preparing a secure preview…';
@@ -933,7 +933,7 @@
         if (!Object.keys(progress).length) throw new Error('No local progress data was found on this device.');
         if (progressSize(progress) > 200000) throw new Error('Your local progress is larger than the current safe import limit. Nothing was transferred.');
         const preview = await apiRequest('progress/preview', { progress });
-        pendingVoortgangImport = { progress, revision:preview.revision };
+        pendingProgressImport = { progress, revision:preview.revision };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
         const summary = parts.map(([key,v]) =>
           key.replaceAll('-',' ') + ': ' + v.localItems + ' on device, ' +
@@ -950,20 +950,20 @@
       } finally { button.disabled = false; }
     });
     syncConfirmButton?.addEventListener('click', async () => {
-      if (!pendingVoortgangImport) return;
+      if (!pendingProgressImport) return;
       syncConfirmButton.disabled = true;
       syncPreviewResult.textContent = 'Merging your progress securely…';
       try {
         const result = await apiRequest('progress', {
-          progress:pendingVoortgangImport.progress,
-          expectedRevision:pendingVoortgangImport.revision
+          progress:pendingProgressImport.progress,
+          expectedRevision:pendingProgressImport.revision
         }, 'PUT');
-        pendingVoortgangImport = null;
+        pendingProgressImport = null;
         syncConfirmButton.hidden = true;
         syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Account values preserved in conflicts: ' + result.conflictsKeptOnAccount + '. XP awarded: ' + (result.xpAwarded || 0) + '.';
-        try { await loadCloudVoortgangion(); } catch { /* progression refresh is non-blocking for progress sync */ }
+        try { await loadCloudProgression(); } catch { /* progression refresh is non-blocking for progress sync */ }
       } catch (error) {
-        pendingVoortgangImport = null;
+        pendingProgressImport = null;
         syncConfirmButton.hidden = true;
         syncPreviewResult.textContent = error.message + ' Please create a new preview before trying again.';
       } finally { syncConfirmButton.disabled = false; }
@@ -1072,7 +1072,7 @@
         if (accountTag) { accountTag.textContent = 'OPTIONEEL ACCOUNT'; accountTag.classList.remove('is-connected'); }
         if (syncPanel) syncPanel.hidden = true;
         if (accountTools) accountTools.hidden = true;
-        pendingVoortgangImport = null;
+        pendingProgressImport = null;
         authForm.reset();
         authStatus.textContent = 'You are signed out. Your local profile remains available.';
         authMessage.textContent = 'You can sign in again whenever you like.';
