@@ -1365,7 +1365,7 @@
 
 /* Account visibility refinement — keep account access near the top of Player Hub */
 .sb-playerhub .sb-ph-hero{order:1}
-.sb-playerhub .sb-ph-auth{order:2;margin:16px 0 0}
+.sb-playerhub .sb-ph-auth{order:6;margin:24px 0 0}
 .sb-playerhub .sb-ph-dashboard-nav{order:3}
 .sb-playerhub .sb-ph-onboarding{order:4}
 .sb-playerhub .sb-ph-next-move{order:5}
