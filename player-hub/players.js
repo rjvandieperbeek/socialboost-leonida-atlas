@@ -907,7 +907,7 @@
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error('De accountservice is niet beschikbaar.');
         csrfToken = result.data?.csrfToken || '';
-        if (result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com') setupGoogleSignIn(result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
+        setupGoogleSignIn(result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
               refreshCommunityPanel();
