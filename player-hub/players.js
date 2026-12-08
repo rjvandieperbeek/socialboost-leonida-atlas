@@ -1354,6 +1354,7 @@
         resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
       } else if (accountParams.get('account') === 'verify' && resetToken) {
         authStatus.textContent = 'Je e-mailadres wordt bevestigd…';
+        authForm.classList.add('is-verification-result');
         try {
           const result = await apiRequest('verify-email', { token:resetToken });
           authStatus.textContent = 'E-mailadres succesvol bevestigd.';
@@ -1362,28 +1363,48 @@
           setAuthMode('login');
           authForm.elements.email.value = result.email || authForm.elements.email.value || '';
           authForm.elements.password.value = '';
-          authMessage.classList.remove('is-error');
-          authMessage.classList.add('is-success');
-          authMessage.textContent = 'Je e-mailadres is bevestigd. Je account is klaar om te gebruiken.';
-          if (verifySuccess) verifySuccess.hidden = false;
+          authMessage.classList.remove('is-error','is-success');
+          authMessage.textContent = '';
+          if (verifySuccess) {
+            verifySuccess.hidden = false;
+            verifySuccess.classList.add('is-standalone');
+            verifySuccess.classList.remove('is-error');
+            verifySuccess.querySelector('.sb-ph-auth-success-icon').textContent = '✓';
+            verifySuccess.querySelector('strong').textContent = 'Je e-mailadres is bevestigd!';
+            verifySuccess.querySelector('p').textContent = 'Je SocialBoost-account is nu actief. Je kunt verder met Mijn Leonida en op elk moment inloggen om je voortgang te bewaren en XP te verdienen.';
+            document.getElementById('sb-ph-verify-login').textContent = 'Verder naar Mijn Leonida';
+          }
           if (registerSuccess) registerSuccess.hidden = true;
           document.getElementById('sb-ph-google-wrap')?.setAttribute('hidden','');
-          authForm.scrollIntoView({behavior:'smooth',block:'center'});
-          window.setTimeout(() => authForm.elements.password.focus({preventScroll:true}), 350);
-        } catch (error) {
-          authStatus.textContent = error.message;
-          authMessage.classList.add('is-error');
-          authMessage.textContent = error.message + ' Vraag zo nodig een nieuwe bevestigingsmail aan.';
-        } finally {
           history.replaceState(null, '', location.pathname + '#/players');
+        } catch (error) {
+          authStatus.textContent = 'Verificatie niet afgerond';
+          authMessage.classList.remove('is-success');
+          authMessage.classList.add('is-error');
+          authMessage.textContent = '';
+          if (verifySuccess) {
+            verifySuccess.hidden = false;
+            verifySuccess.classList.add('is-standalone','is-error');
+            verifySuccess.querySelector('.sb-ph-auth-success-icon').textContent = '!';
+            verifySuccess.querySelector('strong').textContent = error.code === 'INVALID_VERIFICATION_TOKEN'
+              ? 'Deze bevestigingslink is niet meer geldig'
+              : 'We konden je e-mailadres nu niet bevestigen';
+            verifySuccess.querySelector('p').textContent = error.code === 'INVALID_VERIFICATION_TOKEN'
+              ? 'De link kan al zijn gebruikt of is niet meer geldig. Ga terug naar je account en vraag een nieuwe bevestigingsmail aan.'
+              : 'Er ging iets mis bij het bevestigen. Je kunt het opnieuw proberen; je account is nog niet als bevestigd aangemerkt.';
+            document.getElementById('sb-ph-verify-login').textContent = 'Terug naar Mijn Leonida';
+          }
         }
       }
     });
 
     document.getElementById('sb-ph-verify-login')?.addEventListener('click', () => {
-      if (verifySuccess) verifySuccess.hidden = true;
+      if (verifySuccess) {
+        verifySuccess.hidden = true;
+        verifySuccess.classList.remove('is-standalone','is-error');
+      }
+      authForm.classList.remove('is-verification-result');
       authForm.hidden = false;
-      authForm.elements.password.focus();
     });
 
     document.querySelectorAll('.sb-ph-avatar-option').forEach((button) => {
