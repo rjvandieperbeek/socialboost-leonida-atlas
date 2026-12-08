@@ -40,26 +40,76 @@ function appConfig(): array {
     $config = require $configPath;
     return is_array($config) ? $config : [];
 }
-function sendVerificationEmail(string $email, string $token, array $config): bool {
-    $mail = $config['mail'] ?? [];
-    if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) return false;
-    $url = SB_ALLOWED_ORIGIN . '/#/players?account=verify&token=' . rawurlencode($token);
-    $subject = 'Bevestig je SocialBoost Player Hub-account';
-    $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
-    $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\r\n";
-    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    return mail($email, $subject, $body, $headers);
+function smtpRead($socket, array $expected): bool {
+    $response = '';
+    while (($line = fgets($socket, 515)) !== false) {
+        $response .= $line;
+        if (strlen($line) < 4 || $line[3] === ' ') break;
+    }
+    $code = (int)substr($response, 0, 3);
+    if (!in_array($code, $expected, true)) {
+        error_log('Player Hub SMTP transport rejected a command. SMTP_CODE=' . $code);
+        return false;
+    }
+    return true;
 }
-
-function sendPasswordResetEmail(string $email, string $token, array $config): bool {
+function smtpCommand($socket, string $command, array $expected): bool {
+    if (fwrite($socket, $command . "\r\n") === false) return false;
+    return smtpRead($socket, $expected);
+}
+function sendSmtpEmail(string $email, string $subject, string $body, array $config): bool {
     $mail = $config['mail'] ?? [];
-    if (empty($mail['enabled']) || !filter_var((string)($mail['from'] ?? ''), FILTER_VALIDATE_EMAIL)) return false;
+    $smtp = $mail['smtp'] ?? [];
+    $host = trim((string)($smtp['host'] ?? ''));
+    $port = (int)($smtp['port'] ?? 465);
+    $encryption = strtolower((string)($smtp['encryption'] ?? 'ssl'));
+    $username = (string)($smtp['username'] ?? '');
+    $password = (string)($smtp['password'] ?? '');
+    $from = (string)($mail['from'] ?? '');
+    if (empty($mail['enabled']) || !filter_var($from, FILTER_VALIDATE_EMAIL) || $host === '' || !in_array($port,[465,587],true) || !in_array($encryption,['ssl','tls'],true) || $username === '' || $password === '') return false;
+    $target = ($encryption === 'ssl' ? 'ssl://' : '') . $host . ':' . $port;
+    $socket = @stream_socket_client($target, $errno, $errstr, 12, STREAM_CLIENT_CONNECT);
+    if (!$socket) {
+        error_log('Player Hub SMTP connection failed. ERRNO=' . (int)$errno);
+        return false;
+    }
+    stream_set_timeout($socket, 12);
+    try {
+        if (!smtpRead($socket,[220])) return false;
+        $hello = preg_replace('/[^A-Za-z0-9.-]/','', (string)($_SERVER['HTTP_HOST'] ?? 'socialboost.nl')) ?: 'socialboost.nl';
+        if (!smtpCommand($socket,'EHLO '.$hello,[250])) return false;
+        if ($encryption === 'tls') {
+            if (!smtpCommand($socket,'STARTTLS',[220])) return false;
+            if (!stream_socket_enable_crypto($socket,true,STREAM_CRYPTO_METHOD_TLS_CLIENT)) return false;
+            if (!smtpCommand($socket,'EHLO '.$hello,[250])) return false;
+        }
+        if (!smtpCommand($socket,'AUTH LOGIN',[334]) || !smtpCommand($socket,base64_encode($username),[334]) || !smtpCommand($socket,base64_encode($password),[235])) return false;
+        if (!smtpCommand($socket,'MAIL FROM:<'.$from.'>',[250]) || !smtpCommand($socket,'RCPT TO:<'.$email.'>',[250,251]) || !smtpCommand($socket,'DATA',[354])) return false;
+        $encodedSubject = '=?UTF-8?B?'.base64_encode($subject).'?=';
+        $headers = "From: SocialBoost Player Hub <".$from.">\r\n";
+        $headers .= "To: <".$email.">\r\nSubject: ".$encodedSubject."\r\n";
+        $headers .= "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n";
+        $message = $headers."\r\n".str_replace(["\r\n","\r"],"\n",$body);
+        $message = preg_replace('/\n\./', "\n..", $message);
+        if (fwrite($socket, str_replace("\n","\r\n",$message)."\r\n.\r\n") === false || !smtpRead($socket,[250])) return false;
+        smtpCommand($socket,'QUIT',[221]);
+        return true;
+    } catch (Throwable $e) {
+        error_log('Player Hub SMTP transport failed. TYPE='.get_class($e));
+        return false;
+    } finally {
+        fclose($socket);
+    }
+}
+function sendVerificationEmail(string $email, string $token, array $config): bool {
+    $url = SB_ALLOWED_ORIGIN . '/#/players?account=verify&token=' . rawurlencode($token);
+    $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
+    return sendSmtpEmail($email, 'Bevestig je SocialBoost Player Hub-account', $body, $config);
+}
+function sendPasswordResetEmail(string $email, string $token, array $config): bool {
     $url = SB_ALLOWED_ORIGIN . '/#/players?account=reset-password&token=' . rawurlencode($token);
-    $subject = 'Wachtwoord opnieuw instellen — SocialBoost Player Hub';
     $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
-    $headers = "From: SocialBoost Player Hub <" . $mail['from'] . ">\r\n";
-    $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    return mail($email, $subject, $body, $headers);
+    return sendSmtpEmail($email, 'Wachtwoord opnieuw instellen — SocialBoost Player Hub', $body, $config);
 }
 function requireUser(PDO $pdo): array {
     $user = currentUser($pdo);
@@ -526,6 +576,12 @@ function requireModerator(array $user, array $config): void {
     $allowedById = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
     $allowedByEmail = is_array($emails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $emails), true);
     if (!$allowedById && !$allowedByEmail) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
+}
+function requireOwner(array $user, array $config): void {
+    $owner = $config['owner'] ?? [];
+    $emails = $owner['emails'] ?? [];
+    $allowed = is_array($emails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $emails), true);
+    if (!$allowed) fail(403, 'OWNER_REQUIRED', 'Alleen de eigenaar heeft toegang tot gebruikersbeheer.');
 }
 function communityFindCollectionById($collections, string $wanted) {
     if (!is_array($collections)) return null;
@@ -1435,6 +1491,30 @@ if ($method === 'POST' && $path === '/api/v1/community/reports') {
     $insert = $pdo->prepare('INSERT INTO player_reports (reporter_user_id,target_user_id,share_id,reason,details) VALUES (?,?,?,?,?)');
     $insert->execute([$user['id'],$targetUser,$shareId,$reason,$details !== '' ? $details : null]);
     respond(202,['ok'=>true,'data'=>['reported'=>true,'message'=>'Bedankt. Je melding is veilig doorgestuurd voor beoordeling.']]);
+}
+
+/* Owner-only account administration. Owner emails are configured outside the web root. */
+if ($method === 'GET' && $path === '/api/v1/admin/users') {
+    $user = requireUser($pdo); requireOwner($user,$config);
+    $users = $pdo->query("SELECT id,email,status,email_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 250")->fetchAll();
+    $counts = $pdo->query("SELECT COUNT(*) AS total, SUM(status='active') AS active, SUM(status='pending_verification') AS pending, SUM(status='disabled') AS disabled FROM users")->fetch();
+    respond(200,['ok'=>true,'data'=>['users'=>$users,'counts'=>$counts ?: []]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/admin/users/(\\d+)$#',$path,$m)) {
+    requireCsrf(); $user=requireUser($pdo); requireOwner($user,$config);
+    $targetId=(int)$m[1];
+    if ($targetId <= 0 || $targetId === (int)$user['id']) fail(400,'INVALID_USER_DELETE','Je kunt dit account niet vanuit deze sessie verwijderen.');
+    $lookup=$pdo->prepare('SELECT id,email,status FROM users WHERE id=? LIMIT 1'); $lookup->execute([$targetId]); $target=$lookup->fetch();
+    if (!$target) fail(404,'USER_NOT_FOUND','Dit account bestaat niet (meer).');
+    if (in_array(strtolower((string)$target['email']), array_map('strtolower', $config['owner']['emails'] ?? []), true)) fail(403,'PROTECTED_OWNER_ACCOUNT','Een eigenaaraccount kan niet via gebruikersbeheer worden verwijderd.');
+    try {
+        $delete=$pdo->prepare('DELETE FROM users WHERE id=?'); $delete->execute([$targetId]);
+        if ($delete->rowCount() !== 1) fail(404,'USER_NOT_FOUND','Dit account bestaat niet (meer).');
+    } catch (Throwable $e) {
+        error_log('Player Hub owner account deletion failed. USER_ID='.$targetId);
+        fail(409,'USER_DELETE_BLOCKED','Dit account heeft nog een verwijzing in de moderatiehistorie en kan niet automatisch worden verwijderd.');
+    }
+    respond(200,['ok'=>true,'data'=>['deleted'=>true,'userId'=>$targetId]]);
 }
 
 /* Moderator endpoints fail closed unless the user ID is explicitly allowlisted in private staging config. */
