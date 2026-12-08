@@ -130,6 +130,46 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
+      - name: Inspect mobile Player Hub layout in Chromium
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+            const errors = [];
+            const assets = [];
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+            page.on('response', r => { if (/players\\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
+            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForTimeout(1500);
+            const continueButton = page.getByRole('button', { name: /continue/i }).first();
+            const startupPromptVisible = await continueButton.isVisible().catch(() => false);
+            if (startupPromptVisible) {
+              await continueButton.click().catch(() => {});
+              await page.waitForTimeout(1000);
+            }
+            const layout = await page.evaluate(() => ({
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              bodyWidth: document.body.scrollWidth,
+              horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
+              documentHeight: document.documentElement.scrollHeight
+            }));
+            await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, assets, pageErrors: errors };
+            require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
+            console.log(JSON.stringify(report, null, 2));
+            await browser.close();
+            if (!response || response.status() >= 400) process.exit(1);
+            if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
+            if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
+            if (errors.length || layout.horizontalOverflow) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
       - name: Upload browser inspection evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
