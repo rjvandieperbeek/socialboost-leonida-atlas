@@ -327,6 +327,7 @@
             </div>
             <form id="sb-ph-auth-form" class="sb-ph-auth-form">
               <div class="sb-ph-auth-fields">
+                <input class="sb-ph-honeypot" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="jouw@email.nl" required></label>
                 <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
               </div>
@@ -959,7 +960,7 @@
             throw Object.assign(new Error('Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.'), {code:'INVALID_REGISTRATION'});
           }
           authMessage.textContent = 'Je account wordt veilig aangemaakt…';
-          const data = await apiRequest('register', { email, password, website:'' });
+          const data = await apiRequest('register', { email, password, website:String(authForm.elements.website?.value || '') });
           authForm.elements.password.value = '';
           authForm.hidden = true;
           if (registerSuccess) registerSuccess.hidden = false;
