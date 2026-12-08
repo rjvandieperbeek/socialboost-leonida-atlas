@@ -224,7 +224,7 @@
           <div class="sb-ph-value-strip" aria-label="What your Mijn Leonida helps you do">
             <span><i>01</i> VOLG JE ONTDEKKINGEN</span><span><i>02</i> BOUW JE COLLECTIE</span><span><i>03</i> BEWAAR JE VOORTGANG</span>
           </div>
-          <div class="sb-ph-hero-actions"><a class="sb-ph-hero-account" href="#/players" data-scroll-target="player-account"><span class="sb-ph-hero-action-icon">✦</span><span><strong>Bewaar je XP en voortgang</strong><small>Maak gratis een account of log in</small></span><span class="sb-ph-hero-action-arrow">→</span></a><a class="sb-ph-hero-map" href="#/map"><span>⌖</span> Ontdek Leonida</a></div>
+          <div class="sb-ph-hero-actions"><a class="sb-ph-hero-account" href="#/players" data-scroll-target="player-account"><span class="sb-ph-hero-action-icon">✦</span><span><strong>Account & XP veiligstellen</strong><small>Inloggen, registreren of voortgang synchroniseren</small></span><span class="sb-ph-hero-action-arrow">→</span></a><a class="sb-ph-hero-map" href="#/map"><span>⌖</span> Ontdek Leonida</a></div>
           <div class="sb-ph-level">
             <div class="sb-ph-level-top">
               <span>SPELERNIVEAU <strong>${level}</strong><em class="sb-ph-rank-label">${esc(rank)}</em></span>
@@ -275,7 +275,7 @@
             </div>
             <form id="sb-ph-auth-form" class="sb-ph-auth-form">
               <div class="sb-ph-auth-fields">
-                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="jouw@email.nl" required></label>
                 <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
               </div>
               <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
