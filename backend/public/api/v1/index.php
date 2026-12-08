@@ -766,18 +766,28 @@ if ($method === 'POST' && $path === '/api/v1/verify-email') {
     if (!preg_match('/^[a-f0-9]{64}$/', $token)) fail(400, 'INVALID_VERIFICATION_TOKEN', 'Deze verificatielink is ongeldig of verlopen.');
     $pdo->beginTransaction();
     try {
-        $q = $pdo->prepare("SELECT et.id, et.user_id, u.email FROM email_tokens et JOIN users u ON u.id=et.user_id WHERE et.token_hash=? AND et.purpose='verify_email' AND et.consumed_at IS NULL AND et.expires_at > UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");
+        // Keep verification idempotent: a repeated click on the same valid link
+        // should still show success after the account has already been activated.
+        $q = $pdo->prepare("SELECT et.id, et.user_id, et.consumed_at, et.expires_at, u.email, u.status, u.email_verified_at FROM email_tokens et JOIN users u ON u.id=et.user_id WHERE et.token_hash=? AND et.purpose='verify_email' AND et.expires_at > UTC_TIMESTAMP() LIMIT 1 FOR UPDATE");
         $q->execute([hash('sha256', $token)]);
         $record = $q->fetch();
         if (!$record) {
             $pdo->rollBack();
             fail(400, 'INVALID_VERIFICATION_TOKEN', 'Deze verificatielink is ongeldig of verlopen.');
         }
+        if ($record['status'] === 'active' && !empty($record['email_verified_at'])) {
+            $pdo->commit();
+            respond(200, ['ok' => true, 'data' => ['verified' => true, 'alreadyVerified' => true, 'email' => (string)$record['email'], 'message' => 'Je e-mailadres is al bevestigd. Je account is klaar voor gebruik.']]);
+        }
+        if (!empty($record['consumed_at'])) {
+            $pdo->rollBack();
+            fail(400, 'INVALID_VERIFICATION_TOKEN', 'Deze verificatielink is niet meer geldig. Vraag een nieuwe bevestigingsmail aan.');
+        }
         $activate = $pdo->prepare("UPDATE users SET status='active', email_verified_at=UTC_TIMESTAMP() WHERE id=? AND status='pending_verification'");
         $activate->execute([$record['user_id']]);
         if ($activate->rowCount() !== 1) {
             $pdo->rollBack();
-            fail(400, 'ACCOUNT_NOT_PENDING', 'Dit account is al bevestigd of kan niet worden geactiveerd.');
+            fail(400, 'ACCOUNT_NOT_PENDING', 'Dit account kan niet worden geactiveerd. Vraag zo nodig een nieuwe bevestigingsmail aan.');
         }
         $consume = $pdo->prepare('UPDATE email_tokens SET consumed_at=UTC_TIMESTAMP() WHERE id=?');
         $consume->execute([$record['id']]);
