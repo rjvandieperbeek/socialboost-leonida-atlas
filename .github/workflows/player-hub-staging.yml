@@ -90,6 +90,55 @@ jobs:
             dist/players.js dist/players.css \
             "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
 
+      - name: Inspect the live staging page in Chromium
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          mkdir -p /tmp/playerhub-browser artifacts
+          npm install --prefix /tmp/playerhub-browser playwright@1.58.2
+          /tmp/playerhub-browser/node_modules/.bin/playwright install chromium
+          NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 1 });
+            const errors = [];
+            const assets = [];
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+            page.on('response', r => { if (/players\\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
+            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForTimeout(3000);
+            await page.screenshot({ path: 'artifacts/player-hub-players-desktop.png', fullPage: true });
+            const report = {
+              requestedUrl: 'https://player-test.socialboost.nl/#/players',
+              finalUrl: page.url(),
+              httpStatus: response ? response.status() : null,
+              title: await page.title(),
+              bodyText: (await page.locator('body').innerText()).slice(0, 12000),
+              viewport: page.viewportSize(),
+              documentHeight: await page.locator('body').evaluate(el => el.scrollHeight),
+              assets,
+              pageErrors: errors
+            };
+            require('fs').writeFileSync('artifacts/player-hub-browser-report.json', JSON.stringify(report, null, 2));
+            console.log(JSON.stringify(report, null, 2));
+            await browser.close();
+            if (!response || response.status() >= 400) process.exit(1);
+            if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
+            if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
+            if (errors.length) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
+      - name: Upload browser inspection evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-hub-live-browser-inspection
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Report artifact-only mode
         if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
         run: |
