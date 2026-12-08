@@ -2338,3 +2338,27 @@
 .sb-playerhub .sb-ph-xp-info,
 .sb-playerhub .sb-ph-premium{order:6}
 .sb-playerhub .sb-ph-xp-history{order:7}
+
+
+/* Interactive map spotlight — visual invitation to the real map route */
+.sb-playerhub .sb-ph-hero-actions{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch}
+.sb-playerhub .sb-ph-hero-account,.sb-playerhub .sb-ph-hero-map{min-width:0;min-height:88px}
+.sb-playerhub .sb-ph-hero-map{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;gap:14px;
+  overflow:hidden;padding:13px 17px;border-color:rgba(112,220,227,.3);
+  background:linear-gradient(112deg,rgba(18,49,60,.9),rgba(22,20,45,.92));
+  box-shadow:0 10px 28px rgba(8,4,18,.18);text-align:left
+}
+.sb-playerhub .sb-ph-hero-map:hover{border-color:rgba(112,220,227,.65);background:linear-gradient(112deg,rgba(22,62,70,.95),rgba(32,23,56,.95))}
+.sb-playerhub .sb-ph-map-art{position:absolute;z-index:-1;right:2%;top:0;width:54%;height:100%;opacity:.85;pointer-events:none}
+.sb-playerhub .sb-ph-map-art svg{display:block;width:100%;height:100%}
+.sb-playerhub .sb-ph-map-copy{display:grid;gap:4px;position:relative;z-index:1}
+.sb-playerhub .sb-ph-map-copy small{color:#8ce9e5;font-size:8px;font-weight:900;letter-spacing:.15em}
+.sb-playerhub .sb-ph-map-copy strong{color:#fff;font-size:16px;font-weight:950;letter-spacing:-.025em}
+.sb-playerhub .sb-ph-map-copy em{color:#c3d5d9;font-size:10px;font-style:normal}
+.sb-playerhub .sb-ph-map-arrow{position:relative;z-index:1;margin-left:auto;align-self:flex-start;color:#ffd08a;font-size:20px}
+@media(max-width:700px){
+ .sb-playerhub .sb-ph-hero-actions{grid-template-columns:1fr}
+ .sb-playerhub .sb-ph-hero-map{min-height:82px;padding:12px 14px}
+ .sb-playerhub .sb-ph-map-art{width:58%;right:0}
+}
