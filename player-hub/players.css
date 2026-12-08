@@ -1813,7 +1813,7 @@
 
 /* Phase 3 — daily and weekly mission experience */
 .sb-playerhub .sb-ph-missions{
-  order:5.5;
+  order:5;
   display:grid;
   gap:20px;
   width:100%;
@@ -2097,7 +2097,7 @@
   animation:sb-ph-xp-toast-in .28s ease forwards;
 }
 .sb-playerhub .sb-ph-xp-history{
-  order:6.7;
+  order:7;
   display:grid;
   gap:15px;
   width:100%;
