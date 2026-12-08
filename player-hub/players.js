@@ -208,60 +208,6 @@
     view.innerHTML = `
       <section class="sb-playerhub">
         <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n
-        <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
-          <div class="sb-ph-auth-heading">
-            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren.</p></div>
-            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONEEL ACCOUNT</span>
-          </div>
-          <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
-            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
-          </div>
-          <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
-            <div><span class="sb-ph-account-label">CLOUDVOORTGANG</span><h3 id="sb-ph-sync-title">Synchroniseer je voortgang</h3><p>Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.</p></div>
-            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Import vooraf bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
-            <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
-            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Bevestig en voeg voortgang samen</button>
-            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.</p>
-          </section>
-          <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
-            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">JOUW GEGEVENS</span><h3>Account & privacy</h3><p>Download een kopie van je accountgegevens of verwijder je account definitief.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Mijn gegevens exporteren</button></div>
-            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Mijn account verwijderen</button>
-            <form class="sb-ph-delete-form" id="sb-ph-delete-form" hidden>
-              <p>Hiermee verwijder je definitief je account, profiel en cloudvoortgang. Lokale browsergegevens blijven op dit apparaat staan.</p>
-              <label>Typ DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
-              <label>Bevestig met je wachtwoord<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
-              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Account definitief verwijderen</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Annuleren</button></div>
-              <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
-            </form>
-          </section>
-          <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
-            <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
-              <div id="sb-ph-google-button"></div>
-              <div class="sb-ph-auth-divider"><span>OF GA VERDER MET E-MAIL</span></div>
-            </div>
-            <form id="sb-ph-auth-form" class="sb-ph-auth-form">
-              <div class="sb-ph-auth-fields">
-                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
-                <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
-              </div>
-              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
-              <div class="sb-ph-auth-links">
-                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Account aanmaken</button>
-                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Wachtwoord vergeten?</button>
-              </div>
-              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account zijn je profiel en voortgang op meerdere apparaten beschikbaar. Je kunt Mijn Leonida ook zonder account blijven gebruiken.</p>
-            </form>
-          </div>
-          <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
-            <strong id="sb-ph-reset-title">Stel je wachtwoord opnieuw in</strong>
-            <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254"></label>
-            <label class="sb-ph-reset-new-password" hidden>New password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024"></label>
-            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Verder</button>
-            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Terug naar inloggen</button>
-            <p class="sb-ph-auth-message" id="sb-ph-reset-message" aria-live="polite"></p>
-          </form>
-        </section>
-
         <header class="sb-ph-hero">
           <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
           <div class="sb-ph-hero-row">
@@ -310,7 +256,7 @@
             <p>${esc(counts.discoveries === 0 ? 'Begin in de database: ontdek een locatie, personage of voertuig dat je aanspreekt en voeg het toe aan je voortgang.' : counts.guideSteps === 0 ? 'Kies een gids en voltooi een stap. Mijn Leonida houdt je voortgang overzichtelijk bij.' : counts.collectibles === 0 ? 'Gebruik de tracker om al je gevonden collectibles op één plek te bewaren.' : counts.trophies === 0 ? 'Blijf ontdekken en bouw je eigen overzicht van ontdekkingen, gidsen en prestaties op.' : 'Open de kaart en bepaal waar jouw volgende avontuur in Leonida begint.')}</p>
             <a class="sb-ph-next-move-cta" href="${counts.discoveries === 0 ? '#/wiki' : counts.guideSteps === 0 ? '#/intel' : counts.collectibles === 0 ? '#/tracker' : '#/map'}">${counts.discoveries === 0 ? 'Ontdek de database' : counts.guideSteps === 0 ? 'Gidsen openen & intel' : counts.collectibles === 0 ? 'Open collectibletracker' : 'Verken de kaart'} <span>↗</span></a>
           </div>
-          <div class="sb-ph-next-move-index"><strong>01</strong><span>KEEP<br>DISCOVERING</span></div>
+          <div class="sb-ph-next-move-index"><strong>01</strong><span>BLIJF<br>ONTDEKKEN</span></div>
         </section>
         <div class="sb-ph-section-heading" id="player-profile">
           <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Spelersprofiel</h2></div>
@@ -339,6 +285,60 @@
           </form>
           <p class="sb-ph-note">Je profiel staat op dit apparaat. Je kunt je spelersidentiteit privé opslaan in je account. Activiteit en collectibles blijven voorlopig lokaal totdat je ze synchroniseert.</p>
         </section>
+        <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
+          <div class="sb-ph-auth-heading">
+            <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren.</p></div>
+            <span class="sb-ph-tag" id="sb-ph-account-tag">OPTIONEEL ACCOUNT</span>
+          </div>
+          <div id="sb-ph-auth-signed-in" class="sb-ph-auth-signed-in" hidden>
+            <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
+          </div>
+          <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
+            <div><span class="sb-ph-account-label">CLOUDVOORTGANG</span><h3 id="sb-ph-sync-title">Synchroniseer je voortgang</h3><p>Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.</p></div>
+            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Import vooraf bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
+            <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
+            <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Bevestig en voeg voortgang samen</button>
+            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.</p>
+          </section>
+          <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
+            <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">JOUW GEGEVENS</span><h3>Account & privacy</h3><p>Download een kopie van je accountgegevens of verwijder je account definitief.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Mijn gegevens exporteren</button></div>
+            <button type="button" class="sb-ph-danger-link" id="sb-ph-delete-open">Mijn account verwijderen</button>
+            <form class="sb-ph-delete-form" id="sb-ph-delete-form" hidden>
+              <p>Hiermee verwijder je definitief je account, profiel en cloudvoortgang. Lokale browsergegevens blijven op dit apparaat staan.</p>
+              <label>Typ DELETE MY ACCOUNT<input name="confirmation" type="text" autocomplete="off" required></label>
+              <label>Bevestig met je wachtwoord<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+              <div class="sb-ph-auth-actions"><button type="submit" class="sb-ph-button sb-ph-button-danger" id="sb-ph-delete-submit">Account definitief verwijderen</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-delete-cancel">Annuleren</button></div>
+              <p id="sb-ph-delete-message" class="sb-ph-auth-message" aria-live="polite"></p>
+            </form>
+          </section>
+          <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
+            <div class="sb-ph-google-wrap" id="sb-ph-google-wrap" hidden>
+              <div id="sb-ph-google-button"></div>
+              <div class="sb-ph-auth-divider"><span>OF GA VERDER MET E-MAIL</span></div>
+            </div>
+            <form id="sb-ph-auth-form" class="sb-ph-auth-form">
+              <div class="sb-ph-auth-fields">
+                <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+                <label>Wachtwoord<input name="password" type="password" autocomplete="current-password" minlength="12" maxlength="1024" placeholder="Je wachtwoord" required></label>
+              </div>
+              <button type="submit" class="sb-ph-button sb-ph-login-primary" id="sb-ph-login">Inloggen op Mijn Leonida <span>→</span></button>
+              <div class="sb-ph-auth-links">
+                <button type="button" class="sb-ph-text-button" id="sb-ph-register">Account aanmaken</button>
+                <button type="button" class="sb-ph-text-button" id="sb-ph-forgot">Wachtwoord vergeten?</button>
+              </div>
+              <p class="sb-ph-auth-message" id="sb-ph-auth-message" aria-live="polite">Met je account zijn je profiel en voortgang op meerdere apparaten beschikbaar. Je kunt Mijn Leonida ook zonder account blijven gebruiken.</p>
+            </form>
+          </div>
+          <form id="sb-ph-reset-form" class="sb-ph-reset-form" hidden>
+            <strong id="sb-ph-reset-title">Stel je wachtwoord opnieuw in</strong>
+            <label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254"></label>
+            <label class="sb-ph-reset-new-password" hidden>Nieuw wachtwoord<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="1024"></label>
+            <button type="submit" class="sb-ph-button" id="sb-ph-reset-submit">Verder</button>
+            <button type="button" class="sb-ph-text-button" id="sb-ph-reset-back">Terug naar inloggen</button>
+            <p class="sb-ph-auth-message" id="sb-ph-reset-message" aria-live="polite"></p>
+          </form>
+        </section>
+
         <div class="sb-ph-section-heading" id="player-progress">
           <div><span class="sb-ph-eyebrow">JOUW LEONIDA-ACTIVITEIT</span><h2>Mijn voortgang</h2></div>
           <a href="#/progress">Bekijk alle voortgang <span>→</span></a>
@@ -382,7 +382,7 @@
                 <div class="sb-ph-achievement-meter"><span style="width:${itemProgress}%"></span></div>
                 <span class="sb-ph-achievement-progress">${Math.min(item.value, item.target)} / ${item.target}</span>
               </div>
-              <span class="sb-ph-achievement-status">${item.done ? 'VRIJGESPEELD' : 'LOCKED'}</span>
+              <span class="sb-ph-achievement-status">${item.done ? 'VRIJGESPEELD' : 'NOG NIET VRIJGESPEELD'}</span>
             </article>`;
           }).join('')}
         </div>
@@ -432,9 +432,9 @@
         <section class="sb-ph-section sb-ph-quick-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">BLIJF ONTDEKKEN</span><h2>Jouw volgende avontuur</h2></div><span class="sb-ph-tag">SNELKOPPELINGEN</span></div>
           <div class="sb-ph-quick-grid">
-            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">${icon("map")}</span><strong>Verken de kaart</strong><small>Discover places across Leonida</small><span>Open map <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">${icon("map")}</span><strong>Verken de kaart</strong><small>Ontdek locaties in Leonida</small><span>Open de kaart <b>↗</b></span></a>
             <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">${icon("book")}</span><strong>Leonida-database</strong><small>Ontdek locaties, voertuigen en meer</small><span>Items bekijken <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">${icon("gem")}</span><strong>Collectible tracker</strong><small>Verder your collection</small><span>Bekijk tracker <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">${icon("gem")}</span><strong>Collectibletracker</strong><small>Bouw je verzameling verder uit</small><span>Bekijk tracker <b>↗</b></span></a>
             <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">${icon("compass")}</span><strong>Gidsen & intel</strong><small>Vind tips en handige informatie</small><span>Lees gidsen <b>↗</b></span></a>
           </div>
         </section>
@@ -463,7 +463,7 @@
             <span><b>+10 XP</b> Per challenge</span>
             <span><b>+5 XP</b> Dagelijkse login</span>
           </div>
-          <small class="sb-ph-data-note">${counts.discoveries} valid discoveries counted from ${totalEntries} encyclopedia entries · ${counts.collectibles} of ${totalCollectibles} listed collectibles</small>
+          
         </section>
         <div class="sb-ph-section-heading">
           <div><span class="sb-ph-eyebrow">HET VOLGENDE NIVEAU</span><h2>SocialBoost Premium</h2></div>
@@ -514,7 +514,7 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) {
-        const error = new Error(result.error?.message || 'Something went wrong. Please try again.');
+        const error = new Error(result.error?.message || 'Er ging iets mis. Probeer het opnieuw.');
         error.code = result.error?.code || 'REQUEST_FAILED';
         error.status = response.status;
         throw error;
@@ -724,7 +724,7 @@
           client_id: clientId,
           auto_select: false,
           callback: async (response) => {
-            if (!response?.credential) { authMessage.textContent = 'Google sign-in was cancelled. Please try again.'; return; }
+            if (!response?.credential) { authMessage.textContent = 'Inloggen met Google is geannuleerd. Probeer het opnieuw.'; return; }
             const button = wrap.querySelector('iframe') || target;
             wrap.setAttribute('aria-busy', 'true');
             try {
@@ -735,7 +735,7 @@
               signedIn.hidden = false;
               authForm.hidden = true;
               wrap.hidden = true;
-              if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+              if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
               if (syncPanel) syncPanel.hidden = false;
               if (accountTools) accountTools.hidden = false;
               updateOnboarding();
@@ -767,7 +767,7 @@
         script.async = true;
         script.defer = true;
         script.onload = render;
-        script.onerror = () => { authMessage.textContent = 'Google sign-in could not be loaded. You can still use email and password.'; };
+        script.onerror = () => { authMessage.textContent = 'Inloggen met Google kon niet worden geladen. Je kunt ook met e-mail en wachtwoord inloggen.'; };
         document.head.appendChild(script);
       } else {
         script.addEventListener('load', render, { once:true });
@@ -778,7 +778,7 @@
       try {
         const response = await fetch('/api/v1/session', { credentials:'same-origin', cache:'no-store' });
         const result = await response.json();
-        if (!response.ok || !result.ok) throw new Error('Account service unavailable.');
+        if (!response.ok || !result.ok) throw new Error('De accountservice is niet beschikbaar.');
         csrfToken = result.data?.csrfToken || '';
         if (result.data?.googleClientId) setupGoogleSignIn(result.data.googleClientId);
         if (result.data?.authenticated) {
@@ -788,13 +788,13 @@
           signedIn.hidden = false;
           authForm.hidden = true;
           const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
-          if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+          if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
           if (syncPanel) syncPanel.hidden = false;
           if (accountTools) accountTools.hidden = false;
           updateOnboarding();
           try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
           try { await loadAccountProfile(); }
-          catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Account connected. Profiel details could not be loaded just now.'; }
+          catch { const cloudStatus = document.getElementById('sb-ph-cloud-status'); if (cloudStatus) cloudStatus.textContent = 'Je account is gekoppeld, maar je profielgegevens konden nu niet worden geladen.'; }
         } else {
           isAccountAuthenticated = false;
           authStatus.textContent = 'Kies Google of e-mail om je profiel en voortgang op meerdere apparaten te bewaren. Je kunt Mijn Leonida ook lokaal blijven gebruiken.';
@@ -817,14 +817,14 @@
           email:String(form.elements.email.value || '').trim(),
           password:String(form.elements.password.value || '')
         });
-        authStatus.textContent = 'You are signed in.';
+        authStatus.textContent = 'Je bent ingelogd.';
         updateOnboarding();
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
         authUser.textContent = data.user?.email || 'Je account';
         signedIn.hidden = false;
         authForm.hidden = true;
         const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
-        if (accountTag) { accountTag.textContent = 'CONNECTED'; accountTag.classList.add('is-connected'); }
+        if (accountTag) { accountTag.textContent = 'VERBONDEN'; accountTag.classList.add('is-connected'); }
         if (syncPanel) syncPanel.hidden = false;
         if (accountTools) accountTools.hidden = false;
         isAccountAuthenticated = true;
@@ -839,18 +839,18 @@
       const email = String(form.elements.email.value || '').trim();
       const password = String(form.elements.password.value || '');
       if (!email || !form.elements.email.validity.valid || password.length < 12) {
-        authMessage.textContent = 'Enter a valid email address and a password of at least 12 characters.';
+        authMessage.textContent = 'Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.';
         return;
       }
       const button = document.getElementById('sb-ph-register');
       button.disabled = true;
-      authMessage.textContent = 'Creating your account and sending a verification email…';
+      authMessage.textContent = 'Je account wordt aangemaakt. De verificatiemail wordt verstuurd…';
       try {
         const data = await apiRequest('register', { email, password });
-        authMessage.textContent = data.message || 'Check your inbox for the verification link.';
+        authMessage.textContent = data.message || 'Controleer je inbox voor de verificatielink.';
       } catch (error) {
         authMessage.textContent = error.code === 'MAIL_NOT_CONFIGURED'
-          ? 'Registration is temporarily unavailable. Please try again shortly.'
+          ? 'Registreren is tijdelijk niet mogelijk. Probeer het straks opnieuw.'
           : error.message;
       } finally { button.disabled = false; }
     });
@@ -862,12 +862,12 @@
       resetForm.hidden = false;
       resetForm.dataset.mode = mode;
       const isToken = mode === 'token';
-      resetTitle.textContent = isToken ? 'Choose a new password' : 'Request a password reset';
+      resetTitle.textContent = isToken ? 'Kies een nieuw wachtwoord' : 'Wachtwoordherstel aanvragen';
       resetForm.querySelector('label:first-of-type').hidden = isToken;
       resetForm.querySelector('.sb-ph-reset-new-password').hidden = !isToken;
       resetForm.querySelector('[name="email"]').required = !isToken;
       resetForm.querySelector('[name="password"]').required = isToken;
-      document.getElementById('sb-ph-reset-submit').textContent = isToken ? 'Save new password' : 'Send reset link';
+      document.getElementById('sb-ph-reset-submit').textContent = isToken ? 'Nieuw wachtwoord opslaan' : 'Herstellink versturen';
     };
     document.getElementById('sb-ph-forgot')?.addEventListener('click', () => showResetForm('request'));
     document.getElementById('sb-ph-reset-back')?.addEventListener('click', () => {
@@ -883,10 +883,10 @@
         if (resetForm.dataset.mode === 'token') {
           const token = accountParams.get('token') || '';
           await apiRequest('reset-password', { token, password:String(resetForm.elements.password.value || '') });
-          resetMessage.textContent = 'Je wachtwoord has been updated. You can now sign in.';
+          resetMessage.textContent = 'Je wachtwoord is bijgewerkt. Je kunt nu inloggen.';
           resetForm.hidden = true;
           authForm.hidden = false;
-          authMessage.textContent = 'Wachtwoord updated. Please sign in with your new password.';
+          authMessage.textContent = 'Je wachtwoord is bijgewerkt. Log nu in met je nieuwe wachtwoord.';
           history.replaceState(null, '', location.pathname + '#/players');
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
