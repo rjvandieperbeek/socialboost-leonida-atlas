@@ -2684,3 +2684,25 @@
 .sb-ph-owner-user-info strong{font-size:12px;color:var(--text-primary,#f7f3f7);overflow-wrap:anywhere}
 .sb-ph-owner-delete{flex:0 0 auto}
 @media(max-width:620px){.sb-ph-owner-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-ph-owner-user{align-items:flex-start;flex-direction:column}.sb-ph-owner-delete{width:100%}}
+
+
+/* Verification checkpoint — centered, balanced and readable on every screen. */
+.sb-playerhub #sb-ph-register-success{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  width:min(100%,560px);margin:18px auto 20px;padding:24px 26px;text-align:center;
+}
+.sb-playerhub #sb-ph-register-success .sb-ph-auth-success-icon{flex:0 0 46px;width:46px;height:46px}
+.sb-playerhub #sb-ph-register-success>div{flex:0 1 auto;width:100%;min-width:0}
+.sb-playerhub #sb-ph-register-success strong{font-size:16px;line-height:1.35}
+.sb-playerhub #sb-ph-register-success>div p{max-width:430px;margin:7px auto 0;font-size:13px;line-height:1.65}
+.sb-playerhub #sb-ph-register-success #sb-ph-resend-verification{width:auto;max-width:100%;margin:2px auto 0}
+.sb-playerhub #sb-ph-register-success #sb-ph-resend-message{
+  display:block;width:100%;max-width:430px;margin:0 auto;text-align:center;
+  font-size:12px;line-height:1.55;overflow-wrap:anywhere;
+}
+.sb-playerhub #sb-ph-register-success #sb-ph-resend-message:empty{display:none}
+.sb-playerhub #sb-ph-register-success #sb-ph-resend-message.is-error{color:#fca5a5}
+@media(max-width:620px){
+  .sb-playerhub #sb-ph-register-success{width:100%;padding:20px 16px;gap:12px}
+  .sb-playerhub #sb-ph-register-success #sb-ph-resend-verification{width:100%}
+}
