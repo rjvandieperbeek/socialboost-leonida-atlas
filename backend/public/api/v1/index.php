@@ -736,6 +736,29 @@ if ($method === 'POST' && $path === '/api/v1/register') {
     respond(202, ['ok' => true, 'data' => ['message' => 'Controleer je inbox om je e-mailadres te bevestigen.']]);
 }
 
+if ($method === 'POST' && $path === '/api/v1/resend-verification') {
+    requireCsrf();
+    $data=requestJson();
+    $email=strtolower(trim((string)($data['email'] ?? '')));
+    if (!filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($email)>254) fail(400,'INVALID_EMAIL','Vul een geldig e-mailadres in.');
+    if (!smtpConfigured($config)) fail(503,'MAIL_NOT_CONFIGURED','De beveiligde mailverbinding is nog niet volledig ingesteld.');
+    $identifierHash=hash('sha256','resend-verification:'.$email);
+    $networkHash=hash('sha256','resend-verification-network:'.(string)($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    $limits=$pdo->prepare("SELECT SUM(identifier_hash=?) AS by_email,SUM(network_hash=?) AS by_network FROM login_attempts WHERE attempted_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE AND succeeded=0");
+    $limits->execute([$identifierHash,$networkHash]); $limitRow=$limits->fetch() ?: [];
+    if ((int)($limitRow['by_email'] ?? 0)>=3 || (int)($limitRow['by_network'] ?? 0)>=10) fail(429,'RESEND_RATE_LIMITED','Er zijn te veel verzoeken gedaan. Wacht 15 minuten en probeer opnieuw.');
+    $log=$pdo->prepare('INSERT INTO login_attempts (identifier_hash,network_hash,succeeded) VALUES (?,?,0)'); $log->execute([$identifierHash,$networkHash]);
+    $q=$pdo->prepare("SELECT id FROM users WHERE email=? AND status='pending_verification' LIMIT 1"); $q->execute([$email]); $pending=$q->fetch();
+    if ($pending) {
+        $pdo->prepare("UPDATE email_tokens SET consumed_at=UTC_TIMESTAMP() WHERE user_id=? AND purpose='verify_email' AND consumed_at IS NULL")->execute([$pending['id']]);
+        $token=bin2hex(random_bytes(32));
+        $save=$pdo->prepare("INSERT INTO email_tokens (user_id,purpose,token_hash,expires_at) VALUES (?,'verify_email',?,UTC_TIMESTAMP() + INTERVAL 24 HOUR)");
+        $save->execute([$pending['id'],hash('sha256',$token)]);
+        if (!sendVerificationEmail($email,$token,$config)) fail(503,'MAIL_DELIVERY_FAILED','De verificatiemail kon niet worden verzonden. Controleer de SMTP-instellingen.');
+    }
+    respond(202,['ok'=>true,'data'=>['message'=>'Als er een account op dit adres wacht op verificatie, is een nieuwe bevestigingsmail verstuurd.']]);
+}
+
 if ($method === 'POST' && $path === '/api/v1/verify-email') {
     requireCsrf();
     $data = requestJson();
