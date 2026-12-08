@@ -151,7 +151,7 @@ jobs:
             const assets = [];
             page.on('pageerror', e => errors.push(e.message));
             page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-            page.on('response', r => { if (/players\\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
+            page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForTimeout(1500);
             const continueButton = page.getByRole('button', { name: /continue|doorgaan/i }).first();
