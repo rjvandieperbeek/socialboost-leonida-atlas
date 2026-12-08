@@ -1292,10 +1292,10 @@ if ($method === 'POST' && $path === '/api/v1/community/shares') {
     $token = bin2hex(random_bytes(32));
     $insert = $pdo->prepare("INSERT INTO player_public_shares (owner_user_id,share_token_hash,resource_type,resource_id,title,public_payload,status) VALUES (?,?,?,?,?,?,'pending')");
     $insert->execute([$user['id'],hash('sha256',$token),$clean['type'],$clean['resourceId'],$clean['title'],json_encode($clean['payload'],JSON_UNESCAPED_UNICODE)]);
-    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'message'=>'Je inzending staat klaar voor moderatie.']]);
+    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'shareUrl'=>SB_ALLOWED_ORIGIN . '/#/players/share/' . $token,'message'=>'Je inzending staat klaar voor moderatie.']]);
 }
 if ($method === 'GET' && preg_match('#^/api/v1/community/shares/([a-f0-9]{64})$#',$path,$m)) {
-    $q = $pdo->prepare("SELECT s.title,s.resource_type,s.public_payload,p.gamertag FROM player_public_shares s JOIN users u ON u.id=s.owner_user_id JOIN player_profiles p ON p.user_id=s.owner_user_id WHERE s.share_token_hash=? AND s.status='approved' AND u.status='active' AND p.visibility='public' LIMIT 1");
+    $q = $pdo->prepare("SELECT s.title,s.resource_type,s.public_payload,p.gamertag FROM player_public_shares s JOIN users u ON u.id=s.owner_user_id JOIN player_profiles p ON p.user_id=s.owner_user_id WHERE s.share_token_hash=? AND s.status='approved' AND u.status='active' LIMIT 1");
     $q->execute([hash('sha256',$m[1])]);
     $share = $q->fetch();
     if (!$share) fail(404,'SHARE_NOT_AVAILABLE','Deze gedeelde inhoud is niet beschikbaar.');
