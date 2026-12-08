@@ -2631,3 +2631,42 @@
 .sb-playerhub .sb-ph-reward-grid{width:100%;max-width:920px;margin:0 auto;justify-content:center;justify-items:stretch}
 .sb-playerhub .sb-ph-rewards-note{max-width:760px;margin:0 auto;text-align:center;line-height:1.6}
 @media(max-width:650px){.sb-playerhub .sb-ph-community:not([hidden]){padding:8px}.sb-playerhub .sb-ph-community-dialog{margin:8px auto;padding:18px 13px;border-radius:17px}.sb-playerhub .sb-ph-community .sb-ph-section-heading{padding-right:42px}.sb-playerhub .sb-ph-community-grid{grid-template-columns:minmax(0,1fr)}.sb-playerhub .sb-ph-community-card .sb-ph-visibility-option{grid-template-columns:18px minmax(0,1fr);gap:9px}.sb-playerhub .sb-ph-visibility-option>b{grid-column:2}.sb-playerhub .sb-ph-rewards-panel{padding:18px 12px}}
+
+
+/* Registration and email verification: clear, positive checkpoints */
+.sb-playerhub .sb-ph-auth-success{
+  display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:16px 18px;
+  border:1px solid rgba(74,222,128,.42);border-radius:14px;
+  background:linear-gradient(115deg,rgba(34,197,94,.14),rgba(16,185,129,.055));
+  color:#dcfce7;text-align:left;box-sizing:border-box
+}
+.sb-playerhub .sb-ph-auth-success[hidden]{display:none!important}
+.sb-playerhub .sb-ph-auth-success-icon{
+  display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;
+  background:rgba(34,197,94,.2);border:1px solid rgba(74,222,128,.5);
+  color:#4ade80;font-size:25px;font-weight:900
+}
+.sb-playerhub .sb-ph-auth-success>div{flex:1;min-width:0}
+.sb-playerhub .sb-ph-auth-success strong{display:block;color:#86efac;font-size:14px;font-weight:850}
+.sb-playerhub .sb-ph-auth-success p{margin:4px 0 0;color:#d1fae5;font-size:12px;line-height:1.55}
+.sb-playerhub .sb-ph-auth-message.is-success{color:#86efac}
+.sb-playerhub .sb-ph-auth-message.is-error{color:#fca5a5}
+.sb-playerhub .sb-ph-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+.sb-playerhub .sb-ph-auth-links{display:flex;flex-wrap:wrap;gap:12px}
+.sb-playerhub .sb-ph-auth-links [hidden]{display:none!important}
+
+/* Rewards section: center it as a full-width grid item, not just its contents */
+.sb-playerhub .sb-ph-rewards-panel{
+  grid-column:1 / -1!important;justify-self:center!important;align-self:stretch;
+  float:none!important;left:auto!important;right:auto!important;transform:none!important;
+  box-sizing:border-box;width:min(100%,1120px)!important;margin-inline:auto!important
+}
+.sb-playerhub .sb-ph-rewards-heading,
+.sb-playerhub .sb-ph-next-reward,
+.sb-playerhub .sb-ph-rewards-details,
+.sb-playerhub .sb-ph-rewards-note{margin-inline:auto!important}
+@media(max-width:620px){
+ .sb-playerhub .sb-ph-auth-success{align-items:flex-start;flex-wrap:wrap;padding:14px}
+ .sb-playerhub .sb-ph-auth-success>div{min-width:calc(100% - 60px)}
+ .sb-playerhub .sb-ph-auth-success>.sb-ph-button{width:100%}
+}
