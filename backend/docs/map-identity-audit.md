@@ -86,3 +86,37 @@ This matches the current UI's explicit shared-entry behaviour. Do not convert th
 ## Conclusion
 
 The map has a large, mixed identity surface: stable encyclopedia references for some pins and generated name/rounded-coordinate keys for most others. The four confirmed rounded-key collisions mean the current fallback scheme is not globally unique. The safe next step is a compatibility manifest and tests, not a direct key rewrite or database migration.
+
+
+## Current staging branch: separate Atlas catalogue identity
+
+The current Player Hub staging foundation was also inspected at `player-hub/staging-foundation`. Its interactive Atlas catalogue is a different dataset and identity system from the upstream GTA6-HQ v0.4.0 map-pin arrays above.
+
+Verified files:
+- `public/assets/street-leonida/maps/gtadb-landmarks-5c1d69f.json` (blob `5ff03e3eb2bc83485be303e3c57e04177943c622`)
+- `src/data/catalogue.ts` (blob `a1db90446bd663b59141c222857e79a9140e6352`)
+- `src/features/street-leonida/gtadb.ts`
+- `src/domain/types.ts`
+- `src/db/repository.ts`
+- `src/stores/atlas.ts`
+- `tests/unit/atlas-map-catalogue.test.ts`
+
+The checked-in staging test explicitly asserts:
+- 3,431 community records plus 6 named regions = 3,437 catalogue places.
+- 91 community records are unpositioned and remain searchable.
+- All 3,437 resulting place IDs are unique.
+- Community records retain source IDs matching `L<number>`; named regions use `region:<slug>`.
+- Coordinates are sourced only from GTADB in-game coordinate pairs; real-world analogue coordinates are not used as Leonida positions.
+- Malformed and duplicate source records are rejected.
+
+The staging Atlas `Place` model has a stable `id`, but its `UserData` model currently contains favorites, notes, collections, personal markers and preferences — no discovered/completed field and no XP ledger. Its `AtlasDatabase` stores these local records in IndexedDB. This means the current Atlas catalogue IDs are stable and test-covered, but discovery/XP is not yet connected to this local Atlas data model.
+
+The Player Hub's existing upstream `UserStore` discovery keys are a separate compatibility surface. Do not assume its `discovered` keys already refer to the Atlas `L<number>` place IDs. A deliberate adapter/identity map is required before the two systems can share discovery state or award XP.
+
+### Updated integration decision
+
+There are now two distinct map identity families to protect:
+1. **Atlas catalogue**: `L<number>` and `region:<slug>` stable place IDs; 3,437 unique IDs in the checked-in staging catalogue.
+2. **Legacy GTA6-HQ map pins**: entry references or generated fallback keys; 5,920 fallback pins include four confirmed collisions under the three-decimal key rule.
+
+The next implementation step is not to merge these IDs or rewrite either dataset. First build a read-only crosswalk that records source family, current ID, entry reference (if any), position availability, and any legacy discovery key. Then define explicit mapping/alias rules and regression tests. The two inventories must remain separately versioned until that crosswalk is reviewed.
