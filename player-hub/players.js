@@ -844,13 +844,14 @@
       }).join('');
       if(period === window.__sbDailyMissionPeriod) updateBestNextStep();
       target.querySelectorAll('[data-claim-mission]').forEach(button => button.addEventListener('click', async () => {
+        const rewardAmount = Number(button.textContent.match(/\d+/)?.[0] || 0);
         button.disabled = true;
         button.textContent = 'Beloning ophalen…';
         try {
           const result = await apiRequest('progression/mission-claim', { missionId:button.dataset.claimMission, periodKey:button.dataset.periodKey });
           if (result.progression) applyServerProgression(result.progression);
           if (result.daily) { window.__sbDailyMissionPeriod=result.daily; renderMissionGroup('sb-ph-daily-missions', result.daily); }
-          const toast=document.getElementById('sb-ph-xp-toast');if(toast){toast.textContent='Dagmissie geclaimd · +'+Number(result.rewardXp||button.textContent.match(/\d+/)?.[0]||0)+' XP · missievoortgang bijgewerkt';toast.hidden=false;toast.classList.add('is-visible');window.setTimeout(()=>{toast.classList.remove('is-visible');toast.hidden=true;},6000);}
+          const toast=document.getElementById('sb-ph-xp-toast');if(toast){toast.textContent='Dagmissie geclaimd · +'+Number(result.rewardXp||rewardAmount||0)+' XP · missievoortgang bijgewerkt';toast.hidden=false;toast.classList.add('is-visible');window.setTimeout(()=>{toast.classList.remove('is-visible');toast.hidden=true;},6000);}
           if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly);
           const footnote = document.getElementById('sb-ph-mission-footnote');
           if (footnote) footnote.textContent = result.claimed ? 'Beloning toegevoegd aan je XP-totaal.' : (result.message || 'Deze beloning was al geclaimd.');
@@ -1151,7 +1152,7 @@
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
           const data = await apiRequest('forgot-password', { email });
-          resetMessage.textContent = data.message || 'If an account exists, reset instructions will be sent.';
+          resetMessage.textContent = data.message || 'Als er een account bestaat, ontvang je instructies om je wachtwoord opnieuw in te stellen.';
         }
       } catch (error) {
         resetMessage.textContent = error.message;
@@ -1243,7 +1244,7 @@
       pendingProgressImport = null;
       syncConfirmButton.hidden = true;
       syncPreviewResult.hidden = false;
-      syncPreviewResult.textContent = 'Preparing a secure preview…';
+      syncPreviewResult.textContent = 'Veilige voorbeeldweergave voorbereiden…';
       try {
         const progress = getLocalProgress();
         if (!Object.keys(progress).length) throw new Error('Er is geen lokale voortgang op dit apparaat gevonden.');
@@ -1252,13 +1253,13 @@
         pendingProgressImport = { progress, revision:preview.revision };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
         const summary = parts.map(([key,v]) =>
-          key.replaceAll('-',' ') + ': ' + v.localItems + ' on device, ' +
-          (v.wouldAddItems || 0) + ' new, ' + (v.conflictsKeptOnAccount || 0) + ' conflicts kept in account'
+          key.replaceAll('-',' ') + ': ' + v.localItems + ' op dit apparaat, ' +
+          (v.wouldAddItems || 0) + ' nieuw, ' + (v.conflictsKeptOnAccount || 0) + ' conflicten behouden in account'
         );
         syncPreviewResult.textContent =
-          'VOORBEELD ONLY — ' + (preview.wouldAddItems || 0) + ' records would be added; ' +
+          'ALLEEN VOORBEELD — ' + (preview.wouldAddItems || 0) + ' gegevens zouden worden toegevoegd; ' +
           (preview.conflictsKeptOnAccount || 0) + ' conflicting values would remain unchanged in your account. ' +
-          (summary.join(' | ') || 'No records found.') + ' Nothing has been saved yet.';
+          (summary.join(' | ') || 'No records found.') + ' Er is nog niets opgeslagen.';
         syncConfirmButton.hidden = false;
         syncConfirmButton.disabled = false;
       } catch (error) {
@@ -1276,12 +1277,12 @@
         }, 'PUT');
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
-        syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Account values preserved in conflicts: ' + result.conflictsKeptOnAccount + '. XP awarded: ' + (result.xpAwarded || 0) + '.';
+        syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Accountgegevens behouden bij conflicten: ' + result.conflictsKeptOnAccount + '. Verdiende XP: ' + (result.xpAwarded || 0) + '.';
         try { await loadCloudProgression(); } catch { /* progression refresh is non-blocking for progress sync */ }
       } catch (error) {
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
-        syncPreviewResult.textContent = error.message + ' Please create a new preview before trying again.';
+        syncPreviewResult.textContent = error.message + ' Maak een nieuwe voorbeeldweergave voordat je het opnieuw probeert.';
       } finally { syncConfirmButton.disabled = false; }
     });
     document.getElementById('sb-ph-sync-restore')?.addEventListener('click', async event => {
@@ -1358,7 +1359,7 @@
     document.getElementById('sb-ph-export')?.addEventListener('click', async event => {
       const button = event.currentTarget;
       button.disabled = true;
-      button.textContent = 'Preparing export…';
+      button.textContent = 'Export voorbereiden…';
       try {
         const data = await apiRequest('export', null, 'GET');
         const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
@@ -1370,7 +1371,7 @@
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        button.textContent = 'Export downloaded';
+        button.textContent = 'Export gedownload';
       } catch (error) {
         button.textContent = error.message;
       } finally {
@@ -1391,11 +1392,11 @@
       const button = document.getElementById('sb-ph-delete-submit');
       const message = document.getElementById('sb-ph-delete-message');
       if (deleteForm.elements.confirmation.value !== 'DELETE MY ACCOUNT') {
-        message.textContent = 'The confirmation text does not match. Nothing has been deleted.';
+        message.textContent = 'De bevestigingstekst komt niet overeen. Er is niets verwijderd.';
         return;
       }
       button.disabled = true;
-      message.textContent = 'Verifying your password and deleting your account…';
+      message.textContent = 'Wachtwoord controleren en account verwijderen…';
       try {
         await apiRequest('delete-account', {
           confirmation:deleteForm.elements.confirmation.value,
@@ -1442,7 +1443,7 @@
       await refreshCommunityPanel();
       if (accountParams.get('account') === 'reset-password' && resetToken) {
         showResetForm('token');
-        resetMessage.textContent = 'This secure link can only be used once and expires after 60 minutes.';
+        resetMessage.textContent = 'Deze beveiligde link kan één keer worden gebruikt en verloopt na 60 minuten.';
       } else if (accountParams.get('account') === 'verify' && resetToken) {
         // Do not consume the token automatically on page load. Mail security
         // scanners may open links; require an explicit action from the player.
