@@ -59,6 +59,16 @@ $retry = planClaims(
 );
 expect($retry['awarded'] === [] && $retry['pending'] === [], 'repeated sync cannot award the same canonical activities again');
 
+$legacyKey = hash('sha256', 'discovery|encyclopedia_entry|loc-legacy');
+$legacy = planClaims(
+    [claim('loc-legacy', 'lucia')],
+    [$legacyKey],
+    [],
+    [],
+    $limits
+);
+expect($legacy['awarded'] === [], 'existing pre-v2 Story Mode ledger key prevents a duplicate award');
+
 $modes = planClaims(
     [claim('loc-1', 'jason', 'story_mode'), claim('loc-1', 'online', 'gta_online')],
     [],
