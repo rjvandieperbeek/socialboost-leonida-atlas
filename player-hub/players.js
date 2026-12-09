@@ -659,13 +659,24 @@
       const levelNumber = document.querySelector('.sb-ph-level-top > span > strong');
       const rankNode = document.querySelector('.sb-ph-rank-label');
       const xpNode = document.querySelector('.sb-ph-xp');
+      const mapXpNode = document.querySelector('.sb-ph-map-player-level > strong');
       const bar = document.querySelector('.sb-ph-progress > span');
       const bottom = document.querySelectorAll('.sb-ph-level-bottom small');
+      const nextLevelText = level < 50 ? currentLevelXp.toLocaleString('nl-NL') + ' / ' + nextLevelXp.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt';
       if (levelNumber) levelNumber.textContent = String(level);
       if (rankNode) rankNode.textContent = rank;
       if (xpNode) xpNode.textContent = totalXp.toLocaleString('nl-NL') + ' XP';
+      // The map/player summary is a second rendering of the same account total.
+      // Keep it synchronized with the authoritative server snapshot as well.
+      if (mapXpNode) {
+        const amount = mapXpNode.firstChild;
+        if (amount) amount.nodeValue = totalXp.toLocaleString('nl-NL') + ' ';
+        else mapXpNode.textContent = totalXp.toLocaleString('nl-NL') + ' XP';
+      }
+      const mapNext = document.querySelector('.sb-ph-map-player-next');
+      if (mapNext) mapNext.textContent = nextLevelText;
       if (bar) bar.style.width = percent + '%';
-      if (bottom[0]) bottom[0].textContent = level < 50 ? currentLevelXp.toLocaleString('nl-NL') + ' / ' + nextLevelXp.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt';
+      if (bottom[0]) bottom[0].textContent = nextLevelText;
       if (bottom[1]) bottom[1].textContent = percent + '%';
       const meta = document.querySelectorAll('.sb-ph-progression-meta strong');
       if (meta[0]) meta[0].textContent = rank;
