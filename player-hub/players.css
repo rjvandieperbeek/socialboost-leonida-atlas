@@ -2827,3 +2827,189 @@
 .sb-playerhub .sb-ph-mode-side strong{display:block;margin-bottom:7px;color:#eaf4f5;font-size:13px}
 .sb-playerhub .sb-ph-mode-footnote{margin:14px 0 0;color:#91a2ad;font-size:11px;line-height:1.6}
 @media(max-width:680px){.sb-playerhub .sb-ph-modes-heading{align-items:flex-start;flex-direction:column}.sb-playerhub .sb-ph-modes-note{white-space:normal}.sb-playerhub .sb-ph-mode-tabs{grid-template-columns:1fr}.sb-playerhub .sb-ph-mode-panel{grid-template-columns:1fr;gap:14px}.sb-playerhub .sb-ph-mode-tab{min-height:64px}.sb-playerhub .sb-ph-mode-links{display:grid}.sb-playerhub .sb-ph-mode-links a,.sb-playerhub .sb-ph-mode-links .is-muted{width:100%}}
+
+
+/* SocialBoost visual pass — help tour and reward alignment */
+.sb-playerhub .sb-ph-help-button{
+  right:max(22px,env(safe-area-inset-right))!important;
+  bottom:max(22px,env(safe-area-inset-bottom))!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:50px!important;
+  padding:0 20px!important;
+  border:1px solid rgba(118,217,220,.42)!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,#19343d 0%,#111d2a 100%)!important;
+  color:#f4fbfc!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  letter-spacing:.015em!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07)!important;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+.sb-playerhub .sb-ph-help-button::before{
+  content:"?";
+  display:grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  border-radius:8px;
+  background:rgba(118,217,220,.13);
+  color:#8ce9e5;
+  font-size:15px;
+  font-weight:900;
+}
+.sb-playerhub .sb-ph-help-button:hover{
+  transform:translateY(-3px)!important;
+  border-color:rgba(118,217,220,.78)!important;
+  box-shadow:0 16px 38px rgba(0,0,0,.44),0 0 24px rgba(118,217,220,.09)!important;
+}
+.sb-playerhub .sb-ph-tour{
+  padding:20px!important;
+  background:rgba(3,7,12,.84)!important;
+  backdrop-filter:blur(14px)!important;
+}
+.sb-playerhub .sb-ph-tour-card{
+  width:min(100%,580px)!important;
+  padding:clamp(28px,5vw,42px)!important;
+  overflow:hidden;
+  border:1px solid rgba(118,217,220,.3)!important;
+  border-radius:24px!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(118,217,220,.13),transparent 42%),
+    radial-gradient(ellipse at 0% 100%,rgba(167,139,250,.12),transparent 46%),
+    linear-gradient(145deg,#172431 0%,#0d1520 72%)!important;
+  box-shadow:0 32px 100px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.06)!important;
+}
+.sb-playerhub .sb-ph-tour-card .sb-ph-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  padding:7px 10px;
+  border:1px solid rgba(118,217,220,.2);
+  border-radius:999px;
+  background:rgba(118,217,220,.07);
+  color:#8ce9e5!important;
+  font-size:10px;
+  letter-spacing:.14em;
+}
+.sb-playerhub .sb-ph-tour-card h2{
+  max-width:440px;
+  margin:20px 0 10px!important;
+  color:#f8fbff!important;
+  font-size:clamp(27px,5vw,38px)!important;
+  font-weight:900;
+  letter-spacing:-.045em;
+  line-height:1.08;
+}
+.sb-playerhub .sb-ph-tour-card p{
+  max-width:470px;
+  margin:0!important;
+  color:#bac8d4!important;
+  font-size:14px!important;
+  line-height:1.8!important;
+}
+.sb-playerhub .sb-ph-tour-actions{
+  justify-content:flex-start!important;
+  gap:10px!important;
+  margin-top:30px!important;
+}
+.sb-playerhub .sb-ph-tour-actions button{
+  min-width:124px!important;
+  min-height:48px!important;
+  border-radius:12px!important;
+}
+.sb-playerhub .sb-ph-tour-actions #sb-ph-tour-next{
+  border:1px solid rgba(118,217,220,.35);
+  background:linear-gradient(110deg,#83e1df,#a6d9d4)!important;
+  color:#0a1a20!important;
+  box-shadow:0 8px 22px rgba(118,217,220,.14);
+}
+.sb-playerhub .sb-ph-tour-actions #sb-ph-tour-next:hover{
+  filter:brightness(1.06);
+  transform:translateY(-1px);
+}
+.sb-playerhub .sb-ph-tour-close{
+  top:18px!important;
+  right:18px!important;
+  width:42px!important;
+  height:42px!important;
+  border-radius:12px!important;
+  background:rgba(255,255,255,.055)!important;
+  color:#dce8ee!important;
+}
+.sb-playerhub #player-rewards.sb-ph-rewards-panel{
+  position:relative!important;
+  display:flex!important;
+  flex:0 0 100%!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  float:none!important;
+  clear:both!important;
+  inset-inline:auto!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+  width:calc(100% - 0px)!important;
+  max-width:1120px!important;
+  min-width:0!important;
+  margin:38px auto!important;
+  padding:clamp(22px,3.5vw,40px)!important;
+  text-align:center!important;
+}
+.sb-playerhub #player-rewards .sb-ph-rewards-heading{
+  display:grid!important;
+  justify-items:center!important;
+  align-items:center!important;
+  width:100%!important;
+  max-width:760px!important;
+  margin:0 auto!important;
+  text-align:center!important;
+}
+.sb-playerhub #player-rewards .sb-ph-rewards-heading>div{
+  display:grid!important;
+  justify-items:center!important;
+  width:100%!important;
+  max-width:720px!important;
+  margin-inline:auto!important;
+  text-align:center!important;
+}
+.sb-playerhub #player-rewards .sb-ph-rewards-heading .sb-ph-eyebrow,
+.sb-playerhub #player-rewards .sb-ph-rewards-heading h2,
+.sb-playerhub #player-rewards .sb-ph-rewards-heading p{
+  width:100%;
+  text-align:center!important;
+}
+.sb-playerhub #player-rewards .sb-ph-rewards-heading h2{
+  margin:9px auto 8px!important;
+}
+.sb-playerhub #player-rewards .sb-ph-rewards-count{
+  justify-self:center!important;
+  align-self:center!important;
+  margin:0 auto!important;
+}
+.sb-playerhub #player-rewards .sb-ph-next-reward,
+.sb-playerhub #player-rewards .sb-ph-rewards-details,
+.sb-playerhub #player-rewards .sb-ph-rewards-note{
+  width:100%!important;
+  margin-inline:auto!important;
+}
+.sb-playerhub #player-rewards .sb-ph-rewards-details{
+  max-width:980px!important;
+}
+@media(max-width:680px){
+  .sb-playerhub .sb-ph-help-button{
+    right:12px!important;
+    bottom:12px!important;
+    min-height:46px!important;
+    padding:0 15px!important;
+    border-radius:13px!important;
+  }
+  .sb-playerhub .sb-ph-tour{padding:12px!important}
+  .sb-playerhub .sb-ph-tour-card{padding:28px 20px!important}
+  .sb-playerhub .sb-ph-tour-actions{display:grid!important;grid-template-columns:1fr 1fr!important}
+  .sb-playerhub .sb-ph-tour-actions button{width:100%;min-width:0!important}
+  .sb-playerhub #player-rewards.sb-ph-rewards-panel{margin:26px auto!important;padding:22px 14px!important}
+}
