@@ -40,8 +40,9 @@ function planClaims(
         if (!in_array($mode, ['story_mode', 'gta_online'], true)) {
             throw new InvalidArgumentException('Unsupported game mode.');
         }
-        if (!in_array($character, ['jason', 'lucia', 'shared', 'online'], true)) {
-            throw new InvalidArgumentException('Unsupported character scope.');
+        $validCharacters = $mode === 'story_mode' ? ['jason', 'lucia', 'shared'] : ['online'];
+        if (!in_array($character, $validCharacters, true)) {
+            throw new InvalidArgumentException('Character scope does not match game mode.');
         }
         foreach ([$eventType, $entityType] as $part) {
             if ($part === '' || !preg_match('/^[a-z][a-z0-9_]{0,31}$/', $part)) {
