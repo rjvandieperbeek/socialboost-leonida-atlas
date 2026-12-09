@@ -129,4 +129,66 @@ check(
     'cloud sync preserves separate Jason and Lucia discovery lists'
 );
 
+
+$scopedAfter = [
+    'discovered-scoped' => [
+        'story_mode' => [
+            'jason' => ['locations/vice-city'],
+            'lucia' => ['locations/vice-city'],
+            'shared' => []
+        ],
+        'gta_online' => [
+            'shared' => ['locations/vice-city']
+        ]
+    ]
+];
+$scopedKeys = progressionScopedDiscoveryKeys([], $scopedAfter);
+check($scopedKeys === ['story_mode:locations/vice-city', 'gta_online:locations/vice-city'], 'same item across Jason/Lucia/Shared awards once per account in each separate game scope');
+
+$scopedBefore = [
+    'discovered-scoped' => [
+        'story_mode' => ['jason' => ['locations/vice-city']]
+    ]
+];
+$scopedAfterAnotherCharacter = [
+    'discovered-scoped' => [
+        'story_mode' => [
+            'jason' => ['locations/vice-city'],
+            'lucia' => ['locations/vice-city']
+        ]
+    ]
+];
+check(progressionScopedDiscoveryKeys($scopedBefore, $scopedAfterAnotherCharacter) === [], 'a second character keeps independent discovery state without earning duplicate account XP');
+
+$legacyOverlap = [
+    'discovered' => ['locations/vice-city'],
+    'discovered-scoped' => [
+        'story_mode' => ['jason' => ['locations/vice-city']]
+    ]
+];
+check(progressionScopedDiscoveryKeys([], $legacyOverlap) === [], 'existing legacy discovery IDs suppress duplicate scoped XP during rollout');
+
+$scopedPayload = validateProgressPayload([
+    'discovered-scoped' => [
+        'story_mode' => ['jason' => ['locations/vice-city'], 'lucia' => [], 'shared' => []],
+        'gta_online' => ['shared' => ['L104']]
+    ]
+]);
+check(isset($scopedPayload['discovered-scoped']['story_mode']['jason']), 'valid character-scoped progress passes API validation');
+
+$added = 0;
+$conflicts = 0;
+$characterMerge = mergeProgressValue(
+    ['story_mode' => ['jason' => ['locations/vice-city']]],
+    ['story_mode' => ['lucia' => ['locations/vice-city']]],
+    $added,
+    $conflicts,
+    'discovered-scoped'
+);
+check(
+    $characterMerge['story_mode']['jason'] === ['locations/vice-city']
+        && $characterMerge['story_mode']['lucia'] === ['locations/vice-city'],
+    'cloud sync preserves separate Jason and Lucia discovery lists'
+);
+
 echo "Player Hub progress and progression tests passed: {$tests} assertions.\n";
