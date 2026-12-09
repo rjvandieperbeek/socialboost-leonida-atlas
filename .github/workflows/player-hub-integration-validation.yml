@@ -1,6 +1,15 @@
 name: Player Hub integration prep — validation
 
 on:
+  push:
+    branches:
+      - player-hub/integration-prep
+    paths:
+      - 'backend/public/api/v1/**'
+      - 'backend/lib/**'
+      - 'backend/tests/**'
+      - 'backend/docs/map-identity-audit.md'
+      - '.github/workflows/player-hub-integration-validation.yml'
   pull_request:
     branches:
       - player-hub/staging-foundation
