@@ -19,6 +19,7 @@ on:
       - 'backend/lib/**'
       - 'backend/tests/**'
       - 'backend/docs/map-identity-audit.md'
+      - 'player-hub/players.js'
       - '.github/workflows/player-hub-integration-validation.yml'
 
 permissions:
