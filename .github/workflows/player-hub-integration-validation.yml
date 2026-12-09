@@ -1,0 +1,35 @@
+name: Player Hub integration prep — validation
+
+on:
+  pull_request:
+    branches:
+      - player-hub/integration-prep
+    paths:
+      - 'backend/public/api/v1/**'
+      - 'backend/lib/**'
+      - 'backend/tests/**'
+      - 'backend/docs/map-identity-audit.md'
+      - '.github/workflows/player-hub-integration-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP syntax
+        run: |
+          php -l backend/public/api/v1/index.php
+          php -l backend/lib/MapIdentityAdapter.php
+      - name: Run existing progression regression tests
+        run: php backend/tests/progression.test.php
+      - name: Run map identity adapter regression tests
+        run: php backend/tests/map-identity-adapter.test.php
+      - name: Verify the API progression contract
+        run: |
+          grep -q 'progressionAwardNewProgress' backend/public/api/v1/index.php
+          grep -q '/api/v1/progression/missions' backend/public/api/v1/index.php
+          grep -q '/api/v1/progression/mission-claim' backend/public/api/v1/index.php
+          echo 'Player Hub integration preparation checks passed.'
