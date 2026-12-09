@@ -112,3 +112,37 @@ De actuele PUT-route voor /api/v1/progress is inmiddels regel voor regel gecontr
 Dit is een gunstige basis voor de claimintegratie: de duurzame claimwrite en pending-verwerking kunnen in dit bestaande transactiepad worden opgenomen. De accountbrede progressionLock gebruikt daarnaast player_progression FOR UPDATE. De integratie moet dezelfde lockvolgorde consequent aanhouden en tests voor gelijktijdige syncs toevoegen.
 
 Deze controle bevestigt alleen de broncode op deze GitHub-branch; de actieve stagingdatabase, migratiestatus en runtime blijven nog niet read-only geverifieerd.
+
+
+## 10. Read-only stagingdatabasepreflight — uitgevoerd 9 december 2026
+
+De preflight is uitgevoerd via de dedicated player-test.socialboost.nl host. Het script controleerde expliciet dat de configuratie naar uitsluitend sb_playerhub_test wees, opende een read-only transactie en las alleen metadata uit information_schema. Geen gebruikerspayloads zijn gelezen en er zijn geen writes of DDL uitgevoerd.
+
+Bevestigde runtime:
+- Database: sb_playerhub_test.
+- Server: MariaDB 11.4.13-MariaDB-cll-lve.
+- De tabellen users, player_progress, player_progression, player_xp_events en player_missions bestaan en gebruiken InnoDB met utf8mb4_unicode_ci.
+- De XP-ledger heeft de bestaande kolommen id, user_id, event_type, entity_type, entity_id, xp_awarded, period_date, idempotency_key, metadata en created_at.
+- De huidige unieke ledgerindexen zijn (user_id,idempotency_key) en (user_id,event_type,entity_type,entity_id). Geen van beide bevat een game-mode.
+- De voortgangspayload staat in player_progress.payload; de bestaande accountlock staat in player_progression.
+
+De preflight vroeg geen migratiehistorietabel op en las geen gebruikers- of XP-records. Daarom is alleen het aanwezige schema bevestigd; niet welke migratiebestanden historisch op welk moment zijn uitgevoerd.
+
+## 11. Belangrijke branch-reconciliatie vóór implementatie
+
+De actuele branch player-hub/staging-foundation bevat inmiddels de map-specifieke voortgangsuitbreiding:
+- discovered-scoped is toegestaan en gevalideerd als story_mode/gta_online plus jason/lucia/shared.
+- progressionScopedDiscoveryKeys() verwerkt de scoped kaartontdekkingen en gebruikt de gedeelde map-identity adapter.
+- De actuele Player Hub frontend synchroniseert discovered-scoped.
+
+De oudere basisbranch player-hub/backend-staging waarop deze voorbereiding oorspronkelijk is gebaseerd, mist deze uitbreiding. PR #53 mag daarom niet blind als backend-snapshot over de huidige staging-foundation worden gezet. De claimintegratie moet worden gebouwd tegen de actuele staging-foundation-API en de bestaande scoped-map XP-route behouden.
+
+## 12. Consequenties voor het migratieontwerp
+
+MariaDB 11.4 en InnoDB ondersteunen de benodigde additieve claimtabel en unieke samengestelde index. De bestaande ledger-unieke index is echter aantoonbaar mode-onafhankelijk. Alleen een game_mode-kolom toevoegen lost de bestaande unieke entiteitsconstraint niet op.
+
+Vóór een uitvoerbare migratie moet één van deze strategieën expliciet worden gekozen en getest:
+1. de ledger-index gecontroleerd modebewust vervangen, met een bewezen Story Mode-legacycompatibiliteitspad; of
+2. de bestaande ledger-identiteit behouden voor legacy Story Mode en voor nieuwe Online-events een expliciet namespaced ledger-ID gebruiken, terwijl de aparte claimtabel de canonieke mode + activiteit-identiteit bewaart.
+
+Geen van beide strategieën is al geïmplementeerd. De bestaande XP-events, idempotency-hashes en unieke indexen blijven onaangeroerd. De volgende implementatiestap is een geïsoleerde migratieproef op een disposable kopie van het staging-schema, gevolgd door rollbacktest; niet uitvoeren op de actieve stagingdatabase.
