@@ -1,0 +1,59 @@
+.atlas-discovery {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #3b4650;
+  border-radius: 8px;
+  background: #171d24;
+  color: #edf2f4;
+}
+.atlas-discovery-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #43e0d0;
+}
+.atlas-discovery-heading div { display: grid; gap: 3px; }
+.atlas-discovery-heading strong { color: #f3f6f7; font-size: 13px; }
+.atlas-discovery-heading small,
+.atlas-discovery-footnote { color: #aab5bf; font-size: 11px; line-height: 1.45; }
+.atlas-discovery-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.atlas-discovery-selects label { display: grid; gap: 5px; color: #c5ced5; font-size: 11px; }
+.atlas-discovery-selects select {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #46515c;
+  border-radius: 5px;
+  padding: 8px;
+  color: #f2f5f6;
+  background: #10161c;
+  font: inherit;
+  font-size: 12px;
+}
+.atlas-discovery-button,
+.atlas-discovery-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 1px solid #43e0d0;
+  border-radius: 5px;
+  padding: 8px 12px;
+  color: #071311;
+  background: #43e0d0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.atlas-discovery-button:disabled { opacity: .7; cursor: default; }
+.atlas-discovery-button.is-discovered { color: #c9f3e8; background: #203d3a; border-color: #3b756c; }
+.atlas-discovery-login { color: #e9f4f2; background: #202a32; border-color: #46515c; }
+.atlas-discovery-message { margin: 0; color: #8fe6d7; font-size: 11px; line-height: 1.45; }
+.atlas-discovery-footnote { margin: 0; }
+@media (max-width: 420px) {
+  .atlas-discovery-selects { grid-template-columns: 1fr; }
+}
