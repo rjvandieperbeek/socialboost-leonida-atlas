@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/../lib/MapIdentityAdapter.php';
 
-use function SocialBoost\\PlayerHub\\Map\\resolveAtlasDiscoveryIdentity;
+use function SocialBoost\PlayerHub\Map\resolveAtlasDiscoveryIdentity;
 
 $assertions = 0;
 $expect = static function (bool $condition, string $message) use (&$assertions): void {
     $assertions++;
     if (!$condition) {
-        fwrite(STDERR, "FAIL: {$message}\\n");
+        fwrite(STDERR, "FAIL: {$message}\n");
         exit(1);
     }
 };
@@ -50,4 +50,4 @@ try {
 }
 $expect($thrown, 'empty Atlas IDs are rejected');
 
-echo "Map identity adapter tests passed: {$assertions} assertions.\\n";
+echo "Map identity adapter tests passed: {$assertions} assertions.\n";
