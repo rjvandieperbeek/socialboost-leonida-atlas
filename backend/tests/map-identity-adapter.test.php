@@ -1,9 +1,10 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../lib/MapIdentityAdapter.php';
 use function SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity;
 use function SocialBoost\PlayerHub\Map\resolveLegacyMapPinIdentity;
+
+require __DIR__ . '/../lib/MapIdentityAdapter.php';
 
 $assertions = 0;
 $expect = static function (bool $condition, string $message) use (&$assertions): void {
