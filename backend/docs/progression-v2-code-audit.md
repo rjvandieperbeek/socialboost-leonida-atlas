@@ -33,7 +33,7 @@ In de actuele `player-hub/staging-foundation` Player Hub worden de volgende onde
 
 De Player Hub filtert ontdekkingen tegen de huidige wiki-categorieën en -slugs. Een hernoemde slug kan daardoor een bestaande ontdekking onzichtbaar maken, zelfs als de ruwe opslagwaarde nog aanwezig is. Collectibles en trophies gebruiken eveneens slugs. Deze waarden mogen niet zonder expliciete aliasmapping worden omgezet.
 
-De actuele UI roept `UserStore.get(key, fallback)` zonder expliciete game-mode- of character-parameter aan; synchronisatie gebruikt `UserStore.set(part, merged)`. De huidige `players.js` bewijst dus niet zelf hoe personage- en game-mode-prefixen werken. Die scopekeuze zit in de upstream UserStore-implementatie of in de geladen app. Die implementatie en feitelijke browseropslag moeten worden geïnspecteerd voordat we scoped opslag toevoegen.
+De upstream UserStore is nu rechtstreeks gecontroleerd in GTA6-HQ v0.4.0 (`ui/core.js`, SHA `5abe0c744a6a39733cb3079d23dcb6328b4a3977`). `UserStore.profile()` leest `prefs.get('profile')`: `jason` en `lucia` krijgen eigen prefixes; `Shared` houdt de bestaande platte sleutels. De profielgevoelige set bevat 16 onderdelen, waaronder `map-views` en `street-starts`. De aparte gamekeuze wordt in `ui/online.js` opgeslagen als `prefs.get('game')` (`story` of `online`), maar `UserStore.key(part)` gebruikt die gamekeuze niet. **Dus de upstream opslag scheidt momenteel Jason/Lucia/Shared, maar niet Story Mode en GTA Online.** Dat is een concreet integratiegat dat we eerst additief moeten oplossen; we mogen de bestaande `jason-*`, `lucia-*` en platte Shared-sleutels niet hernoemen of overschrijven. De actuele Player Hub `syncableParts` bevat 14 onderdelen en mist de twee upstream-profielonderdelen `map-views` en `street-starts`; de backend-allowlist mist die eveneens.
 
 ## 3. Backend-allowlist en synchronisatie
 
@@ -114,3 +114,15 @@ De planner:
 - weigert ongeldige game-mode/character-combinaties.
 
 Dit is nadrukkelijk een pure planner: nog geen databasepersistency, geen API-route en geen XP-ledgerwrite. De volgende stap is de planner testen in CI en daarna een additieve opslaglaag ontwerpen. De daadwerkelijke actieve UserStore-bron en de upstream-canonieke IDs blijven een harde voorwaarde vóór API-integratie.
+
+
+## 10. Upstream v0.4.0 — geverifieerde opslagstructuur
+
+- `ui/core.js` commit SHA: `5abe0c744a6a39733cb3079d23dcb6328b4a3977`.
+- `PROFILE_PARTS` bevat 16 sleutels: `favourites`, `favourite-pins`, `collections`, `discovered`, `collectible-ticks`, `guide-checks`, `routes`, `map-views`, `street-starts`, `journal`, `weapon-locker`, `garage`, `trophies-earned`, `cheats-done`, `challenges-done`, `map-markers`.
+- Profielkeying: Shared gebruikt de bestaande platte sleutel; Jason en Lucia krijgen `jason-<part>` en `lucia-<part>`.
+- Gamekeuze: `prefs.get('game')` kiest `story` of `online`, maar is niet opgenomen in `UserStore.key(part)`.
+- De huidige Player Hub sync en backend allowlist ondersteunen 14 van de 16 upstream-onderdelen. `map-views` en `street-starts` ontbreken.
+- `hundred-counts` is geen onderdeel van de gecontroleerde `PROFILE_PARTS`-set; de bestaande honderd-checklist moet apart worden onderzocht voordat we er een XP-event of synchronisatiesleutel aan koppelen.
+
+Dit betekent dat de eerder vastgelegde scheiding Story Mode / GTA Online nog niet door de upstream UserStore wordt afgedwongen. De volgende architectuurstap moet dit oplossen zonder legacy-sleutels te migreren of te verwijderen, en moet de 16 upstream-onderdelen inventariseren vóór uitbreiding van de API-allowlist.
