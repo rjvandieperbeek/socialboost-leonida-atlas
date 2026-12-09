@@ -104,3 +104,11 @@ Voordat uitvoerbare SQL of API-integratie wordt gemaakt:
 - laat het ontwerp expliciet reviewen.
 
 Tot die voorwaarden zijn afgevinkt: geen SQL uitvoeren, geen stagingdatabase muteren, geen productie aanraken en PR #53 draft laten.
+
+## 9. Verificatie van de huidige synchronisatietransactie
+
+De actuele PUT-route voor /api/v1/progress is inmiddels regel voor regel gecontroleerd. De route start een PDO-transactie, lockt de bestaande player_progress-rij met FOR UPDATE, berekent de merge, roept progressionAwardNewProgress aan, schrijft daarna de samengevoegde payload en commit. Bij een exception volgt rollback. De huidige payloadwrite en bestaande XP-ledgerwrite vallen dus al binnen dezelfde transactie.
+
+Dit is een gunstige basis voor de claimintegratie: de duurzame claimwrite en pending-verwerking kunnen in dit bestaande transactiepad worden opgenomen. De accountbrede progressionLock gebruikt daarnaast player_progression FOR UPDATE. De integratie moet dezelfde lockvolgorde consequent aanhouden en tests voor gelijktijdige syncs toevoegen.
+
+Deze controle bevestigt alleen de broncode op deze GitHub-branch; de actieve stagingdatabase, migratiestatus en runtime blijven nog niet read-only geverifieerd.
