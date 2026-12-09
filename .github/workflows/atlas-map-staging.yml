@@ -1,0 +1,104 @@
+name: Atlas map — isolated staging deploy
+
+on:
+  push:
+    branches:
+      - player-hub/map-discovery-sync
+      - player-hub/staging-foundation
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
+      - 'index.html'
+      - '.github/workflows/atlas-map-staging.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-map-staging
+  cancel-in-progress: true
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout staging source
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck, lint and unit tests
+        run: |
+          pnpm typecheck
+          pnpm lint
+          pnpm test:unit
+
+      - name: Build Atlas under the isolated /map/ path
+        run: pnpm build
+        env:
+          ATLAS_BASE_PATH: /map/
+
+      - name: Verify static build
+        run: |
+          test -s dist/index.html
+          grep -q '/map/assets/' dist/index.html
+          test -s dist/assets/gta6-leonida-atlas/basemap.svg
+          echo "Atlas /map/ staging build verified."
+
+      - name: Configure SSH for the dedicated staging host
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -w "$HOME/player-test.socialboost.nl" && echo "Dedicated staging document root verified."'
+
+      - name: Deploy only Atlas files to player-test /map/
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/map"'
+          rsync -az --partial --itemize-changes \
+            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            dist/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/map/"
+
+      - name: Verify live staging map
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          for path in /map/ /map/assets/gta6-leonida-atlas/basemap.svg; do
+            code=$(curl -L -sS -H 'Cache-Control: no-cache' -o /tmp/atlas-stage-check -w '%{http_code}' "https://player-test.socialboost.nl$path?deploy-check=$GITHUB_SHA")
+            echo "$path -> HTTP $code"
+            test "$code" = "200"
+          done
+          curl -L -sS -H 'Cache-Control: no-cache' "https://player-test.socialboost.nl/map/?deploy-check=$GITHUB_SHA" -o /tmp/atlas-stage-index.html
+          grep -q '/map/assets/' /tmp/atlas-stage-index.html
+          echo "Atlas staging map is reachable; Player Hub root and production map were not targeted."
+
+      - name: Report artifact-only mode
+        if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
+        run: echo "Build and tests passed. Staging deployment skipped because Cloud86 SSH secrets are incomplete."
