@@ -459,7 +459,22 @@ function progressionSnapshot(PDO $pdo, int $userId): array {
     $today = gmdate('Y-m-d');
     $yesterday = gmdate('Y-m-d', time() - 86400);
     $lastMissionDate = $progress['last_mission_date'] ?? null;
-    $streakDays = in_array($lastMissionDate, [$today, $yesterday], true) ? (int)$progress['streak_days'] : 0;
+
+    // A streak is based on at least one valid, server-recorded XP activity per UTC day.
+    // Daily login is itself a valid event; completing every daily mission is not required.
+    $activityQuery = $pdo->prepare('SELECT DISTINCT period_date FROM player_xp_events WHERE user_id=? ORDER BY period_date DESC LIMIT 366');
+    $activityQuery->execute([$userId]);
+    $activityDates = array_fill_keys(array_map('strval', $activityQuery->fetchAll(PDO::FETCH_COLUMN)), true);
+    $streakCursor = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+    if (!isset($activityDates[$streakCursor->format('Y-m-d')])) {
+        $streakCursor = $streakCursor->modify('-1 day');
+    }
+    $streakDays = 0;
+    while (isset($activityDates[$streakCursor->format('Y-m-d')])) {
+        $streakDays++;
+        $streakCursor = $streakCursor->modify('-1 day');
+    }
+
     $recent = $pdo->prepare('SELECT event_type,entity_type,entity_id,xp_awarded,created_at FROM player_xp_events WHERE user_id=? ORDER BY id DESC LIMIT 12');
     $recent->execute([$userId]);
     return progressionLevelData((int)$total->fetchColumn()) + [
