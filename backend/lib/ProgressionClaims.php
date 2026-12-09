@@ -96,7 +96,13 @@ function planClaims(
     $pending = [];
     foreach ($queue as $claim) {
         $type = $claim['event_type'];
-        $limit = $dailyLimits[$type] ?? null;
+        if (!array_key_exists($type, $dailyLimits)) {
+            throw new InvalidArgumentException('No daily-limit policy exists for this event type.');
+        }
+        $limit = $dailyLimits[$type];
+        if ($limit !== null && (!is_int($limit) || $limit < 0)) {
+            throw new InvalidArgumentException('Daily limits must be non-negative integers or null.');
+        }
         $count = max(0, (int)($dailyCounts[$type] ?? 0));
 
         if ($limit !== null && $count >= $limit) {
