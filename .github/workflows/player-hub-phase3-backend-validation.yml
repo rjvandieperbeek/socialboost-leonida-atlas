@@ -21,7 +21,9 @@ jobs:
       - name: Validate PHP API syntax
         run: php -l backend/public/api/v1/index.php
       - name: Run progression and progress regression tests
-        run: php backend/tests/progress-merge.test.php
+        run: |
+          php backend/tests/progress-merge.test.php
+          php backend/tests/progression.test.php
       - name: Validate migration and route contract
         run: |
           test -s backend/database/migrations/003_progression_ledger.sql
