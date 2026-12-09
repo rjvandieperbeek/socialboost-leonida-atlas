@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SocialBoost\\PlayerHub\\Map;
+namespace SocialBoost\PlayerHub\Map;
 
 use InvalidArgumentException;
 
