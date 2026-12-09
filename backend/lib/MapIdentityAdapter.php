@@ -104,3 +104,59 @@ function buildScopedDiscoveryXpIdentity(string $gameScope, string $canonicalId):
     }
     return $gameScope . ':' . $canonicalId;
 }
+
+/**
+ * Resolve a legacy map marker reference using the exact upstream wiki identity.
+ *
+ * A raw `entry` value is not trusted by itself: it must exist in the supplied
+ * runtime wiki ID set. A raw `location` slug is normalized to locations/<slug>
+ * and receives the same existence check. Unknown references retain the
+ * generated legacy fallback key; they never become canonical XP identities.
+ *
+ * @param list<string> $knownEntryIds Exact section/slug IDs from the merged wiki.
+ * @return array{status:string,reference:?string,canonical_id:?string,legacy_key:string,reason:string}
+ */
+function resolveLegacyMapPinIdentity(
+    ?string $entryReference,
+    ?string $locationSlug,
+    array $knownEntryIds,
+    string $fallbackKey
+): array {
+    $fallbackKey = trim($fallbackKey);
+    if ($fallbackKey === '' || strlen($fallbackKey) > 255) {
+        throw new InvalidArgumentException('Invalid legacy fallback key.');
+    }
+
+    foreach ($knownEntryIds as $knownId) {
+        if (!is_string($knownId) || trim($knownId) === '') {
+            throw new InvalidArgumentException('Known entry IDs must be non-empty strings.');
+        }
+    }
+
+    $reference = null;
+    if (is_string($entryReference) && trim($entryReference) !== '') {
+        $reference = trim($entryReference);
+    } elseif (is_string($locationSlug) && trim($locationSlug) !== '') {
+        $reference = 'locations/' . trim($locationSlug);
+    }
+
+    if ($reference !== null && in_array($reference, $knownEntryIds, true)) {
+        return [
+            'status' => 'resolved',
+            'reference' => $reference,
+            'canonical_id' => $reference,
+            'legacy_key' => $reference,
+            'reason' => 'reference exists in the merged runtime wiki'
+        ];
+    }
+
+    return [
+        'status' => 'fallback',
+        'reference' => $reference,
+        'canonical_id' => null,
+        'legacy_key' => $fallbackKey,
+        'reason' => $reference === null
+            ? 'marker has no encyclopedia reference'
+            : 'reference is absent from the merged runtime wiki'
+    ];
+}
