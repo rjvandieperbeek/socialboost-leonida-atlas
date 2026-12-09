@@ -693,7 +693,7 @@
       document.getElementById('sb-ph-register')?.click();
     });
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
-    view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Hoe werkt dit?</button>
+    view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Hoe werkt SocialBoost?</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
         <div class="sb-ph-tour-card"><button type="button" class="sb-ph-tour-close" id="sb-ph-tour-close" aria-label="Rondleiding sluiten">×</button>
           <span class="sb-ph-eyebrow" id="sb-ph-tour-step">UITLEG · 1 VAN 3</span><h2 id="sb-ph-tour-title">Verdien XP</h2><p id="sb-ph-tour-copy">Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.</p>
