@@ -858,7 +858,7 @@
         };
         const events = Array.isArray(snapshot.recentEvents) ? snapshot.recentEvents : [];
         history.innerHTML = events.length ? events.map(event => {
-          const label = labels[event.event_type] || 'SocialBoost-activiteit';
+          const label = event.event_type === 'discovery' && event.entity_type === 'scoped_map_discovery' ? 'Kaartlocatie ontdekt' : (labels[event.event_type] || 'SocialBoost-activiteit');
           const date = new Date(String(event.created_at || '').replace(' ','T') + 'Z');
           const when = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
           return '<div class="sb-ph-xp-history-row"><span class="sb-ph-xp-history-mark">' + icon('sparkle') + '</span><span class="sb-ph-xp-history-copy"><strong>' + esc(label) + '</strong><small>' + esc(when) + '</small></span><b>+' + Math.max(0,Number(event.xp_awarded)||0) + ' XP</b></div>';
