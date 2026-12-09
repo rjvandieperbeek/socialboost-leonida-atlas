@@ -645,6 +645,34 @@
       if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
     };
     updateOnboarding();
+    // Game modes are separate presentation contexts. No GTA game statistics are fabricated or mixed with SocialBoost XP.
+    const modeTabs = [...document.querySelectorAll('.sb-ph-mode-tab[data-mode]')];
+    const modePanels = {
+      story: document.getElementById('sb-ph-mode-story'),
+      online: document.getElementById('sb-ph-mode-online')
+    };
+    const activateGameMode = (mode, moveFocus=false) => {
+      if (!modePanels[mode]) return;
+      modeTabs.forEach(tab => {
+        const active = tab.dataset.mode === mode;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) tab.focus();
+      });
+      Object.entries(modePanels).forEach(([key,panel]) => { if(panel) panel.hidden = key !== mode; });
+    };
+    modeTabs.forEach((tab,index) => {
+      tab.addEventListener('click', () => activateGameMode(tab.dataset.mode));
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? modeTabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + modeTabs.length) % modeTabs.length;
+        activateGameMode(modeTabs[next].dataset.mode, true);
+      });
+    });
+    activateGameMode('story');
     // Account, security, privacy, reporting, blocking and export controls live in one optional settings panel.
     const accountSectionForSettings = document.getElementById('player-account');
     const settingsPanel = document.createElement('details');
