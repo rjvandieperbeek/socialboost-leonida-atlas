@@ -1,0 +1,100 @@
+# Player Hub progression v2 — code-audit bevindingen
+
+Auditdatum: 9 december 2026  
+Gecontroleerde basis: `player-hub/backend-staging`  
+Doel: concrete implementatiegrenzen vastleggen vóór wijzigingen aan API, opslag of database.
+
+## 1. Gecontroleerde bestanden
+
+- `player-hub/players.js` — bestaande Player Hub-weergave en voortgangsberekening.
+- `backend/public/api/v1/index.php` — progress-validatie, merge, XP-ledger en toekenning.
+- `backend/database/migrations/003_progression_ledger.sql` — huidige XP-ledger en missietabellen.
+- `backend/tests/progression.test.php` — XP-levels en progressiehelpers.
+- `backend/tests/progress-merge.test.php` — mergegedrag voor meerdere apparaten.
+- `src/data/catalogue.ts`, `src/stores/atlas.ts`, `src/domain/types.ts` — de afzonderlijke Atlas-appdatalaag en kaartcatalogus.
+
+Let op: de Player Hub is in deze repository een aparte module onder `player-hub/`; de Atlas-app gebruikt daarnaast `src/`. De eerder genoemde upstream-paden `ui/core.js` en `data/wiki/*` zijn niet de paden van deze repository. De upstream GTA6-HQ broninventaris moet daarom apart worden gekoppeld aan de daadwerkelijke lokale Player Hub-build en mag niet als lokale bestandsstructuur worden behandeld.
+
+## 2. Bestaande Player Hub-voortgangsidentiteiten
+
+In `player-hub/players.js` worden de volgende onderdelen rechtstreeks uit `UserStore.get(key, fallback)` gelezen:
+
+| Onderdeel | Huidige sleutel | Huidige ID-vorm in Player Hub |
+|---|---|---|
+| Ontdekkingen | `discovered` | `<category.key>/<entry.slug>` |
+| Collectibles | `collectible-ticks` | `entry.slug` |
+| Gidsstappen | `guide-checks` | objectkeys |
+| Trophies | `trophies-earned` | `entry.slug` |
+| Challenges | `challenges-done` | objectkeys |
+| Favorieten | `favourites` | bestaande UserStore-waarde |
+| Collecties | `collections` | bestaande UserStore-waarde |
+| Garage | `garage` | bestaande UserStore-waarde |
+
+De Player Hub filtert ontdekkingen tegen de huidige wiki-categorieën en -slugs. Een hernoemde slug kan daardoor een bestaande ontdekking onzichtbaar maken, zelfs als de ruwe opslagwaarde nog aanwezig is. Collectibles en trophies gebruiken eveneens slugs. Deze waarden mogen niet zonder expliciete aliasmapping worden omgezet.
+
+De Player Hub leest de voortgangssleutels zonder expliciete game-mode- of character-parameter in de aanroep. De scopekeuze zit dus lager in de UserStore-implementatie of in de geladen upstream-app. Die implementatie en de feitelijke browseropslag moeten worden geïnspecteerd voordat we scoped opslag toevoegen.
+
+## 3. Backend-allowlist en synchronisatie
+
+De huidige API staat exact deze 14 progressieonderdelen toe:
+
+`favourites`, `favourite-pins`, `collections`, `discovered`, `collectible-ticks`, `guide-checks`, `routes`, `journal`, `weapon-locker`, `garage`, `trophies-earned`, `cheats-done`, `challenges-done`, `map-markers`.
+
+Per onderdeel geldt nu:
+- JSON-array/object vereist;
+- maximaal 65.536 bytes per onderdeel;
+- maximaal 5.000 top-level records;
+- lege totale payload wordt geweigerd.
+
+De API bevat momenteel geen expliciete opslagonderdelen voor `map-views`, `street-starts` of `hundred-counts`. Deze mogen niet zomaar worden toegevoegd: eerst moeten we aantonen dat de actieve UserStore ze daadwerkelijk gebruikt, vaststellen wat de waarde-/ID-vorm is en bepalen of ze persoonlijke instellingen, tellers of XP-relevante progressie zijn.
+
+## 4. XP-ledger: bevestigde foutconditie
+
+De huidige `progressionAwardNewProgress()` leidt XP-kandidaten af uit het verschil tussen de oude en nieuwe payload. `progressionAwardEvent()` controleert daarna de dagelijkse limiet.
+
+Als de dagelijkse limiet vol is, wordt geen ledger-event geschreven. De progressiepayload is echter al de nieuwe opgeslagen toestand. Bij een volgende synchronisatie is de activiteit dus niet langer nieuw en wordt zij niet opnieuw als kandidaat aangeboden.
+
+Gevolg: een geldige activiteit kan permanent zonder XP blijven terwijl de checklist als voltooid staat. Dit is reproduceerbaar op basis van de huidige functiestructuur en moet met een gerichte regressietest worden afgedekt vóór de claim-/pending-oplossing wordt ingebouwd.
+
+De bestaande ledger heeft twee unieke waarborgen:
+- `(user_id, idempotency_key)`;
+- `(user_id, event_type, entity_type, entity_id)`.
+
+De huidige idempotency-key bevat eventtype, entiteitstype en entiteits-ID, maar geen game-mode. Een toekomstige Story Mode / GTA Online-scheiding moet daarom ook de database-unieke identiteit en bestaande ledgercompatibiliteit zorgvuldig ontwerpen; alleen een extra JSON-veld is onvoldoende.
+
+## 5. XP-regels die ongewijzigd moeten blijven tijdens de eerste technische uitbreiding
+
+| Event | XP | Huidige daglimiet |
+|---|---:|---:|
+| Ontdekking | 10 | 5 |
+| Collectible | 5 | 10 |
+| Gidsstap | 5 | 6 |
+| Trophy | 20 | Geen |
+| Challenge | 10 | 5 |
+
+De bestaande levels, missies, streakregels en rewards zijn buiten scope voor een eerste additieve opslagmigratie. Wijzigingen daaraan vragen afzonderlijke tests en een apart akkoord.
+
+## 6. Testsituatie
+
+- `backend/tests/progression.test.php` test mergehelpers, levelgrenzen en kandidaatselectie.
+- `backend/tests/progress-merge.test.php` test onder meer additive merges, lijstduplicaten en conflicten.
+- De huidige tests bewijzen nog niet het gedrag van een activiteit die door een volle daglimiet geen XP krijgt en later opnieuw wordt verwerkt.
+- Er zijn nog geen regressietests voor accountbrede unieke XP over Jason/Lucia/Shared of voor Story Mode versus GTA Online.
+- De daadwerkelijke stagingdatabase en browseropslag zijn vanuit deze repository-audit niet uitgelezen. Er worden geen aantallen gebruikers, records of live opgeslagen IDs verondersteld.
+
+## 7. Implementatievolgorde op basis van deze audit
+
+1. **UserStore-scope exact vaststellen**: vind de daadwerkelijk geladen upstream-versie, de character/game-mode-selectie en de persistente keys per profiel.
+2. **Volledige upstream-ID-inventaris**: exporteer alle actieve wiki-/kaart-/tracker-/guide-/challenge-identiteiten en maak een aliasbestand; wijzig nog geen bestaande ID.
+3. **Pure PHP claim-engine**: bouw en test een database-onafhankelijke claimplanner die account + mode + canonical activity ID dedupliceert, characterstatus apart houdt en pending claims deterministisch verwerkt.
+4. **SQL-ontwerp en compatibiliteit**: pas na stap 1–3 een additieve migratie ontwerpen voor de feitelijke MySQL/MariaDB-versie.
+5. **API-integratie in staging**: pas na regressietests en een read-only staginginventarisatie.
+
+## 8. Harde veiligheidsgrenzen
+
+- Geen bestaande voortgangsrijen herschrijven of opschonen.
+- Geen XP met terugwerkende kracht uitkeren zonder gecontroleerde reconciliatie en expliciet besluit.
+- Geen bestaande allowlistonderdelen verwijderen of hernoemen.
+- Geen upstream-slugs automatisch als permanente SocialBoost-ID behandelen.
+- Geen SQL uitvoeren in deze fase.
+- Geen wijzigingen op productie of in de actieve stagingbranch.
