@@ -12,6 +12,7 @@ import {
 import { finishNoteSave, reconcileNoteDraft, type NoteDraft } from './note-draft';
 import { getResearchForPlace } from '../street-leonida/leonida-research';
 import RegionalResearch from './RegionalResearch';
+import MapDiscoveryControl from '../map/MapDiscoveryControl';
 
 export default function PlaceDetails({ place }: { place: Place }) {
   const favorite = useUserStore((s) => s.favorites.some((f) => f.placeId === place.id));
@@ -107,6 +108,7 @@ export default function PlaceDetails({ place }: { place: Place }) {
                 ? 'Uncertain entry · approximate placement'
                 : 'Community placement · approximate'}
         </p>
+        <MapDiscoveryControl place={place} />
         <button
           disabled={!ready}
           className={`button ${favorite ? 'selected' : ''}`}
