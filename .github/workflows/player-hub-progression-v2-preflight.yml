@@ -1,0 +1,51 @@
+name: Player Hub — read-only progression v2 staging preflight
+
+on:
+  push:
+    branches:
+      - player-hub/progression-v2-readonly-preflight
+    paths:
+      - 'backend/scripts/progression-v2-readonly-preflight.php'
+      - '.github/workflows/player-hub-progression-v2-preflight.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  readonly-staging-inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout preflight script
+        uses: actions/checkout@v4
+
+      - name: Validate PHP syntax
+        run: php -l backend/scripts/progression-v2-readonly-preflight.php
+
+      - name: Configure SSH for the dedicated staging host
+        run: |
+          test -n "$CLOUD86_SSH_HOST"
+          test -n "$CLOUD86_SSH_USER"
+          test -n "$CLOUD86_SSH_KEY"
+          test -n "$CLOUD86_SSH_KNOWN_HOSTS"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -r "$HOME/private/playerhub/config.php" && echo "Dedicated staging host and private config verified."'
+
+      - name: Run metadata-only read-only database inventory
+        run: |
+          scp -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
+            backend/scripts/progression-v2-readonly-preflight.php \
+            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:/tmp/sb-progression-v2-readonly-preflight.php"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts \
+            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" \
+            'SB_PLAYERHUB_CONFIG="$HOME/private/playerhub/config.php" php /tmp/sb-progression-v2-readonly-preflight.php; result=$?; rm -f /tmp/sb-progression-v2-readonly-preflight.php; exit $result'
