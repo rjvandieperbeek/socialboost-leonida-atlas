@@ -2852,3 +2852,24 @@
 .sb-playerhub #player-rewards .sb-ph-next-reward,.sb-playerhub #player-rewards .sb-ph-rewards-details,.sb-playerhub #player-rewards .sb-ph-rewards-note{width:100%!important;margin-inline:auto!important}
 .sb-playerhub #player-rewards .sb-ph-rewards-details{max-width:980px!important}
 @media(max-width:680px){.sb-playerhub .sb-ph-help-button{right:12px!important;bottom:12px!important;min-height:46px!important;padding:0 15px!important;border-radius:13px!important}.sb-playerhub .sb-ph-tour{padding:12px!important}.sb-playerhub .sb-ph-tour-card{padding:28px 20px!important}.sb-playerhub .sb-ph-tour-actions{display:grid!important;grid-template-columns:1fr 1fr!important}.sb-playerhub .sb-ph-tour-actions button{width:100%;min-width:0!important}.sb-playerhub #player-rewards.sb-ph-rewards-panel{margin:26px auto!important;padding:22px 14px!important}}
+
+
+/* Account-backed Atlas discovery summary */
+.sb-playerhub .sb-ph-map-progress{width:min(100%,1120px);margin:28px auto 38px;padding:clamp(20px,3vw,32px);border:1px solid rgba(118,217,220,.2);border-radius:18px;background:linear-gradient(145deg,rgba(18,31,42,.96),rgba(10,17,26,.96));box-shadow:0 18px 48px rgba(0,0,0,.2)}
+.sb-playerhub .sb-ph-map-progress-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.sb-playerhub .sb-ph-map-progress-heading h2{margin:8px 0;color:#f5f8fb;font-size:clamp(22px,3vw,30px);letter-spacing:-.035em}
+.sb-playerhub .sb-ph-map-progress-heading p{max-width:620px;margin:0;color:#aab8c3;font-size:13px;line-height:1.65}
+.sb-playerhub .sb-ph-map-progress-heading>a{flex:none;padding:10px 13px;border:1px solid rgba(118,217,220,.3);border-radius:9px;color:#91e7e2;font-size:11px;font-weight:800;text-decoration:none}
+.sb-playerhub .sb-ph-map-progress-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sb-playerhub .sb-ph-map-progress-group{min-width:0;padding:16px;border:1px solid rgba(255,255,255,.075);border-radius:13px;background:rgba(255,255,255,.025)}
+.sb-playerhub .sb-ph-map-progress-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sb-playerhub .sb-ph-map-progress-group-title strong{color:#f2f6f8;font-size:14px}
+.sb-playerhub .sb-ph-map-progress-group-title>span{color:#8eaaaF;font-size:10px;font-weight:750}
+.sb-playerhub .sb-ph-map-progress-characters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.sb-playerhub .sb-ph-map-progress-characters>div{display:grid;gap:4px;min-width:0;padding:12px 9px;border-radius:9px;background:rgba(0,0,0,.2);text-align:center}
+.sb-playerhub .sb-ph-map-progress-characters span{color:#aab8c3;font-size:11px;font-weight:700}
+.sb-playerhub .sb-ph-map-progress-characters strong{color:#8de5df;font-size:clamp(21px,3vw,27px);font-variant-numeric:tabular-nums}
+.sb-playerhub .sb-ph-map-progress-characters small{color:#81919c;font-size:9px}
+.sb-playerhub .sb-ph-map-progress-note{margin:15px 0 0;color:#9be2d9;font-size:11px;line-height:1.5}
+.sb-playerhub .sb-ph-map-progress-footnote{display:block;margin-top:8px;color:#82939e;font-size:10px;line-height:1.55}
+@media(max-width:680px){.sb-playerhub .sb-ph-map-progress{margin:22px auto 28px;padding:18px 14px}.sb-playerhub .sb-ph-map-progress-heading{align-items:flex-start;flex-direction:column}.sb-playerhub .sb-ph-map-progress-groups{grid-template-columns:1fr}.sb-playerhub .sb-ph-map-progress-heading>a{width:100%;text-align:center}}
