@@ -50,6 +50,36 @@ try {
 $expect($thrown, 'empty Atlas IDs are rejected');
 
 
+
+$knownWikiIds = ['locations/vice-city', 'businesses/fleeca'];
+$resolvedEntry = resolveLegacyMapPinIdentity('businesses/fleeca', null, $knownWikiIds, 'p:fleeca@0.632,0.489');
+$expect($resolvedEntry['status'] === 'resolved', 'an entry reference resolves only when present in the merged wiki');
+$expect($resolvedEntry['canonical_id'] === 'businesses/fleeca', 'resolved entry references retain their exact section/slug ID');
+
+$resolvedLocation = resolveLegacyMapPinIdentity(null, 'vice-city', $knownWikiIds, 'p:vice-city@0.673,0.518');
+$expect($resolvedLocation['canonical_id'] === 'locations/vice-city', 'location slugs are normalized and checked against the wiki');
+
+$unresolvedOne = resolveLegacyMapPinIdentity('missions/not-in-wiki-one', null, $knownWikiIds, 'p:legacy-one@0.111,0.222');
+$expect($unresolvedOne['status'] === 'fallback', 'an unknown entry reference falls back instead of masquerading as a wiki identity');
+$expect($unresolvedOne['canonical_id'] === null, 'an unknown entry reference cannot become an XP canonical ID');
+$expect($unresolvedOne['legacy_key'] === 'p:legacy-one@0.111,0.222', 'the first unresolved reference preserves its legacy discovery key');
+
+$unresolvedTwo = resolveLegacyMapPinIdentity(null, 'not-in-wiki-two', $knownWikiIds, 'p:legacy-two@0.333,0.444');
+$expect($unresolvedTwo['status'] === 'fallback', 'an unknown location reference falls back instead of masquerading as a wiki identity');
+$expect($unresolvedTwo['canonical_id'] === null, 'an unknown location reference cannot become an XP canonical ID');
+$expect($unresolvedTwo['legacy_key'] === 'p:legacy-two@0.333,0.444', 'the second unresolved reference preserves its legacy discovery key');
+
+$noReference = resolveLegacyMapPinIdentity(null, null, $knownWikiIds, 'p:unlinked-pin@0.5,0.5');
+$expect($noReference['status'] === 'fallback', 'unlinked pins retain their generated legacy identity');
+
+$invalidFallback = false;
+try {
+    resolveLegacyMapPinIdentity('locations/vice-city', null, $knownWikiIds, '');
+} catch (InvalidArgumentException $error) {
+    $invalidFallback = true;
+}
+$expect($invalidFallback, 'empty legacy fallback keys are rejected');
+
 $storyJason = buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
 $storyLucia = buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
 $storyShared = buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
