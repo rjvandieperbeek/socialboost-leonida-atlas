@@ -11,7 +11,7 @@ export type ScopedDiscoveries = Partial<Record<DiscoveryGameScope, Partial<Recor
  * unpositioned records never generate account XP.
  */
 export function atlasDiscoveryId(place: Pick<Place, 'id' | 'position' | 'evidence'>): string | null {
-  if (place.evidence === 'personal' || !place.position || !/^L\\d+$/.test(place.id)) return null;
+  if (place.evidence === 'personal' || !place.position || !/^L\d+$/.test(place.id)) return null;
   return `atlas:${place.id}`;
 }
 
