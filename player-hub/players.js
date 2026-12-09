@@ -182,13 +182,16 @@
       {level:3,type:'accent',title:'Neon Pink',detail:'Profielaccent'},
       {level:5,type:'title',title:'Local',detail:'Rangtitel'},
       {level:7,type:'frame',title:'Vice',detail:'Profielkader'},
+      {level:9,type:'accent',title:'Ocean Drive',detail:'Gratis profielaccent'},
       {level:10,type:'badge',title:'Streetwise',detail:'Prestigebadge'},
+      {level:11,type:'badge',title:'Sunshine State',detail:'Gratis badge'},
       {level:13,type:'frame',title:'Neon Palm',detail:'Profielkader'},
+
       {level:15,type:'title',title:'Trailblazer',detail:'Rangtitel'},
       {level:18,type:'theme',title:'Sunset',detail:'Dashboardthema'},
       {level:20,type:'badge',title:'Veteran',detail:'Prestigebadge'},
       {level:25,type:'bundle',title:'Kingpin',detail:'Titel en profielkader'},
-      {level:30,type:'capacity',title:'Extra collectieruimte',detail:'Uitbreiding voor persoonlijke collecties'},
+      {level:30,type:'accent',title:'Vice Chrome',detail:'Gratis profielaccent'},
       {level:35,type:'badge',title:'Syndicate',detail:'Elite-onderscheiding'},
       {level:40,type:'theme',title:'Midnight',detail:'Dashboardthema'},
       {level:45,type:'title',title:'Mythic',detail:'Rangtitel'},
@@ -266,6 +269,14 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
+        <section class="sb-ph-guest-banner" id="sb-ph-guest-banner" aria-label="Voortgang bewaren">
+          <div><strong>Je voortgang staat alleen in deze browser</strong><p>Maak gratis een account om je profiel en voortgang veilig te bewaren en op andere apparaten verder te gaan.</p></div>
+          <button type="button" class="sb-ph-button" id="sb-ph-guest-cta">Maak gratis account <span aria-hidden="true">→</span></button>
+        </section>
+        <section class="sb-ph-next-step" id="sb-ph-next-step" aria-labelledby="sb-ph-next-step-title">
+          <div><span class="sb-ph-eyebrow">JOUW AANBEVOLEN ACTIE</span><h2 id="sb-ph-next-step-title">Beste volgende stap</h2><p id="sb-ph-next-step-copy">Kies een activiteit en verdien XP voor je SocialBoost-profiel.</p></div>
+          <a class="sb-ph-button sb-ph-next-step-cta" id="sb-ph-next-step-cta" href="#player-missions">Bekijk dagmissies <span>+XP →</span></a>
+        </section>
         <section class="sb-ph-map-feature" aria-labelledby="sb-ph-map-feature-title">
           <div class="sb-ph-map-feature-visual">
             <img src="/assets/gta6-leonida-atlas/basemap.webp" alt="De SocialBoost Leonida-kaart" loading="eager" fetchpriority="high" decoding="async">
@@ -399,7 +410,7 @@
           </div>
         </section>
         <div class="sb-ph-section-heading" id="player-profile">
-          <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Spelersprofiel</h2></div>
+          <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Mijn Leonida-profiel</h2></div>
           <span class="sb-ph-tag">OP DIT APPARAAT</span>
         </div>
         <section class="sb-ph-card sb-ph-profile">
@@ -546,7 +557,7 @@
             </article>`).join('')}
           </div>
           </details>
-          <p class="sb-ph-rewards-note">Beloningen worden pas definitief toegekend na controle door de SocialBoost-accountservice. Je huidige XP-weergave is gebaseerd op lokaal opgeslagen activiteit.</p>
+          <p class="sb-ph-rewards-note">XP en levels meten uitsluitend je activiteit op SocialBoost. Ze tonen nooit je voortgang in GTA VI zelf. Je accountvoortgang wordt door de SocialBoost-accountservice bijgehouden.</p>
         </section>
 
         <section class="sb-ph-xp-history" aria-labelledby="sb-ph-xp-history-title">
@@ -579,7 +590,7 @@
 
         <section class="sb-ph-xp-info">
           <div><span class="sb-ph-eyebrow">ZO WERKT HET</span><h3>Verdien SocialBoost XP</h3></div>
-          <p>XP weerspiegelt activiteiten die in je SocialBoost-profiel zijn opgeslagen. Het is een voortgangsscore van deze website, geen voortgang in GTA VI zelf.</p>
+          <p>XP meet alleen je activiteit op SocialBoost. Het is geen voortgang in GTA VI zelf en wordt niet uit je game opgeslagen of uitgelezen.</p>
           <div class="sb-ph-xp-rules">
             <span><b>+10 XP</b> Per ontdekking</span>
             <span><b>+5 XP</b> Per collectible</span>
@@ -614,9 +625,60 @@
       if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
     };
     updateOnboarding();
+    // Account, security, privacy, reporting, blocking and export controls live in one optional settings panel.
+    const accountSectionForSettings = document.getElementById('player-account');
+    const settingsPanel = document.createElement('details');
+    settingsPanel.className = 'sb-ph-settings-panel';
+    settingsPanel.id = 'sb-ph-settings-panel';
+    const settingsSummary = document.createElement('summary');
+    settingsSummary.innerHTML = '<span><strong>Instellingen & privacy</strong><small>Account, wachtwoord, privacy, meldingen, blokkades en gegevensbeheer</small></span><span aria-hidden="true">＋</span>';
+    if (accountSectionForSettings?.parentNode) {
+      accountSectionForSettings.parentNode.insertBefore(settingsPanel, accountSectionForSettings);
+      settingsPanel.append(settingsSummary, accountSectionForSettings);
+      const communityLaunchForSettings = document.getElementById('sb-ph-community-open');
+      if (communityLaunchForSettings) settingsPanel.append(communityLaunchForSettings);
+    }
+    document.getElementById('sb-ph-guest-cta')?.addEventListener('click', () => {
+      if (settingsPanel) settingsPanel.open = true;
+      document.getElementById('sb-ph-auth-form')?.scrollIntoView({behavior:'auto',block:'center'});
+      document.querySelector('#sb-ph-auth-form [name="email"]')?.focus({preventScroll:true});
+      document.getElementById('sb-ph-register')?.click();
+    });
+    // Three-card first-visit tour; the same fixed help control remains available afterwards.
+    view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Hoe werkt dit?</button>
+      <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
+        <div class="sb-ph-tour-card"><button type="button" class="sb-ph-tour-close" id="sb-ph-tour-close" aria-label="Rondleiding sluiten">×</button>
+          <span class="sb-ph-eyebrow" id="sb-ph-tour-step">UITLEG · 1 VAN 3</span><h2 id="sb-ph-tour-title">Verdien XP</h2><p id="sb-ph-tour-copy">Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.</p>
+          <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
+        </div>
+      </section>`);
+    const tourCards = [
+      {title:'Verdien XP',copy:'Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.'},
+      {title:'Bouw je rang en streak op',copy:'XP bepaalt je level en rang. Een streak loopt op als je op opeenvolgende UTC-dagen minstens één geldige activiteit uitvoert.'},
+      {title:'Speel beloningen vrij',copy:'Bij bepaalde levels verdien je gratis badges, titels, profielaccenten, kaders en thema’s. XP en levels zijn nooit te koop.'}
+    ];
+    let tourIndex = 0;
+    const tour = document.getElementById('sb-ph-tour');
+    const renderTour = () => {
+      const card = tourCards[tourIndex];
+      document.getElementById('sb-ph-tour-step').textContent = 'UITLEG · ' + (tourIndex+1) + ' VAN 3';
+      document.getElementById('sb-ph-tour-title').textContent = card.title;
+      document.getElementById('sb-ph-tour-copy').textContent = card.copy;
+      document.getElementById('sb-ph-tour-back').disabled = tourIndex === 0;
+      document.getElementById('sb-ph-tour-next').textContent = tourIndex === 2 ? 'Afronden' : 'Volgende';
+    };
+    const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch{} document.getElementById('sb-ph-help-open')?.focus(); };
+    const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.getElementById('sb-ph-tour-next')?.focus(); };
+    document.getElementById('sb-ph-help-open')?.addEventListener('click',openTour);
+    document.getElementById('sb-ph-tour-close')?.addEventListener('click',closeTour);
+    document.getElementById('sb-ph-tour-back')?.addEventListener('click',()=>{tourIndex=Math.max(0,tourIndex-1);renderTour();});
+    document.getElementById('sb-ph-tour-next')?.addEventListener('click',()=>{if(tourIndex===2){closeTour();return;}tourIndex++;renderTour();});
+    tour?.addEventListener('click',event=>{if(event.target===tour)closeTour();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&tour&&!tour.hidden)closeTour();});
+    try{if(!localStorage.getItem('sb-ph-tour-seen-v1'))openTour();}catch{ /* tour remains available from the help button */ }
     const dashboardLinks=[...document.querySelectorAll('.sb-ph-dashboard-nav a[data-scroll-target]')];
     const setActiveDashboardSection=(id)=>dashboardLinks.forEach(item=>item.classList.toggle('is-active',item.dataset.scrollTarget===id));
-    document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const id=link.dataset.scrollTarget;const target=document.getElementById(id);target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setActiveDashboardSection(id);}));
+    document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const id=link.dataset.scrollTarget;const target=document.getElementById(id);if(target?.closest('#sb-ph-settings-panel'))settingsPanel.open=true;target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setActiveDashboardSection(id);}));
     if('IntersectionObserver' in window&&dashboardLinks.length){
       const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)setActiveDashboardSection(visible.target.id);},{rootMargin:'-18% 0px -65% 0px',threshold:[0,.15,.35,.6]});
       dashboardLinks.forEach(link=>{const section=document.getElementById(link.dataset.scrollTarget);if(section)sectionObserver.observe(section);});
@@ -732,16 +794,27 @@
         const toast = document.getElementById('sb-ph-xp-toast');
         if (toast) {
           const gained = totalXp - previous.totalXp;
-          toast.textContent = level > previous.level ? 'LEVEL UP! ' + level + ' · ' + rank : '+' + gained + ' XP VERDIEND';
+          toast.textContent = level > previous.level ? 'Nieuw level: ' + level + ' · ' + rank + ' · +' + gained + ' XP' : '+' + gained + ' XP verdiend · je voortgang is bijgewerkt';
           toast.hidden = false;
           toast.classList.add('is-visible');
-          window.setTimeout(() => { toast.classList.remove('is-visible'); toast.hidden = true; }, 3200);
+          window.setTimeout(() => { toast.classList.remove('is-visible'); toast.hidden = true; }, 6000);
         }
         if (level > previous.level && bar) {
           bar.classList.add('is-level-up');
           window.setTimeout(() => bar.classList.remove('is-level-up'), 1400);
         }
       }
+    };
+    const updateBestNextStep = () => {
+      const host=document.getElementById('sb-ph-daily-missions');
+      const mission=host?.querySelector('.sb-ph-mission-card:not(.is-complete) a.sb-ph-mission-action, .sb-ph-mission-card:not(.is-complete) a[href], .sb-ph-mission-card.is-complete [data-claim-mission]');
+      const cta=document.getElementById('sb-ph-next-step-cta');
+      const copy=document.getElementById('sb-ph-next-step-copy');
+      if(!cta)return;
+      if(mission){
+        if(mission.matches('[data-claim-mission]')){cta.href='#player-missions';cta.textContent='Claim je dagmissie +XP →';copy.textContent='Je hebt een dagmissie klaarstaan. Claim je verdiende XP.';}
+        else{cta.href=mission.getAttribute('href')||'#player-missions';cta.textContent='Start dagmissie +XP →';copy.textContent='Voltooi een openstaande dagmissie en verdien XP.';}
+      }else{cta.href='#player-achievements';cta.textContent='Werk aan je volgende mijlpaal +XP →';copy.textContent='Geen openstaande dagmissie gevonden. Ga verder met je dichtstbijzijnde mijlpaal.';}
     };
     const renderMissionGroup = (targetId, period) => {
       const target = document.getElementById(targetId);
@@ -769,13 +842,15 @@
           '<div class="sb-ph-mission-meter" role="progressbar" aria-label="Missievoortgang ' + esc(mission.title) + '" aria-valuemin="0" aria-valuemax="' + targetCount + '" aria-valuenow="' + progress + '"><span style="width:' + percent + '%"></span></div>' +
           '<div class="sb-ph-mission-card-bottom"><small>' + progress + ' / ' + targetCount + ' voltooid</small>' + action + '</div></article>';
       }).join('');
+      if(period === window.__sbDailyMissionPeriod) updateBestNextStep();
       target.querySelectorAll('[data-claim-mission]').forEach(button => button.addEventListener('click', async () => {
         button.disabled = true;
         button.textContent = 'Beloning ophalen…';
         try {
           const result = await apiRequest('progression/mission-claim', { missionId:button.dataset.claimMission, periodKey:button.dataset.periodKey });
           if (result.progression) applyServerProgression(result.progression);
-          if (result.daily) renderMissionGroup('sb-ph-daily-missions', result.daily);
+          if (result.daily) { window.__sbDailyMissionPeriod=result.daily; renderMissionGroup('sb-ph-daily-missions', result.daily); }
+          const toast=document.getElementById('sb-ph-xp-toast');if(toast){toast.textContent='Dagmissie geclaimd · +'+Number(result.rewardXp||button.textContent.match(/\d+/)?.[0]||0)+' XP · missievoortgang bijgewerkt';toast.hidden=false;toast.classList.add('is-visible');window.setTimeout(()=>{toast.classList.remove('is-visible');toast.hidden=true;},6000);}
           if (result.weekly) renderMissionGroup('sb-ph-weekly-missions', result.weekly);
           const footnote = document.getElementById('sb-ph-mission-footnote');
           if (footnote) footnote.textContent = result.claimed ? 'Beloning toegevoegd aan je XP-totaal.' : (result.message || 'Deze beloning was al geclaimd.');
@@ -789,8 +864,10 @@
     };
     const loadCloudMissions = async () => {
       const data = await apiRequest('progression/missions', null, 'GET');
+      window.__sbDailyMissionPeriod=data.daily;
       renderMissionGroup('sb-ph-daily-missions', data.daily);
       renderMissionGroup('sb-ph-weekly-missions', data.weekly);
+      updateBestNextStep();
       const footnote = document.getElementById('sb-ph-mission-footnote');
       if (footnote) footnote.textContent = 'Missies worden gecontroleerd op basis van je opgeslagen SocialBoost-activiteiten. Synchroniseer je voortgang om nieuwe opdrachten bij te werken.';
       return data;
