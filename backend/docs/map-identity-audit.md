@@ -120,3 +120,37 @@ There are now two distinct map identity families to protect:
 2. **Legacy GTA6-HQ map pins**: entry references or generated fallback keys; 5,920 fallback pins include four confirmed collisions under the three-decimal key rule.
 
 The next implementation step is not to merge these IDs or rewrite either dataset. First build a read-only crosswalk that records source family, current ID, entry reference (if any), position availability, and any legacy discovery key. Then define explicit mapping/alias rules and regression tests. The two inventories must remain separately versioned until that crosswalk is reviewed.
+
+
+## Generated crosswalk v1
+
+A machine-readable first-pass crosswalk is now committed at `backend/docs/map-identity-crosswalk-v1.csv` (10,060 data rows). It was generated directly from the pinned source snapshots below; it does not read or modify user progress or any database.
+
+Pinned inputs:
+- Atlas catalogue: `player-hub/staging-foundation`, file blob `5ff03e3eb2bc83485be303e3c57e04177943c622` (GTADB revision `5c1d69ff864623d181da5457afaacd00b623e1a4`).
+- Legacy map marker arrays: `xpbeats00-sudo/gta6-hq@v0.4.0`, hand-placed blob `837ce66d6e56201da685759805f0b5e26bd91310`, GTABase blob `b2d179ae04fabec096e0b7097ea2d3c27bf1f7b7`.
+- Legacy key semantics verified in `ui/map.js`, blob `4187e16574f40b49a1c4965e0dbdb79ca55befd8`: resolved pin references are saved as the resolved `section/slug`; unreferenced pins use `p:<keyName-or-name>@<x to 3 decimals>,<y to 3 decimals>`.
+
+Crosswalk v1 results:
+- 3,431 Atlas records, all 3,431 IDs unique; 91 have no in-game position.
+- 6,629 legacy marker records: 709 have a location/entry reference candidate and 5,920 use generated fallback keys.
+- 5,920 fallback records produce 5,916 unique generated keys: the four collision groups described above.
+- The combined legacy key column has 6,574 distinct values; this is a source-key count, not a count of verified distinct discoveries.
+- Exact normalized text comparison found 36 legacy records with at least one Atlas address candidate: 5 have one candidate and 31 have multiple candidates. These are **textual candidates only**, not verified identity links. Repeated generic names and differing source semantics make automatic linking unsafe.
+- Atlas records have no existing discovery key in the Atlas `UserData` model; its current local model has favorites, notes, collections, personal markers and preferences only.
+
+CSV columns include source family/ref, source record ID, current ID, legacy discovery-key candidate, identity basis, name/address, category/tags, coordinates, position status, exact-name candidate Atlas IDs/count and a review status.
+
+### Critical interpretation limits
+
+1. This is a crosswalk of the checked-in Atlas catalogue and the two raw legacy map-marker arrays, **not yet the full runtime `mapPins()` result**. Legacy `mapPins()` also appends positioned wiki entries not already represented by a marker. Those wiki JSON sources and the runtime resolver still need a separate inventory.
+2. A raw `location`/`entry` field is recorded as a reference candidate. It must be resolved through the actual wiki resolver before being treated as the final historical `foundKey`.
+3. Exact-name candidates are not aliases and must not be used to migrate discoveries or award XP.
+4. The four rounded-coordinate collisions remain ambiguous legacy identities. Do not copy one old discovered flag to both modern records.
+5. The CSV is an audit artifact only. It has not been wired into runtime code, API writes, migrations, or XP awarding.
+
+### Go/no-go for implementation
+
+**Go:** use the Atlas stable `L<number>` and `region:<slug>` IDs for new Atlas-native features after validating the runtime catalogue. Keep legacy discovery keys intact and resolve legacy references in a read-only compatibility layer.
+
+**No-go:** bulk migration, automatic name-based aliases, changing legacy `pinKey()`, awarding XP from Atlas favorites, or merging Atlas local data with account-wide discovery until the runtime wiki-entry inventory, resolver output, and a reviewed alias allowlist are available.
