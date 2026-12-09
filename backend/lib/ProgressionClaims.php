@@ -96,7 +96,7 @@ function planClaims(
         }
         $normal = $normalise($claim);
         $key = $normal['claim_key'];
-        if (!isset($claimed[$key]) && !isset($pendingByKey[$key])) {
+        if (!$isAlreadyClaimed($normal) && !isset($pendingByKey[$key])) {
             $pendingByKey[$key] = true;
             $queue[] = $normal;
         }
