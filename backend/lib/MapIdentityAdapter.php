@@ -5,6 +5,13 @@ namespace SocialBoost\PlayerHub\Map;
 
 use InvalidArgumentException;
 
+const AMBIGUOUS_LEGACY_MAP_KEYS = [
+    'p:Rusty Anchor@0.596,0.788',
+    'p:24/7 (West Mount Kalaga)@0.461,0.192',
+    "p:Brian's Boat Works & Marina@0.570,0.817",
+    'p:Fleeca Field@0.632,0.489',
+];
+
 /**
  * Read-only bridge between Atlas catalogue IDs and legacy discovery keys.
  *
@@ -26,6 +33,11 @@ function resolveAtlasDiscoveryIdentity(
     if ($atlasId === '' || strlen($atlasId) > 191) {
         throw new InvalidArgumentException('Invalid Atlas ID.');
     }
+
+    $ambiguousLegacyKeys = array_values(array_unique(array_merge(
+        AMBIGUOUS_LEGACY_MAP_KEYS,
+        $ambiguousLegacyKeys
+    )));
 
     foreach ($verifiedAliases as $sourceId => $targetKey) {
         if (!is_string($sourceId) || !is_string($targetKey) || trim($sourceId) === '' || trim($targetKey) === '') {
