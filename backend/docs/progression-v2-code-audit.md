@@ -6,7 +6,8 @@ Doel: concrete implementatiegrenzen vastleggen vóór wijzigingen aan API, opsla
 
 ## 1. Gecontroleerde bestanden
 
-- `player-hub/players.js` — bestaande Player Hub-weergave en voortgangsberekening.
+- `player-hub/players.js` op `player-hub/backend-staging` — een oudere snapshot van 15 KB; niet de actieve Player Hub-versie.
+- `player-hub/players.js` op `player-hub/staging-foundation` — de actuele staging-UI (138 KB, SHA `d04362962f6d8c15bbad5c551a81cc2d56caf7f9`), afzonderlijk gecontroleerd voor de gebruikersinterface.
 - `backend/public/api/v1/index.php` — progress-validatie, merge, XP-ledger en toekenning.
 - `backend/database/migrations/003_progression_ledger.sql` — huidige XP-ledger en missietabellen.
 - `backend/tests/progression.test.php` — XP-levels en progressiehelpers.
@@ -17,7 +18,7 @@ Let op: de Player Hub is in deze repository een aparte module onder `player-hub/
 
 ## 2. Bestaande Player Hub-voortgangsidentiteiten
 
-In `player-hub/players.js` worden de volgende onderdelen rechtstreeks uit `UserStore.get(key, fallback)` gelezen:
+In de actuele `player-hub/staging-foundation` Player Hub worden de volgende onderdelen rechtstreeks uit `UserStore.get(key, fallback)` gelezen:
 
 | Onderdeel | Huidige sleutel | Huidige ID-vorm in Player Hub |
 |---|---|---|
@@ -32,7 +33,7 @@ In `player-hub/players.js` worden de volgende onderdelen rechtstreeks uit `UserS
 
 De Player Hub filtert ontdekkingen tegen de huidige wiki-categorieën en -slugs. Een hernoemde slug kan daardoor een bestaande ontdekking onzichtbaar maken, zelfs als de ruwe opslagwaarde nog aanwezig is. Collectibles en trophies gebruiken eveneens slugs. Deze waarden mogen niet zonder expliciete aliasmapping worden omgezet.
 
-De Player Hub leest de voortgangssleutels zonder expliciete game-mode- of character-parameter in de aanroep. De scopekeuze zit dus lager in de UserStore-implementatie of in de geladen upstream-app. Die implementatie en de feitelijke browseropslag moeten worden geïnspecteerd voordat we scoped opslag toevoegen.
+De actuele UI roept `UserStore.get(key, fallback)` zonder expliciete game-mode- of character-parameter aan; synchronisatie gebruikt `UserStore.set(part, merged)`. De huidige `players.js` bewijst dus niet zelf hoe personage- en game-mode-prefixen werken. Die scopekeuze zit in de upstream UserStore-implementatie of in de geladen app. Die implementatie en feitelijke browseropslag moeten worden geïnspecteerd voordat we scoped opslag toevoegen.
 
 ## 3. Backend-allowlist en synchronisatie
 
@@ -98,3 +99,18 @@ De bestaande levels, missies, streakregels en rewards zijn buiten scope voor een
 - Geen upstream-slugs automatisch als permanente SocialBoost-ID behandelen.
 - Geen SQL uitvoeren in deze fase.
 - Geen wijzigingen op productie of in de actieve stagingbranch.
+
+
+## 9. Nieuwe geïsoleerde claimplanner — eerste technische stap
+
+Er is een database-onafhankelijke planner toegevoegd in `backend/lib/ProgressionClaims.php`, met regressietests in `backend/tests/progression-claims.test.php`.
+
+De planner:
+- maakt de claimidentiteit accountbreed op basis van game mode + event type + entity type + canonieke activiteit-ID;
+- bewaart Jason/Lucia/Shared als karaktercontext, maar neemt karakter niet op in de Story Mode XP-deduplicatiesleutel;
+- houdt Story Mode en GTA Online juist wel uit elkaar;
+- verwerkt bestaande pending claims vóór nieuwe kandidaten;
+- bewaart claims die door de daglimiet niet kunnen worden toegekend als pending resultaat;
+- weigert ongeldige game-mode/character-combinaties.
+
+Dit is nadrukkelijk een pure planner: nog geen databasepersistency, geen API-route en geen XP-ledgerwrite. De volgende stap is de planner testen in CI en daarna een additieve opslaglaag ontwerpen. De daadwerkelijke actieve UserStore-bron en de upstream-canonieke IDs blijven een harde voorwaarde vóór API-integratie.
