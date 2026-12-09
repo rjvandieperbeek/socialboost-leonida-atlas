@@ -77,14 +77,14 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -w "$HOME/player-test.socialboost.nl" && echo "Dedicated staging document root verified."'
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -w "$HOME/player-test.socialboost.nl" && echo "Dedicated staging document root verified."'
 
       - name: Deploy only Atlas files to player-test /map/
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/map"'
+          ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/map"'
           rsync -az --partial --itemize-changes \
-            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            -e "ssh -i ~/.ssh/id_ed25519 -p 22 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
             dist/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/map/"
 
       - name: Verify live staging map
