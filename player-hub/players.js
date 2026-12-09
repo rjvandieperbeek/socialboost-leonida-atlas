@@ -567,7 +567,7 @@
         <section class="sb-ph-section sb-ph-activity-section">
           <div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW SOCIALBOOST-ACTIVITEIT</span><h2>Activiteitsoverzicht</h2></div><a href="#/progress">Alle voortgang →</a></div>
           <div class="sb-ph-activity-grid">
-            <div class="sb-ph-activity-item"><span>${icon("pin")}</span><div><strong>${counts.discoveries}</strong><small>Database-ontdekkingen</small></div></div>
+            <div class="sb-ph-activity-item"><span>${icon("pin")}</span><div><strong>${counts.discoveries}</strong><small>Database-items ontdekt</small></div></div>
             <div class="sb-ph-activity-item"><span>${icon("compass")}</span><div><strong>${counts.places}</strong><small>Locaties ontdekt</small></div></div>
             <div class="sb-ph-activity-item"><span>${icon("book")}</span><div><strong>${counts.guideSteps}</strong><small>Gidsstappen voltooid</small></div></div>
             <div class="sb-ph-activity-item"><span>${icon("target")}</span><div><strong>${counts.challenges}</strong><small>Challenges voltooid</small></div></div>
