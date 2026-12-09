@@ -3,7 +3,7 @@ name: Player Hub integration prep — validation
 on:
   pull_request:
     branches:
-      - player-hub/integration-prep
+      - player-hub/staging-foundation
     paths:
       - 'backend/public/api/v1/**'
       - 'backend/lib/**'
