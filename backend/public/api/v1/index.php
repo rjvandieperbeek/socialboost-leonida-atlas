@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+use function SocialBoost\\PlayerHub\\Map\\buildScopedDiscoveryXpIdentity;
+
+require_once __DIR__ . '/../../../lib/MapIdentityAdapter.php';
+
 /*
  * SocialBoost Player Hub API — staging foundation.
  * Config is deliberately outside the web root: ~/private/playerhub/config.php
@@ -197,7 +201,7 @@ function currentUser(PDO $pdo): ?array {
 }
 
 function progressAllowedParts(): array {
-    return ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
+    return ['favourites','favourite-pins','collections','discovered','discovered-scoped','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
 }
 function validateProgressPayload(array $payload): array {
     $allowed = progressAllowedParts();
@@ -208,6 +212,27 @@ function validateProgressPayload(array $payload): array {
         $encoded = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($encoded === false || strlen($encoded) > 65536) fail(413, 'PROGRESS_PART_TOO_LARGE', 'Een onderdeel van de voortgang is te groot.');
         if (count($value) > 5000) fail(413, 'PROGRESS_PART_TOO_LARGE', 'Een onderdeel bevat te veel records.');
+        if ($key === 'discovered-scoped') {
+            $allowedScopes = ['story_mode', 'gta_online'];
+            $allowedCharacters = ['jason', 'lucia', 'shared'];
+            if (array_is_list($value)) fail(400, 'INVALID_SCOPED_DISCOVERIES', 'Karakterontdekkingen hebben een ongeldige structuur.');
+            foreach ($value as $scope => $characters) {
+                if (!in_array($scope, $allowedScopes, true) || !is_array($characters) || array_is_list($characters)) {
+                    fail(400, 'INVALID_SCOPED_DISCOVERIES', 'De spelmodus of karakterindeling is ongeldig.');
+                }
+                foreach ($characters as $character => $ids) {
+                    if (!in_array($character, $allowedCharacters, true) || !is_array($ids) || !array_is_list($ids)) {
+                        fail(400, 'INVALID_SCOPED_DISCOVERIES', 'De ontdekkingen per karakter hebben een ongeldig formaat.');
+                    }
+                    foreach ($ids as $id) {
+                        if (!is_string($id) || $id === '' || strlen($id) > 191
+                            || !preg_match('~^(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._:-]+(?:/[A-Za-z0-9._:-]+)*$~D', $id)) {
+                            fail(400, 'INVALID_SCOPED_DISCOVERY_ID', 'Een canonieke ontdekking-ID is ongeldig.');
+                        }
+                    }
+                }
+            }
+        }
         $clean[$key] = $value;
     }
     if (!$clean) fail(400, 'EMPTY_PROGRESS', 'Er zijn geen voortgangsgegevens geselecteerd.');
@@ -423,7 +448,57 @@ function progressionAwardNewProgress(PDO $pdo, int $userId, array $before, array
             }
         }
     }
+    foreach (progressionScopedDiscoveryKeys($before, $after) as $identity) {
+        if (progressionAwardEvent($pdo, $userId, 'discovery', 'scoped_map_discovery', $identity, 10, 5)) {
+            $awarded += 10;
+        }
+    }
     return $awarded;
+}
+
+/**
+ * New canonical map discoveries are stored per game mode and character.
+ * XP identity is game-mode + canonical map ID, deliberately excluding character:
+ * Jason/Lucia/Shared retain separate status, while the same item earns XP once
+ * per account and game mode. Legacy discoveries take precedence during rollout.
+ */
+function progressionScopedDiscoveryKeys(array $before, array $after): array {
+    $old = is_array($before['discovered-scoped'] ?? null) ? $before['discovered-scoped'] : [];
+    $new = is_array($after['discovered-scoped'] ?? null) ? $after['discovered-scoped'] : [];
+    $legacy = [];
+    foreach (($after['discovered'] ?? []) as $id) {
+        if (is_string($id) && $id !== '') $legacy[$id] = true;
+    }
+
+    $known = [];
+    foreach (['story_mode', 'gta_online'] as $scope) {
+        foreach (['jason', 'lucia', 'shared'] as $character) {
+            $ids = $old[$scope][$character] ?? [];
+            if (!is_array($ids)) continue;
+            foreach ($ids as $id) {
+                if (is_string($id) && $id !== '') {
+                    $known[buildScopedDiscoveryXpIdentity($scope, $id)] = true;
+                }
+            }
+        }
+    }
+
+    $newIdentities = [];
+    foreach (['story_mode', 'gta_online'] as $scope) {
+        foreach (['jason', 'lucia', 'shared'] as $character) {
+            $ids = $new[$scope][$character] ?? [];
+            if (!is_array($ids)) continue;
+            foreach ($ids as $id) {
+                if (!is_string($id) || $id === '' || isset($legacy[$id])) continue;
+                $identity = buildScopedDiscoveryXpIdentity($scope, $id);
+                if (!isset($known[$identity])) {
+                    $newIdentities[$identity] = true;
+                    $known[$identity] = true;
+                }
+            }
+        }
+    }
+    return array_keys($newIdentities);
 }
 
 function progressionLevelData(int $totalXp): array {
