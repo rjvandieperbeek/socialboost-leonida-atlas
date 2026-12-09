@@ -224,3 +224,15 @@ The full map count is now understood for the pinned upstream snapshot. The next 
 3. Two unresolved references do not masquerade as encyclopedia identities.
 4. The ten extra positioned wiki entries remain hidden until spoiler visibility permits them.
 5. The four known rounded fallback-key collisions are reported as ambiguous, never silently mapped to two discoveries.
+
+## Scoped XP identity contract — implementation foundation
+
+The integration branch now includes a pure helper, `buildScopedDiscoveryXpIdentity()`, with regression coverage.
+
+- Accepted scopes are exactly `story_mode` and `gta_online`.
+- The canonical map identity is retained inside the XP event identity.
+- Character identity is deliberately excluded. Jason, Lucia and Shared therefore converge on the same account-wide discovery event within one game scope.
+- Story Mode and GTA Online produce different event identities for the same canonical place.
+- Empty/oversized canonical IDs and unknown scopes are rejected.
+
+This helper is a contract/test foundation only. It is not yet called by the progress API, does not alter the existing flat `discovered` payload, and does not award XP for Atlas catalogue items. Runtime integration remains blocked until the existing Player Hub discovery payload is mapped without losing per-character state or existing discoveries.
