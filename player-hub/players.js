@@ -378,6 +378,26 @@
           </form>
         </section>
 
+        <section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
+          <div class="sb-ph-modes-heading">
+            <div><span class="sb-ph-eyebrow">JOUW GTA VI-ERVARING</span><h2 id="sb-ph-modes-title">Kies jouw spelmodus</h2><p>Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles straks netjes gescheiden.</p></div>
+            <span class="sb-ph-modes-note">APARTE VOORTGANG PER MODUS</span>
+          </div>
+          <div class="sb-ph-mode-tabs" role="tablist" aria-label="Kies een GTA VI-spelmodus">
+            <button type="button" class="sb-ph-mode-tab is-active" id="sb-ph-mode-story-tab" role="tab" aria-selected="true" aria-controls="sb-ph-mode-story" data-mode="story"> <span aria-hidden="true">🎬</span><span><strong>Story Mode</strong><small>Verhaal & ontdekkingen</small></span></button>
+            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">🌐</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
+          </div>
+          <div class="sb-ph-mode-panel" id="sb-ph-mode-story" role="tabpanel" aria-labelledby="sb-ph-mode-story-tab">
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Gebruik de SocialBoost-kaart, database, gidsen en collectibles om je ontdekkingstocht voor te bereiden. Dit zijn jouw SocialBoost-activiteiten, geen uitgelezen savegame-statistieken.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🗺️</span><strong>Eigen Story Mode-ruimte</strong><p>De basis staat klaar. Echte in-game voortgang vullen we pas in wanneer die betrouwbaar beschikbaar is.</p></div>
+          </div>
+          <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet beschikbaar. Daarom tonen we hier nog geen levels, geld, bezittingen, missies of statistieken. Deze ruimte is gereserveerd voor een eigen Online-profiel en afzonderlijke voortgang.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🔒</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
+          </div>
+          <p class="sb-ph-mode-footnote">Belangrijk: je SocialBoost-level en XP blijven een aparte community-voortgang. Ze zijn geen GTA VI-levels en worden niet automatisch uit de game gelezen.</p>
+        </section>
+
         <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
           <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/map">Ontdek de kaart</a><a href="#/players" data-scroll-target="player-rewards">Beloningen</a><a href="#/players" data-scroll-target="player-profile">Profiel</a>
         </nav>
@@ -625,6 +645,34 @@
       if(count)count.textContent=completed+' / '+tasks.length;if(bar)bar.style.width=(completed/tasks.length*100)+'%';if(progress)progress.setAttribute('aria-valuenow',String(completed));
     };
     updateOnboarding();
+    // Game modes are separate presentation contexts. No GTA game statistics are fabricated or mixed with SocialBoost XP.
+    const modeTabs = [...document.querySelectorAll('.sb-ph-mode-tab[data-mode]')];
+    const modePanels = {
+      story: document.getElementById('sb-ph-mode-story'),
+      online: document.getElementById('sb-ph-mode-online')
+    };
+    const activateGameMode = (mode, moveFocus=false) => {
+      if (!modePanels[mode]) return;
+      modeTabs.forEach(tab => {
+        const active = tab.dataset.mode === mode;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) tab.focus();
+      });
+      Object.entries(modePanels).forEach(([key,panel]) => { if(panel) panel.hidden = key !== mode; });
+    };
+    modeTabs.forEach((tab,index) => {
+      tab.addEventListener('click', () => activateGameMode(tab.dataset.mode));
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? modeTabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + modeTabs.length) % modeTabs.length;
+        activateGameMode(modeTabs[next].dataset.mode, true);
+      });
+    });
+    activateGameMode('story');
     // Account, security, privacy, reporting, blocking and export controls live in one optional settings panel.
     const accountSectionForSettings = document.getElementById('player-account');
     const settingsPanel = document.createElement('details');
@@ -1764,3 +1812,5 @@
 /* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
 
 /* Browser inspection runner compatibility fix. */
+
+// Phase 3: separate Story Mode and GTA Online presentation without inventing game data.
