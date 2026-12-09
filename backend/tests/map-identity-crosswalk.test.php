@@ -66,6 +66,17 @@ $collisions = array_filter($groups, static fn(int $count): bool => $count > 1);
 $expect(count($collisions) === 4, 'four rounded-coordinate fallback-key collisions remain explicitly visible');
 $expect(count(array_filter($collisions, static fn(int $count): bool => $count !== 2)) === 0, 'each known fallback collision contains exactly two pins');
 
+$expectedCollisionKeys = [
+    "p:Rusty Anchor@0.596,0.788",
+    "p:24/7 (West Mount Kalaga)@0.461,0.192",
+    "p:Brian's Boat Works & Marina@0.570,0.817",
+    "p:Fleeca Field@0.632,0.489",
+];
+$expect(
+    array_diff($expectedCollisionKeys, array_keys($collisions)) === [],
+    'all four specifically audited fallback-key collisions remain present'
+);
+
 $legacyWithCandidates = array_filter($legacy, static fn(array $r): bool => (int)$r['exact_name_candidate_count'] > 0);
 $legacyAmbiguous = array_filter($legacy, static fn(array $r): bool => $r['mapping_status'] === 'ambiguous-candidates');
 $legacySingleCandidate = array_filter($legacy, static fn(array $r): bool => $r['mapping_status'] === 'candidate-needs-review');
