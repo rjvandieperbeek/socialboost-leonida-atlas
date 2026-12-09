@@ -674,7 +674,9 @@
         else mapXpNode.textContent = totalXp.toLocaleString('nl-NL') + ' XP';
       }
       const mapNext = document.querySelector('.sb-ph-map-player-next');
+      const mapBar = document.querySelector('.sb-ph-map-player-progress > span');
       if (mapNext) mapNext.textContent = nextLevelText;
+      if (mapBar) mapBar.style.width = percent + '%';
       if (bar) bar.style.width = percent + '%';
       if (bottom[0]) bottom[0].textContent = nextLevelText;
       if (bottom[1]) bottom[1].textContent = percent + '%';
