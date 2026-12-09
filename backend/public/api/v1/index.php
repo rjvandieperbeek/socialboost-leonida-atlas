@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use function SocialBoost\\PlayerHub\\Map\\buildScopedDiscoveryXpIdentity;
+use function SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity;
 
 require_once __DIR__ . '/../../../lib/MapIdentityAdapter.php';
 
