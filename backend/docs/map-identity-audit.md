@@ -154,3 +154,73 @@ CSV columns include source family/ref, source record ID, current ID, legacy disc
 **Go:** use the Atlas stable `L<number>` and `region:<slug>` IDs for new Atlas-native features after validating the runtime catalogue. Keep legacy discovery keys intact and resolve legacy references in a read-only compatibility layer.
 
 **No-go:** bulk migration, automatic name-based aliases, changing legacy `pinKey()`, awarding XP from Atlas favorites, or merging Atlas local data with account-wide discovery until the runtime wiki-entry inventory, resolver output, and a reviewed alias allowlist are available.
+
+
+## Full runtime map inventory — verified against the v0.4.0 loader
+
+The runtime loader was audited in `src/content.rs` and `data/wiki/README.md`:
+- It starts from `data/wiki.json`.
+- It reads every JSON file in `data/wiki/` in filename order.
+- Numbered section files append entries to their section.
+- `map.*.json` arrays append to `map.markers`.
+- The browser map's `mapPins()` combines valid markers with positioned wiki entries not already represented by a resolved marker reference.
+
+### Runtime counts
+
+| Component | Count | Interpretation |
+|---|---:|---|
+| Raw marker records from both map files | 6,629 | 1,081 hand-placed + 5,548 GTABase |
+| Valid-position marker records | 6,629 | All pass the runtime x/y bounds check |
+| Unique marker target references | 658 | From 709 marker records with an entry/location reference |
+| Unique target references found in the complete wiki sections | 656 | Resolve to an existing section/slug |
+| Unresolved unique target references | 2 | Must not be treated as resolved encyclopedia IDs |
+| Positioned wiki entries across all sections | 164 | Six in base wiki + 158 in split section files |
+| Positioned wiki entries already represented by a marker reference | 154 | Do not add a second pin |
+| Additional positioned wiki entries not represented by markers | 10 | All ten are spoiler entries |
+| Default visible runtime pins | 6,629 | Extra ten are hidden while their spoilers remain closed |
+| Runtime pins with all ten extra spoiler entries revealed | 6,639 | Upper bound for this pinned source snapshot |
+
+The ten additional entries are:
+- `locations/belpoint`
+- `locations/tequesta-retreat`
+- `locations/salton`
+- `locations/bayside`
+- `locations/balsero`
+- `locations/decor-district`
+- `locations/waxman-island`
+- `locations/future-leonida-art-museum`
+- `locations/red-apple-orchard`
+- `locations/tallaloko-lakeside-resort`
+
+All ten have coordinates, are published, and have `spoiler: true`. The UI's `isHidden(section, entry)` hides them until spoilers are enabled or the individual entry is revealed. They must not be added as ordinary visible pins or award XP merely because they are present in the JSON.
+
+### Reference-resolution breakdown
+
+Unique marker references found in the wiki by section:
+- collectibles: 494
+- locations and missions: 60
+- activities and businesses: 53
+- characters and weapons: 11
+- vehicles: 9
+- gameplay: 17 (3 in the initial files and 14 in later gameplay files)
+- wildlife: 2
+- base wiki entries: 10
+
+**Total: 656 resolved references; 2 unresolved references.** This is a static source comparison at `v0.4.0`, not a live runtime/database read. The two unresolved references remain legacy candidates only. Until they are individually identified and checked, their effective runtime identity must be treated as the map's fallback pin key, not as a valid `section/slug`.
+
+### Correct interpretation of the generated crosswalk
+
+The CSV column `legacy_discovery_key_candidate` records the source's reference/key candidate. It is not a guarantee that every raw `entry` or `location` value resolves. For resolved references, the actual `foundKey(pin)` is the canonical `section/slug`; when resolution fails, `pin.ref` is null and `foundKey(pin)` falls back to `pinKey(pin)`. Therefore:
+- Do not use the CSV as a migration script.
+- Do not award XP from the raw `entry` or `location` property alone.
+- Keep the two unresolved references and all generated fallback keys in a compatibility/exception queue until individually reconciled.
+- Recheck whether either unresolved pin's generated fallback key collides with another pin before authorizing any migration.
+
+### Implementation gate
+
+The full map count is now understood for the pinned upstream snapshot. The next safe code task is a deterministic resolver-compatibility test fixture that asserts:
+1. 6,629 valid marker records are retained.
+2. 656 distinct marker references resolve to the expected section/slug.
+3. Two unresolved references do not masquerade as encyclopedia identities.
+4. The ten extra positioned wiki entries remain hidden until spoiler visibility permits them.
+5. The four known rounded fallback-key collisions are reported as ambiguous, never silently mapped to two discoveries.
