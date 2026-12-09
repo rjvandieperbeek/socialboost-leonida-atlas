@@ -305,6 +305,33 @@
           </div>
         </section>
 
+        <section class="sb-ph-map-progress" id="sb-ph-map-progress" aria-labelledby="sb-ph-map-progress-title">
+          <div class="sb-ph-map-progress-heading">
+            <div><span class="sb-ph-eyebrow">JOUW KAARTVOORTGANG</span><h2 id="sb-ph-map-progress-title">Ontdekkingen in Leonida</h2><p>Je ontdekkingen per personage en spelmodus, veilig gekoppeld aan je SocialBoost-account.</p></div>
+            <a href="#/map">Open de kaart <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="sb-ph-map-progress-groups">
+            <article class="sb-ph-map-progress-group">
+              <div class="sb-ph-map-progress-group-title"><strong>Story Mode</strong><span id="sb-ph-map-story-total">Account niet gekoppeld</span></div>
+              <div class="sb-ph-map-progress-characters">
+                <div><span>Jason</span><strong id="sb-ph-map-story-jason">—</strong><small>ontdekkingen</small></div>
+                <div><span>Lucia</span><strong id="sb-ph-map-story-lucia">—</strong><small>ontdekkingen</small></div>
+                <div><span>Shared</span><strong id="sb-ph-map-story-shared">—</strong><small>ontdekkingen</small></div>
+              </div>
+            </article>
+            <article class="sb-ph-map-progress-group">
+              <div class="sb-ph-map-progress-group-title"><strong>GTA Online</strong><span id="sb-ph-map-online-total">Account niet gekoppeld</span></div>
+              <div class="sb-ph-map-progress-characters">
+                <div><span>Jason</span><strong id="sb-ph-map-online-jason">—</strong><small>ontdekkingen</small></div>
+                <div><span>Lucia</span><strong id="sb-ph-map-online-lucia">—</strong><small>ontdekkingen</small></div>
+                <div><span>Shared</span><strong id="sb-ph-map-online-shared">—</strong><small>ontdekkingen</small></div>
+              </div>
+            </article>
+          </div>
+          <p class="sb-ph-map-progress-note" id="sb-ph-map-progress-note" role="status">Log in om je kaartontdekkingen te synchroniseren.</p>
+          <small class="sb-ph-map-progress-footnote">Personages houden hun eigen ontdekkingsstatus. Een canonieke kaartlocatie levert per SocialBoost-account en spelmodus maximaal één keer XP op.</small>
+        </section>
+
         <section class="sb-ph-auth" id="player-account" aria-labelledby="sb-ph-auth-title">
           <div class="sb-ph-auth-heading">
             <div><span class="sb-ph-eyebrow">SOCIALBOOST-ACCOUNT</span><h2 id="sb-ph-auth-title">Bewaar Mijn Leonida</h2><p id="sb-ph-auth-status" aria-live="polite">Log in of maak gratis een account. Bewaar je voortgang, synchroniseer je ontdekkingen en speel dagelijkse en wekelijkse XP-missies.</p></div>
@@ -921,6 +948,38 @@
       if (footnote) footnote.textContent = 'Missies worden gecontroleerd op basis van je opgeslagen SocialBoost-activiteiten. Synchroniseer je voortgang om nieuwe opdrachten bij te werken.';
       return data;
     };
+    const loadMapDiscoverySummary = async () => {
+      const note = document.getElementById('sb-ph-map-progress-note');
+      if (!isAccountAuthenticated) {
+        if (note) note.textContent = 'Log in om je kaartontdekkingen te synchroniseren.';
+        return null;
+      }
+      try {
+        const data = await apiRequest('progress', null, 'GET');
+        const scoped = data.progress?.['discovered-scoped'] || {};
+        const scopes = [
+          { key:'story_mode', prefix:'story', total:'sb-ph-map-story-total' },
+          { key:'gta_online', prefix:'online', total:'sb-ph-map-online-total' }
+        ];
+        for (const scope of scopes) {
+          const characterIds = ['jason','lucia','shared'].map(character => {
+            const ids = Array.isArray(scoped?.[scope.key]?.[character]) ? scoped[scope.key][character] : [];
+            const unique = [...new Set(ids.filter(id => typeof id === 'string' && id.length > 0))];
+            const node = document.getElementById('sb-ph-map-' + scope.prefix + '-' + character);
+            if (node) node.textContent = unique.length.toLocaleString('nl-NL');
+            return unique;
+          });
+          const all = new Set(characterIds.flat());
+          const total = document.getElementById(scope.total);
+          if (total) total.textContent = all.size.toLocaleString('nl-NL') + ' unieke locaties';
+        }
+        if (note) note.textContent = 'Je kaartvoortgang is bijgewerkt · laatst gesynchroniseerd met je account.';
+        return scoped;
+      } catch (error) {
+        if (note) note.textContent = 'Kaartvoortgang kon niet worden geladen: ' + error.message;
+        return null;
+      }
+    };
     const loadCloudProgression = async () => {
       await apiRequest('progression/daily-login', {});
       const snapshot = await apiRequest('progression', null, 'GET');
@@ -1007,6 +1066,7 @@
               updateOnboarding();
               try { await loadAccountProfile(); } catch { /* sign-in remains successful if profile loading is temporarily unavailable */ }
               try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+          try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
             } catch (error) {
               authMessage.textContent = 'Inloggen met Google is niet gelukt. ' + error.message + (error.code ? ' [' + error.code + ']' : '');
               authMessage.classList.add('is-error');
@@ -1133,6 +1193,7 @@
         authStatus.textContent = 'Je bent ingelogd.';
         updateOnboarding();
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
+        try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
         authUser.textContent = data.user?.email || 'Je account';
         signedIn.hidden = false;
         authForm.hidden = true;
@@ -1327,6 +1388,7 @@
         syncConfirmButton.hidden = true;
         syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Accountgegevens behouden bij conflicten: ' + result.conflictsKeptOnAccount + '. Verdiende XP: ' + (result.xpAwarded || 0) + '.';
         try { await loadCloudProgression(); } catch { /* progression refresh is non-blocking for progress sync */ }
+        try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
       } catch (error) {
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
