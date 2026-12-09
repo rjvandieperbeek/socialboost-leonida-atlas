@@ -8,6 +8,7 @@ on:
       - 'backend/public/api/v1/**'
       - 'backend/database/migrations/003_progression_ledger.sql'
       - 'backend/tests/**'
+      - 'backend/lib/**'
       - '.github/workflows/player-hub-phase3-backend-validation.yml'
   pull_request:
     branches:
@@ -16,6 +17,7 @@ on:
       - 'backend/public/api/v1/**'
       - 'backend/database/migrations/003_progression_ledger.sql'
       - 'backend/tests/**'
+      - 'backend/lib/**'
       - '.github/workflows/player-hub-phase3-backend-validation.yml'
 
 permissions:
