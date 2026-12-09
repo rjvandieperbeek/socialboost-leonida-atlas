@@ -1193,7 +1193,6 @@
         authStatus.textContent = 'Je bent ingelogd.';
         updateOnboarding();
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
-        try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
         authUser.textContent = data.user?.email || 'Je account';
         signedIn.hidden = false;
         authForm.hidden = true;
@@ -1205,6 +1204,7 @@
         loadOwnerUsers();
         refreshCommunityPanel();
         try { await loadAccountProfile(); } catch { /* profile loading can be retried */ }
+        try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
       } catch (error) {
         authMessage.textContent = error.message + (error.code && error.code !== 'INVALID_REGISTRATION' ? ' [' + error.code + ']' : '');
         authMessage.classList.add('is-error');
