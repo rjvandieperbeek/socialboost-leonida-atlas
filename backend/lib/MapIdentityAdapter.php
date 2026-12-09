@@ -83,3 +83,24 @@ function resolveAtlasDiscoveryIdentity(
         'reason' => 'no reviewed alias; preserve legacy discovery independently'
     ];
 }
+
+/**
+ * Build the XP event identity for a resolved map discovery.
+ *
+ * The game mode is part of the identity, while the active protagonist is
+ * deliberately excluded: Jason, Lucia and Shared discoveries for the same
+ * canonical place must award account XP only once within a game mode.
+ * Story Mode and GTA Online remain independent XP scopes.
+ */
+function buildScopedDiscoveryXpIdentity(string $gameScope, string $canonicalId): string
+{
+    $allowedScopes = ['story_mode', 'gta_online'];
+    $canonicalId = trim($canonicalId);
+    if (!in_array($gameScope, $allowedScopes, true)) {
+        throw new InvalidArgumentException('Invalid discovery game scope.');
+    }
+    if ($canonicalId === '' || strlen($canonicalId) > 191) {
+        throw new InvalidArgumentException('Invalid canonical discovery ID.');
+    }
+    return $gameScope . ':' . $canonicalId;
+}
