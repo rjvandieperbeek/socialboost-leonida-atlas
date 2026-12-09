@@ -1235,7 +1235,7 @@
     const syncPanel = document.getElementById('sb-ph-sync-panel');
     const syncPreviewResult = document.getElementById('sb-ph-sync-preview-result');
     const syncConfirmButton = document.getElementById('sb-ph-sync-confirm');
-    const syncableParts = ['favourites','favourite-pins','collections','discovered','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
+    const syncableParts = ['favourites','favourite-pins','collections','discovered','discovered-scoped','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
     let pendingProgressImport = null;
     const getLocalProgress = () => {
       const progress = {};
