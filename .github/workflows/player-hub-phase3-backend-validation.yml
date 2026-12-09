@@ -1,6 +1,15 @@
 name: Player Hub Phase 3 — backend validation
 
 on:
+  push:
+    branches:
+      - player-hub/progression-v2-prep
+    paths:
+      - 'backend/public/api/v1/**'
+      - 'backend/database/migrations/003_progression_ledger.sql'
+      - 'backend/tests/**'
+      - 'backend/lib/**'
+      - '.github/workflows/player-hub-phase3-backend-validation.yml'
   pull_request:
     branches:
       - player-hub/backend-staging
@@ -8,6 +17,7 @@ on:
       - 'backend/public/api/v1/**'
       - 'backend/database/migrations/003_progression_ledger.sql'
       - 'backend/tests/**'
+      - 'backend/lib/**'
       - '.github/workflows/player-hub-phase3-backend-validation.yml'
 
 permissions:
@@ -21,7 +31,13 @@ jobs:
       - name: Validate PHP API syntax
         run: php -l backend/public/api/v1/index.php
       - name: Run progression and progress regression tests
-        run: php backend/tests/progress-merge.test.php
+        run: |
+          php backend/tests/progress-merge.test.php
+          php backend/tests/progression.test.php
+          php backend/tests/progression-claims.test.php
+          php backend/tests/map-identity-crosswalk.test.php
+          php backend/tests/map-identity-adapter.test.php
+          php -l backend/lib/MapIdentityAdapter.php
       - name: Validate migration and route contract
         run: |
           test -s backend/database/migrations/003_progression_ledger.sql
