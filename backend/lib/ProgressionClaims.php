@@ -54,8 +54,14 @@ function planClaims(
         }
 
         $key = hash('sha256', implode('|', [$mode, $eventType, $entityType, $canonicalId]));
+        // Before mode scoping existed, all XP ledger keys used this legacy
+        // form. Existing rows are treated as Story Mode during compatibility.
+        $legacyKey = $mode === 'story_mode'
+            ? hash('sha256', implode('|', [$eventType, $entityType, $canonicalId]))
+            : null;
         return [
             'claim_key' => $key,
+            'legacy_claim_key' => $legacyKey,
             'game_mode' => $mode,
             'character' => $character,
             'event_type' => $eventType,
@@ -68,13 +74,17 @@ function planClaims(
     // Pending claims are considered before newly observed activity, so old
     // valid progress is not starved by a continuous stream of new discoveries.
     $queue = [];
+    $isAlreadyClaimed = static function (array $claim) use (&$claimed): bool {
+        return isset($claimed[$claim['claim_key']])
+            || (is_string($claim['legacy_claim_key'] ?? null) && isset($claimed[$claim['legacy_claim_key']]));
+    };
     foreach ($pendingClaims as $claim) {
         if (!is_array($claim)) {
             throw new InvalidArgumentException('Pending claims must be records.');
         }
         $normal = $normalise($claim);
         $key = $normal['claim_key'];
-        if (!isset($claimed[$key]) && !isset($pendingByKey[$key])) {
+        if (!$isAlreadyClaimed($normal) && !isset($pendingByKey[$key])) {
             $pendingByKey[$key] = true;
             $queue[] = $normal;
         }
