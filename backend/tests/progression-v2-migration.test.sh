@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${DB_HOST:?DB_HOST is required}"
+: "${DB_PORT:?DB_PORT is required}"
+: "${DB_NAME:?DB_NAME is required}"
+: "${DB_USER:?DB_USER is required}"
+: "${DB_PASSWORD:?DB_PASSWORD is required}"
+
+if [[ "$DB_NAME" != "sb_playerhub_test" ]]; then
+  echo "Refusing to run schema test outside disposable sb_playerhub_test."
+  exit 2
+fi
+
+export MYSQL_PWD="$DB_PASSWORD"
+mysql_cmd=(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$DB_NAME" --batch --skip-column-names)
+
+sql() {
+  "${mysql_cmd[@]}" "$@"
+}
+
+# CI creates a fresh disposable database. Recreate only the minimal parent
+# table required by migration 003; all progression tables come from 003 itself.
+sql <<'SQL'
+CREATE TABLE users (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO users (id) VALUES (1);
+SQL
+
+mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/migrations/003_progression_ledger.sql
+
+legacy_key="$(printf '%s' 'discovery|scoped_map_discovery|same-canonical-map' | sha256sum | awk '{print $1}')"
+sql -e "INSERT INTO player_xp_events (user_id,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (1,'discovery','scoped_map_discovery','same-canonical-map',10,UTC_DATE(),'$legacy_key');"
+
+mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/migrations/004_progression_claims.sql
+
+story_mode="$(sql -e "SELECT game_mode FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map' LIMIT 1;")"
+[[ "$story_mode" == "story_mode" ]]
+
+stored_legacy_key="$(sql -e "SELECT idempotency_key FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map' LIMIT 1;")"
+[[ "$stored_legacy_key" == "$legacy_key" ]]
+
+online_key="$(printf '%s' 'gta_online|discovery|scoped_map_discovery|same-canonical-map' | sha256sum | awk '{print $1}')"
+sql -e "INSERT INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (1,'gta_online','discovery','scoped_map_discovery','same-canonical-map',10,UTC_DATE(),'$online_key');"
+
+# Character is deliberately excluded from the claim's unique identity:
+# the first Story Mode discovery creates the one account-wide claim.
+sql -e "INSERT INTO player_xp_claims (user_id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,status) VALUES (1,'story_mode','discovery','scoped_map_discovery','same-canonical-map','jason',10,'pending');"
+sql -e "INSERT IGNORE INTO player_xp_claims (user_id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,status) VALUES (1,'story_mode','discovery','scoped_map_discovery','same-canonical-map','lucia',10,'pending');"
+sql -e "INSERT INTO player_xp_claims (user_id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,status) VALUES (1,'gta_online','discovery','scoped_map_discovery','same-canonical-map','online',10,'pending');"
+
+story_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims WHERE user_id=1 AND game_mode='story_mode' AND canonical_id='same-canonical-map';")"
+online_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims WHERE user_id=1 AND game_mode='gta_online' AND canonical_id='same-canonical-map';")"
+[[ "$story_claims" == "1" && "$online_claims" == "1" ]]
+
+xp_rows="$(sql -e "SELECT COUNT(*) FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map';")"
+[[ "$xp_rows" == "2" ]]
+
+# Invalid game-mode/character combinations must be rejected by the database.
+if sql -e "INSERT INTO player_xp_claims (user_id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,status) VALUES (1,'gta_online','discovery','scoped_map_discovery','invalid-scope','jason',10,'pending');" >/dev/null 2>&1; then
+  echo "Invalid game-mode/character combination was accepted."
+  exit 1
+fi
+
+# Rollback is only safe before claims or GTA Online events exist.
+sql -e "DELETE FROM player_xp_claims; DELETE FROM player_xp_events WHERE game_mode='gta_online';"
+mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/rollbacks/004_progression_claims.rollback.sql
+
+if sql -e "SHOW COLUMNS FROM player_xp_events LIKE 'game_mode';" | grep -q game_mode; then
+  echo "Rollback left the game_mode column behind."
+  exit 1
+fi
+old_index="$(sql -e "SHOW INDEX FROM player_xp_events WHERE Key_name='uq_player_xp_entity';")"
+[[ -n "$old_index" ]]
+
+final_legacy_key="$(sql -e "SELECT idempotency_key FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map' LIMIT 1;")"
+[[ "$final_legacy_key" == "$legacy_key" ]]
+
+echo "Progression v2 migration and guarded rollback passed on disposable MariaDB."
