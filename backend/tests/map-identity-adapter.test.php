@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../lib/MapIdentityAdapter.php';
+use function SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity;
 
 $assertions = 0;
 $expect = static function (bool $condition, string $message) use (&$assertions): void {
@@ -49,17 +50,17 @@ try {
 $expect($thrown, 'empty Atlas IDs are rejected');
 
 
-$storyJason = \SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
-$storyLucia = \SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
-$storyShared = \SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
-$online = \SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity('gta_online', 'locations/vice-city');
+$storyJason = buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
+$storyLucia = buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
+$storyShared = buildScopedDiscoveryXpIdentity('story_mode', 'locations/vice-city');
+$online = buildScopedDiscoveryXpIdentity('gta_online', 'locations/vice-city');
 $expect($storyJason === $storyLucia && $storyLucia === $storyShared, 'Jason, Lucia and Shared resolve to one account-wide Story Mode XP identity');
 $expect($storyJason !== $online, 'Story Mode and GTA Online use separate XP identities');
 $expect($storyJason === 'story_mode:locations/vice-city', 'scoped discovery identity retains the canonical place ID');
 
 $invalidScope = false;
 try {
-    \SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity('unknown', 'locations/vice-city');
+    buildScopedDiscoveryXpIdentity('unknown', 'locations/vice-city');
 } catch (InvalidArgumentException $error) {
     $invalidScope = true;
 }
@@ -67,7 +68,7 @@ $expect($invalidScope, 'unknown game scopes cannot produce XP identities');
 
 $invalidCanonicalId = false;
 try {
-    \SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity('story_mode', '');
+    buildScopedDiscoveryXpIdentity('story_mode', '');
 } catch (InvalidArgumentException $error) {
     $invalidCanonicalId = true;
 }
