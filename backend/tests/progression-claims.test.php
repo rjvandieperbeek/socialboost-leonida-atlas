@@ -106,4 +106,12 @@ try {
 }
 expect($thrown, 'invalid character scope is rejected');
 
+$mismatchThrown = false;
+try {
+    planClaims([claim('bad-scope', 'jason', 'gta_online')], [], [], [], $limits);
+} catch (InvalidArgumentException $error) {
+    $mismatchThrown = true;
+}
+expect($mismatchThrown, 'Story Mode character cannot be submitted under GTA Online');
+
 echo "Progression claim planner tests passed: {$assertions} assertions.\n";
