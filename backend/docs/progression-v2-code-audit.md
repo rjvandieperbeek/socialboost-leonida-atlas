@@ -107,6 +107,7 @@ Er is een database-onafhankelijke planner toegevoegd in `backend/lib/Progression
 
 De planner:
 - maakt de claimidentiteit accountbreed op basis van game mode + event type + entity type + canonieke activiteit-ID;
+- herkent voor Story Mode ook de bestaande v1-idempotencyhash (`event_type|entity_type|entity_id`), zodat reeds verdiende XP niet opnieuw kan worden uitgekeerd na de mode-splitsing;
 - bewaart Jason/Lucia/Shared als karaktercontext, maar neemt karakter niet op in de Story Mode XP-deduplicatiesleutel;
 - houdt Story Mode en GTA Online juist wel uit elkaar;
 - verwerkt bestaande pending claims vóór nieuwe kandidaten;
