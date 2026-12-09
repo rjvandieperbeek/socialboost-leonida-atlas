@@ -667,7 +667,7 @@
       document.getElementById('sb-ph-tour-back').disabled = tourIndex === 0;
       document.getElementById('sb-ph-tour-next').textContent = tourIndex === 2 ? 'Afronden' : 'Volgende';
     };
-    const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch{} document.getElementById('sb-ph-help-open')?.focus(); };
+    const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch { /* The help button remains available when storage is disabled. */ } document.getElementById('sb-ph-help-open')?.focus(); };
     const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.getElementById('sb-ph-tour-next')?.focus(); };
     document.getElementById('sb-ph-help-open')?.addEventListener('click',openTour);
     document.getElementById('sb-ph-tour-close')?.addEventListener('click',closeTour);
