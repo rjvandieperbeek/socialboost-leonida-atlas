@@ -8,10 +8,18 @@ SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 ALTER TABLE player_xp_events
-  ADD COLUMN game_mode ENUM('story_mode','gta_online') NOT NULL DEFAULT 'story_mode' AFTER user_id,
+  ADD COLUMN game_mode ENUM('story_mode','gta_online','both') NOT NULL DEFAULT 'story_mode' AFTER user_id,
   DROP INDEX uq_player_xp_entity,
   ADD UNIQUE KEY uq_player_xp_entity_mode (user_id, game_mode, event_type, entity_type, entity_id),
   ADD KEY idx_player_xp_mode_daily (user_id, game_mode, event_type, period_date);
+
+-- Missions are scoped independently too. Existing missions retain today's
+-- cross-mode behavior through the safe 'both' default.
+ALTER TABLE player_missions
+  ADD COLUMN game_mode ENUM('story_mode','gta_online','both') NOT NULL DEFAULT 'both' AFTER mission_id,
+  DROP INDEX uq_player_mission_period,
+  ADD UNIQUE KEY uq_player_mission_period_mode (user_id, mission_id, period_key, game_mode),
+  ADD KEY idx_player_missions_user_period_mode (user_id, period_key, game_mode);
 
 CREATE TABLE player_xp_claims (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
