@@ -2,8 +2,10 @@
 declare(strict_types=1);
 
 use function SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity;
+use function SocialBoost\PlayerHub\Progression\awardNewProgressClaims;
 
 require_once __DIR__ . '/../../../lib/MapIdentityAdapter.php';
+require_once __DIR__ . '/../../../lib/ProgressionClaims.php';
 
 /*
  * SocialBoost Player Hub API — staging foundation.
@@ -432,28 +434,8 @@ function progressionNewKeys(array $before, array $after, string $part): array {
 }
 
 function progressionAwardNewProgress(PDO $pdo, int $userId, array $before, array $after): int {
-    progressionLock($pdo, $userId);
-    $rules = [
-        ['part' => 'discovered', 'type' => 'discovery', 'entity' => 'encyclopedia_entry', 'xp' => 10, 'limit' => 5],
-        ['part' => 'collectible-ticks', 'type' => 'collectible', 'entity' => 'collectible', 'xp' => 5, 'limit' => 10],
-        ['part' => 'guide-checks', 'type' => 'guide_step', 'entity' => 'guide_step', 'xp' => 5, 'limit' => 6],
-        ['part' => 'trophies-earned', 'type' => 'trophy', 'entity' => 'trophy', 'xp' => 20, 'limit' => null],
-        ['part' => 'challenges-done', 'type' => 'challenge', 'entity' => 'challenge', 'xp' => 10, 'limit' => 5]
-    ];
-    $awarded = 0;
-    foreach ($rules as $rule) {
-        foreach (progressionNewKeys($before, $after, $rule['part']) as $entityId) {
-            if (progressionAwardEvent($pdo, $userId, $rule['type'], $rule['entity'], $entityId, $rule['xp'], $rule['limit'])) {
-                $awarded += $rule['xp'];
-            }
-        }
-    }
-    foreach (progressionScopedDiscoveryKeys($before, $after) as $identity) {
-        if (progressionAwardEvent($pdo, $userId, 'discovery', 'scoped_map_discovery', $identity, 10, 5)) {
-            $awarded += 10;
-        }
-    }
-    return $awarded;
+    // Claims, XP ledger and merged payload share the caller's transaction.
+    return awardNewProgressClaims($pdo, $userId, $before, $after);
 }
 
 /**
