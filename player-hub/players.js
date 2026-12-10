@@ -246,6 +246,7 @@
               <p class="sb-ph-overline">JOUW WERELD. JOUW VOORTGANG. JOUW LEONIDA.</p>
               <h1>MIJN LEONIDA<br><span>JOUW REIS</span></h1>
               <p class="sb-ph-player-line">SPELERSPROFIEL <strong class="sb-ph-player-name">${esc(gamertag)}</strong><span class="sb-ph-player-separator">·</span> JOUW PERSOONLIJKE GAMING-HQ</p>
+              <p class="sb-ph-hero-explainer">Houd hier bij wat je ontdekt in GTA VI. Begin met Story Mode: ontdek plekken, volg gidsen, verzamel items en bouw aan je SocialBoost-XP.</p>
             </div>
             <div class="sb-ph-avatar">${esc(avatar)}</div>
           </div>
@@ -282,14 +283,14 @@
             <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">🌐</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
           </div>
           <div class="sb-ph-mode-panel" id="sb-ph-mode-story" role="tabpanel" aria-labelledby="sb-ph-mode-story-tab">
-            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Gebruik de SocialBoost-kaart, database, gidsen en collectibles om je ontdekkingstocht voor te bereiden. Dit zijn jouw SocialBoost-activiteiten, geen uitgelezen savegame-statistieken.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
-            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🗺️</span><strong>Eigen Story Mode-ruimte</strong><p>De basis staat klaar. Echte in-game voortgang vullen we pas in wanneer die betrouwbaar beschikbaar is.</p></div>
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Hier houd je bij wat jij in Leonida ontdekt. Open de kaart, zoek iets op in de database of volg een gids. Vink zelf af wat je hebt gevonden. SocialBoost leest je GTA-savegame niet uit.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🗺️</span><strong>Jouw eigen Story Mode-lijst</strong><p>Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.</p></div>
           </div>
           <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
-            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet beschikbaar. Daarom tonen we hier nog geen levels, geld, bezittingen, missies of statistieken. Deze ruimte is gereserveerd voor een eigen Online-profiel en afzonderlijke voortgang.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet klaar op SocialBoost. Je kunt hier nu nog geen Online-voortgang bijhouden. Zodra dit onderdeel klaar is, krijgt het een eigen plek. Je Story Mode-voortgang blijft apart.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
             <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🔒</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
           </div>
-          <p class="sb-ph-mode-footnote">Belangrijk: je SocialBoost-level en XP blijven een aparte community-voortgang. Ze zijn geen GTA VI-levels en worden niet automatisch uit de game gelezen.</p>
+          <p class="sb-ph-mode-footnote">Let op: SocialBoost-XP is jouw voortgang op deze website. Het is geen GTA VI-level en wordt niet automatisch uit de game gelezen.</p>
         </section>
 
         <section class="sb-ph-how" id="sb-ph-how-it-works" aria-labelledby="sb-ph-how-title">
