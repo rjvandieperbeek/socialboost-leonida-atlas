@@ -137,7 +137,7 @@
       const isProfile = Boolean(publicProfileMatch);
       const token = (publicProfileMatch || publicShareMatch)[1];
       document.title = isProfile ? 'Spelersprofiel | SocialBoost' : 'Gedeelde ontdekking | SocialBoost';
-      view.innerHTML = `<section class="sb-ph-public-profile"><a href="#/players" class="sb-ph-public-back">← Terug naar Mijn Leonida</a><div class="sb-ph-public-content" id="sb-ph-public-content"><span class="sb-ph-eyebrow">SOCIALBOOST COMMUNITY</span><h1>Profiel laden…</h1></div></section>`;
+      view.innerHTML = `<section class="sb-ph-public-profile"><a href="#/players" class="sb-ph-public-back">← Terug naar spelers</a><div class="sb-ph-public-content" id="sb-ph-public-content"><span class="sb-ph-eyebrow">SOCIALBOOST COMMUNITY</span><h1>Profiel laden…</h1></div></section>`;
       const host = document.getElementById('sb-ph-public-content');
       fetch('/api/v1/' + (isProfile ? 'public-profiles/' : 'community/shares/') + encodeURIComponent(token), {credentials:'same-origin',headers:{'Accept':'application/json'}})
         .then(async response => { const result=await response.json().catch(()=>({})); if(!response.ok||!result.ok) throw new Error(result.error?.message||'Deze pagina is niet beschikbaar.'); return result.data; })
@@ -219,7 +219,7 @@
       ? Math.min(100, Math.round(nextAchievement.value / nextAchievement.target * 100)) : 100;
     const profileIsPersonalised = gamertag !== 'Leonida Player' || avatar !== '🎮' || bio !== DEFAULT_BIO && bio !== LEGACY_DEFAULT_BIO;
     const onboardingItems = [
-      { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies je gamertag en avatar.', href:'#/players', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
+      { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies je gamertag en avatar.', href:'#/my-leonida', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
       { id:'discover', title:'Ontdek je eerste item', detail:'Verken de Leonida-database.', href:'#/wiki', action:'Database openen', done:counts.discoveries > 0 },
       { id:'guide', title:'Voltooi je eerste gidsstap', detail:'Vink een stap af in een gids.', href:'#/intel', action:'Gidsen openen', done:counts.guideSteps > 0 }
     ];
@@ -426,7 +426,7 @@
         </section>
 
         <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
-          <a href="#/players" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/map">Ontdek de kaart</a><a href="#/players" data-scroll-target="player-rewards">Beloningen</a><a href="#/players" data-scroll-target="player-profile">Profiel</a>
+          <a href="#/my-leonida" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/players" data-scroll-target="player-missions">Missies</a><a href="#/map">Ontdek de kaart</a><a href="#/players" data-scroll-target="player-rewards">Beloningen</a><a href="#/players" data-scroll-target="player-profile">Profiel</a>
         </nav>
 
                 <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
@@ -1257,7 +1257,7 @@
           resetForm.hidden = true;
           authForm.hidden = false;
           authMessage.textContent = 'Je wachtwoord is bijgewerkt. Log nu in met je nieuwe wachtwoord.';
-          history.replaceState(null, '', location.pathname + '#/players');
+          history.replaceState(null, '', location.pathname + '#/my-leonida');
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
           const data = await apiRequest('forgot-password', { email });
