@@ -6,6 +6,8 @@ on:
       - player-hub/staging-foundation
     paths:
       - 'player-hub/**'
+      - 'backend/public/api/v1/**'
+      - 'backend/lib/**'
       - '.github/workflows/player-hub-staging.yml'
   workflow_dispatch:
 
@@ -35,6 +37,9 @@ jobs:
           test -s player-hub/players.js
           test -s player-hub/players.css
           node --check player-hub/players.js
+          php -l backend/public/api/v1/index.php
+          php -l backend/lib/MapIdentityAdapter.php
+          php -l backend/lib/ProgressionClaims.php
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
           grep -q 'readStore(' player-hub/players.js
@@ -55,13 +60,15 @@ jobs:
 
       - name: Prepare isolated staging artifact
         run: |
-          mkdir -p dist/assets/gta6-leonida-atlas
+          mkdir -p dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/players.js
           cp player-hub/players.css dist/players.css
+          cp backend/public/api/v1/index.php dist/api/v1/index.php
+          cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php dist/lib/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -82,15 +89,20 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'test -d "$HOME/player-test.socialboost.nl" && test -w "$HOME/player-test.socialboost.nl" && echo "Player Hub staging document root verified."'
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; test -d "$HOME/player-test.socialboost.nl"; test -w "$HOME/player-test.socialboost.nl"; mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/lib"; test -w "$HOME/player-test.socialboost.nl/api/v1"; test -w "$HOME/lib"; echo "Player Hub staging API and asset paths verified."'
 
-      - name: Deploy only players.js and players.css to Player Hub staging
+      - name: Back up current staging API files before deployment
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         run: |
-          rsync -av --itemize-changes \
-            -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
-            dist/players.js dist/players.css dist/assets \
-            "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup/api/v1" "$backup/lib"; if [ -f "$HOME/player-test.socialboost.nl/api/v1/index.php" ]; then cp -p "$HOME/player-test.socialboost.nl/api/v1/index.php" "$backup/api/v1/index.php"; fi; for f in MapIdentityAdapter.php ProgressionClaims.php; do if [ -f "$HOME/lib/$f" ]; then cp -p "$HOME/lib/$f" "$backup/lib/$f"; fi; done; echo "Backup created at $backup"'
+
+      - name: Deploy Player Hub assets and progression API to staging only
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          SSH_CMD="ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/lib/"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
