@@ -70,6 +70,8 @@ if sql -e "INSERT INTO player_xp_claims (user_id,game_mode,event_type,entity_typ
   exit 1
 fi
 
+php backend/tests/progression-v2-claims.integration.php
+
 echo '[6/6] Clear disposable test claims and exercise guarded rollback.'
 # Rollback is only safe before claims or GTA Online events exist.
 sql -e "DELETE FROM player_xp_claims; DELETE FROM player_xp_events WHERE game_mode='gta_online';"
