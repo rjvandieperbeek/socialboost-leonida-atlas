@@ -28,7 +28,7 @@ CREATE TABLE users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-INSERT INTO users (id) VALUES (1);
+INSERT INTO users (id) VALUES (1), (2);
 SQL
 
 echo '[2/6] Apply baseline migration 003.'
