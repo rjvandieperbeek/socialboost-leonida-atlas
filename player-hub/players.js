@@ -1915,3 +1915,5 @@
 /* Browser inspection runner compatibility fix. */
 
 // Phase 3: separate Story Mode and GTA Online presentation without inventing game data.
+
+/* Staging release marker: approved guided Story Mode UX pass. */
