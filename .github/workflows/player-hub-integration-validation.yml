@@ -34,6 +34,7 @@ jobs:
         run: |
           php -l backend/public/api/v1/index.php
           php -l backend/lib/MapIdentityAdapter.php
+          php -l backend/lib/ProgressionClaims.php
       - name: Validate Player Hub browser script syntax
         run: node --check player-hub/players.js
       - name: Run existing progression regression tests
@@ -43,6 +44,7 @@ jobs:
       - name: Verify the API progression contract
         run: |
           grep -q 'progressionAwardNewProgress' backend/public/api/v1/index.php
+          grep -q 'awardNewProgressClaims' backend/public/api/v1/index.php
           grep -q '/api/v1/progression/missions' backend/public/api/v1/index.php
           grep -q '/api/v1/progression/mission-claim' backend/public/api/v1/index.php
           echo 'Player Hub integration preparation checks passed.'
