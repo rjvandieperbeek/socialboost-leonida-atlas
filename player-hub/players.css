@@ -2877,7 +2877,7 @@
 
 /* Player Hub UX: clear first steps, plain-language guidance and a calmer hierarchy. */
 
-.sb-playerhub .sb-ph-dashboard-nav{position:sticky;top:10px;z-index:30;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;margin:16px 0 22px;padding:8px;border:1px solid rgba(118,217,220,.16);border-radius:14px;background:rgba(9,17,26,.94);backdrop-filter:blur(14px);scrollbar-width:thin}
+.sb-playerhub .sb-ph-dashboard-nav{position:relative;z-index:1;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;margin:16px 0 22px;padding:8px;border:1px solid rgba(118,217,220,.16);border-radius:14px;background:rgba(9,17,26,.94);backdrop-filter:blur(14px);scrollbar-width:thin}
 .sb-playerhub .sb-ph-dashboard-nav a{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:42px;padding:0 14px;border:1px solid transparent;border-radius:9px;color:#b8c6ce;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
 .sb-playerhub .sb-ph-dashboard-nav a:hover,.sb-playerhub .sb-ph-dashboard-nav a.is-active{border-color:rgba(118,217,220,.28);background:rgba(118,217,220,.09);color:#a7eeeb}
 .sb-playerhub .sb-ph-modes{margin:18px 0 20px}
@@ -2910,7 +2910,7 @@
 .sb-playerhub .sb-ph-settings-panel{scroll-margin-top:90px}
 .sb-playerhub [id^="player-"],.sb-playerhub #sb-ph-map-progress,.sb-playerhub #sb-ph-how-it-works{scroll-margin-top:88px}
 @media(max-width:720px){
- .sb-playerhub .sb-ph-dashboard-nav{top:4px;margin:12px -2px 18px;border-radius:12px}
+ .sb-playerhub .sb-ph-dashboard-nav{margin:12px -2px 18px;border-radius:12px}
  .sb-playerhub .sb-ph-dashboard-nav a{min-height:44px;padding:0 12px;font-size:11px}
  .sb-playerhub .sb-ph-how-heading{align-items:flex-start;flex-direction:column}
  .sb-playerhub .sb-ph-how-label{white-space:normal}
@@ -2920,3 +2920,6 @@
  .sb-playerhub .sb-ph-how-note{padding:12px}
  .sb-playerhub .sb-ph-how-foot{display:grid;gap:6px}
 }
+
+.sb-playerhub .sb-ph-hero-explainer{max-width:760px;margin:13px 0 0;color:#c1ccd5;font-size:13px;line-height:1.7}
+@media(max-width:680px){.sb-playerhub .sb-ph-hero-explainer{margin-top:10px;font-size:12px;line-height:1.6}}
