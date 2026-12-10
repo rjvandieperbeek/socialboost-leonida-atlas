@@ -41,7 +41,7 @@ $first = [
 $pdo->beginTransaction();
 $awarded = awardNewProgressClaims($pdo, $userId, [], $first);
 $pdo->commit();
-expect($awarded === 20, 'same canonical item awards once in Story Mode and once in GTA Online');
+expect($awarded === 20, 'same canonical item awards once in Story Mode and once in GTA Online; actual XP=' . $awarded . '; claims=' . json_encode($pdo->query("SELECT game_mode,canonical_id,character_scope,status FROM player_xp_claims ORDER BY id")->fetchAll()));
 
 $counts = $pdo->query("SELECT game_mode,COUNT(*) AS total FROM player_xp_events WHERE user_id=1 AND entity_type='scoped_map_discovery' GROUP BY game_mode")->fetchAll();
 $byMode = [];
