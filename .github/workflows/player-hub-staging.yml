@@ -98,15 +98,15 @@ jobs:
             printf "Remote home directory: %s\\n" "$HOME"
             if [ ! -d "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is missing: ~/player-test.socialboost.nl"; exit 31; fi
             if [ ! -w "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is not writable."; exit 32; fi
-            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/lib"
+            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/private/playerhub/lib"
             if [ ! -w "$HOME/player-test.socialboost.nl/api/v1" ]; then echo "ERROR: staging API directory is not writable."; exit 33; fi
-            if [ ! -w "$HOME/lib" ]; then echo "ERROR: home lib directory is not writable."; exit 34; fi
-            echo "Player Hub staging API and asset paths verified."'
+            if [ ! -w "$HOME/private/playerhub/lib" ]; then echo "ERROR: private Player Hub library directory is not writable."; exit 34; fi
+            echo "Player Hub staging API and private library paths verified."'
 
       - name: Back up current staging API files before deployment
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup/api/v1" "$backup/lib"; if [ -f "$HOME/player-test.socialboost.nl/api/v1/index.php" ]; then cp -p "$HOME/player-test.socialboost.nl/api/v1/index.php" "$backup/api/v1/index.php"; fi; for f in MapIdentityAdapter.php ProgressionClaims.php; do if [ -f "$HOME/lib/$f" ]; then cp -p "$HOME/lib/$f" "$backup/lib/$f"; fi; done; echo "Backup created at $backup"'
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup/api/v1" "$backup/private-lib"; if [ -f "$HOME/player-test.socialboost.nl/api/v1/index.php" ]; then cp -p "$HOME/player-test.socialboost.nl/api/v1/index.php" "$backup/api/v1/index.php"; fi; for f in MapIdentityAdapter.php ProgressionClaims.php; do if [ -f "$HOME/private/playerhub/lib/$f" ]; then cp -p "$HOME/private/playerhub/lib/$f" "$backup/private-lib/$f"; fi; done; echo "Backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
@@ -114,7 +114,7 @@ jobs:
           SSH_CMD="ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/lib/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
