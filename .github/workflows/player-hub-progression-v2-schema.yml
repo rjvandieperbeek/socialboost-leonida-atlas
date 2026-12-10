@@ -1,0 +1,69 @@
+name: Player Hub — Progression v2 schema compatibility
+
+on:
+  push:
+    branches:
+      - player-hub/progression-v2-schema-candidate
+    paths:
+      - 'backend/database/migrations/003_progression_ledger.sql'
+      - 'backend/database/migrations/004_progression_claims.sql'
+      - 'backend/database/rollbacks/004_progression_claims.rollback.sql'
+      - 'backend/tests/progression-v2-migration.test.sh'
+      - '.github/workflows/player-hub-progression-v2-schema.yml'
+  pull_request:
+    branches:
+      - player-hub/staging-foundation
+    paths:
+      - 'backend/database/migrations/003_progression_ledger.sql'
+      - 'backend/database/migrations/004_progression_claims.sql'
+      - 'backend/database/rollbacks/004_progression_claims.rollback.sql'
+      - 'backend/tests/progression-v2-migration.test.sh'
+      - '.github/workflows/player-hub-progression-v2-schema.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  mariadb-schema-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:11.4.13
+        env:
+          MARIADB_ROOT_PASSWORD: test-root-password
+          MARIADB_DATABASE: sb_playerhub_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: sb_playerhub_test
+      DB_USER: root
+      DB_PASSWORD: test-root-password
+
+    steps:
+      - name: Checkout schema candidate
+        uses: actions/checkout@v4
+
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client php-cli php-mysql
+
+      - name: Validate SQL and shell scripts
+        run: |
+          bash -n backend/tests/progression-v2-migration.test.sh
+          php -l backend/lib/ProgressionClaims.php
+          php -l backend/tests/progression-v2-claims.integration.php
+          test -s backend/database/migrations/004_progression_claims.sql
+          test -s backend/database/rollbacks/004_progression_claims.rollback.sql
+
+      - name: Apply migration, verify compatibility, and test guarded rollback
+        run: bash backend/tests/progression-v2-migration.test.sh
