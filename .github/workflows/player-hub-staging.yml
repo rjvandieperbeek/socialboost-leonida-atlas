@@ -41,6 +41,10 @@ jobs:
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
+          grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
+          grep -q 'public-profiles?limit' player-hub/players.js
+          grep -q "\$path === '/api/v1/public-profiles'" backend/public/api/v1/index.php
+          grep -q '.sb-directory' player-hub/players.css
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
           grep -q 'readStore(' player-hub/players.js
           grep -q "href=\"#/map\"" player-hub/players.js
