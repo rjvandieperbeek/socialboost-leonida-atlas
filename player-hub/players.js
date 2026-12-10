@@ -1845,7 +1845,7 @@
   function renderPlayers() { renderMyLeonida(); }
 
   EXTRA_PAGES.myLeonida = renderMyLeonida;
-  EXTRA_PAGES.players = renderMyLeonida;
+  EXTRA_PAGES.players = renderPlayers;
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
