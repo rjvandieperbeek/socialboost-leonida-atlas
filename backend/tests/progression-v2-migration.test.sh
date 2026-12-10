@@ -56,7 +56,6 @@ sql -e "INSERT INTO player_xp_events (user_id,game_mode,event_type,entity_type,e
 sql -e "INSERT INTO player_missions (user_id,mission_id,game_mode,period_key) VALUES (1,'same-mission','story_mode','2026-W50'),(1,'same-mission','gta_online','2026-W50'),(1,'same-mission','both','2026-W50');"
 mission_modes="$(sql -e "SELECT COUNT(DISTINCT game_mode) FROM player_missions WHERE user_id=1 AND mission_id='same-mission';")"
 [[ "$mission_modes" == "3" ]]
-sql -e "DELETE FROM player_missions WHERE user_id=1 AND mission_id='same-mission';"
 
 # Character is deliberately excluded from the claim's unique identity:
 # the first Story Mode discovery creates the one account-wide claim.
@@ -91,10 +90,13 @@ source_events="$(sql -e "SELECT COUNT(*) FROM player_xp_events;")"
 restored_events="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(*) FROM player_xp_events;")"
 source_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims;")"
 restored_claims="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(*) FROM player_xp_claims;")"
-[[ "$source_events" == "$restored_events" && "$source_claims" == "$restored_claims" ]]
+source_missions="$(sql -e "SELECT COUNT(*) FROM player_missions;")"
+restored_missions="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(*) FROM player_missions;")"
+[[ "$source_events" == "$restored_events" && "$source_claims" == "$restored_claims" && "$source_missions" == "$restored_missions" ]]
 restored_modes="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(DISTINCT game_mode) FROM player_xp_events;")"
 [[ "$restored_modes" -ge 1 ]]
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" -e "DROP DATABASE $restore_db;"
+sql -e "DELETE FROM player_missions WHERE user_id=1 AND mission_id='same-mission';"
 
 echo '[7/7] Clear disposable test claims and exercise guarded rollback.'
 # Rollback is only safe before claims or GTA Online events exist.
