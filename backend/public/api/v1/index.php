@@ -1457,48 +1457,6 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
 
 
 
-/* Public player directory: opt-in profiles only; never returns private account or identity data. */
-if ($method === 'GET' && $path === '/api/v1/public-profiles') {
-    $term = trim((string)($_GET['q'] ?? ''));
-    if (strlen($term) > 120) $term = substr($term, 0, 120);
-    $limit = filter_var($_GET['limit'] ?? 48, FILTER_VALIDATE_INT);
-    $limit = $limit === false ? 48 : max(1, min(60, (int)$limit));
-    $viewer = currentUser($pdo);
-    $viewerId = $viewer ? (int)$viewer['id'] : 0;
-    $sql = "SELECT p.gamertag,p.avatar_key,p.bio,p.public_slug
-            FROM player_profiles p
-            JOIN users u ON u.id=p.user_id
-            WHERE p.visibility='public'
-              AND p.public_slug IS NOT NULL AND p.public_slug <> ''
-              AND u.status='active' AND u.email_verified_at IS NOT NULL";
-    $params = [];
-    if ($term !== '') {
-        $sql .= " AND (p.gamertag LIKE ? OR p.bio LIKE ?)";
-        $like = '%' . $term . '%';
-        $params[] = $like;
-        $params[] = $like;
-    }
-    if ($viewerId > 0) {
-        $sql .= " AND NOT EXISTS (SELECT 1 FROM player_blocks b
-                  WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id)
-                     OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?))";
-        $params[] = $viewerId;
-        $params[] = $viewerId;
-    }
-    $sql .= " ORDER BY p.updated_at DESC, p.user_id DESC LIMIT " . $limit;
-    $q = $pdo->prepare($sql);
-    $q->execute($params);
-    $profiles = array_map(static function(array $row): array {
-        return [
-            'gamertag' => (string)$row['gamertag'],
-            'avatar' => (string)($row['avatar_key'] ?: '🎮'),
-            'bio' => (string)($row['bio'] ?? ''),
-            'publicSlug' => (string)$row['public_slug']
-        ];
-    }, $q->fetchAll());
-    respond(200, ['ok'=>true,'data'=>['profiles'=>$profiles,'count'=>count($profiles)]]);
-}
-
 /* Phase 4 — public profiles are explicit opt-in and expose only allowlisted fields. */
 if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22})$#', $path, $m)) {
     $q = $pdo->prepare("SELECT p.user_id,p.gamertag,p.avatar_key,p.bio,p.stats_visibility,p.visibility,p.public_slug FROM player_profiles p JOIN users u ON u.id=p.user_id WHERE p.public_slug=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
