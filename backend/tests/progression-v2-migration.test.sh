@@ -72,7 +72,23 @@ fi
 
 php backend/tests/progression-v2-claims.integration.php
 
-echo '[6/6] Clear disposable test claims and exercise guarded rollback.'
+echo '[6/7] Verify a full MariaDB backup can be restored with XP claims intact.'
+restore_db="sb_playerhub_restore_test"
+dump_file="$(mktemp)"
+trap 'rm -f "$dump_file"; mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" -e "DROP DATABASE IF EXISTS `$restore_db`;" >/dev/null 2>&1 || true' EXIT
+mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" -e "DROP DATABASE IF EXISTS `$restore_db`; CREATE DATABASE `$restore_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mariadb-dump --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --single-transaction --routines --triggers --skip-comments "$DB_NAME" > "$dump_file"
+sed "s/USE `$DB_NAME`;/USE `$restore_db`;/g" "$dump_file" | mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER"
+source_events="$(sql -e "SELECT COUNT(*) FROM player_xp_events;")"
+restored_events="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(*) FROM player_xp_events;")"
+source_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims;")"
+restored_claims="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(*) FROM player_xp_claims;")"
+[[ "$source_events" == "$restored_events" && "$source_claims" == "$restored_claims" ]]
+restored_modes="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(DISTINCT game_mode) FROM player_xp_events;")"
+[[ "$restored_modes" -ge 1 ]]
+mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" -e "DROP DATABASE `$restore_db`;"
+
+echo '[7/7] Clear disposable test claims and exercise guarded rollback.'
 # Rollback is only safe before claims or GTA Online events exist.
 sql -e "DELETE FROM player_xp_claims; DELETE FROM player_xp_events WHERE game_mode='gta_online';"
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/rollbacks/004_progression_claims.rollback.sql
