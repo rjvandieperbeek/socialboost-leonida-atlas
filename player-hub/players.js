@@ -129,7 +129,7 @@
     return { counts, xp, totalEntries: entries.length, totalCollectibles: tracker.length };
   }
 
-  function renderPlayers() {
+  function renderMyLeonida() {
     const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
     const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
     const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
@@ -1840,35 +1840,136 @@
     });
   }
 
+
+  // Public player directory: only opt-in profiles are returned by the staging API.
+  function renderPlayers() {
+    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    if (params.has('public') || params.has('share')) {
+      renderMyLeonida();
+      return;
+    }
+    document.title = 'Ontdek spelers | SocialBoost';
+    const pageDescription = document.querySelector('meta[name="description"]');
+    if (pageDescription) pageDescription.content = 'Ontdek andere GTA VI-spelers, bekijk hun Player Cards en maak je eigen profiel aan.';
+    const query = String(params.get('q') || '').trim().slice(0, 60);
+    view.innerHTML = `
+      <section class="sb-directory">
+        <header class="sb-directory-hero">
+          <div class="sb-directory-kicker">SOCIALBOOST <span>·</span> LEONIDA COMMUNITY</div>
+          <div class="sb-directory-hero-grid">
+            <div>
+              <p class="sb-directory-overline">SPEEL SAMEN IN LEONIDA</p>
+              <h1>Vind jouw crew.</h1>
+              <p class="sb-directory-intro">Ontdek andere GTA VI-spelers, leer ze kennen via hun Player Card en vind mensen om samen mee op avontuur te gaan.</p>
+              <div class="sb-directory-actions">
+                <a class="sb-directory-primary" href="#/my-leonida">Maak jouw Player Card <span>→</span></a>
+                <button class="sb-directory-secondary" id="sb-directory-how" type="button" aria-expanded="false" aria-controls="sb-directory-help">Zo werkt het</button>
+              </div>
+            </div>
+            <div class="sb-directory-hero-art" aria-hidden="true"><span>🎮</span><i>✦</i><b>LEONIDA<br>PLAYERS</b></div>
+          </div>
+          <div class="sb-directory-help" id="sb-directory-help" hidden>
+            <div><b>01 · Ontdek</b><span>Zoek door spelers die hun profiel openbaar hebben gezet.</span></div>
+            <div><b>02 · Bekijk</b><span>Open een Player Card en bekijk de informatie die iemand zelf deelt.</span></div>
+            <div><b>03 · Doe mee</b><span>Maak je eigen Player Card aan en bepaal zelf wat zichtbaar is.</span></div>
+          </div>
+        </header>
+        <section class="sb-directory-content" aria-labelledby="sb-directory-title">
+          <div class="sb-directory-heading">
+            <div><span class="sb-directory-eyebrow">DE COMMUNITY</span><h2 id="sb-directory-title">Ontdek spelers</h2><p>Alleen spelers die hun Player Card openbaar hebben gezet, verschijnen hier.</p></div>
+            <span class="sb-directory-count" id="sb-directory-count">Laden…</span>
+          </div>
+          <form class="sb-directory-search" id="sb-directory-search" role="search">
+            <label class="sb-directory-searchbox"><span aria-hidden="true">⌕</span><input name="q" type="search" maxlength="60" value="${esc(query)}" placeholder="Zoek op gamertag of profieltekst…" aria-label="Zoek spelers"></label>
+            <button type="submit">Zoeken</button>
+            ${query ? '<a href="#/players" class="sb-directory-clear">Wis zoekopdracht</a>' : ''}
+          </form>
+          <div class="sb-directory-results" id="sb-directory-results" aria-live="polite"><div class="sb-directory-loading"><span></span><p>Spelers ophalen…</p></div></div>
+        </section>
+        <section class="sb-directory-own">
+          <div><span class="sb-directory-eyebrow">JOUW PLEK IN LEONIDA</span><h2>Nog geen Player Card?</h2><p>Maak je eigen kaart, kies je gamertag en bepaal zelf welke profielinformatie openbaar is.</p></div>
+          <a class="sb-directory-primary" href="#/my-leonida">Maak mijn Player Card <span>→</span></a>
+        </section>
+      </section>`;
+    const helpButton = document.getElementById('sb-directory-how');
+    helpButton?.addEventListener('click', () => {
+      const panel = document.getElementById('sb-directory-help');
+      const open = panel?.hidden;
+      if (panel) panel.hidden = !open;
+      helpButton.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+    const form = document.getElementById('sb-directory-search');
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = String(form.elements.q.value || '').trim().slice(0, 60);
+      location.hash = value ? '#/players?q=' + encodeURIComponent(value) : '#/players';
+    });
+    const results = document.getElementById('sb-directory-results');
+    const count = document.getElementById('sb-directory-count');
+    fetch('/api/v1/public-profiles?limit=48' + (query ? '&q=' + encodeURIComponent(query) : ''), {credentials:'same-origin',headers:{'Accept':'application/json'}})
+      .then(async response => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.ok) throw new Error(payload.error?.message || 'De spelers konden niet worden geladen.');
+        return payload.data || {};
+      })
+      .then(data => {
+        const profiles = Array.isArray(data.profiles) ? data.profiles : [];
+        if (count) count.textContent = profiles.length + (profiles.length === 1 ? ' speler' : ' spelers');
+        if (!profiles.length) {
+          if (results) results.innerHTML = `<div class="sb-directory-empty"><span>🌴</span><h3>${query ? 'Geen spelers gevonden' : 'Jij kunt één van de eersten zijn'}</h3><p>${query ? 'Probeer een andere gamertag of zoekterm.' : 'Er zijn nog geen openbare Player Cards. Maak jouw kaart aan of kom later terug om nieuwe spelers te ontdekken.'}</p><a class="sb-directory-primary" href="#/my-leonida">Maak jouw Player Card <span>→</span></a></div>`;
+          return;
+        }
+        if (results) results.innerHTML = profiles.map(profile => `
+          <a class="sb-directory-card" href="#/players?public=${encodeURIComponent(profile.publicSlug || '')}">
+            <span class="sb-directory-avatar">${esc(profile.avatar || '🎮')}</span>
+            <span class="sb-directory-card-copy"><strong>${esc(profile.gamertag || 'Leonida Player')}</strong><span>${esc(profile.bio || 'GTA VI-speler · Leonida')}</span><small>Bekijk Player Card <b>↗</b></small></span>
+          </a>`).join('');
+      })
+      .catch(error => {
+        if (count) count.textContent = 'Niet beschikbaar';
+        if (results) results.innerHTML = '<div class="sb-directory-empty"><span>⚠️</span><h3>Spelers laden lukt niet</h3><p></p><button class="sb-directory-secondary" id="sb-directory-retry" type="button">Opnieuw proberen</button></div>';
+        const message = results?.querySelector('p');
+        if (message) message.textContent = error.message;
+        document.getElementById('sb-directory-retry')?.addEventListener('click', () => renderPlayers());
+      });
+  }
+
+  EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
 
-  const makePlayerHubLink = (iconClass) => {
+  const makePlayerHubLink = (iconClass, route = 'my-leonida', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
-    link.href = '#/players';
-    link.dataset.route = 'players';
-    link.title = 'Mijn Leonida';
-    link.setAttribute('aria-label', 'Mijn Leonida');
-    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>Mijn Leonida</span>';
+    link.href = '#/' + route;
+    link.dataset.route = route;
+    link.title = label;
+    link.setAttribute('aria-label', label);
+    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>' + label + '</span>';
     return link;
   };
 
   // Keep Mijn Leonida reachable from both the primary navigation and the persistent sidebar.
   const primaryNav = document.getElementById('nav');
-  if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
+  if (primaryNav && !primaryNav.querySelector('[data-route="my-leonida"]')) {
     const more = document.getElementById('nav-more');
     primaryNav.insertBefore(makePlayerHubLink('nav-icon'), more || null);
+  }
+  if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
+    const more = document.getElementById('nav-more');
+    primaryNav.insertBefore(makePlayerHubLink('nav-icon', 'players', 'Spelers'), more || null);
   }
 
   const sideNav = document.querySelector('.side-scroll');
   const primarySideGroup = sideNav?.querySelector('#side-links-0');
-  if (primarySideGroup && !primarySideGroup.querySelector('[data-route="players"]')) {
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-route="my-leonida"]')) {
     primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
+  }
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-route="players"]')) {
+    primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'players', 'Spelers ontdekken'));
   }
 
   const menu = document.getElementById('nav-more-menu');
-  if (menu && !menu.querySelector('[data-route="players"]')) {
-    menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
-  }
+  if (menu && !menu.querySelector('[data-route="my-leonida"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
+  if (menu && !menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon', 'players', 'Spelers ontdekken'), menu.firstChild);
 })();
 
 /* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
