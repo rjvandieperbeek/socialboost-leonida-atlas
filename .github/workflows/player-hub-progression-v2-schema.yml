@@ -55,11 +55,13 @@ jobs:
       - name: Install MariaDB client
         run: |
           sudo apt-get update
-          sudo apt-get install -y mariadb-client
+          sudo apt-get install -y mariadb-client php-cli php-mysql
 
       - name: Validate SQL and shell scripts
         run: |
           bash -n backend/tests/progression-v2-migration.test.sh
+          php -l backend/lib/ProgressionClaims.php
+          php -l backend/tests/progression-v2-claims.integration.php
           test -s backend/database/migrations/004_progression_claims.sql
           test -s backend/database/rollbacks/004_progression_claims.rollback.sql
 
