@@ -89,7 +89,19 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; test -d "$HOME/player-test.socialboost.nl"; test -w "$HOME/player-test.socialboost.nl"; mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/lib"; test -w "$HOME/player-test.socialboost.nl/api/v1"; test -w "$HOME/lib"; echo "Player Hub staging API and asset paths verified."'
+          echo "Checking SSH key format..."
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
+          echo "SSH key format is valid."
+          echo "Checking connection and remote staging directories..."
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
+            echo "SSH login successful."
+            printf "Remote home directory: %s\\n" "$HOME"
+            if [ ! -d "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is missing: ~/player-test.socialboost.nl"; exit 31; fi
+            if [ ! -w "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is not writable."; exit 32; fi
+            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/lib"
+            if [ ! -w "$HOME/player-test.socialboost.nl/api/v1" ]; then echo "ERROR: staging API directory is not writable."; exit 33; fi
+            if [ ! -w "$HOME/lib" ]; then echo "ERROR: home lib directory is not writable."; exit 34; fi
+            echo "Player Hub staging API and asset paths verified."'
 
       - name: Back up current staging API files before deployment
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
