@@ -49,6 +49,14 @@ stored_legacy_key="$(sql -e "SELECT idempotency_key FROM player_xp_events WHERE 
 
 online_key="$(printf '%s' 'gta_online|discovery|scoped_map_discovery|same-canonical-map' | sha256sum | awk '{print $1}')"
 sql -e "INSERT INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (1,'gta_online','discovery','scoped_map_discovery','same-canonical-map',10,UTC_DATE(),'$online_key');"
+both_key="$(printf '%s' 'both|daily_mission_reward|mission|mode-both' | sha256sum | awk '{print $1}')"
+sql -e "INSERT INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (1,'both','daily_mission_reward','mission','mode-both',15,UTC_DATE(),'$both_key');"
+
+# The same mission period can be independently represented in each scope.
+sql -e "INSERT INTO player_missions (user_id,mission_id,game_mode,period_key) VALUES (1,'same-mission','story_mode','2026-W50'),(1,'same-mission','gta_online','2026-W50'),(1,'same-mission','both','2026-W50');"
+mission_modes="$(sql -e "SELECT COUNT(DISTINCT game_mode) FROM player_missions WHERE user_id=1 AND mission_id='same-mission';")"
+[[ "$mission_modes" == "3" ]]
+sql -e "DELETE FROM player_missions WHERE user_id=1 AND mission_id='same-mission';"
 
 # Character is deliberately excluded from the claim's unique identity:
 # the first Story Mode discovery creates the one account-wide claim.
@@ -90,7 +98,7 @@ mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" -e 
 
 echo '[7/7] Clear disposable test claims and exercise guarded rollback.'
 # Rollback is only safe before claims or GTA Online events exist.
-sql -e "DELETE FROM player_xp_claims; DELETE FROM player_xp_events WHERE game_mode='gta_online';"
+sql -e "DELETE FROM player_xp_claims; DELETE FROM player_xp_events WHERE game_mode IN ('gta_online','both');"
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/rollbacks/004_progression_claims.rollback.sql
 
 if sql -e "SHOW COLUMNS FROM player_xp_events LIKE 'game_mode';" | grep -q game_mode; then
