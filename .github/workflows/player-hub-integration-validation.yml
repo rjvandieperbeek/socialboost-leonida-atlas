@@ -37,6 +37,11 @@ jobs:
           php -l backend/lib/ProgressionClaims.php
       - name: Validate Player Hub browser script syntax
         run: node --check player-hub/players.js
+      - name: Prepare the same library layout used by the deployed API
+        run: |
+          mkdir -p backend/public/lib
+          cp backend/lib/MapIdentityAdapter.php backend/public/lib/MapIdentityAdapter.php
+          cp backend/lib/ProgressionClaims.php backend/public/lib/ProgressionClaims.php
       - name: Run existing progression regression tests
         run: php backend/tests/progression.test.php
       - name: Run map identity adapter regression tests
