@@ -96,7 +96,7 @@ restored_missions="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" 
 restored_modes="$(mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --database="$restore_db" --batch --skip-column-names -e "SELECT COUNT(DISTINCT game_mode) FROM player_xp_events;")"
 [[ "$restored_modes" -ge 1 ]]
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" -e "DROP DATABASE $restore_db;"
-sql -e "DELETE FROM player_missions WHERE user_id=1 AND mission_id='same-mission';"
+sql -e "DELETE FROM player_missions WHERE user_id=1 AND mission_id='same-mission' AND game_mode IN ('story_mode','gta_online');"
 
 echo '[7/7] Clear disposable test claims and exercise guarded rollback.'
 # Rollback is only safe before claims or GTA Online events exist.
@@ -109,6 +109,8 @@ if sql -e "SHOW COLUMNS FROM player_xp_events LIKE 'game_mode';" | grep -q game_
 fi
 old_index="$(sql -e "SHOW INDEX FROM player_xp_events WHERE Key_name='uq_player_xp_entity';")"
 [[ -n "$old_index" ]]
+retained_mission="$(sql -e "SELECT COUNT(*) FROM player_missions WHERE user_id=1 AND mission_id='same-mission';")"
+[[ "$retained_mission" == "1" ]]
 
 final_legacy_key="$(sql -e "SELECT idempotency_key FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map' LIMIT 1;")"
 [[ "$final_legacy_key" == "$legacy_key" ]]
