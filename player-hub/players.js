@@ -1841,13 +1841,13 @@
   }
 
 
-  // The existing XP progression dashboard remains the Players page.
+  // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
   function renderPlayers() { renderMyLeonida(); }
 
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
 
-  const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
+  const makePlayerHubLink = (iconClass, route = 'my-leonida', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
     link.href = '#/' + route;
     link.dataset.route = route;
