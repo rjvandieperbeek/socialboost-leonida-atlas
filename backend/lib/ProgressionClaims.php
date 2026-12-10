@@ -75,7 +75,7 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
             $ids = $newScoped[$mode][$character] ?? [];
             if (!is_array($ids)) continue;
             foreach ($ids as $id) {
-                if (!is_string($id) || $id === '' || isset($legacy[$id])) continue;
+                if (!is_string($id) || $id === '' || ($mode === 'story_mode' && isset($legacy[$id]))) continue;
                 $identity = $mode . '|' . $id;
                 if (isset($knownScoped[$identity])) continue;
                 $candidates[] = [
