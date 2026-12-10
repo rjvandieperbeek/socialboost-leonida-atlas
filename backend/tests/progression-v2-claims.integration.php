@@ -83,4 +83,20 @@ expect($pendingAfter === 0, 'all pending claims are marked awarded after capacit
 $onlineScope = (int)$pdo->query("SELECT COUNT(*) FROM player_xp_claims WHERE user_id=2 AND game_mode='gta_online' AND character_scope='online' AND status='awarded'")->fetchColumn();
 expect($onlineScope === 1, 'GTA Online claim uses the dedicated online character scope');
 
+// A legacy Story Mode discovery must not suppress a new GTA Online claim
+// for the same canonical ID: the two game modes have independent XP scopes.
+$overlapId = 'locations/legacy-overlap';
+$legacyBefore = ['discovered' => [$overlapId]];
+$legacyAfter = [
+    'discovered' => [$overlapId],
+    'discovered-scoped' => [
+        'story_mode' => ['jason' => [], 'lucia' => [], 'shared' => []],
+        'gta_online' => ['shared' => [$overlapId]],
+    ],
+];
+$pdo->beginTransaction();
+$overlapXp = awardNewProgressClaims($pdo, $userId, $legacyBefore, $legacyAfter);
+$pdo->commit();
+expect($overlapXp === 10, 'legacy Story Mode discovery does not suppress same-ID GTA Online XP');
+
 echo "Progression v2 claim integration passed: 8 assertions.\n";
