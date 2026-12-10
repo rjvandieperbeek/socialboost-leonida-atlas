@@ -20,7 +20,7 @@ sql() {
   "${mysql_cmd[@]}" "$@"
 }
 
-echo '[1/6] Create disposable baseline schema.'
+echo '[1/7] Create disposable baseline schema.'
 # CI creates a fresh disposable database. Recreate only the minimal parent
 # table required by migration 003; all progression tables come from 003 itself.
 sql <<'SQL'
@@ -31,14 +31,14 @@ CREATE TABLE users (
 INSERT INTO users (id) VALUES (1), (2);
 SQL
 
-echo '[2/6] Apply baseline migration 003.'
+echo '[2/7] Apply baseline migration 003.'
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/migrations/003_progression_ledger.sql
 
-echo '[3/6] Seed legacy Story Mode ledger event.'
+echo '[3/7] Seed legacy Story Mode ledger event.'
 legacy_key="$(printf '%s' 'discovery|scoped_map_discovery|same-canonical-map' | sha256sum | awk '{print $1}')"
 sql -e "INSERT INTO player_xp_events (user_id,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (1,'discovery','scoped_map_discovery','same-canonical-map',10,UTC_DATE(),'$legacy_key');"
 
-echo '[4/6] Apply Progression v2 candidate migration 004.'
+echo '[4/7] Apply Progression v2 candidate migration 004.'
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/migrations/004_progression_claims.sql
 
 story_mode="$(sql -e "SELECT game_mode FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map' LIMIT 1;")"
@@ -70,7 +70,7 @@ online_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims WHERE user_id=1 A
 xp_rows="$(sql -e "SELECT COUNT(*) FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map';")"
 [[ "$xp_rows" == "2" ]]
 
-echo '[5/6] Verify mode-scoped ledger and claim identities.'
+echo '[5/7] Verify mode-scoped ledger and claim identities.'
 # Invalid game-mode/character combinations must be rejected by the database.
 if sql -e "INSERT INTO player_xp_claims (user_id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,status) VALUES (1,'gta_online','discovery','scoped_map_discovery','invalid-scope','jason',10,'pending');" >/dev/null 2>&1; then
   echo "Invalid game-mode/character combination was accepted."
