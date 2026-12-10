@@ -42,6 +42,14 @@ jobs:
           php -l backend/lib/ProgressionClaims.php
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
           grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
+          grep -q 'sb-ph-how-it-works' player-hub/players.js
+          grep -q 'Kies Story Mode' player-hub/players.js
+          grep -q 'Begin met één ontdekking' player-hub/players.js
+          grep -q 'id="player-modes"' player-hub/players.js
+          grep -q 'id="player-missions"' player-hub/players.js
+          grep -q 'id="sb-ph-map-progress"' player-hub/players.js
+          grep -q 'id="sb-ph-profile-form"' player-hub/players.js
+          grep -q 'SocialBoost leest je GTA-savegame niet uit' player-hub/players.js
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
           grep -q 'readStore(' player-hub/players.js
           grep -q "href=\"#/map\"" player-hub/players.js

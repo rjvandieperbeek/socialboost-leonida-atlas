@@ -2873,3 +2873,53 @@
 .sb-playerhub .sb-ph-map-progress-note{margin:15px 0 0;color:#9be2d9;font-size:11px;line-height:1.5}
 .sb-playerhub .sb-ph-map-progress-footnote{display:block;margin-top:8px;color:#82939e;font-size:10px;line-height:1.55}
 @media(max-width:680px){.sb-playerhub .sb-ph-map-progress{margin:22px auto 28px;padding:18px 14px}.sb-playerhub .sb-ph-map-progress-heading{align-items:flex-start;flex-direction:column}.sb-playerhub .sb-ph-map-progress-groups{grid-template-columns:1fr}.sb-playerhub .sb-ph-map-progress-heading>a{width:100%;text-align:center}}
+
+
+/* Player Hub UX: clear first steps, plain-language guidance and a calmer hierarchy. */
+
+.sb-playerhub .sb-ph-dashboard-nav{position:relative;z-index:1;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;margin:16px 0 22px;padding:8px;border:1px solid rgba(118,217,220,.16);border-radius:14px;background:rgba(9,17,26,.94);backdrop-filter:blur(14px);scrollbar-width:thin}
+.sb-playerhub .sb-ph-dashboard-nav a{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:42px;padding:0 14px;border:1px solid transparent;border-radius:9px;color:#b8c6ce;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+.sb-playerhub .sb-ph-dashboard-nav a:hover,.sb-playerhub .sb-ph-dashboard-nav a.is-active{border-color:rgba(118,217,220,.28);background:rgba(118,217,220,.09);color:#a7eeeb}
+.sb-playerhub .sb-ph-modes{margin:18px 0 20px}
+.sb-playerhub .sb-ph-how{width:min(100%,1120px);margin:22px auto 24px;padding:clamp(20px,3vw,30px);border:1px solid rgba(118,217,220,.22);border-radius:20px;background:linear-gradient(145deg,rgba(17,31,42,.96),rgba(10,16,25,.98));box-shadow:0 18px 46px rgba(0,0,0,.18)}
+.sb-playerhub .sb-ph-how-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.sb-playerhub .sb-ph-how-heading h2{margin:7px 0;color:#f5f8fa;font-size:clamp(22px,3vw,29px);letter-spacing:-.04em}
+.sb-playerhub .sb-ph-how-heading p{max-width:680px;margin:0;color:#b7c5cf;font-size:13px;line-height:1.65}
+.sb-playerhub .sb-ph-how-label{flex:none;padding:8px 11px;border:1px solid rgba(118,217,220,.24);border-radius:999px;color:#91e7e2;font-size:9px;font-weight:850;letter-spacing:.1em}
+.sb-playerhub .sb-ph-how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sb-playerhub .sb-ph-how-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:205px;padding:19px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.035)}
+.sb-playerhub .sb-ph-how-number{position:absolute;top:15px;right:16px;color:rgba(143,227,224,.55);font-size:11px;font-weight:900;letter-spacing:.12em}
+.sb-playerhub .sb-ph-how-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:14px;border:1px solid rgba(118,217,220,.22);border-radius:12px;background:rgba(118,217,220,.08);font-size:21px}
+.sb-playerhub .sb-ph-how-card h3{margin:0 0 7px;color:#f4f8fa;font-size:15px}
+.sb-playerhub .sb-ph-how-card p{flex:1;margin:0 0 14px;color:#aebdc7;font-size:12px;line-height:1.65}
+.sb-playerhub .sb-ph-how-card>a{display:inline-flex;align-items:center;gap:8px;min-height:42px;color:#91e7e2;font-size:11px;font-weight:850;text-decoration:none}
+.sb-playerhub .sb-ph-how-card>a:hover{color:#f4c16e}
+.sb-playerhub .sb-ph-how-note{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:13px 15px;border:1px solid rgba(244,193,110,.2);border-radius:12px;background:rgba(244,193,110,.055)}
+.sb-playerhub .sb-ph-how-note>span{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:rgba(244,193,110,.13);color:#f4c16e;font-weight:900}
+.sb-playerhub .sb-ph-how-note p{margin:0;color:#c0cbd1;font-size:11px;line-height:1.65}
+.sb-playerhub .sb-ph-how-note strong{color:#f5d69c}
+.sb-playerhub .sb-ph-how-foot{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;color:#91a5b2;font-size:10px}
+.sb-playerhub .sb-ph-how-foot span:before{content:"✓";margin-right:7px;color:#80d9cb;font-weight:900}
+.sb-playerhub #player-overview.sb-ph-onboarding{margin:22px auto}
+.sb-playerhub .sb-ph-next-step{border-color:rgba(244,193,110,.32);background:linear-gradient(110deg,rgba(54,41,27,.56),rgba(12,21,30,.97))}
+.sb-playerhub .sb-ph-next-step h2{margin:4px 0 6px;color:#f7f8fa;font-size:clamp(19px,2.4vw,25px)}
+.sb-playerhub .sb-ph-next-step p{max-width:680px;color:#bdc8cf;font-size:13px;line-height:1.6}
+.sb-playerhub .sb-ph-missions{margin:24px auto}
+.sb-playerhub .sb-ph-missions-heading h2{font-size:clamp(22px,3vw,28px)}
+.sb-playerhub .sb-ph-guest-banner{margin:18px 0}
+.sb-playerhub .sb-ph-settings-panel{scroll-margin-top:90px}
+.sb-playerhub [id^="player-"],.sb-playerhub #sb-ph-map-progress,.sb-playerhub #sb-ph-how-it-works{scroll-margin-top:88px}
+@media(max-width:720px){
+ .sb-playerhub .sb-ph-dashboard-nav{margin:12px -2px 18px;border-radius:12px}
+ .sb-playerhub .sb-ph-dashboard-nav a{min-height:44px;padding:0 12px;font-size:11px}
+ .sb-playerhub .sb-ph-how-heading{align-items:flex-start;flex-direction:column}
+ .sb-playerhub .sb-ph-how-label{white-space:normal}
+ .sb-playerhub .sb-ph-how-grid{grid-template-columns:1fr}
+ .sb-playerhub .sb-ph-how-card{min-height:0;padding:16px}
+ .sb-playerhub .sb-ph-how-card p{margin-bottom:8px}
+ .sb-playerhub .sb-ph-how-note{padding:12px}
+ .sb-playerhub .sb-ph-how-foot{display:grid;gap:6px}
+}
+
+.sb-playerhub .sb-ph-hero-explainer{max-width:760px;margin:13px 0 0;color:#c1ccd5;font-size:13px;line-height:1.7}
+@media(max-width:680px){.sb-playerhub .sb-ph-hero-explainer{margin-top:10px;font-size:12px;line-height:1.6}}

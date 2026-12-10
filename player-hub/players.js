@@ -246,6 +246,7 @@
               <p class="sb-ph-overline">JOUW WERELD. JOUW VOORTGANG. JOUW LEONIDA.</p>
               <h1>MIJN LEONIDA<br><span>JOUW REIS</span></h1>
               <p class="sb-ph-player-line">SPELERSPROFIEL <strong class="sb-ph-player-name">${esc(gamertag)}</strong><span class="sb-ph-player-separator">·</span> JOUW PERSOONLIJKE GAMING-HQ</p>
+              <p class="sb-ph-hero-explainer">Houd hier bij wat je ontdekt in GTA VI. Begin met Story Mode: ontdek plekken, volg gidsen, verzamel items en bouw aan je SocialBoost-XP.</p>
             </div>
             <div class="sb-ph-avatar">${esc(avatar)}</div>
           </div>
@@ -269,6 +270,49 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
+<nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
+          <a href="#/my-leonida" data-scroll-target="player-overview" class="is-active">Start</a><a href="#/my-leonida" data-scroll-target="player-missions">Missies</a><a href="#/map">Kaart</a><a href="#/my-leonida" data-scroll-target="player-rewards">XP & beloningen</a><a href="#/my-leonida" data-scroll-target="player-profile">Profiel</a>
+        </nav>
+<section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
+          <div class="sb-ph-modes-heading">
+            <div><span class="sb-ph-eyebrow">JOUW GTA VI-ERVARING</span><h2 id="sb-ph-modes-title">Kies jouw spelmodus</h2><p>Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles straks netjes gescheiden.</p></div>
+            <span class="sb-ph-modes-note">APARTE VOORTGANG PER MODUS</span>
+          </div>
+          <div class="sb-ph-mode-tabs" role="tablist" aria-label="Kies een GTA VI-spelmodus">
+            <button type="button" class="sb-ph-mode-tab is-active" id="sb-ph-mode-story-tab" role="tab" aria-selected="true" aria-controls="sb-ph-mode-story" data-mode="story"> <span aria-hidden="true">🎬</span><span><strong>Story Mode</strong><small>Verhaal & ontdekkingen</small></span></button>
+            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">🌐</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
+          </div>
+          <div class="sb-ph-mode-panel" id="sb-ph-mode-story" role="tabpanel" aria-labelledby="sb-ph-mode-story-tab">
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Hier houd je bij wat jij in Leonida ontdekt. Open de kaart, zoek iets op in de database of volg een gids. Vink zelf af wat je hebt gevonden. SocialBoost leest je GTA-savegame niet uit.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🗺️</span><strong>Jouw eigen Story Mode-lijst</strong><p>Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.</p></div>
+          </div>
+          <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet klaar op SocialBoost. Je kunt hier nu nog geen Online-voortgang bijhouden. Zodra dit onderdeel klaar is, krijgt het een eigen plek. Je Story Mode-voortgang blijft apart.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🔒</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
+          </div>
+          <p class="sb-ph-mode-footnote">Let op: SocialBoost-XP is jouw voortgang op deze website. Het is geen GTA VI-level en wordt niet automatisch uit de game gelezen.</p>
+        </section>
+
+        <section class="sb-ph-how" id="sb-ph-how-it-works" aria-labelledby="sb-ph-how-title">
+          <div class="sb-ph-how-heading">
+            <div><span class="sb-ph-eyebrow">EERST EVEN DUIDELIJK</span><h2 id="sb-ph-how-title">Zo werkt Mijn Leonida</h2><p>Je hoeft niet alles tegelijk te doen. Kies één activiteit, houd bij wat je vindt en zie je SocialBoost-voortgang groeien.</p></div>
+            <span class="sb-ph-how-label">STORY MODE · NU BESCHIKBAAR</span>
+          </div>
+          <div class="sb-ph-how-grid">
+            <article class="sb-ph-how-card"><span class="sb-ph-how-number">01</span><span class="sb-ph-how-icon" aria-hidden="true">🗺️</span><h3>Ontdek Leonida</h3><p>Open de kaart of database. Bekijk locaties, bedrijven, voertuigen en andere items.</p><a href="#/map">Begin op de kaart <span aria-hidden="true">↗</span></a></article>
+            <article class="sb-ph-how-card"><span class="sb-ph-how-number">02</span><span class="sb-ph-how-icon" aria-hidden="true">✓</span><h3>Houd bij wat je vindt</h3><p>Markeer ontdekkingen, vink gidsstappen af en houd collectibles en andere activiteiten bij.</p><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a></article>
+            <article class="sb-ph-how-card"><span class="sb-ph-how-number">03</span><span class="sb-ph-how-icon" aria-hidden="true">⭐</span><h3>Verdien SocialBoost XP</h3><p>Je activiteiten leveren XP op. Daarmee stijg je in level, bouw je een streak op en speel je profielbeloningen vrij.</p><a href="#player-missions" data-scroll-target="player-missions">Bekijk je missies <span aria-hidden="true">↗</span></a></article>
+          </div>
+          <div class="sb-ph-how-note"><span aria-hidden="true">ℹ</span><p><strong>Goed om te weten:</strong> SocialBoost houdt jouw eigen activiteiten bij. Het leest geen GTA-savegame uit. Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij; dezelfde kaartlocatie levert per account binnen Story Mode maximaal één keer XP op.</p></div>
+          <div class="sb-ph-how-foot"><span>Je kunt zonder account beginnen.</span><span>Met een gratis account bewaar en synchroniseer je je voortgang.</span></div>
+        </section>
+<section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
+          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
+          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
+          <div class="sb-ph-onboarding-grid">
+            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
+          </div>
+        </section>
         <section class="sb-ph-guest-banner" id="sb-ph-guest-banner" aria-label="Voortgang bewaren">
           <div><strong>Je voortgang staat alleen in deze browser</strong><p>Maak gratis een account om je profiel en voortgang veilig te bewaren en op andere apparaten verder te gaan.</p></div>
           <button type="button" class="sb-ph-button" id="sb-ph-guest-cta">Maak gratis account <span aria-hidden="true">→</span></button>
@@ -276,6 +320,26 @@
         <section class="sb-ph-next-step" id="sb-ph-next-step" aria-labelledby="sb-ph-next-step-title">
           <div><span class="sb-ph-eyebrow">JOUW AANBEVOLEN ACTIE</span><h2 id="sb-ph-next-step-title">Beste volgende stap</h2><p id="sb-ph-next-step-copy">Kies een activiteit en verdien XP voor je SocialBoost-profiel.</p></div>
           <a class="sb-ph-button sb-ph-next-step-cta" id="sb-ph-next-step-cta" href="#player-missions">Bekijk dagmissies <span>+XP →</span></a>
+        </section>
+<section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
+          <div class="sb-ph-missions-heading">
+            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
+            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
+          </div>
+          <div class="sb-ph-mission-period">
+            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#/my-leonida" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
+            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
+          </div>
+          <details class="sb-ph-weekly-details">
+            <summary>Wekelijkse missies <span>Bekijk opdrachten en bonus-XP</span></summary>
+                      <div class="sb-ph-mission-period">
+            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/my-leonida" data-scroll-target="player-account">Verbind je account →</a></p></div>
+            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
+          </div>
+          </details>
+          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
         </section>
         <section class="sb-ph-map-feature" aria-labelledby="sb-ph-map-feature-title">
           <div class="sb-ph-map-feature-visual">
@@ -405,57 +469,12 @@
           </form>
         </section>
 
-        <section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
-          <div class="sb-ph-modes-heading">
-            <div><span class="sb-ph-eyebrow">JOUW GTA VI-ERVARING</span><h2 id="sb-ph-modes-title">Kies jouw spelmodus</h2><p>Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles straks netjes gescheiden.</p></div>
-            <span class="sb-ph-modes-note">APARTE VOORTGANG PER MODUS</span>
-          </div>
-          <div class="sb-ph-mode-tabs" role="tablist" aria-label="Kies een GTA VI-spelmodus">
-            <button type="button" class="sb-ph-mode-tab is-active" id="sb-ph-mode-story-tab" role="tab" aria-selected="true" aria-controls="sb-ph-mode-story" data-mode="story"> <span aria-hidden="true">🎬</span><span><strong>Story Mode</strong><small>Verhaal & ontdekkingen</small></span></button>
-            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">🌐</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
-          </div>
-          <div class="sb-ph-mode-panel" id="sb-ph-mode-story" role="tabpanel" aria-labelledby="sb-ph-mode-story-tab">
-            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Gebruik de SocialBoost-kaart, database, gidsen en collectibles om je ontdekkingstocht voor te bereiden. Dit zijn jouw SocialBoost-activiteiten, geen uitgelezen savegame-statistieken.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
-            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🗺️</span><strong>Eigen Story Mode-ruimte</strong><p>De basis staat klaar. Echte in-game voortgang vullen we pas in wanneer die betrouwbaar beschikbaar is.</p></div>
-          </div>
-          <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
-            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet beschikbaar. Daarom tonen we hier nog geen levels, geld, bezittingen, missies of statistieken. Deze ruimte is gereserveerd voor een eigen Online-profiel en afzonderlijke voortgang.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
-            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🔒</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
-          </div>
-          <p class="sb-ph-mode-footnote">Belangrijk: je SocialBoost-level en XP blijven een aparte community-voortgang. Ze zijn geen GTA VI-levels en worden niet automatisch uit de game gelezen.</p>
-        </section>
+        
 
-        <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
-          <a href="#/my-leonida" data-scroll-target="player-overview" class="is-active">Overzicht</a><a href="#/my-leonida" data-scroll-target="player-missions">Missies</a><a href="#/map">Ontdek de kaart</a><a href="#/my-leonida" data-scroll-target="player-rewards">Beloningen</a><a href="#/my-leonida" data-scroll-target="player-profile">Profiel</a>
-        </nav>
+        
 
-                <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
-          <div class="sb-ph-missions-heading">
-            <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
-            <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
-          </div>
-          <div class="sb-ph-mission-period">
-            <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#/my-leonida" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
-            <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
-          </div>
-          <details class="sb-ph-weekly-details">
-            <summary>Wekelijkse missies <span>Bekijk opdrachten en bonus-XP</span></summary>
-                      <div class="sb-ph-mission-period">
-            <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/my-leonida" data-scroll-target="player-account">Verbind je account →</a></p></div>
-            <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
-          </div>
-          </details>
-          <p class="sb-ph-mission-footnote" id="sb-ph-mission-footnote" aria-live="polite">Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.</p>
-        </section>
-        <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
-          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">JOUW VOLGENDE STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
-          <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
-          <div class="sb-ph-onboarding-grid">
-            ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
-          </div>
-        </section>
+                
+        
         <div class="sb-ph-section-heading" id="player-profile">
           <div><span class="sb-ph-eyebrow">JOUW IDENTITEIT</span><h2>Mijn Leonida-profiel</h2></div>
           <span class="sb-ph-tag">OP DIT APPARAAT</span>
@@ -720,7 +739,7 @@
       document.getElementById('sb-ph-register')?.click();
     });
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
-    view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Hoe werkt SocialBoost?</button>
+    view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
         <div class="sb-ph-tour-card"><button type="button" class="sb-ph-tour-close" id="sb-ph-tour-close" aria-label="Rondleiding sluiten">×</button>
           <span class="sb-ph-eyebrow" id="sb-ph-tour-step">UITLEG · 1 VAN 3</span><h2 id="sb-ph-tour-title">Verdien XP</h2><p id="sb-ph-tour-copy">Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.</p>
@@ -728,9 +747,9 @@
         </div>
       </section>`);
     const tourCards = [
-      {title:'Verdien XP',copy:'Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.'},
-      {title:'Bouw je rang en streak op',copy:'XP bepaalt je level en rang. Een streak loopt op als je op opeenvolgende UTC-dagen minstens één geldige activiteit uitvoert.'},
-      {title:'Speel beloningen vrij',copy:'Bij bepaalde levels verdien je gratis badges, titels, profielaccenten, kaders en thema’s. XP en levels zijn nooit te koop.'}
+      {title:'1. Kies Story Mode',copy:'Dit is het onderdeel waarmee je nu aan de slag kunt. GTA Online is nog in voorbereiding en krijgt later een eigen plek. Je Story Mode-ontdekkingen blijven apart van Online.'},
+      {title:'2. Ontdek en houd bij',copy:'Open de kaart of database. Kies Jason, Lucia of Shared wanneer je een kaartontdekking registreert. Vink ook gidsstappen af en houd collectibles bij. Je hoeft niet alles tegelijk te doen.'},
+      {title:'3. Zie je voortgang groeien',copy:'Je activiteiten leveren SocialBoost-XP op voor levels, streaks, missies en profielbeloningen. Dit zijn SocialBoost-statistieken, geen automatisch uitgelezen GTA-savegamegegevens. Een gratis account bewaart je voortgang op meerdere apparaten.'}
     ];
     let tourIndex = 0;
     const tour = document.getElementById('sb-ph-tour');
@@ -885,12 +904,29 @@
       const mission=host?.querySelector('.sb-ph-mission-card:not(.is-complete) a.sb-ph-mission-action, .sb-ph-mission-card:not(.is-complete) a[href], .sb-ph-mission-card.is-complete [data-claim-mission]');
       const cta=document.getElementById('sb-ph-next-step-cta');
       const copy=document.getElementById('sb-ph-next-step-copy');
-      if(!cta)return;
+      const title=document.getElementById('sb-ph-next-step-title');
+      if(!cta||!copy)return;
       if(mission){
-        if(mission.matches('[data-claim-mission]')){cta.href='#player-missions';cta.textContent='Claim je dagmissie +XP →';copy.textContent='Je hebt een dagmissie klaarstaan. Claim je verdiende XP.';}
-        else{cta.href=mission.getAttribute('href')||'#player-missions';cta.textContent='Start dagmissie +XP →';copy.textContent='Voltooi een openstaande dagmissie en verdien XP.';}
-      }else{cta.href='#player-achievements';cta.textContent='Werk aan je volgende mijlpaal +XP →';copy.textContent='Geen openstaande dagmissie gevonden. Ga verder met je dichtstbijzijnde mijlpaal.';}
+        if(title)title.textContent='Je missie staat klaar';
+        if(mission.matches('[data-claim-mission]')){cta.href='#player-missions';cta.textContent='Claim je XP →';copy.textContent='Je hebt een missie afgerond. Haal je XP-beloning op.';}
+        else{cta.href=mission.getAttribute('href')||'#player-missions';cta.textContent='Start je missie →';copy.textContent='Voltooi deze opdracht en verdien extra SocialBoost-XP.';}
+        return;
+      }
+      if(Number(counts.discoveries)===0){
+        if(title)title.textContent='Begin met één ontdekking';
+        cta.href='#/map';cta.textContent='Open de Leonida-kaart →';copy.textContent='Kies een plek op de kaart en registreer je eerste ontdekking. Dat is de makkelijkste start.';
+      }else if(Number(counts.guideSteps)===0){
+        if(title)title.textContent='Probeer daarna een gids';
+        cta.href='#/intel';cta.textContent='Bekijk de gidsen →';copy.textContent='Je hebt al iets ontdekt. Volg nu een gids en vink je eerste stap af.';
+      }else if(Number(counts.collectibles)<Number(totalCollectibles)){
+        if(title)title.textContent='Ga op zoek naar collectibles';
+        cta.href='#/tracker';cta.textContent='Open de collectibletracker →';copy.textContent='Houd bij welke verzamelobjecten je al hebt gevonden en wat je nog zoekt.';
+      }else{
+        if(title)title.textContent='Ontdek nog meer van Leonida';
+        cta.href='#/wiki';cta.textContent='Bekijk de database →';copy.textContent='Kies een nieuwe categorie en breid je persoonlijke ontdekkingstocht uit.';
+      }
     };
+    updateBestNextStep();
     const renderMissionGroup = (targetId, period) => {
       const target = document.getElementById(targetId);
       if (!target) return;
