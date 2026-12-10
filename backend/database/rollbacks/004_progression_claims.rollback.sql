@@ -13,9 +13,14 @@ BEGIN
       SET MESSAGE_TEXT = 'Rollback refused: player_xp_claims contains data.';
   END IF;
 
-  IF EXISTS (SELECT 1 FROM player_xp_events WHERE game_mode = 'gta_online' LIMIT 1) THEN
+  IF EXISTS (SELECT 1 FROM player_xp_events WHERE game_mode IN ('gta_online','both') LIMIT 1) THEN
     SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Rollback refused: GTA Online XP events exist.';
+      SET MESSAGE_TEXT = 'Rollback refused: non-Story XP events exist.';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM player_missions WHERE game_mode <> 'both' LIMIT 1) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Rollback refused: mode-specific mission records exist.';
   END IF;
 END//
 DELIMITER ;
@@ -24,6 +29,12 @@ CALL assert_progression_v2_rollback_safe();
 DROP PROCEDURE assert_progression_v2_rollback_safe;
 
 DROP TABLE player_xp_claims;
+
+ALTER TABLE player_missions
+  DROP INDEX uq_player_mission_period_mode,
+  DROP INDEX idx_player_missions_user_period_mode,
+  ADD UNIQUE KEY uq_player_mission_period (user_id, mission_id, period_key),
+  DROP COLUMN game_mode;
 
 ALTER TABLE player_xp_events
   DROP INDEX uq_player_xp_entity_mode,
