@@ -393,10 +393,14 @@ function progressionLock(PDO $pdo, int $userId): void {
     if (!$lock->fetch()) throw new RuntimeException('Progression state could not be locked.');
 }
 
-function progressionAwardEvent(PDO $pdo, int $userId, string $eventType, string $entityType, string $entityId, int $xp, ?int $dailyLimit): bool {
+function progressionAwardEvent(PDO $pdo, int $userId, string $eventType, string $entityType, string $entityId, int $xp, ?int $dailyLimit, string $gameMode = 'story_mode'): bool {
     $entityId = trim($entityId);
     if ($entityId === '' || strlen($entityId) > 191 || $xp < 1) return false;
-    $key = hash('sha256', $eventType . '|' . $entityType . '|' . $entityId);
+    if (!in_array($gameMode, ['story_mode','gta_online','both'], true)) throw new RuntimeException('Invalid XP event game mode.');
+    // Preserve every legacy Story Mode key; namespace new non-Story events.
+    $key = $gameMode === 'story_mode'
+        ? hash('sha256', $eventType . '|' . $entityType . '|' . $entityId)
+        : hash('sha256', $gameMode . '|' . $eventType . '|' . $entityType . '|' . $entityId);
     $existing = $pdo->prepare('SELECT id FROM player_xp_events WHERE user_id=? AND idempotency_key=? LIMIT 1');
     $existing->execute([$userId, $key]);
     if ($existing->fetch()) return false;
@@ -405,8 +409,8 @@ function progressionAwardEvent(PDO $pdo, int $userId, string $eventType, string 
         $count->execute([$userId, $eventType]);
         if ((int)$count->fetchColumn() >= $dailyLimit) return false;
     }
-    $insert = $pdo->prepare('INSERT INTO player_xp_events (user_id,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (?,?,?,?,?,UTC_DATE(),?)');
-    $insert->execute([$userId, $eventType, $entityType, $entityId, $xp, $key]);
+    $insert = $pdo->prepare('INSERT INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (?,?,?,?,?,?,UTC_DATE(),?)');
+    $insert->execute([$userId, $gameMode, $eventType, $entityType, $entityId, $xp, $key]);
     return $insert->rowCount() === 1;
 }
 
@@ -545,16 +549,16 @@ function progressionSnapshot(PDO $pdo, int $userId): array {
 
 function progressionMissionTemplates(string $periodType, string $periodKey): array {
     $daily = [
-        ['id'=>'daily-discover-two','type'=>'discovery','title'=>'Verken de omgeving','description'=>'Ontdek 2 verschillende locaties','target'=>2,'rewardXp'=>20,'route'=>'#/map'],
-        ['id'=>'daily-guide-one','type'=>'guide_step','title'=>'Kennis opdoen','description'=>'Voltooi 1 guide-stap','target'=>1,'rewardXp'=>15,'route'=>'#/intel'],
-        ['id'=>'daily-collect-one','type'=>'collectible','title'=>'Op jacht','description'=>'Vink 1 collectible af','target'=>1,'rewardXp'=>20,'route'=>'#/tracker'],
-        ['id'=>'daily-challenge-one','type'=>'challenge','title'=>'Even testen','description'=>'Voltooi 1 verschillende challenge','target'=>1,'rewardXp'=>25,'route'=>'#/progress']
+        ['id'=>'daily-discover-two','type'=>'discovery','gameMode'=>'both','title'=>'Verken de omgeving','description'=>'Ontdek 2 verschillende locaties','target'=>2,'rewardXp'=>20,'route'=>'#/map'],
+        ['id'=>'daily-guide-one','type'=>'guide_step','gameMode'=>'both','title'=>'Kennis opdoen','description'=>'Voltooi 1 guide-stap','target'=>1,'rewardXp'=>15,'route'=>'#/intel'],
+        ['id'=>'daily-collect-one','type'=>'collectible','gameMode'=>'both','title'=>'Op jacht','description'=>'Vink 1 collectible af','target'=>1,'rewardXp'=>20,'route'=>'#/tracker'],
+        ['id'=>'daily-challenge-one','type'=>'challenge','gameMode'=>'both','title'=>'Even testen','description'=>'Voltooi 1 verschillende challenge','target'=>1,'rewardXp'=>25,'route'=>'#/progress']
     ];
     $weekly = [
-        ['id'=>'weekly-discover-ten','type'=>'discovery','title'=>'Leonida verkennen','description'=>'Ontdek 10 verschillende locaties','target'=>10,'rewardXp'=>75,'route'=>'#/map'],
-        ['id'=>'weekly-guides-five','type'=>'guide_step','title'=>'Veldkennis','description'=>'Voltooi 5 guide-stappen','target'=>5,'rewardXp'=>60,'route'=>'#/intel'],
-        ['id'=>'weekly-collect-ten','type'=>'collectible','title'=>'Verzamelaar','description'=>'Vink 10 collectibles af','target'=>10,'rewardXp'=>75,'route'=>'#/tracker'],
-        ['id'=>'weekly-challenges-three','type'=>'challenge','title'=>'Uitdager','description'=>'Voltooi 3 verschillende challenges','target'=>3,'rewardXp'=>50,'route'=>'#/challenges']
+        ['id'=>'weekly-discover-ten','type'=>'discovery','gameMode'=>'both','title'=>'Leonida verkennen','description'=>'Ontdek 10 verschillende locaties','target'=>10,'rewardXp'=>75,'route'=>'#/map'],
+        ['id'=>'weekly-guides-five','type'=>'guide_step','gameMode'=>'both','title'=>'Veldkennis','description'=>'Voltooi 5 guide-stappen','target'=>5,'rewardXp'=>60,'route'=>'#/intel'],
+        ['id'=>'weekly-collect-ten','type'=>'collectible','gameMode'=>'both','title'=>'Verzamelaar','description'=>'Vink 10 collectibles af','target'=>10,'rewardXp'=>75,'route'=>'#/tracker'],
+        ['id'=>'weekly-challenges-three','type'=>'challenge','gameMode'=>'both','title'=>'Uitdager','description'=>'Voltooi 3 verschillende challenges','target'=>3,'rewardXp'=>50,'route'=>'#/challenges']
     ];
     if ($periodType === 'daily') {
         $offset = (int)(sprintf('%u', crc32($periodKey)) % count($daily));
@@ -579,16 +583,20 @@ function progressionMissionList(PDO $pdo, int $userId, string $periodType): arra
     $templates = progressionMissionTemplates($periodType, $period['key']);
     $items = [];
     foreach ($templates as $mission) {
+        $mode = $mission['gameMode'] ?? 'both';
+        $modeClause = $mode === 'both' ? "game_mode IN ('story_mode','gta_online')" : 'game_mode=?';
+        $params = [$userId, $mission['type']];
+        if ($mode !== 'both') $params[] = $mode;
         if ($periodType === 'daily') {
-            $count = $pdo->prepare('SELECT COUNT(*) FROM player_xp_events WHERE user_id=? AND event_type=? AND period_date=?');
-            $count->execute([$userId, $mission['type'], $period['start']]);
+            $count = $pdo->prepare("SELECT COUNT(*) FROM player_xp_events WHERE user_id=? AND event_type=? AND $modeClause AND period_date=?");
+            $count->execute(array_merge($params, [$period['start']]));
         } else {
-            $count = $pdo->prepare('SELECT COUNT(*) FROM player_xp_events WHERE user_id=? AND event_type=? AND period_date BETWEEN ? AND ?');
-            $count->execute([$userId, $mission['type'], $period['start'], $period['end']]);
+            $count = $pdo->prepare("SELECT COUNT(*) FROM player_xp_events WHERE user_id=? AND event_type=? AND $modeClause AND period_date BETWEEN ? AND ?");
+            $count->execute(array_merge($params, [$period['start'], $period['end']]));
         }
         $progress = min((int)$mission['target'], (int)$count->fetchColumn());
-        $claimed = $pdo->prepare('SELECT reward_claimed_at FROM player_missions WHERE user_id=? AND mission_id=? AND period_key=? LIMIT 1');
-        $claimed->execute([$userId, $mission['id'], $period['key']]);
+        $claimed = $pdo->prepare('SELECT reward_claimed_at FROM player_missions WHERE user_id=? AND mission_id=? AND period_key=? AND game_mode=? LIMIT 1');
+        $claimed->execute([$userId, $mission['id'], $period['key'], $mission['gameMode'] ?? 'both']);
         $claimedAt = $claimed->fetchColumn();
         $items[] = $mission + [
             'progress' => $progress,
@@ -1193,6 +1201,7 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
     $userId = (int)$user['id'];
     $data = requestJson();
     $missionId = (string)($data['missionId'] ?? '');
+    $gameMode = (string)($data['gameMode'] ?? 'both');
     $periodKey = (string)($data['periodKey'] ?? '');
     $periodType = str_starts_with($missionId, 'daily-') ? 'daily' : (str_starts_with($missionId, 'weekly-') ? 'weekly' : '');
     if ($periodType === '') fail(400, 'INVALID_MISSION', 'Deze missie is ongeldig.');
@@ -1200,7 +1209,7 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
     if (!hash_equals($period['key'], $periodKey)) fail(409, 'MISSION_PERIOD_EXPIRED', 'Deze missieperiode is verlopen. Vernieuw je missies.');
     $mission = null;
     foreach (progressionMissionTemplates($periodType, $periodKey) as $candidate) {
-        if (hash_equals($candidate['id'], $missionId)) { $mission = $candidate; break; }
+        if (hash_equals($candidate['id'], $missionId) && ($candidate['gameMode'] ?? 'both') === $gameMode) { $mission = $candidate; break; }
     }
     if (!$mission) fail(404, 'MISSION_NOT_FOUND', 'Deze missie hoort niet bij je actieve opdrachten.');
     $missions = progressionMissionList($pdo, $userId, $periodType);
@@ -1210,10 +1219,10 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
     $pdo->beginTransaction();
     try {
         progressionLock($pdo, $userId);
-        $insertMission = $pdo->prepare('INSERT IGNORE INTO player_missions (user_id,mission_id,period_key,progress,completed_at) VALUES (?,?,?,?,UTC_TIMESTAMP())');
-        $insertMission->execute([$userId, $missionId, $periodKey, (int)$mission['target']]);
-        $missionRow = $pdo->prepare('SELECT reward_claimed_at FROM player_missions WHERE user_id=? AND mission_id=? AND period_key=? LIMIT 1 FOR UPDATE');
-        $missionRow->execute([$userId, $missionId, $periodKey]);
+        $insertMission = $pdo->prepare('INSERT IGNORE INTO player_missions (user_id,mission_id,game_mode,period_key,progress,completed_at) VALUES (?,?,?,?,?,UTC_TIMESTAMP())');
+        $insertMission->execute([$userId, $missionId, $gameMode, $periodKey, (int)$mission['target']]);
+        $missionRow = $pdo->prepare('SELECT reward_claimed_at FROM player_missions WHERE user_id=? AND mission_id=? AND period_key=? AND game_mode=? LIMIT 1 FOR UPDATE');
+        $missionRow->execute([$userId, $missionId, $periodKey, $gameMode]);
         $claimedAt = $missionRow->fetchColumn();
         if (is_string($claimedAt) && $claimedAt !== '') {
             $pdo->commit();
@@ -1238,19 +1247,19 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
             $pdo->rollBack();
             fail(409, 'MISSION_REWARD_CAP', 'De XP-limiet voor deze missieperiode is bereikt.');
         }
-        progressionAwardEvent($pdo, $userId, $rewardEventType, 'mission', $missionId . ':' . $periodKey, (int)$mission['rewardXp'], null);
-        $mark = $pdo->prepare('UPDATE player_missions SET progress=?,completed_at=COALESCE(completed_at,UTC_TIMESTAMP()),reward_claimed_at=UTC_TIMESTAMP() WHERE user_id=? AND mission_id=? AND period_key=?');
-        $mark->execute([(int)$mission['target'], $userId, $missionId, $periodKey]);
+        progressionAwardEvent($pdo, $userId, $rewardEventType, 'mission', $missionId . ':' . $periodKey, (int)$mission['rewardXp'], null, $gameMode);
+        $mark = $pdo->prepare('UPDATE player_missions SET progress=?,completed_at=COALESCE(completed_at,UTC_TIMESTAMP()),reward_claimed_at=UTC_TIMESTAMP() WHERE user_id=? AND mission_id=? AND period_key=? AND game_mode=?');
+        $mark->execute([(int)$mission['target'], $userId, $missionId, $periodKey, $gameMode]);
 
         $activeIds = array_column(progressionMissionTemplates($periodType, $periodKey), 'id');
         $placeholders = implode(',', array_fill(0, count($activeIds), '?'));
-        $claimCount = $pdo->prepare("SELECT COUNT(*) FROM player_missions WHERE user_id=? AND period_key=? AND reward_claimed_at IS NOT NULL AND mission_id IN ($placeholders)");
-        $claimCount->execute(array_merge([$userId, $periodKey], $activeIds));
+        $claimCount = $pdo->prepare("SELECT COUNT(*) FROM player_missions WHERE user_id=? AND period_key=? AND game_mode=? AND reward_claimed_at IS NOT NULL AND mission_id IN ($placeholders)");
+        $claimCount->execute(array_merge([$userId, $periodKey, $gameMode], $activeIds));
         if ((int)$claimCount->fetchColumn() === count($activeIds)) {
             $bonusType = $periodType === 'daily' ? 'daily_completion_bonus' : 'weekly_completion_bonus';
             $bonusXp = $periodType === 'daily' ? 25 : 50;
-            $bonusUsed = $pdo->prepare('SELECT id FROM player_xp_events WHERE user_id=? AND event_type=? AND entity_id=? LIMIT 1');
-            $bonusUsed->execute([$userId, $bonusType, $periodKey]);
+            $bonusUsed = $pdo->prepare('SELECT id FROM player_xp_events WHERE user_id=? AND game_mode=? AND event_type=? AND entity_id=? LIMIT 1');
+            $bonusUsed->execute([$userId, $gameMode, $bonusType, $periodKey]);
             if (!$bonusUsed->fetch()) {
                 if ($periodType === 'daily') {
                     $capUsed = $pdo->prepare("SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=? AND event_type IN ('daily_mission_reward','daily_completion_bonus') AND period_date=?");
@@ -1260,7 +1269,7 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
                     $capUsed->execute([$userId, $period['start'], $period['end']]);
                 }
                 if ((int)$capUsed->fetchColumn() + $bonusXp <= $cap) {
-                    progressionAwardEvent($pdo, $userId, $bonusType, 'period', $periodKey, $bonusXp, null);
+                    progressionAwardEvent($pdo, $userId, $bonusType, 'period', $periodKey, $bonusXp, null, $gameMode);
                 }
             }
             if ($periodType === 'daily') {
