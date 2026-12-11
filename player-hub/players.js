@@ -270,7 +270,7 @@
           <div class="sb-ph-journey-art" aria-hidden="true"><span class="sb-ph-journey-sun"></span><span class="sb-ph-journey-palm">🌴</span><span class="sb-ph-journey-city">VICE<br>CITY</span><span class="sb-ph-journey-water"></span></div>
         </section>
         <section class="sb-ph-journey-benefits" aria-label="Wat je met Mijn Leonida kunt doen">
-          <article><span>🗺️</span><strong>Ontdek de wereld</strong><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></article><article><span>🏆</span><strong>Houd je voortgang bij</strong><p>Vink ontdekkingen, collectibles en doelen af.</p></article><article><span>⭐</span><strong>Verdien XP en levels</strong><p>Verdien XP met nieuwe ontdekkingen en groei door 50 levels.</p></article><article><span>🧭</span><strong>Maak je eigen plan</strong><p>Bewaar dingen die je later wilt doen.</p></article>
+          <article><span>${icon('map')}</span><strong>Ontdek de wereld</strong><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></article><article><span>${icon('trophy')}</span><strong>Houd je voortgang bij</strong><p>Vink ontdekkingen, collectibles en doelen af.</p></article><article><span>${icon('star')}</span><strong>Verdien XP en levels</strong><p>Verdien XP met nieuwe ontdekkingen en groei door 50 levels.</p></article><article><span>${icon('compass')}</span><strong>Maak je eigen plan</strong><p>Bewaar dingen die je later wilt doen.</p></article>
         </section>
         <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n
         <header class="sb-ph-hero">
@@ -334,10 +334,10 @@
             <div class="sb-ph-command-context"><span class="sb-ph-eyebrow">MIJN LEONIDA <i>›</i> DASHBOARD</span><span class="sb-ph-command-shortcut">SNELTOETS <kbd>/</kbd> ZOEKEN</span></div>
             <div class="sb-ph-command-welcome"><span class="sb-ph-eyebrow">JOUW PERSOONLIJKE REIS</span><h2>Welkom terug, ${esc(gamertag)}.</h2><p>Leonida ligt aan je voeten. Kies waar je verdergaat en bouw stap voor stap aan jouw eigen voortgang.</p>
               <div class="sb-ph-command-tiles">
-                <a href="#/map"><span>🗺️</span><strong>Ontdek de kaart</strong><small>Verken locaties in Leonida</small><b>OPEN KAART ↗</b></a>
-                <a href="#/wiki"><span>▤</span><strong>Database</strong><small>Zoek voertuigen, plekken en meer</small><b>BEKIJK DATABASE ↗</b></a>
-                <a href="#players" data-scroll-target="player-missions"><span>✦</span><strong>Dagmissies</strong><small>Werk aan je dagelijkse doelen</small><b>NAAR MISSIES ↗</b></a>
-                <a href="#players" data-scroll-target="player-profile"><span>◎</span><strong>Jouw profiel</strong><small>Beheer je account en reis</small><b>BEKIJK PROFIEL ↗</b></a>
+                <a href="#/map"><span>${icon('map')}</span><strong>Ontdek de kaart</strong><small>Verken locaties in Leonida</small><b>OPEN KAART ↗</b></a>
+                <a href="#/wiki"><span>${icon('book')}</span><strong>Database</strong><small>Zoek voertuigen, plekken en meer</small><b>BEKIJK DATABASE ↗</b></a>
+                <a href="#players" data-scroll-target="player-missions"><span>${icon('target')}</span><strong>Dagmissies</strong><small>Werk aan je dagelijkse doelen</small><b>NAAR MISSIES ↗</b></a>
+                <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span><strong>Jouw profiel</strong><small>Beheer je account en reis</small><b>BEKIJK PROFIEL ↗</b></a>
               </div>
             </div>
           </div>
@@ -1187,6 +1187,10 @@
           if (total) total.textContent = all.size.toLocaleString('nl-NL') + ' unieke locaties';
         }
         if (note) note.textContent = 'Je kaartvoortgang is bijgewerkt · laatst gesynchroniseerd met je account.';
+        const activeCharacter=window.__sbPlayerActiveCharacter||'jason';
+        const activeCount=document.getElementById('sb-ph-map-story-'+activeCharacter)?.textContent||'—';
+        const activeSummary=document.getElementById('sb-ph-character-active-count');
+        if(activeSummary)activeSummary.textContent=activeCount+' ontdekkingen voor '+(activeCharacter==='shared'?'Shared':activeCharacter[0].toUpperCase()+activeCharacter.slice(1));
         return scoped;
       } catch (error) {
         if (note) note.textContent = 'Kaartvoortgang kon niet worden geladen: ' + error.message;
