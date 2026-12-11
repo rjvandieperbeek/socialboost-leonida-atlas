@@ -28,6 +28,21 @@
     activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
     check:'<path d="m5 12 4 4L19 6"/>',
     sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 11 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/>'
+
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+    gift:'<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8H7.5a2.5 2.5 0 1 1 2.45-3.02L12 8Zm0 0h4.5a2.5 2.5 0 1 0-2.45-3.02L12 8Z"/>',
+    flame:'<path d="M8.5 14.5c0-2 1.5-3.5 3.5-6 2 2.5 3.5 4 3.5 6a3.5 3.5 0 1 1-7 0Z"/><path d="M12 22a7 7 0 0 0 7-7c0-3-1.5-5-4-8 .2 3-1.2 4-2 5-1-2-2-3-2-6-3 3-5 6-5 9a6 6 0 0 0 6 7Z"/>',
+    user:'<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="5"/>',
+    globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+    heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+    checkCircle:'<circle cx="12" cy="12" r="10"/><path d="m8 12 2.5 2.5L16 9"/>',
+    bolt:'<path d="m13 2-3 8h7l-6 12 1-9H5l8-11Z"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4L6.7 15a8 8 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H13l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8Z"/>',
   };
   const icon = (name, extra='') => `<svg class="sb-ph-icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
 
@@ -334,7 +349,7 @@
             <button type="button" data-character-scope="lucia" aria-pressed="false"><span>👩🏻</span><strong>Lucia</strong><small>Eigen ontdekkingen</small></button>
             <button type="button" data-character-scope="shared" aria-pressed="false"><span>🤝</span><strong>Shared</strong><small>Gezamenlijke ontdekkingen</small></button>
           </div>
-          <p class="sb-ph-character-note" id="sb-ph-character-note" aria-live="polite">Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.</p>
+          <p class="sb-ph-character-note" id="sb-ph-character-note" aria-live="polite">Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.</p><p class="sb-ph-character-active-count" id="sb-ph-character-active-count" aria-live="polite">— ontdekkingen voor Jason</p>
           <p class="sb-ph-character-rule"><strong>Één account, één XP-beloning per ontdekking.</strong> Jason, Lucia en Shared hebben elk hun eigen ontdekkingsstatus. Hetzelfde kaartitem levert binnen Story Mode per SocialBoost-account maximaal één keer XP op. GTA Online heeft een volledig aparte XP-scope.</p>
         </section>
 <section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
@@ -803,23 +818,18 @@
       document.getElementById('sb-ph-register')?.click();
     });
 
-    // Approved UX demo: compact command bar, grouped V1 navigation and keyboard-first search.
-    view.insertAdjacentHTML('afterbegin', `<section class="sb-ph-commandbar" aria-label="Mijn Leonida bediening">
-      <div class="sb-ph-commandbar-brand"><span class="sb-ph-commandbar-mark">L</span><span><strong>MIJN LEONIDA</strong><small>JOUW GTA VI-REIS</small></span></div>
-      <div class="sb-ph-commandbar-modes" role="group" aria-label="Spelmodus">
-        <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story Mode</button>
-        <button type="button" data-command-mode="online" aria-pressed="false">GTA Online <em>Binnenkort</em></button>
+    // Approved Leonida Journey header, integrated inside the existing SocialBoost shell.
+    view.insertAdjacentHTML('afterbegin', \`<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
+      <a class="sb-ph-reference-brand" href="#players" aria-label="Mijn Leonida"><span class="sb-ph-reference-mark">L</span><span><strong>MIJN LEONIDA</strong><small>POWERED BY SOCIALBOOST</small></span></a>
+      <div class="sb-ph-reference-modes" role="group" aria-label="Spelmodus">
+        <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story</button>
+        <button type="button" data-command-mode="online" aria-pressed="false">Online <em>BINNENKORT</em></button>
       </div>
-      <label class="sb-ph-command-search"><span aria-hidden="true">⌕</span><input id="sb-ph-global-search" type="search" placeholder="Zoek in Mijn Leonida…" autocomplete="off" aria-label="Zoek in Mijn Leonida"><kbd>/</kbd></label>
-      <a class="sb-ph-command-account" href="#player-profile" data-scroll-target="player-profile">Account <span aria-hidden="true">↗</span></a>
-      <div class="sb-ph-search-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
-    </section>
-    <nav class="sb-ph-grouped-nav" aria-label="Hoofdnavigatie Mijn Leonida">
-      <div class="sb-ph-nav-group"><span>JOUW VOORTGANG</span><a href="#player-overview" data-scroll-target="player-overview">◈ Vandaag</a><a href="#player-missions" data-scroll-target="player-missions">✦ Missies</a><a href="#player-rewards" data-scroll-target="player-rewards">🏆 XP & beloningen</a></div>
-      <div class="sb-ph-nav-group"><span>ONTDEK LEONIDA</span><a href="#/map">⌖ Kaart</a><a href="#/wiki">▦ Database</a><a href="#/tracker">◇ Collectibles & gidsen</a></div>
-      <div class="sb-ph-nav-group"><span>COMMUNITY</span><a href="#player-profile" data-scroll-target="player-profile">◎ Profiel</a><a href="#player-friends" data-scroll-target="player-friends">♧ Vrienden</a></div>
-      <p class="sb-ph-nav-hint">Tip: druk op <kbd>/</kbd> om direct te zoeken.</p>
-    </nav>`);
+      <label class="sb-ph-reference-search"><span aria-hidden="true">\${icon('compass')}</span><input id="sb-ph-global-search" type="search" placeholder="Zoek locaties, voertuigen…" autocomplete="off" aria-label="Zoek locaties, voertuigen en pagina's"><kbd>/</kbd></label>
+      <span class="sb-ph-reference-user" id="sb-ph-reference-user">Gastmodus</span>
+      <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Maak gratis save</a>
+      <div class="sb-ph-reference-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
+    </header>\`);
     const globalSearch = document.getElementById('sb-ph-global-search');
     const searchResults = document.getElementById('sb-ph-search-results');
     const searchIndex = [
@@ -843,10 +853,13 @@
     globalSearch?.addEventListener('keydown',event=>{if(event.key==='Enter'){const first=searchResults?.querySelector('a');if(first){event.preventDefault();first.click();}}if(event.key==='Escape'){globalSearch.value='';runGlobalSearch();globalSearch.blur();}});
     document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){event.preventDefault();globalSearch?.focus();}});
     document.querySelectorAll('[data-command-mode]').forEach(button=>button.addEventListener('click',()=>{
-      const online=button.dataset.commandMode==='online';
+      const mode=button.dataset.commandMode==='online'?'online':'story';
       document.querySelectorAll('[data-command-mode]').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
-      if(online){const status=document.getElementById('sb-ph-command-mode-status');if(status)status.remove();button.insertAdjacentHTML('afterend','<span class="sb-ph-command-mode-status" id="sb-ph-command-mode-status" role="status">Online volgt binnenkort; Story Mode blijft beschikbaar.</span>');}
-      else document.getElementById('sb-ph-command-mode-status')?.remove();
+      activateGameMode(mode);
+      const note=document.getElementById('sb-ph-command-mode-status');
+      if(mode==='online'){
+        if(!note)button.insertAdjacentHTML('afterend','<span class="sb-ph-command-mode-status" id="sb-ph-command-mode-status" role="status">GTA Online komt binnenkort. Je Story Mode-voortgang blijft bewaard.</span>');
+      }else note?.remove();
     }));
 
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
@@ -891,11 +904,22 @@
       const next=visible[current+(event.key==='ArrowDown'?1:-1)]; if(next){event.preventDefault();next.focus();}
     }));
     const characterScopeCopy = {jason:'Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.',lucia:'Lucia geselecteerd · je Lucia-ontdekkingen worden apart bijgehouden.',shared:'Shared geselecteerd · gezamenlijke ontdekkingen worden apart bijgehouden.'};
-    document.querySelectorAll('[data-character-scope]').forEach(button => button.addEventListener('click', () => {
-      const selected=button.dataset.characterScope;
-      document.querySelectorAll('[data-character-scope]').forEach(item=>{const active=item===button;item.classList.toggle('is-selected',active);item.setAttribute('aria-pressed',String(active));});
+    let activeCharacterScope='jason';
+    try { activeCharacterScope=localStorage.getItem('sb-ph-story-character')||'jason'; } catch { /* use Jason as the safe default */ }
+    if(!['jason','lucia','shared'].includes(activeCharacterScope)) activeCharacterScope='jason';
+    const setCharacterScope=(selected)=>{
+      if(!['jason','lucia','shared'].includes(selected))return;
+      activeCharacterScope=selected;
+      try { localStorage.setItem('sb-ph-story-character',selected); } catch { /* selection remains active for this page view */ }
+      document.querySelectorAll('[data-character-scope]').forEach(item=>{const active=item.dataset.characterScope===selected;item.classList.toggle('is-selected',active);item.setAttribute('aria-pressed',String(active));});
       const note=document.getElementById('sb-ph-character-note');if(note)note.textContent=characterScopeCopy[selected]||'';
-    }));
+      const count=document.getElementById('sb-ph-map-story-'+selected);
+      const summary=document.getElementById('sb-ph-character-active-count');
+      if(summary)summary.textContent=(count?.textContent||'—')+' ontdekkingen voor '+(selected==='shared'?'Shared':selected[0].toUpperCase()+selected.slice(1));
+      window.__sbPlayerActiveCharacter=selected;
+    };
+    document.querySelectorAll('[data-character-scope]').forEach(button=>button.addEventListener('click',()=>setCharacterScope(button.dataset.characterScope)));
+    setCharacterScope(activeCharacterScope);
 
     const tourCards = [
       {title:'1. Kies Story Mode',copy:'Begin met Story Mode: dit onderdeel is beschikbaar om je ontdekkingen en voortgang bij te houden. GTA Online blijft een afzonderlijke spelmodus en wordt duidelijk als in voorbereiding getoond.'},
