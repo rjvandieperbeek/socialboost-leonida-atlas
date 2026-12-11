@@ -3594,3 +3594,23 @@
 .sb-ph-reference-nav-content p{font-size:12px;line-height:1.6;color:#aaa3b8;margin:0 0 13px}
 .sb-ph-reference-nav-content a{display:inline-flex;align-items:center;gap:7px;color:#ff91b5;font-size:12px;font-weight:800}
 @media(max-width:760px){.sb-ph-reference-nav-head{align-items:flex-start;flex-direction:column}.sb-ph-reference-nav-grid{grid-template-columns:1fr}.sb-ph-reference-nav-content{grid-template-columns:1fr}.sb-ph-reference-nav{margin:14px 0 90px;padding:16px}.sb-ph-reference-nav-content article{min-height:0}}
+
+
+/* Approved Mijn Leonida dashboard: practical four-step onboarding, no demo rewards. */
+.sb-playerhub .sb-ph-start-here{margin:18px 0 4px;padding:20px;border:1px solid rgba(255,255,255,.11);border-radius:18px;background:linear-gradient(135deg,rgba(255,109,155,.075),rgba(118,217,220,.045)),#171522}
+.sb-playerhub .sb-ph-start-here-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.sb-playerhub .sb-ph-start-here-heading h3{margin:5px 0 4px;color:#fff;font-size:clamp(20px,2.4vw,27px);letter-spacing:-.035em}
+.sb-playerhub .sb-ph-start-here-heading p{margin:0;color:#b9b2c4;font-size:12px;line-height:1.55}
+.sb-playerhub .sb-ph-start-here-count{flex:none;padding:7px 9px;border:1px solid rgba(255,109,155,.25);border-radius:99px;color:#ff9fbd;font-size:9px;font-weight:900;letter-spacing:.1em}
+.sb-playerhub .sb-ph-start-here-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:0;list-style:none;counter-reset:none}
+.sb-playerhub .sb-ph-start-here-list li{min-width:0}
+.sb-playerhub .sb-ph-start-here-list a{display:grid;grid-template-columns:36px minmax(0,1fr) 16px;align-items:center;gap:11px;min-height:72px;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.025);color:inherit;text-decoration:none;transition:border-color .16s ease,background .16s ease,transform .16s ease}
+.sb-playerhub .sb-ph-start-here-list a:hover{transform:translateY(-1px);border-color:rgba(255,109,155,.42);background:rgba(255,109,155,.07)}
+.sb-playerhub .sb-ph-start-here-list a:focus-visible{outline:2px solid #ffb36b;outline-offset:3px}
+.sb-playerhub .sb-ph-start-here-number{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,109,155,.12);color:#ff9fbd;font-size:10px;font-weight:950}
+.sb-playerhub .sb-ph-start-here-list strong,.sb-playerhub .sb-ph-start-here-list small{display:block}
+.sb-playerhub .sb-ph-start-here-list strong{color:#f7f3fa;font-size:12px;font-weight:850}
+.sb-playerhub .sb-ph-start-here-list small{margin-top:4px;color:#aaa3b8;font-size:10px;line-height:1.45}
+.sb-playerhub .sb-ph-start-here-list a>b{color:#ff9fbd;font-size:17px}
+.sb-playerhub .sb-ph-start-here-note{margin:12px 0 0;color:#938ba1;font-size:10px;line-height:1.5}
+@media(max-width:680px){.sb-playerhub .sb-ph-start-here{padding:15px}.sb-playerhub .sb-ph-start-here-list{grid-template-columns:1fr}.sb-playerhub .sb-ph-start-here-list a{min-height:66px}}
