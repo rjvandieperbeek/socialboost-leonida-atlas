@@ -869,8 +869,16 @@
     }));
 
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
-    view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
+    view.insertAdjacentHTML('beforeend', `<nav class="sb-ph-mobile-nav" aria-label="Snelle navigatie">
+        <a href="#player-overview" data-scroll-target="player-overview"><span>${icon('home')}</span><small>Vandaag</small></a>
+        <a href="#/map"><span>${icon('map')}</span><small>Kaart</small></a>
+        <button type="button" data-mobile-search><span>${icon('search')}</span><small>Zoeken</small></button>
+        <a href="#player-missions" data-scroll-target="player-missions"><span>${icon('clipboard-list')}</span><small>Plan</small></a>
+        <a href="#player-profile" data-scroll-target="player-profile"><span>${icon('user-round')}</span><small>Profiel</small></a>
+      </nav>
+      <button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
+        <div class="sb-ph-tour-spotlight" id="sb-ph-tour-spotlight" aria-hidden="true"></div>
         <div class="sb-ph-tour-card"><button type="button" class="sb-ph-tour-close" id="sb-ph-tour-close" aria-label="Rondleiding sluiten">×</button>
           <span class="sb-ph-eyebrow" id="sb-ph-tour-step">UITLEG · 1 VAN 5</span><h2 id="sb-ph-tour-title">Verdien XP</h2><p id="sb-ph-tour-copy">Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.</p>
           <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
@@ -928,14 +936,27 @@
     setCharacterScope(activeCharacterScope);
 
     const tourCards = [
-      {title:'1. Kies Story Mode',copy:'Begin met Story Mode: dit onderdeel is beschikbaar om je ontdekkingen en voortgang bij te houden. GTA Online blijft een afzonderlijke spelmodus en wordt duidelijk als in voorbereiding getoond.'},
-      {title:'2. Kies Jason, Lucia of Shared',copy:'Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij. Zo zie je per personage wat je hebt ontdekt, zonder dat je drie aparte SocialBoost-accounts nodig hebt.'},
-      {title:'3. Ontdek Leonida',copy:'Open de kaart of database en kies een locatie, bedrijf, voertuig of ander item. Registreer je ontdekking vanuit de beschikbare pagina. Je hoeft niet alles tegelijk te doen.'},
-      {title:'4. Bouw je voortgang op',copy:'Je geregistreerde activiteiten leveren SocialBoost-XP op. Volg je level, missies, streak en vrijgespeelde profielbeloningen. Dezelfde kaartlocatie levert binnen Story Mode per account maximaal één keer XP op.'},
-      {title:'5. Bewaar je reis',copy:'Je kunt zonder account beginnen. Met een gratis account kun je je profiel en voortgang bewaren en synchroniseren. SocialBoost leest je GTA-savegame niet automatisch uit; Story Mode en GTA Online blijven gescheiden.'}
+      {title:'1. Kies je spelmodus',copy:'Begin met Story Mode. GTA Online krijgt een eigen voortgangsscope en blijft zichtbaar als binnenkort, zodat je voortgang nooit door elkaar loopt.',target:'.sb-ph-reference-header'},
+      {title:'2. Kies Jason, Lucia of Shared',copy:'Je ontdekkingen per personage blijven apart zichtbaar. Hetzelfde kaartitem levert binnen één account en spelmodus maar één keer XP op.',target:'[data-character-scope]'},
+      {title:'3. Verken de kaart',copy:'Open de kaart, kies een locatie en registreer een nieuwe ontdekking. Je ziet daarna je bijgewerkte ontdekkingen en voortgang.',target:'.sb-ph-map-feature'},
+      {title:'4. Volg missies en beloningen',copy:'Dagelijkse en wekelijkse missies, levels en beloningen helpen je om stap voor stap verder te komen. Alleen echte serverbevestigde voortgang telt mee.',target:'#player-missions'},
+      {title:'5. Bewaar je Leonida-profiel',copy:'Je kunt beginnen als gast. Met een gratis account bewaar en synchroniseer je je profiel en voortgang. Je GTA-savegame wordt niet automatisch uitgelezen.',target:'#player-profile'}
     ];
     let tourIndex = 0;
     const tour = document.getElementById('sb-ph-tour');
+    const positionTourSpotlight = () => {
+      const card=tourCards[tourIndex], spotlight=document.getElementById('sb-ph-tour-spotlight');
+      if(!spotlight||!tour||tour.hidden)return;
+      const target=card.target?document.querySelector(card.target):null;
+      if(!target){spotlight.hidden=true;return;}
+      target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+      const rect=target.getBoundingClientRect(), pad=7;
+      spotlight.hidden=false;
+      spotlight.style.top=Math.max(8,rect.top-pad)+'px';
+      spotlight.style.left=Math.max(8,rect.left-pad)+'px';
+      spotlight.style.width=Math.min(window.innerWidth-16,rect.width+pad*2)+'px';
+      spotlight.style.height=Math.min(window.innerHeight-16,rect.height+pad*2)+'px';
+    };
     const renderTour = () => {
       const card = tourCards[tourIndex];
       document.getElementById('sb-ph-tour-step').textContent = 'UITLEG · ' + (tourIndex+1) + ' VAN ' + tourCards.length;
@@ -943,10 +964,14 @@
       document.getElementById('sb-ph-tour-copy').textContent = card.copy;
       document.getElementById('sb-ph-tour-back').disabled = tourIndex === 0;
       document.getElementById('sb-ph-tour-next').textContent = tourIndex === tourCards.length - 1 ? 'Afronden' : 'Volgende';
+      requestAnimationFrame(positionTourSpotlight);
     };
     const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch { /* The help button remains available when storage is disabled. */ } document.getElementById('sb-ph-help-open')?.focus(); };
     const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.getElementById('sb-ph-tour-next')?.focus(); };
     document.getElementById('sb-ph-help-open')?.addEventListener('click',openTour);
+    document.querySelector('[data-mobile-search]')?.addEventListener('click',()=>{globalSearch?.focus();globalSearch?.scrollIntoView({behavior:'smooth',block:'center'});});
+    window.addEventListener('resize',()=>{if(tour&&!tour.hidden)positionTourSpotlight();},{passive:true});
+    window.addEventListener('scroll',()=>{if(tour&&!tour.hidden)positionTourSpotlight();},{passive:true});
     document.getElementById('sb-ph-tour-close')?.addEventListener('click',closeTour);
     document.getElementById('sb-ph-tour-back')?.addEventListener('click',()=>{tourIndex=Math.max(0,tourIndex-1);renderTour();});
     document.getElementById('sb-ph-tour-next')?.addEventListener('click',()=>{if(tourIndex===tourCards.length-1){closeTour();return;}tourIndex++;renderTour();});
