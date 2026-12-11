@@ -213,8 +213,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   if(gr.ok){const x=await gr.json(),p=x.data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}
   form.hidden=true;reset.hidden=true;$('accountConfirm').hidden=true;$('accountTitle').textContent='Welkom terug in Leonida';$('accountLead').textContent='Je bent ingelogd. Je account en voortgang zijn gekoppeld.';google.hidden=true;$('accountDivider').hidden=true;say(label||'Je bent ingelogd.','success');
  }
- $('accountLink').addEventListener('click',open);
- document.querySelectorAll('a[href="#account"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open()}));
+ window.__sbOpenLeonidaAccount=open;
+ $('accountLink').onclick=e=>{e.preventDefault();open()};
+ document.querySelectorAll('a[href="#account"]').forEach(a=>a.onclick=e=>{e.preventDefault();open()});
  $('accountClose').addEventListener('click',close);$('accountCloseBottom').addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close();});
  $('accountModeToggle').addEventListener('click',()=>setMode(mode==='login'?'register':'login'));
