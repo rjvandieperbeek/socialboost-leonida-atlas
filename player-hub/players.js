@@ -836,16 +836,17 @@
       <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Maak gratis save</a>
       <div class="sb-ph-reference-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
     </header>`);
+    const playerHubRoot = view.querySelector('.sb-playerhub') || view;
     const navBackdrop = document.createElement('div');
     navBackdrop.className='sb-ph-nav-backdrop';
     navBackdrop.id='sb-ph-nav-backdrop';
     navBackdrop.hidden=true;
-    view.append(navBackdrop);
+    playerHubRoot.append(navBackdrop);
     const navDrawer = document.querySelector('.sb-ph-command-main');
     const navToggle = document.getElementById('sb-ph-reference-menu');
     if(navDrawer){navDrawer.id='sb-ph-navigation-drawer';navDrawer.setAttribute('aria-label','Hoofdnavigatie');}
     const setNavigationOpen = (open) => {
-      view.classList.toggle('sb-ph-navigation-open',open);
+      playerHubRoot.classList.toggle('sb-ph-navigation-open',open);
       navBackdrop.hidden=!open;
       navToggle?.setAttribute('aria-expanded',String(open));
       if(open)document.getElementById('sb-ph-command-search')?.focus();
