@@ -887,20 +887,20 @@
     navBackdrop.id='sb-ph-nav-backdrop';
     navBackdrop.hidden=true;
     playerHubRoot.append(navBackdrop);
-    const navDrawer = document.querySelector('.sb-ph-command-main');
+    const navDrawer = playerHubRoot.querySelector('.sb-ph-command-main');
     const navToggle = document.getElementById('sb-ph-reference-menu');
     if(navDrawer){navDrawer.id='sb-ph-navigation-drawer';navDrawer.setAttribute('aria-label','Hoofdnavigatie');}
     const setNavigationOpen = (open) => {
       playerHubRoot.classList.toggle('sb-ph-navigation-open',open);
       navBackdrop.hidden=!open;
       navToggle?.setAttribute('aria-expanded',String(open));
-      if(open)document.getElementById('sb-ph-command-search')?.focus();
+      if(open){document.getElementById('sb-ph-command-search')?.focus();navDrawer?.scrollTo({top:0,behavior:'instant'});}
       else navToggle?.focus();
     };
     navToggle?.addEventListener('click',()=>setNavigationOpen(!playerHubRoot.classList.contains('sb-ph-navigation-open')));
     navBackdrop.addEventListener('click',()=>setNavigationOpen(false));
     navDrawer?.addEventListener('click',event=>{if(event.target.closest('a'))setNavigationOpen(false);});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&view.classList.contains('sb-ph-navigation-open')){event.preventDefault();setNavigationOpen(false);}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&playerHubRoot.classList.contains('sb-ph-navigation-open')){event.preventDefault();setNavigationOpen(false);}});
     const globalSearch = document.getElementById('sb-ph-global-search');
     const searchResults = document.getElementById('sb-ph-search-results');
     const searchIndex = [
