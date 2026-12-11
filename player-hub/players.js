@@ -950,21 +950,22 @@
           <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
         </div>
       </section>`);
-    // Approved UX screens: welcome, dashboard and database navigation.
-    const hubRoot = view.querySelector(".sb-playerhub");
+    // Approved UX screens: delegated navigation on the actual Player Hub root.
+    const hubRoot = playerHubRoot || view.querySelector(".sb-playerhub") || view;
     const setHubView = (screen) => {
-      if (!hubRoot || !["sales","dash","nav"].includes(screen)) return;
+      if (!["sales","dash","nav"].includes(screen)) return false;
       hubRoot.dataset.hubView = screen;
-      const navScreen = document.getElementById("sb-ph-reference-nav");
+      const navScreen = hubRoot.querySelector("#sb-ph-reference-nav");
       if (navScreen) navScreen.hidden = screen !== "nav";
       window.scrollTo({top:0,behavior:"smooth"});
+      return true;
     };
-    view.querySelectorAll("[data-hub-view]").forEach(control => {
-      control.addEventListener("click", event => {
-        event.preventDefault();
-        setHubView(control.dataset.hubView);
-        if (control.dataset.hubMode === "online") document.querySelector(".sb-ph-journey-mode [data-mode=online]")?.click();
-      });
+    hubRoot.addEventListener("click", event => {
+      const control = event.target.closest("[data-hub-view]");
+      if (!control || !hubRoot.contains(control)) return;
+      event.preventDefault();
+      setHubView(control.dataset.hubView);
+      if (control.dataset.hubMode === "online") hubRoot.querySelector(".sb-ph-journey-mode [data-mode=online]")?.click();
     });
     // Grouped navigation and keyboard-first search, kept inside the existing Player Hub route.
     const commandSearch = document.getElementById('sb-ph-command-search');
