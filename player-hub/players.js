@@ -868,8 +868,9 @@
       document.getElementById('sb-ph-register')?.click();
     });
 
-    // Approved Leonida Journey header, integrated inside the existing SocialBoost shell.
-    view.insertAdjacentHTML('afterbegin', `<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
+    // Approved Leonida Journey header: mount it inside the Player Hub so its scoped layout styles apply.
+    const playerHubRoot = view.querySelector('.sb-playerhub') || view;
+    playerHubRoot.insertAdjacentHTML('afterbegin', `<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
       <a class="sb-ph-reference-brand" href="#players" aria-label="Mijn Leonida"><span class="sb-ph-reference-mark">L</span><span><strong>MIJN LEONIDA</strong><small>POWERED BY SOCIALBOOST</small></span></a>
       <button type="button" class="sb-ph-reference-menu" id="sb-ph-reference-menu" aria-expanded="false" aria-controls="sb-ph-navigation-drawer"><span aria-hidden="true">${icon('menu')}</span> Menu</button>
       <div class="sb-ph-reference-modes" role="group" aria-label="Spelmodus">
@@ -881,7 +882,6 @@
       <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Maak gratis save</a>
       <div class="sb-ph-reference-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
     </header>`);
-    const playerHubRoot = view.querySelector('.sb-playerhub') || view;
     const navBackdrop = document.createElement('div');
     navBackdrop.className='sb-ph-nav-backdrop';
     navBackdrop.id='sb-ph-nav-backdrop';
@@ -897,7 +897,7 @@
       if(open)document.getElementById('sb-ph-command-search')?.focus();
       else navToggle?.focus();
     };
-    navToggle?.addEventListener('click',()=>setNavigationOpen(!view.classList.contains('sb-ph-navigation-open')));
+    navToggle?.addEventListener('click',()=>setNavigationOpen(!playerHubRoot.classList.contains('sb-ph-navigation-open')));
     navBackdrop.addEventListener('click',()=>setNavigationOpen(false));
     navDrawer?.addEventListener('click',event=>{if(event.target.closest('a'))setNavigationOpen(false);});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&view.classList.contains('sb-ph-navigation-open')){event.preventDefault();setNavigationOpen(false);}});
