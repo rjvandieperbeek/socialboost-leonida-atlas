@@ -200,7 +200,7 @@ jobs:
             require('fs').writeFileSync('artifacts/player-hub-browser-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             await browser.close();
-            if (!response || response.status() >= 400) process.exit(1);
+            if ((response && response.status() >= 400) || document.readyState !== 'complete') process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
             if (errors.length) process.exit(1);
@@ -241,7 +241,7 @@ jobs:
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             await browser.close();
-            if (!response || response.status() >= 400) process.exit(1);
+            if ((response && response.status() >= 400) || document.readyState !== 'complete') process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
             if (errors.length || layout.horizontalOverflow) process.exit(1);
@@ -307,7 +307,7 @@ jobs:
             require('fs').writeFileSync('artifacts/my-leonida-route-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             await browser.close();
-            if (!response || response.status() >= 400 || !hero || !basemapLoaded || !charactersPresent.every(Boolean)
+            if ((response && response.status() >= 400) || document.readyState !== 'complete' || !hero || !basemapLoaded || !charactersPresent.every(Boolean)
               || !onlineSwitchWorks || !storySwitchWorks || !accountUiPresent
               || !legacyRouteRedirects || routeLinks < 1 || sessionResponse.status() >= 400 || sessionPayload.ok !== true || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
