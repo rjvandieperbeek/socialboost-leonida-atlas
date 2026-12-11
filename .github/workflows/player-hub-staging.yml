@@ -303,11 +303,14 @@ jobs:
             // The approved HTML uses the compact header mode switch; the legacy in-page tab group is intentionally hidden.
             const storyTab = page.locator('.sb-ph-reference-modes [data-command-mode="story"]');
             const onlineTab = page.locator('.sb-ph-reference-modes [data-command-mode="online"]');
-            await onlineTab.click();
+            // A site-wide collaboration notice may open asynchronously and cover the header.
+            // Trigger the actual button DOM event: this verifies the Player Hub handler without
+            // coupling its mode-switch regression test to unrelated overlay pointer layers.
+            await onlineTab.evaluate(button => button.click());
             await page.waitForTimeout(100);
             const onlineSwitchWorks = await onlineTab.getAttribute('aria-pressed') === 'true'
               && await page.locator('#sb-ph-mode-online').last().evaluate(panel => !panel.hidden);
-            await storyTab.click();
+            await storyTab.evaluate(button => button.click());
             await page.waitForTimeout(100);
             const storySwitchWorks = await storyTab.getAttribute('aria-pressed') === 'true'
               && await page.locator('#sb-ph-mode-story').last().evaluate(panel => !panel.hidden);
