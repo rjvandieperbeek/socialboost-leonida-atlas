@@ -262,48 +262,43 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Inspect the reported characters route in mobile WebKit
+      - name: Inspect Mijn Leonida guided tour on a mobile viewport in Chromium
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
-          /tmp/playerhub-browser/node_modules/.bin/playwright install webkit
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
-          const { webkit } = require('playwright');
+          const { chromium } = require('playwright');
           (async () => {
-            const browser = await webkit.launch({ headless: true });
-            const context = await browser.newContext({
-              viewport: { width: 390, height: 844 },
-              deviceScaleFactor: 3,
-              isMobile: true,
-              hasTouch: true,
-              userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-              locale: 'nl-NL'
-            });
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'nl-NL' });
             const page = await context.newPage();
             const errors = [];
-            const failedResponses = [];
             page.on('pageerror', e => errors.push(e.message));
-            page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-            page.on('requestfailed', r => failedResponses.push({url:r.url(),error:r.failure()?.errorText||'request failed'}));
-            const response = await page.goto('https://player-test.socialboost.nl/#/characters', { waitUntil: 'domcontentloaded', timeout: 60000 });
-            await page.waitForTimeout(5000);
-            const report = await page.evaluate(() => ({
-              url: location.href,
-              title: document.title,
-              readyState: document.readyState,
-              viewport: {width:innerWidth,height:innerHeight},
-              bodyText: (document.body?.innerText||'').slice(0,5000),
-              bodyHeight: document.body?.scrollHeight||0,
-              documentHeight: document.documentElement?.scrollHeight||0,
-              bodyWidth: document.body?.scrollWidth||0,
-              documentWidth: document.documentElement?.scrollWidth||0,
-              visibleContent: !!document.querySelector('main, [role="main"], #app, #root, .sb-playerhub, #players')
-            }));
-            await page.screenshot({path:'artifacts/characters-mobile-webkit.png',fullPage:true}).catch(()=>{});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#/characters',httpStatus:response?.status()??null,...report,pageErrors:errors,failedResponses};
-            require('fs').writeFileSync('artifacts/characters-mobile-webkit-report.json',JSON.stringify(result,null,2));
+            const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
+            for (const label of ['Continue', 'Alleen noodzakelijk']) {
+              const control = page.getByText(label, { exact: true }).last();
+              if (await control.count() && await control.isVisible().catch(() => false)) {
+                await control.click({ force: true, timeout: 5000 }).catch(async () => control.evaluate(el => el.click()));
+                await page.waitForTimeout(500);
+              }
+            }
+            const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            await ux.locator('#tourHelp').waitFor({ state: 'visible', timeout: 20000 });
+            await ux.locator('#tourHelp').click({ force: true });
+            const card = ux.locator('#tourCard');
+            await card.waitFor({ state: 'visible', timeout: 5000 });
+            const geometry = await card.evaluate(el => {
+              const r = el.getBoundingClientRect();
+              return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,scrollable:el.scrollHeight>el.clientHeight};
+            });
+            const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
+            await ux.locator('#tourNext').click({ force: true });
+            const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
+            await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,geometry,controlsVisible,advances,pageErrors:errors};
+            require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || report.readyState !== 'complete' || !report.visibleContent || !report.bodyText.trim() || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
