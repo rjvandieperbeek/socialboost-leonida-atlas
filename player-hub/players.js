@@ -4,6 +4,9 @@
   if (window.__sbPlayersLoaded) return;
   window.__sbPlayersLoaded = true;
 
+  // Canonical Player Hub route is #players. Normalize legacy links so old bookmarks and emails keep working.
+  if (['#/my-leonida', '#/players'].includes(location.hash)) location.hash = '#players';
+
   const PROFILE_KEY = 'socialboost-player-profile-v1';
   const DEFAULT_BIO = 'Jouw reis door Leonida begint hier.';
   const LEGACY_DEFAULT_BIO = 'Your journey through Leonida starts here.';
@@ -271,7 +274,7 @@
           </div>
         </header>
 <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
-          <a href="#/my-leonida" data-scroll-target="player-overview" class="is-active">Start</a><a href="#/my-leonida" data-scroll-target="player-missions">Missies</a><a href="#/map">Kaart</a><a href="#/my-leonida" data-scroll-target="player-rewards">XP & beloningen</a><a href="#/my-leonida" data-scroll-target="player-profile">Profiel</a>
+          <a href="#players" data-scroll-target="player-overview" class="is-active">Start</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#/map">Kaart</a><a href="#players" data-scroll-target="player-rewards">XP & beloningen</a><a href="#players" data-scroll-target="player-profile">Profiel</a>
         </nav>
 <section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
           <div class="sb-ph-modes-heading">
@@ -328,14 +331,14 @@
           </div>
           <div class="sb-ph-mission-period">
             <div><strong>Dagelijkse missies</strong><span>Reset iedere dag om 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#/my-leonida" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-daily-missions"><p class="sb-ph-mission-empty">Koppel je account om dagelijkse missies te spelen en XP te claimen. <a href="#players" data-scroll-target="player-account">Account maken of inloggen →</a></p></div>
             <p class="sb-ph-mission-bonus">Voltooi en claim alle 3 dagelijkse missies voor <strong>+25 bonus-XP</strong> en bouw je streak op.</p>
           </div>
           <details class="sb-ph-weekly-details">
             <summary>Wekelijkse missies <span>Bekijk opdrachten en bonus-XP</span></summary>
                       <div class="sb-ph-mission-period">
             <div><strong>Wekelijkse missies</strong><span>Nieuwe opdrachten iedere maandag · 00:00 UTC</span></div>
-            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#/my-leonida" data-scroll-target="player-account">Verbind je account →</a></p></div>
+            <div class="sb-ph-mission-grid" id="sb-ph-weekly-missions"><p class="sb-ph-mission-empty">Je wekelijkse opdrachten verschijnen zodra je account is verbonden. <a href="#players" data-scroll-target="player-account">Verbind je account →</a></p></div>
             <p class="sb-ph-mission-bonus">Claim alle 3 wekelijkse missies voor <strong>+50 bonus-XP</strong>.</p>
           </div>
           </details>
@@ -1293,7 +1296,7 @@
           resetForm.hidden = true;
           authForm.hidden = false;
           authMessage.textContent = 'Je wachtwoord is bijgewerkt. Log nu in met je nieuwe wachtwoord.';
-          history.replaceState(null, '', location.pathname + '#/my-leonida');
+          history.replaceState(null, '', location.pathname + '#players');
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
           const data = await apiRequest('forgot-password', { email });
@@ -1629,7 +1632,7 @@
         }
         authMessage.classList.remove('is-error','is-success');
         authMessage.textContent = '';
-        history.replaceState(null, '', location.pathname + '#/my-leonida');
+        history.replaceState(null, '', location.pathname + '#players');
       } catch (error) {
         authStatus.textContent = 'Verificatie niet afgerond';
         if (verifySuccess) {
@@ -1883,9 +1886,9 @@
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
 
-  const makePlayerHubLink = (iconClass, route = 'my-leonida', label = 'Mijn Leonida') => {
+  const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
-    link.href = '#/' + route;
+    link.href = route === 'players' ? '#players' : '#/' + route;
     link.dataset.route = route;
     link.title = label;
     link.setAttribute('aria-label', label);
@@ -1895,7 +1898,7 @@
 
   // Keep Mijn Leonida reachable from both the primary navigation and the persistent sidebar.
   const primaryNav = document.getElementById('nav');
-  if (primaryNav && !primaryNav.querySelector('[data-route="my-leonida"]')) {
+  if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
     const more = document.getElementById('nav-more');
     primaryNav.insertBefore(makePlayerHubLink('nav-icon'), more || null);
   }
