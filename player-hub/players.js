@@ -856,6 +856,7 @@
       const mode=button.dataset.commandMode==='online'?'online':'story';
       document.querySelectorAll('[data-command-mode]').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
       activateGameMode(mode);
+      if(mode==='story'){try{localStorage.setItem('sb-ph-game-mode','story_mode');}catch{/* optional preference */}}
       const note=document.getElementById('sb-ph-command-mode-status');
       if(mode==='online'){
         if(!note)button.insertAdjacentHTML('afterend','<span class="sb-ph-command-mode-status" id="sb-ph-command-mode-status" role="status">GTA Online komt binnenkort. Je Story Mode-voortgang blijft bewaard.</span>');
