@@ -3202,3 +3202,6 @@
 .sb-ph-command-progress-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#ff5c93,#9a6bff,#ffb347);transition:width .3s ease}
 .sb-ph-command-progress-foot{color:var(--text-muted,#aaa3b8);font-size:10px}
 @media(max-width:600px){.sb-ph-command-progress{padding:13px}.sb-ph-command-progress-head>div>strong{font-size:12px}.sb-ph-command-xp{font-size:13px}}
+
+/* Respect the existing SocialBoost global header; this is an in-page component, not a second site header. */
+.sb-ph-reference-header{position:relative;top:auto;border-radius:16px;margin:10px auto 18px}
