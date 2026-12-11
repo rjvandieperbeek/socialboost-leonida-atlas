@@ -259,10 +259,10 @@
     ];
 
     view.innerHTML = `
-      <section class="sb-playerhub">
+      <section class="sb-playerhub" data-hub-view="sales">
         <div class="sb-ph-journey-topbar">
           <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">${icon('sparkle')}</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
-          <nav aria-label="Snelle navigatie"><a href="#players" data-scroll-target="player-overview">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#/wiki">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
+          <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
         <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
@@ -276,7 +276,20 @@
         <section class="sb-ph-journey-benefits" aria-label="Wat je met Mijn Leonida kunt doen">
           <article><span>${icon('map')}</span><strong>Ontdek de wereld</strong><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></article><article><span>${icon('trophy')}</span><strong>Houd je voortgang bij</strong><p>Vink ontdekkingen, collectibles en doelen af.</p></article><article><span>${icon('star')}</span><strong>Verdien XP en levels</strong><p>Verdien XP met nieuwe ontdekkingen en groei door 50 levels.</p></article><article><span>${icon('compass')}</span><strong>Maak je eigen plan</strong><p>Bewaar dingen die je later wilt doen.</p></article>
         </section>
-        <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n
+        <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n        <section class="sb-ph-reference-nav" id="sb-ph-reference-nav" hidden>
+          <div class="sb-ph-reference-nav-head"><div><span class="sb-ph-journey-eyebrow">MIJN LEONIDA / DATABASE</span><h1>Vind precies wat je zoekt.</h1><p>Je voortgang, de Leonida-database en alle onderdelen van jouw avontuur op één plek.</p></div><button type="button" class="sb-ph-reference-back" data-hub-view="dash">Terug naar mijn overzicht</button></div>
+          <div class="sb-ph-reference-nav-grid"><aside class="sb-ph-reference-nav-groups">
+            <section><h2>Voortgang</h2><a href="#players" data-scroll-target="player-overview">Overzicht</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#players" data-scroll-target="player-plan">Mijn plan</a><a href="#players" data-scroll-target="player-profile">Profiel & account</a></section>
+            <section><h2>Database</h2><a href="#/map">Leonida-kaart</a><a href="#/wiki">Locaties & database</a><a href="#/tracker">Collectibles</a><a href="#/intel">Gidsen</a></section>
+            <section><h2>Over de game</h2><a href="#/news">GTA-nieuws</a><a href="#/progress">Voortgang</a></section>
+            <section><h2>GTA Online</h2><a class="is-soon" href="#players" data-hub-view="dash" data-hub-mode="online">Online overzicht <em>Binnenkort</em></a></section>
+          </aside><div class="sb-ph-reference-nav-content">
+            <article><span>01</span><div><h2>Ontdek Leonida</h2><p>Open de kaart en verken locaties. Je ontdekkingen worden bijgehouden in je SocialBoost-profiel.</p><a href="#/map">Open de kaart →</a></div></article>
+            <article><span>02</span><div><h2>Doorzoek de database</h2><p>Bekijk de beschikbare informatie over locaties, voertuigen, personages, bedrijven en activiteiten.</p><a href="#/wiki">Open de database →</a></div></article>
+            <article><span>03</span><div><h2>Collectibles & gidsen</h2><p>Houd verzamelobjecten bij en volg de bestaande gidsen.</p><a href="#/tracker">Bekijk collectibles →</a></div></article>
+            <article><span>04</span><div><h2>Jouw voortgang</h2><p><strong>${counts.discoveries}</strong> ontdekkingen · <strong>${counts.collectibles}</strong> collectibles · <strong>${counts.trophies}</strong> trophies. Dit zijn je geregistreerde gegevens.</p><a href="#/progress">Bekijk alle voortgang →</a></div></article>
+          </div></div>
+        </section>
         <header class="sb-ph-hero">
           <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
           <div class="sb-ph-hero-row">
@@ -910,6 +923,22 @@
           <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
         </div>
       </section>`);
+    // Approved UX screens: welcome, dashboard and database navigation.
+    const hubRoot = view.querySelector(".sb-playerhub");
+    const setHubView = (screen) => {
+      if (!hubRoot || !["sales","dash","nav"].includes(screen)) return;
+      hubRoot.dataset.hubView = screen;
+      const navScreen = document.getElementById("sb-ph-reference-nav");
+      if (navScreen) navScreen.hidden = screen !== "nav";
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    view.querySelectorAll("[data-hub-view]").forEach(control => {
+      control.addEventListener("click", event => {
+        event.preventDefault();
+        setHubView(control.dataset.hubView);
+        if (control.dataset.hubMode === "online") document.querySelector(".sb-ph-journey-mode [data-mode=online]")?.click();
+      });
+    });
     // Grouped navigation and keyboard-first search, kept inside the existing Player Hub route.
     const commandSearch = document.getElementById('sb-ph-command-search');
     const commandResults = document.getElementById('sb-ph-command-results');
