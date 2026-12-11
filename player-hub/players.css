@@ -3639,3 +3639,29 @@
 .sb-ph-journey-modes .is-soon em{color:#c3b9cc}
 @media(max-width:900px){.sb-ph-journey-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-ph-journey-how{grid-template-columns:1fr}}
 @media(max-width:560px){.sb-ph-journey-benefits,.sb-ph-journey-modes{grid-template-columns:1fr}.sb-ph-journey-benefits article{min-height:0}.sb-ph-journey-how{padding:20px}.sb-ph-journey-modes article{padding:15px}}
+
+
+/* Header alignment fix: the approved header is mounted inside .sb-playerhub. */
+.sb-playerhub>.sb-ph-reference-header{position:relative;top:auto;z-index:60;display:flex;align-items:center;gap:14px;width:100%;min-width:0;margin:0 0 22px;padding:12px clamp(14px,2.4vw,28px);border:1px solid #39334d;border-radius:16px;background:rgba(16,14,26,.96);box-shadow:0 12px 36px rgba(0,0,0,.24)}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-menu{flex:0 0 auto;min-width:92px;min-height:42px;padding:0 14px;border:1px solid rgba(255,92,147,.45)!important;border-radius:11px;background:linear-gradient(120deg,rgba(255,92,147,.18),rgba(139,92,246,.13))!important;color:#fff!important;font-size:12px;font-weight:850;box-shadow:none!important}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-menu:hover{background:rgba(255,92,147,.28)!important}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-modes{flex:0 0 auto}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-search{flex:1 1 260px;min-width:190px;max-width:none;margin-left:auto}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-user{flex:0 0 auto}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-account{flex:0 0 auto}
+.sb-playerhub .sb-ph-navigation-open .sb-ph-nav-backdrop{z-index:55}
+@media(max-width:900px){
+ .sb-playerhub>.sb-ph-reference-header{display:grid;grid-template-columns:auto auto 1fr;gap:9px}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-search{grid-column:1/-1;grid-row:2;min-width:0;width:100%;max-width:none;margin:0}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-user{justify-self:end}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-account{justify-self:end}
+}
+@media(max-width:560px){
+ .sb-playerhub>.sb-ph-reference-header{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:10px}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-brand{min-width:0}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-menu{grid-column:2;grid-row:1}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-modes{grid-column:1/-1;grid-row:2;justify-self:start}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-search{grid-column:1/-1;grid-row:3}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-user{grid-column:1;grid-row:4;justify-self:start}
+ .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-account{grid-column:2;grid-row:4}
+}
