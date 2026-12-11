@@ -3191,7 +3191,8 @@
 @media(prefers-reduced-motion:reduce){.sb-ph-reference-header *{transition:none!important}}
 
 /* Keep the supplied Journey layout as the single visual source of truth. */
-.sb-ph-hero,.sb-ph-map-feature{display:none!important}
+.sb-ph-hero{display:none!important}
+.sb-ph-map-feature{display:block!important}
 .sb-ph-command-progress{margin-top:20px;padding:17px;border:1px solid rgba(255,92,147,.2);border-radius:15px;background:linear-gradient(120deg,rgba(255,92,147,.09),rgba(139,92,246,.08)),var(--bg-panel,#191626)}
 .sb-ph-command-progress-head,.sb-ph-command-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sb-ph-command-progress-head>div{display:grid;gap:5px}
