@@ -245,6 +245,67 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
+      - name: Inspect Mijn Leonida route and account integration in Chromium
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('console', m => {
+              if (m.type() !== 'error') return;
+              const message = m.text();
+              if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return;
+              errors.push(message);
+            });
+            const response = await page.goto('https://player-test.socialboost.nl/#/my-leonida', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { timeout: 30000 });
+            const hero = await page.locator('.sb-ph-map-feature').isVisible();
+            const basemapLoaded = await page.locator('.sb-ph-map-feature-visual img').evaluate(img => img.complete && img.naturalWidth > 0);
+            const characterIds = [
+              'sb-ph-map-story-jason','sb-ph-map-story-lucia','sb-ph-map-story-shared',
+              'sb-ph-map-online-jason','sb-ph-map-online-lucia','sb-ph-map-online-shared'
+            ];
+            const charactersPresent = await Promise.all(characterIds.map(id => page.locator('#' + id).count() === 1));
+            const storyTab = page.locator('#sb-ph-mode-story-tab');
+            const onlineTab = page.locator('#sb-ph-mode-online-tab');
+            await onlineTab.click();
+            const onlineSwitchWorks = await page.locator('#sb-ph-mode-online').isVisible();
+            await storyTab.click();
+            const storySwitchWorks = await page.locator('#sb-ph-mode-story').isVisible();
+            const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
+              && await page.locator('#sb-ph-auth-form').count() === 1;
+            const sessionResponse = await page.request.get('https://player-test.socialboost.nl/api/v1/session');
+            const sessionPayload = await sessionResponse.json().catch(() => ({}));
+            const routeLinks = await page.locator('.sb-playerhub a[href^="#/"]').evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('href')))]);
+            const desktop = {
+              heroVisible: hero, basemapLoaded, allSixCharacterCountersPresent: charactersPresent.every(Boolean),
+              onlineSwitchWorks, storySwitchWorks, accountUiPresent,
+              sessionHttpStatus: sessionResponse.status(), sessionEnvelopeOk: sessionPayload.ok === true,
+              existingRoutes: routeLinks
+            };
+            await page.screenshot({ path: 'artifacts/my-leonida-desktop.png', fullPage: true });
+            await page.setViewportSize({ width: 390, height: 844 });
+            const mobile = await page.evaluate(() => ({
+              viewportWidth: window.innerWidth,
+              documentWidth: document.documentElement.scrollWidth,
+              horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth
+            }));
+            await page.screenshot({ path: 'artifacts/my-leonida-mobile.png', fullPage: true });
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/my-leonida', httpStatus: response ? response.status() : null, desktop, mobile, pageErrors: errors };
+            require('fs').writeFileSync('artifacts/my-leonida-route-report.json', JSON.stringify(report, null, 2));
+            console.log(JSON.stringify(report, null, 2));
+            await browser.close();
+            if (!response || response.status() >= 400 || !hero || !basemapLoaded || !charactersPresent.every(Boolean)
+              || !onlineSwitchWorks || !storySwitchWorks || !accountUiPresent
+              || sessionResponse.status() >= 400 || sessionPayload.ok !== true || mobile.horizontalOverflow || errors.length) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
       - name: Upload browser inspection evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
