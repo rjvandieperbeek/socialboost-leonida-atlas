@@ -173,7 +173,10 @@ jobs:
             page.on('pageerror', e => errors.push(e.message));
             page.on('console', m => { if (m.type() !== 'error') return; const message = m.text(); if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return; errors.push(message); });
             page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
-            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.goto('https://player-test.socialboost.nl/#/my-leonida', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForFunction(() => location.hash === '#players', { timeout: 15000 });
+            const legacyRouteRedirects = new URL(page.url()).hash === '#players';
+            const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForTimeout(1500);
             const startupButton = page.getByRole('button', { name: /continue|doorgaan/i }).first();
             const startupPromptVisible = await startupButton.isVisible().catch(() => false);
@@ -183,7 +186,7 @@ jobs:
             }
             await page.screenshot({ path: 'artifacts/player-hub-players-desktop.png', fullPage: true });
             const report = {
-              requestedUrl: 'https://player-test.socialboost.nl/#/players',
+              requestedUrl: 'https://player-test.socialboost.nl/#players',
               finalUrl: page.url(),
               httpStatus: response ? response.status() : null,
               title: await page.title(),
@@ -285,12 +288,12 @@ jobs:
               && await page.locator('#sb-ph-auth-form').count() === 1;
             const sessionResponse = await page.request.get('https://player-test.socialboost.nl/api/v1/session');
             const sessionPayload = await sessionResponse.json().catch(() => ({}));
-            const routeLinks = await page.locator('.sb-playerhub a[href^="#/"]').evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('href')))]);
+            const routeLinks = await page.locator('.sb-playerhub a[href="#players"]').count();
             const desktop = {
               heroVisible: hero, basemapLoaded, allSixCharacterCountersPresent: charactersPresent.every(Boolean),
               onlineSwitchWorks, storySwitchWorks, accountUiPresent,
               sessionHttpStatus: sessionResponse.status(), sessionEnvelopeOk: sessionPayload.ok === true,
-              existingRoutes: routeLinks
+              canonicalPlayersLinks: routeLinks, legacyRouteRedirects
             };
             await page.screenshot({ path: 'artifacts/my-leonida-desktop.png', fullPage: true });
             await page.setViewportSize({ width: 390, height: 844 });
@@ -306,7 +309,7 @@ jobs:
             await browser.close();
             if (!response || response.status() >= 400 || !hero || !basemapLoaded || !charactersPresent.every(Boolean)
               || !onlineSwitchWorks || !storySwitchWorks || !accountUiPresent
-              || sessionResponse.status() >= 400 || sessionPayload.ok !== true || mobile.horizontalOverflow || errors.length) process.exit(1);
+              || !legacyRouteRedirects || routeLinks < 1 || sessionResponse.status() >= 400 || sessionPayload.ok !== true || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
