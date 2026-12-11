@@ -32,10 +32,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 export default function MapDiscoveryControl({ place }: { place: Place }) {
   const canonicalId = atlasDiscoveryId(place);
-  const [scope, setScope] = useState<DiscoveryGameScope>(() => {
-    try { return localStorage.getItem('sb-ph-game-mode') === 'story_mode' ? 'story_mode' : 'story_mode'; }
-    catch { return 'story_mode'; }
-  });
+  const [scope, setScope] = useState<DiscoveryGameScope>('story_mode');
   const [character, setCharacter] = useState<DiscoveryCharacter>(() => {
     try {
       const saved = localStorage.getItem('sb-ph-story-character');
