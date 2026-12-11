@@ -750,7 +750,7 @@
         </div>
       </section>`);
     const tourCards = [
-      {title:'1. Kies je spelmodus',copy:'Begin met Story Mode: dit onderdeel is beschikbaar om je ontdekkingen en voortgang bij te houden. GTA Online blijft een afzonderlijke spelmodus en wordt duidelijk als in voorbereiding getoond.'},
+      {title:'1. Kies Story Mode',copy:'Begin met Story Mode: dit onderdeel is beschikbaar om je ontdekkingen en voortgang bij te houden. GTA Online blijft een afzonderlijke spelmodus en wordt duidelijk als in voorbereiding getoond.'},
       {title:'2. Kies Jason, Lucia of Shared',copy:'Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij. Zo zie je per personage wat je hebt ontdekt, zonder dat je drie aparte SocialBoost-accounts nodig hebt.'},
       {title:'3. Ontdek Leonida',copy:'Open de kaart of database en kies een locatie, bedrijf, voertuig of ander item. Registreer je ontdekking vanuit de beschikbare pagina. Je hoeft niet alles tegelijk te doen.'},
       {title:'4. Bouw je voortgang op',copy:'Je geregistreerde activiteiten leveren SocialBoost-XP op. Volg je level, missies, streak en vrijgespeelde profielbeloningen. Dezelfde kaartlocatie levert binnen Story Mode per account maximaal één keer XP op.'},
