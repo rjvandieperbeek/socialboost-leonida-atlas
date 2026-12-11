@@ -293,6 +293,7 @@ jobs:
             });
             const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
             await ux.locator('#tourNext').click({ force: true });
+            await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
             const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,geometry,controlsVisible,advances,pageErrors:errors};
