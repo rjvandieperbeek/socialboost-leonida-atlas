@@ -885,7 +885,8 @@
       </div>
       <label class="sb-ph-reference-search"><span aria-hidden="true">${icon('compass')}</span><input id="sb-ph-global-search" type="search" placeholder="Zoek locaties, voertuigen…" autocomplete="off" aria-label="Zoek locaties, voertuigen en pagina's"><kbd>/</kbd></label>
       <span class="sb-ph-reference-user" id="sb-ph-reference-user">Gastmodus</span>
-      <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Maak gratis save</a>
+      <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Mijn account</a>
+      <button type="button" class="sb-ph-reference-tour" id="sb-ph-reference-tour">Start rondleiding</button>
       <div class="sb-ph-reference-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
     </header>`);
     const navBackdrop = document.createElement('div');
@@ -948,7 +949,7 @@
         <a href="#player-missions" data-scroll-target="player-missions"><span>${icon('calendar')}</span><small>Plan</small></a>
         <a href="#player-profile" data-scroll-target="player-profile"><span>${icon('user-round')}</span><small>Profiel</small></a>
       </nav>
-      <button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
+      <button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Start rondleiding</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
         <div class="sb-ph-tour-spotlight" id="sb-ph-tour-spotlight" aria-hidden="true"></div>
         <div class="sb-ph-tour-card"><button type="button" class="sb-ph-tour-close" id="sb-ph-tour-close" aria-label="Rondleiding sluiten">×</button>
@@ -1058,6 +1059,7 @@
     const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch { /* The help button remains available when storage is disabled. */ } document.getElementById('sb-ph-help-open')?.focus(); };
     const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.getElementById('sb-ph-tour-next')?.focus(); };
     document.getElementById('sb-ph-help-open')?.addEventListener('click',openTour);
+    document.getElementById('sb-ph-reference-tour')?.addEventListener('click',openTour);
     document.querySelector('[data-mobile-search]')?.addEventListener('click',()=>{globalSearch?.focus();globalSearch?.scrollIntoView({behavior:'smooth',block:'center'});});
     window.addEventListener('resize',()=>{if(tour&&!tour.hidden)positionTourSpotlight();},{passive:true});
     window.addEventListener('scroll',()=>{if(tour&&!tour.hidden)positionTourSpotlight();},{passive:true});
