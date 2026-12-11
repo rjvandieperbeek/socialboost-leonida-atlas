@@ -3232,3 +3232,20 @@
   .sb-playerhub .sb-ph-help-button{bottom:calc(78px + env(safe-area-inset-bottom))!important}
 }
 @media(prefers-reduced-motion:reduce){.sb-playerhub .sb-ph-tour-spotlight{transition:none}}
+
+
+/* Supplied Leonida Journey layout: one brand bar, with grouped navigation available on demand. */
+.sb-playerhub .sb-ph-journey-topbar{display:none!important}
+.sb-playerhub .sb-ph-command{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+.sb-playerhub .sb-ph-command-main{position:fixed!important;z-index:10000!important;top:82px!important;right:18px!important;left:auto!important;width:min(390px,calc(100vw - 36px))!important;max-height:calc(100dvh - 100px)!important;overflow:auto!important;display:none!important;padding:14px!important;border:1px solid rgba(255,92,147,.28)!important;border-radius:20px!important;background:rgba(20,17,31,.98)!important;box-shadow:0 24px 80px rgba(0,0,0,.62)!important;backdrop-filter:blur(20px)!important}
+.sb-playerhub.sb-ph-navigation-open #sb-ph-navigation-drawer{display:block!important}
+.sb-playerhub .sb-ph-nav-backdrop{position:fixed;z-index:9999;inset:0;background:rgba(4,3,9,.58);backdrop-filter:blur(3px)}
+.sb-playerhub .sb-ph-nav-backdrop[hidden]{display:none!important}
+.sb-playerhub .sb-ph-reference-menu{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 13px;border:1px solid rgba(255,92,147,.26);border-radius:11px;background:rgba(255,92,147,.08);color:#f7eaf0;font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+.sb-playerhub .sb-ph-reference-menu .sb-ph-icon{width:16px;height:16px}
+.sb-playerhub .sb-ph-reference-menu:hover{background:rgba(255,92,147,.16);border-color:rgba(255,92,147,.55)}
+@media(max-width:680px){
+ .sb-playerhub .sb-ph-reference-header{gap:8px;flex-wrap:wrap}
+ .sb-playerhub .sb-ph-reference-menu{order:3;min-height:38px}
+ .sb-playerhub .sb-ph-command-main{top:calc(100px + env(safe-area-inset-top))!important;right:10px!important;left:10px!important;width:auto!important;max-height:calc(100dvh - 190px)!important}
+}
