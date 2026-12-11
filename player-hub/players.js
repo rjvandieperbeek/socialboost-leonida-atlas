@@ -259,8 +259,8 @@
     view.innerHTML = `
       <section class="sb-playerhub">
         <div class="sb-ph-journey-topbar">
-          <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">S</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
-          <nav aria-label="Snelle navigatie"><a href="#players" data-scroll-target="player-overview">Mijn overzicht</a><a href="#/map">Leonida-kaart</a><a href="#/wiki">Database</a><a href="#players" data-scroll-target="player-missions">Missies</a></nav>
+          <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">${icon('sparkle')}</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
+          <nav aria-label="Snelle navigatie"><a href="#players" data-scroll-target="player-overview">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#/wiki">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
         <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
@@ -269,7 +269,7 @@
             <div class="sb-ph-journey-actions"><a class="sb-ph-journey-primary" href="#players" data-scroll-target="player-overview">Start jouw avontuur <span aria-hidden="true">↗</span></a><a class="sb-ph-journey-secondary" href="#/map">Eerst de wereld verkennen →</a></div>
             <div class="sb-ph-journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="sb-ph-journey-privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Je houdt controle over je gegevens.</p>
           </div>
-          <div class="sb-ph-journey-art" aria-hidden="true"><span class="sb-ph-journey-sun"></span><span class="sb-ph-journey-palm">🌴</span><span class="sb-ph-journey-city">VICE<br>CITY</span><span class="sb-ph-journey-water"></span></div>
+          <div class="sb-ph-journey-art" aria-hidden="true"><span class="sb-ph-journey-sun"></span><span class="sb-ph-journey-palm">${icon('globe')}</span><span class="sb-ph-journey-city">VICE<br>CITY</span><span class="sb-ph-journey-water"></span></div>
         </section>
         <section class="sb-ph-journey-benefits" aria-label="Wat je met Mijn Leonida kunt doen">
           <article><span>${icon('map')}</span><strong>Ontdek de wereld</strong><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></article><article><span>${icon('trophy')}</span><strong>Houd je voortgang bij</strong><p>Vink ontdekkingen, collectibles en doelen af.</p></article><article><span>${icon('star')}</span><strong>Verdien XP en levels</strong><p>Verdien XP met nieuwe ontdekkingen en groei door 50 levels.</p></article><article><span>${icon('compass')}</span><strong>Maak je eigen plan</strong><p>Bewaar dingen die je later wilt doen.</p></article>
@@ -312,23 +312,23 @@
             <p class="sb-ph-command-results" id="sb-ph-command-results" aria-live="polite">Snel naar een onderdeel of ontdekking.</p>
             <nav class="sb-ph-command-groups" id="sb-ph-command-groups" aria-label="Hoofdnavigatie">
               <section class="sb-ph-command-group"><h3>JOUW VOORTGANG</h3>
-                <a href="#players" data-scroll-target="player-overview" class="is-active" data-search-terms="start overzicht dashboard begin"> <span>⌂</span> Vandaag</a>
-                <a href="#players" data-scroll-target="player-missions" data-search-terms="missies dagelijks wekelijks opdrachten streak"> <span>✦</span> Missies</a>
-                <a href="#players" data-scroll-target="player-rewards" data-search-terms="xp beloningen levels rang rewards"> <span>◈</span> XP & beloningen</a>
-                <a href="#players" data-scroll-target="player-profile" data-search-terms="profiel account instellingen gamertag"> <span>◎</span> Profiel & account</a>
+                <a href="#players" data-scroll-target="player-overview" class="is-active" data-search-terms="start overzicht dashboard begin"> <span>${icon('activity')}</span> Vandaag</a>
+                <a href="#players" data-scroll-target="player-missions" data-search-terms="missies dagelijks wekelijks opdrachten streak"> <span>${icon('target')}</span> Missies</a>
+                <a href="#players" data-scroll-target="player-rewards" data-search-terms="xp beloningen levels rang rewards"> <span>${icon('trophy')}</span> XP & beloningen</a>
+                <a href="#players" data-scroll-target="player-profile" data-search-terms="profiel account instellingen gamertag"> <span>${icon('user')}</span> Profiel & account</a>
               </section>
               <section class="sb-ph-command-group"><h3>DATABASE & ONTDEKKEN</h3>
-                <a href="#/map" data-search-terms="kaart map locaties ontdekken leonida"> <span>⌖</span> Leonida-kaart</a>
-                <a href="#/wiki" data-search-terms="database wiki locaties bedrijven voertuigen wapens personages"> <span>▤</span> Database</a>
-                <a href="#/tracker" data-search-terms="collectibles verzamelobjecten tracker"> <span>◇</span> Collectibles</a>
-                <a href="#/intel" data-search-terms="gidsen intel tips walkthrough"> <span>▧</span> Gidsen & tips</a>
+                <a href="#/map" data-search-terms="kaart map locaties ontdekken leonida"> <span>${icon('map')}</span> Leonida-kaart</a>
+                <a href="#/wiki" data-search-terms="database wiki locaties bedrijven voertuigen wapens personages"> <span>${icon('book')}</span> Database</a>
+                <a href="#/tracker" data-search-terms="collectibles verzamelobjecten tracker"> <span>${icon('gem')}</span> Collectibles</a>
+                <a href="#/intel" data-search-terms="gidsen intel tips walkthrough"> <span>${icon('compass')}</span> Gidsen & tips</a>
               </section>
               <section class="sb-ph-command-group"><h3>OVER DE GAME</h3>
-                <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies"> <span>◷</span> Voortgang & statistieken</a>
-                <a href="#/saved" data-search-terms="opgeslagen favorieten collecties plan"> <span>♡</span> Opgeslagen & plan</a>
+                <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies"> <span>${icon('activity')}</span> Voortgang & statistieken</a>
+                <a href="#/saved" data-search-terms="opgeslagen favorieten collecties plan"> <span>${icon('heart')}</span> Opgeslagen & plan</a>
               </section>
               <section class="sb-ph-command-group"><h3>GTA ONLINE</h3>
-                <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>◎</span> Online <em>BINNENKORT</em></a>
+                <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>${icon('globe')}</span> Online <em>BINNENKORT</em></a>
               </section>
             </nav>
           </div>
