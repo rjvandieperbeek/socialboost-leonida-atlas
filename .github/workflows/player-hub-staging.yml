@@ -271,12 +271,16 @@ jobs:
               'sb-ph-map-online-jason','sb-ph-map-online-lucia','sb-ph-map-online-shared'
             ];
             const charactersPresent = await Promise.all(characterIds.map(async id => (await page.locator('#' + id).count()) === 1));
-            const storyTab = page.locator('#sb-ph-mode-story-tab');
-            const onlineTab = page.locator('#sb-ph-mode-online-tab');
-            await onlineTab.click({ force: true });
-            const onlineSwitchWorks = await page.locator('#sb-ph-mode-online').isVisible();
-            await storyTab.click({ force: true });
-            const storySwitchWorks = await page.locator('#sb-ph-mode-story').isVisible();
+            const storyTab = page.locator('#sb-ph-mode-story-tab').last();
+            const onlineTab = page.locator('#sb-ph-mode-online-tab').last();
+            await onlineTab.evaluate(button => button.click());
+            await page.waitForTimeout(100);
+            const onlineSwitchWorks = await onlineTab.getAttribute('aria-selected') === 'true'
+              && await page.locator('#sb-ph-mode-online').last().isVisible();
+            await storyTab.evaluate(button => button.click());
+            await page.waitForTimeout(100);
+            const storySwitchWorks = await storyTab.getAttribute('aria-selected') === 'true'
+              && await page.locator('#sb-ph-mode-story').last().isVisible();
             const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
               && await page.locator('#sb-ph-auth-form').count() === 1;
             const sessionResponse = await page.request.get('https://player-test.socialboost.nl/api/v1/session');
