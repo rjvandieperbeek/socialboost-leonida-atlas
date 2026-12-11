@@ -277,6 +277,11 @@ jobs:
               errors.push(message);
             });
             const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
+            // Dismiss first-visit overlays from the host application before testing real iframe controls.
+            const continuePrompt = page.getByRole('button', { name: /Continue/i });
+            if (await continuePrompt.count()) await continuePrompt.first().evaluate(el => el.click());
+            const necessaryCookies = page.getByRole('button', { name: /Alleen noodzakelijk/i });
+            if (await necessaryCookies.count()) await necessaryCookies.first().evaluate(el => el.click());
             const iframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
             await iframe.waitFor({ state: 'visible', timeout: 15000 });
             const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
