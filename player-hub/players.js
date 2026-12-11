@@ -778,7 +778,7 @@
     };
     updateOnboarding();
     // Game modes are separate presentation contexts. No GTA game statistics are fabricated or mixed with SocialBoost XP.
-    const modeTabs = [...document.querySelectorAll('.sb-ph-mode-tab[data-mode]')];
+    const modeTabs = [...document.querySelectorAll('.sb-ph-mode-tab[data-mode], .sb-ph-journey-mode [data-mode]')];
     const modePanels = {
       story: document.getElementById('sb-ph-mode-story'),
       online: document.getElementById('sb-ph-mode-online')
@@ -789,6 +789,7 @@
         const active = tab.dataset.mode === mode;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.setAttribute('aria-pressed', active ? 'true' : 'false');
         tab.tabIndex = active ? 0 : -1;
         if (active && moveFocus) tab.focus();
       });
