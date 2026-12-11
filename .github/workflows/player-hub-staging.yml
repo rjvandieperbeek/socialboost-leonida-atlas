@@ -125,9 +125,9 @@ jobs:
             printf "Remote home directory: %s\\n" "$HOME"
             if [ ! -d "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is missing: ~/player-test.socialboost.nl"; exit 31; fi
             if [ ! -w "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is not writable."; exit 32; fi
-            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/player-test.socialboost.nl/lib"
+            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/private/playerhub/lib"
             if [ ! -w "$HOME/player-test.socialboost.nl/api/v1" ]; then echo "ERROR: staging API directory is not writable."; exit 33; fi
-            if [ ! -w "$HOME/player-test.socialboost.nl/lib" ]; then echo "ERROR: staging lib directory is not writable."; exit 34; fi
+            if [ ! -w "$HOME/private/playerhub/lib" ]; then echo "ERROR: private Player Hub library directory is not writable."; exit 34; fi
             echo "Player Hub staging API and asset paths verified."'
 
       - name: Back up all currently deployed Player Hub files before deployment
@@ -137,7 +137,7 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in players.js players.css api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php assets/gta6-leonida-atlas/basemap.webp; do
+            for rel in players.js players.css api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
@@ -145,6 +145,9 @@ jobs:
               else
                 echo "No previous file to back up: $rel"
               fi
+            done
+            for name in MapIdentityAdapter.php ProgressionClaims.php; do
+              if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
             done
             echo "Full Player Hub file backup created at $backup"'
 
@@ -154,7 +157,7 @@ jobs:
           SSH_CMD="ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/lib/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
