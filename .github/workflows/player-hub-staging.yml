@@ -42,6 +42,7 @@ jobs:
         run: |
           test -s player-hub/players.js
           test -s player-hub/players.css
+          test -s player-hub/ux-demo.html
           node --check player-hub/players.js
           php -l backend/public/api/v1/index.php
           php -l backend/lib/MapIdentityAdapter.php
@@ -91,11 +92,12 @@ jobs:
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/players.js
           cp player-hub/players.css dist/players.css
+          cp player-hub/ux-demo.html dist/ux-demo.html
           cp backend/public/api/v1/index.php dist/api/v1/index.php
           cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php dist/lib/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -137,7 +139,7 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in players.js players.css api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
+            for rel in players.js players.css ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
@@ -155,7 +157,7 @@ jobs:
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
@@ -184,6 +186,7 @@ jobs:
             const legacyRouteRedirects = new URL(legacyProbe.url()).hash === '#players';
             await legacyProbe.close();
             await page.waitForTimeout(1500);
+            await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').waitFor({ state: 'visible', timeout: 15000 });
             const startupButton = page.getByRole('button', { name: /continue|doorgaan/i }).first();
             const startupPromptVisible = await startupButton.isVisible().catch(() => false);
             if (startupPromptVisible) {
