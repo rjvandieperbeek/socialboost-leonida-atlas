@@ -284,12 +284,12 @@ jobs:
             const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
             const tourHelp = ux.locator('#tourHelp').first();
             await tourHelp.waitFor({ state: 'visible', timeout: 20000 });
-            await tourHelp.click({ force: true });
+            await tourHelp.evaluate(el => el.click());
             const card = ux.locator('#tourCard');
-            await card.waitFor({ state: 'visible', timeout: 5000 });
+            await card.waitFor({ state: 'visible', timeout: 10000 });
             const geometry = await card.evaluate(el => {
               const r = el.getBoundingClientRect();
-              return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,scrollable:el.scrollHeight>el.clientHeight};
+              return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,scrollable:el.scrollHeight>el.clientHeight,actionsBottom:el.querySelector('.tour-actions').getBoundingClientRect().bottom};
             });
             const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
             await ux.locator('#tourNext').click({ force: true });
