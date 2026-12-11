@@ -8,6 +8,25 @@
 .start-card{margin-top:14px;border:1px solid #5b465d;background:linear-gradient(115deg,#251b31,#1b1929);border-radius:18px;padding:17px}.start-card h3{margin:0 0 4px}.start-card>p{margin:0 0 12px;color:var(--m);font-size:12px}.start-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.start-step{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#151321;font-size:12px}.start-step input{accent-color:var(--pink);width:18px;height:18px}.start-reward{color:#ffd08c;font-size:11px;font-weight:800;margin-top:10px}.tour-card button{min-height:40px}
 @media(max-width:600px){.tour-help{right:auto;bottom:auto}.tour-card{bottom:12px;padding:15px}.start-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tour-spot,.tour-progress span{transition:none}}
+
+/* Mobile-first guided tour: a readable bottom sheet, not a desktop tooltip. */
+@media(max-width:700px){
+ html,body{overscroll-behavior-y:contain}
+ .tour-shade{background:#08061088}
+ .tour-spot{display:none!important}
+ .tour-card{left:0;right:0;bottom:0;transform:none;width:100%;max-height:min(54dvh,460px);overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -16px 60px #000b;scrollbar-width:thin}
+ .tour-card h3{font-size:clamp(18px,5vw,22px);line-height:1.2;margin:5px 0 8px}
+ .tour-card p{font-size:14px;line-height:1.5;margin:0 0 12px}
+ .tour-kicker{font-size:10px}.tour-progress{margin:10px 0}
+ .tour-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;bottom:0;padding-top:10px;background:#211b30}
+ .tour-actions .spacer{display:none}
+ .tour-actions #tourSkip{grid-column:1/3;grid-row:2;min-height:40px}
+ .tour-actions #tourPrev{grid-column:1;grid-row:1}
+ .tour-actions #tourNext{grid-column:2;grid-row:1}
+ .tour-card button{min-height:46px;width:100%;touch-action:manipulation}
+}
+@media(max-height:650px) and (max-width:700px){.tour-card{max-height:62dvh;padding-top:12px}.tour-card p{font-size:13px}}
+
 </style></head><body>
 <header><div class="top"><a class="brand" href="#"><span class="logo">✦</span><span>MIJN LEONIDA<small>POWERED BY SOCIALBOOST</small></span></a><div class="mode"><button id="story" class="active">Story</button><button id="online">Online <span class="soon">BINNENKORT</span></button></div><div class="spacer"></div><button class="searchbtn" id="searchOpen">⌕ Zoek locaties, voertuigen…</button><span class="chip" id="user">Gastmodus</span><a class="btn primary" id="accountLink" href="/#players?account=1">Inloggen / registreren ↗</a><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button></div></header>
 <main><nav class="main-nav" aria-label="Hoofdnavigatie"><a class="nav-brand" href="#home" data-view="sales">MIJN LEONIDA</a><a href="#home" data-view="sales">Start</a><a href="#dashboard" data-view="dash">Mijn overzicht</a><a href="/#/map">Kaart</a><a href="#database" data-view="nav">Database</a><a href="/#/tracker">Collectibles</a><a href="/#/intel">Gidsen</a><a href="/#/news">Nieuws</a><a href="/#/progress">Voortgang</a><a href="/#/saved">Mijn plan</a><a href="/#players?account=1">Account</a></nav><section id="sales"><div class="crumb">SocialBoost › Mijn Leonida › Welkom</div><div class="hero"><div class="hero-inner"><div class="eyebrow">SOCIALBOOST / JOUW PERSOONLIJKE GTA VI-HUB</div><h1>Leonida ligt<br><span>aan je voeten.</span></h1><p>Elke ontdekking brengt je verder. Kies je verhaal, verken de wereld en bouw aan jouw eigen Leonida-profiel. Van de eerste locatie tot 100% completion: jouw reis begint hier.</p><div class="actions"><button class="btn primary" id="startAdventure">Start jouw avontuur ↗</button><a class="btn secondary" href="/#/map">Eerst de wereld verkennen →</a></div><div class="journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Jij houdt controle over je gegevens.</p></div></div>
@@ -70,6 +89,7 @@ const $=id=>document.getElementById(id);let mode='story';function view(v){['sale
  if(!card||!spot||!shade||!help)return;
  let step=0,previousFocus=null;
  function place(){
+  if(matchMedia('(max-width:700px)').matches){spot.hidden=true;return}
   const el=document.querySelector(steps[step].target);
   if(!el){spot.hidden=true;return}
   const r=el.getBoundingClientRect(),pad=7;
@@ -84,7 +104,7 @@ const $=id=>document.getElementById(id);let mode='story';function view(v){['sale
   $('tourNext').textContent=step===steps.length-1?'Afronden ✓':'Volgende →';
   requestAnimationFrame(()=>{
    const el=document.querySelector(d.target);
-   if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center',inline:'nearest'});setTimeout(place,220)}
+   if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:matchMedia('(max-width:700px)').matches?'start':'center',inline:'nearest'});setTimeout(place,220)}
    $('tourNext').focus();
   });
  }
