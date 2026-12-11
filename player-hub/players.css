@@ -3249,3 +3249,16 @@
  .sb-playerhub .sb-ph-reference-menu{order:3;min-height:38px}
  .sb-playerhub .sb-ph-command-main{top:calc(100px + env(safe-area-inset-top))!important;right:10px!important;left:10px!important;width:auto!important;max-height:calc(100dvh - 190px)!important}
 }
+
+
+/* Mobile overflow guard: the Player Hub must never widen the SocialBoost document. */
+@media(max-width:760px){
+  html:has(.sb-playerhub),body:has(.sb-playerhub){max-width:100%;overflow-x:clip!important}
+  .sb-playerhub{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+  .sb-playerhub .sb-ph-map-feature,
+  .sb-playerhub .sb-ph-map-feature-visual,
+  .sb-playerhub .sb-ph-command,
+  .sb-playerhub .sb-ph-reference-header,
+  .sb-playerhub .sb-ph-reward-grid{max-width:100%;min-width:0}
+  .sb-playerhub img,.sb-playerhub svg,.sb-playerhub video{max-width:100%}
+}
