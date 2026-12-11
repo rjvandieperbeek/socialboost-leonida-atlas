@@ -282,6 +282,18 @@ jobs:
               }
             }
             const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            // Account entry must stay inside Mijn Leonida and expose the existing registration flow.
+            const accountButton = ux.locator('#accountLink');
+            await accountButton.waitFor({ state: 'visible', timeout: 10000 });
+            await accountButton.click({ force: true });
+            const accountDialog = ux.locator('#accountModal');
+            await accountDialog.waitFor({ state: 'visible', timeout: 10000 });
+            await ux.locator('#accountModeToggle').click({ force: true });
+            const accountRegisterReady = await ux.locator('#accountTitle').innerText().then(t => t.toLowerCase().includes('account'));
+            const accountEmailVisible = await ux.locator('#accountForm [name="email"]').isVisible();
+            const accountPasswordVisible = await ux.locator('#accountForm [name="password"]').isVisible();
+            const accountStayedInHub = await ux.locator('body').evaluate(() => location.pathname.endsWith('/ux-demo.html'));
+            await ux.locator('#accountClose').click({ force: true });
             const tourHelp = ux.locator('#tourHelp').first();
             await tourHelp.waitFor({ state: 'visible', timeout: 20000 });
             await tourHelp.evaluate(el => el.click());
@@ -296,11 +308,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
