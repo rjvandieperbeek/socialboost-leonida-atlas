@@ -270,7 +270,10 @@ jobs:
               if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return;
               errors.push(message);
             });
-            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.goto('https://player-test.socialboost.nl/#/my-leonida', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForFunction(() => location.hash === '#players', { timeout: 15000 });
+            const legacyRouteRedirects = new URL(page.url()).hash === '#players';
+            const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { timeout: 30000 });
             const hero = await page.locator('.sb-ph-map-feature').isVisible();
             const basemapLoaded = await page.locator('.sb-ph-map-feature-visual img').evaluate(img => img.complete && img.naturalWidth > 0);
