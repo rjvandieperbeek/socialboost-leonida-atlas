@@ -30,7 +30,13 @@ jobs:
 
     steps:
       - name: Checkout Player Hub source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up PHP for backend regression tests
+        uses: shivammathur/setup-php@0f7f1d08e3e32076e51cae65eb0b0c871405b16e # 2.34.1
+        with:
+          php-version: '8.3'
+          coverage: none
 
       - name: Validate Player Hub files
         run: |
@@ -40,6 +46,8 @@ jobs:
           php -l backend/public/api/v1/index.php
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
+          php backend/tests/progression.test.php
+          php backend/tests/map-identity-adapter.test.php
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
           grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
           grep -q 'sb-ph-how-it-works' player-hub/players.js
@@ -48,6 +56,13 @@ jobs:
           grep -q 'id="player-modes"' player-hub/players.js
           grep -q 'id="player-missions"' player-hub/players.js
           grep -q 'id="sb-ph-map-progress"' player-hub/players.js
+          grep -q 'sb-ph-map-story-jason' player-hub/players.js
+          grep -q 'sb-ph-map-story-lucia' player-hub/players.js
+          grep -q 'sb-ph-map-story-shared' player-hub/players.js
+          grep -q 'sb-ph-map-online-jason' player-hub/players.js
+          grep -q 'sb-ph-map-online-lucia' player-hub/players.js
+          grep -q 'sb-ph-map-online-shared' player-hub/players.js
+          grep -q 'discovered-scoped' player-hub/players.js
           grep -q 'id="sb-ph-profile-form"' player-hub/players.js
           grep -q 'SocialBoost leest je GTA-savegame niet uit' player-hub/players.js
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
@@ -83,7 +98,7 @@ jobs:
           tar -tzf player-hub-staging.tar.gz
 
       - name: Upload staging artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: player-hub-staging-assets
           path: player-hub-staging.tar.gz
@@ -112,10 +127,23 @@ jobs:
             if [ ! -w "$HOME/player-test.socialboost.nl/lib" ]; then echo "ERROR: staging lib directory is not writable."; exit 34; fi
             echo "Player Hub staging API and asset paths verified."'
 
-      - name: Back up current staging API files before deployment
+      - name: Back up all currently deployed Player Hub files before deployment
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup/api/v1" "$backup/lib"; if [ -f "$HOME/player-test.socialboost.nl/api/v1/index.php" ]; then cp -p "$HOME/player-test.socialboost.nl/api/v1/index.php" "$backup/api/v1/index.php"; fi; for f in MapIdentityAdapter.php ProgressionClaims.php; do if [ -f "$HOME/player-test.socialboost.nl/lib/$f" ]; then cp -p "$HOME/player-test.socialboost.nl/lib/$f" "$backup/lib/$f"; fi; done; echo "Backup created at $backup"'
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
+            docroot="$HOME/player-test.socialboost.nl"
+            backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
+            mkdir -p "$backup"
+            for rel in players.js players.css api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php assets/gta6-leonida-atlas/basemap.webp; do
+              if [ -f "$docroot/$rel" ]; then
+                mkdir -p "$backup/$(dirname "$rel")"
+                cp -p "$docroot/$rel" "$backup/$rel"
+                echo "Backed up $rel"
+              else
+                echo "No previous file to back up: $rel"
+              fi
+            done
+            echo "Full Player Hub file backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
