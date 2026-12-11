@@ -262,7 +262,7 @@ jobs:
               if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return;
               errors.push(message);
             });
-            const response = await page.goto('https://player-test.socialboost.nl/#/my-leonida', { waitUntil: 'networkidle', timeout: 60000 });
+            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { timeout: 30000 });
             const hero = await page.locator('.sb-ph-map-feature').isVisible();
             const basemapLoaded = await page.locator('.sb-ph-map-feature-visual img').evaluate(img => img.complete && img.naturalWidth > 0);
@@ -270,7 +270,7 @@ jobs:
               'sb-ph-map-story-jason','sb-ph-map-story-lucia','sb-ph-map-story-shared',
               'sb-ph-map-online-jason','sb-ph-map-online-lucia','sb-ph-map-online-shared'
             ];
-            const charactersPresent = await Promise.all(characterIds.map(id => page.locator('#' + id).count() === 1));
+            const charactersPresent = await Promise.all(characterIds.map(async id => (await page.locator('#' + id).count()) === 1));
             const storyTab = page.locator('#sb-ph-mode-story-tab');
             const onlineTab = page.locator('#sb-ph-mode-online-tab');
             await onlineTab.click();
@@ -296,7 +296,7 @@ jobs:
               horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth
             }));
             await page.screenshot({ path: 'artifacts/my-leonida-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/my-leonida', httpStatus: response ? response.status() : null, desktop, mobile, pageErrors: errors };
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, desktop, mobile, pageErrors: errors };
             require('fs').writeFileSync('artifacts/my-leonida-route-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             await browser.close();
