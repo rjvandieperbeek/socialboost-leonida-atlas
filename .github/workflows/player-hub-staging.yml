@@ -277,14 +277,26 @@ jobs:
               errors.push(message);
             });
             const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
-            // Dismiss first-visit overlays from the host application before testing real iframe controls.
-            const continuePrompt = page.getByRole('button', { name: /Continue/i });
-            if (await continuePrompt.count()) await continuePrompt.first().evaluate(el => el.click());
-            const necessaryCookies = page.getByRole('button', { name: /Alleen noodzakelijk/i });
-            if (await necessaryCookies.count()) await necessaryCookies.first().evaluate(el => el.click());
+            // Dismiss first-visit overlays through their rendered text controls, then verify the iframe itself.
+            const overlayDiagnostics = async () => ({
+              buttons: await page.locator('button').evaluateAll(nodes => nodes.map(n => ({ text: (n.innerText || n.textContent || '').trim(), visible: !!(n.offsetWidth || n.offsetHeight || n.getClientRects().length) })).filter(x => x.text).slice(0, 40)),
+              bodyTail: (await page.locator('body').innerText()).slice(-1800)
+            });
+            for (const label of ['Continue', 'Alleen noodzakelijk']) {
+              const control = page.getByText(label, { exact: true }).last();
+              if (await control.count() && await control.isVisible().catch(() => false)) {
+                await control.click({ force: true, timeout: 5000 }).catch(async () => {
+                  await control.evaluate(el => el.click());
+                });
+                await page.waitForTimeout(700);
+              }
+            }
             const iframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            await iframe.waitFor({ state: 'attached', timeout: 15000 });
             await iframe.waitFor({ state: 'visible', timeout: 15000 });
             const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            await ux.locator('body').waitFor({ state: 'visible', timeout: 15000 });
+            await ux.getByRole('heading', { name: /Leonida ligt/i }).waitFor({ state: 'visible', timeout: 15000 });
             const welcomeVisible = await ux.getByRole('heading', { name: /Leonida ligt/i }).isVisible();
             const mainNavLinks = await ux.locator('.main-nav a').count();
             const mainNavVisible = await ux.locator('.main-nav').isVisible();
