@@ -366,6 +366,15 @@ jobs:
             const onlineSwitchWorks = await ux.locator('#online').evaluate(el => el.classList.contains('active'));
             await ux.locator('#story').click();
             const storySwitchWorks = await ux.locator('#story').evaluate(el => el.classList.contains('active'));
+            const tourButtonPresent = await ux.locator('#tourHelp').count() === 1;
+            const accountEntryPresent = await ux.locator('.top a[href*="account=1"]').count() >= 1;
+            await ux.locator('#tourHelp').click();
+            const tourOpens = await ux.locator('#tourCard[role="dialog"]').isVisible();
+            const tourFirstStep = await ux.locator('#tourKicker').innerText();
+            await ux.locator('#tourNext').click();
+            const tourAdvances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
+            await ux.locator('#tourSkip').click();
+            const tourCloses = await ux.locator('#tourCard').evaluate(el => el.hidden);
             const iframeLayout = await ux.locator('body').evaluate(el => ({
               width: el.scrollWidth,
               viewport: el.ownerDocument.documentElement.clientWidth,
@@ -393,7 +402,7 @@ jobs:
               requestedUrl: 'https://player-test.socialboost.nl/#players',
               httpStatus: response ? response.status() : null,
               welcomeVisible, mainNavVisible, mainNavLinks, dashboardVisible, navigationViewWorks, dashboardNavWorks, characterTabs,
-              onlineSwitchWorks, storySwitchWorks, iframeLayout,
+              onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
               accountRoute, accountUiPresent,
               sessionHttpStatus: sessionResponse.status(),
               sessionEnvelopeOk: sessionPayload.ok === true,
@@ -404,7 +413,7 @@ jobs:
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
-              || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || iframeLayout.horizontalOverflow
+              || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || !tourButtonPresent || !accountEntryPresent || !tourOpens || !tourAdvances || !tourCloses || iframeLayout.horizontalOverflow
               || !accountRoute || !accountUiPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
