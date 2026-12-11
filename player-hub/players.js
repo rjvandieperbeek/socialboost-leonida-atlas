@@ -794,6 +794,53 @@
       document.querySelector('#sb-ph-auth-form [name="email"]')?.focus({preventScroll:true});
       document.getElementById('sb-ph-register')?.click();
     });
+
+    // Approved UX demo: compact command bar, grouped V1 navigation and keyboard-first search.
+    view.insertAdjacentHTML('afterbegin', `<section class="sb-ph-commandbar" aria-label="Mijn Leonida bediening">
+      <div class="sb-ph-commandbar-brand"><span class="sb-ph-commandbar-mark">L</span><span><strong>MIJN LEONIDA</strong><small>JOUW GTA VI-REIS</small></span></div>
+      <div class="sb-ph-commandbar-modes" role="group" aria-label="Spelmodus">
+        <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story Mode</button>
+        <button type="button" data-command-mode="online" aria-pressed="false">GTA Online <em>Binnenkort</em></button>
+      </div>
+      <label class="sb-ph-command-search"><span aria-hidden="true">⌕</span><input id="sb-ph-global-search" type="search" placeholder="Zoek in Mijn Leonida…" autocomplete="off" aria-label="Zoek in Mijn Leonida"><kbd>/</kbd></label>
+      <a class="sb-ph-command-account" href="#player-profile" data-scroll-target="player-profile">Account <span aria-hidden="true">↗</span></a>
+      <div class="sb-ph-search-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
+    </section>
+    <nav class="sb-ph-grouped-nav" aria-label="Hoofdnavigatie Mijn Leonida">
+      <div class="sb-ph-nav-group"><span>JOUW VOORTGANG</span><a href="#player-overview" data-scroll-target="player-overview">◈ Vandaag</a><a href="#player-missions" data-scroll-target="player-missions">✦ Missies</a><a href="#player-rewards" data-scroll-target="player-rewards">🏆 XP & beloningen</a></div>
+      <div class="sb-ph-nav-group"><span>ONTDEK LEONIDA</span><a href="#/map">⌖ Kaart</a><a href="#/wiki">▦ Database</a><a href="#/tracker">◇ Collectibles & gidsen</a></div>
+      <div class="sb-ph-nav-group"><span>COMMUNITY</span><a href="#player-profile" data-scroll-target="player-profile">◎ Profiel</a><a href="#player-friends" data-scroll-target="player-friends">♧ Vrienden</a></div>
+      <p class="sb-ph-nav-hint">Tip: druk op <kbd>/</kbd> om direct te zoeken.</p>
+    </nav>`);
+    const globalSearch = document.getElementById('sb-ph-global-search');
+    const searchResults = document.getElementById('sb-ph-search-results');
+    const searchIndex = [
+      {label:'Vandaag en startpagina',keywords:'vandaag start dashboard voortgang',href:'#player-overview'},
+      {label:'Dagmissies',keywords:'missies dagelijks uitdaging',href:'#player-missions'},
+      {label:'Kaart van Leonida',keywords:'kaart map locaties ontdekken',href:'#/map'},
+      {label:'Database',keywords:'database voertuigen locaties personages bedrijven',href:'#/wiki'},
+      {label:'Collectibles en gidsen',keywords:'collectibles gidsen verzamelingen tracker',href:'#/tracker'},
+      {label:'XP en beloningen',keywords:'xp levels rang beloningen',href:'#player-rewards'},
+      {label:'Profiel en account',keywords:'profiel account instellingen privacy',href:'#player-profile'}
+    ];
+    const runGlobalSearch = () => {
+      if(!globalSearch||!searchResults)return;
+      const q=globalSearch.value.trim().toLocaleLowerCase('nl');
+      if(!q){searchResults.hidden=true;searchResults.innerHTML='';return;}
+      const matches=searchIndex.filter(item=>(item.label+' '+item.keywords).toLocaleLowerCase('nl').includes(q));
+      searchResults.innerHTML=matches.length?'<strong>ZOEKRESULTATEN · '+matches.length+'</strong>'+matches.map(item=>'<a href="'+item.href+'">'+item.label+' <span>↗</span></a>').join(''):'<p>Geen resultaten. Probeer bijvoorbeeld “kaart”, “missies” of “XP”.</p>';
+      searchResults.hidden=false;
+    };
+    globalSearch?.addEventListener('input',runGlobalSearch);
+    globalSearch?.addEventListener('keydown',event=>{if(event.key==='Enter'){const first=searchResults?.querySelector('a');if(first){event.preventDefault();first.click();}}if(event.key==='Escape'){globalSearch.value='';runGlobalSearch();globalSearch.blur();}});
+    document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')){event.preventDefault();globalSearch?.focus();}});
+    document.querySelectorAll('[data-command-mode]').forEach(button=>button.addEventListener('click',()=>{
+      const online=button.dataset.commandMode==='online';
+      document.querySelectorAll('[data-command-mode]').forEach(item=>{const active=item===button;item.classList.toggle('is-active',active);item.setAttribute('aria-pressed',String(active));});
+      if(online){const status=document.getElementById('sb-ph-command-mode-status');if(status)status.remove();button.insertAdjacentHTML('afterend','<span class="sb-ph-command-mode-status" id="sb-ph-command-mode-status" role="status">Online volgt binnenkort; Story Mode blijft beschikbaar.</span>');}
+      else document.getElementById('sb-ph-command-mode-status')?.remove();
+    }));
+
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
     view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
