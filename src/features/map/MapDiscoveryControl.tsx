@@ -32,8 +32,16 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 export default function MapDiscoveryControl({ place }: { place: Place }) {
   const canonicalId = atlasDiscoveryId(place);
-  const [scope, setScope] = useState<DiscoveryGameScope>('story_mode');
-  const [character, setCharacter] = useState<DiscoveryCharacter>('jason');
+  const [scope, setScope] = useState<DiscoveryGameScope>(() => {
+    try { return localStorage.getItem('sb-ph-game-mode') === 'gta_online' ? 'gta_online' : 'story_mode'; }
+    catch { return 'story_mode'; }
+  });
+  const [character, setCharacter] = useState<DiscoveryCharacter>(() => {
+    try {
+      const saved = localStorage.getItem('sb-ph-story-character');
+      return saved === 'lucia' || saved === 'shared' ? saved : 'jason';
+    } catch { return 'jason'; }
+  });
   const [status, setStatus] = useState<'loading' | 'ready' | 'signed-out' | 'error'>('loading');
   const [csrfToken, setCsrfToken] = useState('');
   const [discovered, setDiscovered] = useState(false);
@@ -133,14 +141,22 @@ export default function MapDiscoveryControl({ place }: { place: Place }) {
           <div className="atlas-discovery-selects">
             <label>
               Spelmodus
-              <select value={scope} onChange={(event) => setScope(event.target.value as DiscoveryGameScope)}>
+              <select value={scope} onChange={(event) => {
+                const next = event.target.value as DiscoveryGameScope;
+                setScope(next);
+                try { localStorage.setItem('sb-ph-game-mode', next); } catch { /* selection remains active for this view */ }
+              }}>
                 <option value="story_mode">Story Mode</option>
-                <option value="gta_online">GTA Online</option>
+                <option value="gta_online" disabled>GTA Online · binnenkort</option>
               </select>
             </label>
             <label>
               Personage
-              <select value={character} onChange={(event) => setCharacter(event.target.value as DiscoveryCharacter)}>
+              <select value={character} onChange={(event) => {
+                const next = event.target.value as DiscoveryCharacter;
+                setCharacter(next);
+                try { localStorage.setItem('sb-ph-story-character', next); } catch { /* selection remains active for this view */ }
+              }}>
                 <option value="jason">Jason</option>
                 <option value="lucia">Lucia</option>
                 <option value="shared">Shared</option>
