@@ -42,6 +42,7 @@
     clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     message:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
     settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4L6.7 15a8 8 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H13l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8Z"/>',
+    clapperboard:'<path d="M4 4h16v16H4z"/><path d="m4 8 16-4M8 4l4 4m4-4 4 4"/>',
   };
   const icon = (name, extra='') => `<svg class="sb-ph-icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
 
@@ -349,9 +350,9 @@
 <section class="sb-ph-character-choice" aria-labelledby="sb-ph-character-title">
           <div><span class="sb-ph-eyebrow">STORY MODE</span><h2 id="sb-ph-character-title">Wie neemt de leiding?</h2><p>Kies Jason, Lucia of Shared om de ontdekkingsstatus per personage te bekijken. Je account-XP blijft gedeeld binnen Story Mode.</p></div>
           <div class="sb-ph-character-tabs" role="group" aria-label="Kies je Story Mode-personage">
-            <button type="button" class="is-selected" data-character-scope="jason" aria-pressed="true"><span>🧔🏻</span><strong>Jason</strong><small>Eigen ontdekkingen</small></button>
-            <button type="button" data-character-scope="lucia" aria-pressed="false"><span>👩🏻</span><strong>Lucia</strong><small>Eigen ontdekkingen</small></button>
-            <button type="button" data-character-scope="shared" aria-pressed="false"><span>🤝</span><strong>Shared</strong><small>Gezamenlijke ontdekkingen</small></button>
+            <button type="button" class="is-selected" data-character-scope="jason" aria-pressed="true"><span>${icon('user')}</span><strong>Jason</strong><small>Eigen ontdekkingen</small></button>
+            <button type="button" data-character-scope="lucia" aria-pressed="false"><span>${icon('user')}</span><strong>Lucia</strong><small>Eigen ontdekkingen</small></button>
+            <button type="button" data-character-scope="shared" aria-pressed="false"><span>${icon('users')}</span><strong>Shared</strong><small>Gezamenlijke ontdekkingen</small></button>
           </div>
           <p class="sb-ph-character-note" id="sb-ph-character-note" aria-live="polite">Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.</p><p class="sb-ph-character-active-count" id="sb-ph-character-active-count" aria-live="polite">— ontdekkingen voor Jason</p>
           <p class="sb-ph-character-rule"><strong>Één account, één XP-beloning per ontdekking.</strong> Jason, Lucia en Shared hebben elk hun eigen ontdekkingsstatus. Hetzelfde kaartitem levert binnen Story Mode per SocialBoost-account maximaal één keer XP op. GTA Online heeft een volledig aparte XP-scope.</p>
@@ -362,16 +363,16 @@
             <span class="sb-ph-modes-note">APARTE VOORTGANG PER MODUS</span>
           </div>
           <div class="sb-ph-mode-tabs" role="tablist" aria-label="Kies een GTA VI-spelmodus">
-            <button type="button" class="sb-ph-mode-tab is-active" id="sb-ph-mode-story-tab" role="tab" aria-selected="true" aria-controls="sb-ph-mode-story" data-mode="story"> <span aria-hidden="true">🎬</span><span><strong>Story Mode</strong><small>Verhaal & ontdekkingen</small></span></button>
-            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">🌐</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
+            <button type="button" class="sb-ph-mode-tab is-active" id="sb-ph-mode-story-tab" role="tab" aria-selected="true" aria-controls="sb-ph-mode-story" data-mode="story"> <span aria-hidden="true">${icon('clapperboard')}</span><span><strong>Story Mode</strong><small>Verhaal & ontdekkingen</small></span></button>
+            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">${icon('globe')}</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
           </div>
           <div class="sb-ph-mode-panel" id="sb-ph-mode-story" role="tabpanel" aria-labelledby="sb-ph-mode-story-tab">
             <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Hier houd je bij wat jij in Leonida ontdekt. Open de kaart, zoek iets op in de database of volg een gids. Vink zelf af wat je hebt gevonden. SocialBoost leest je GTA-savegame niet uit.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
-            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🗺️</span><strong>Jouw eigen Story Mode-lijst</strong><p>Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.</p></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('map')}</span><strong>Jouw eigen Story Mode-lijst</strong><p>Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.</p></div>
           </div>
           <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
             <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet klaar op SocialBoost. Je kunt hier nu nog geen Online-voortgang bijhouden. Zodra dit onderdeel klaar is, krijgt het een eigen plek. Je Story Mode-voortgang blijft apart.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
-            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">🔒</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('lock')}</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
           </div>
           <p class="sb-ph-mode-footnote">Let op: SocialBoost-XP is jouw voortgang op deze website. Het is geen GTA VI-level en wordt niet automatisch uit de game gelezen.</p>
         </section>
@@ -382,9 +383,9 @@
             <span class="sb-ph-how-label">STORY MODE · NU BESCHIKBAAR</span>
           </div>
           <div class="sb-ph-how-grid">
-            <article class="sb-ph-how-card"><span class="sb-ph-how-number">01</span><span class="sb-ph-how-icon" aria-hidden="true">🗺️</span><h3>Ontdek Leonida</h3><p>Open de kaart of database. Bekijk locaties, bedrijven, voertuigen en andere items.</p><a href="#/map">Begin op de kaart <span aria-hidden="true">↗</span></a></article>
-            <article class="sb-ph-how-card"><span class="sb-ph-how-number">02</span><span class="sb-ph-how-icon" aria-hidden="true">✓</span><h3>Houd bij wat je vindt</h3><p>Markeer ontdekkingen, vink gidsstappen af en houd collectibles en andere activiteiten bij.</p><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a></article>
-            <article class="sb-ph-how-card"><span class="sb-ph-how-number">03</span><span class="sb-ph-how-icon" aria-hidden="true">⭐</span><h3>Verdien SocialBoost XP</h3><p>Je activiteiten leveren XP op. Daarmee stijg je in level, bouw je een streak op en speel je profielbeloningen vrij.</p><a href="#player-missions" data-scroll-target="player-missions">Bekijk je missies <span aria-hidden="true">↗</span></a></article>
+            <article class="sb-ph-how-card"><span class="sb-ph-how-number">01</span><span class="sb-ph-how-icon" aria-hidden="true">${icon('map')}</span><h3>Ontdek Leonida</h3><p>Open de kaart of database. Bekijk locaties, bedrijven, voertuigen en andere items.</p><a href="#/map">Begin op de kaart <span aria-hidden="true">↗</span></a></article>
+            <article class="sb-ph-how-card"><span class="sb-ph-how-number">02</span><span class="sb-ph-how-icon" aria-hidden="true">${icon('checkCircle')}</span><h3>Houd bij wat je vindt</h3><p>Markeer ontdekkingen, vink gidsstappen af en houd collectibles en andere activiteiten bij.</p><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a></article>
+            <article class="sb-ph-how-card"><span class="sb-ph-how-number">03</span><span class="sb-ph-how-icon" aria-hidden="true">${icon('star')}</span><h3>Verdien SocialBoost XP</h3><p>Je activiteiten leveren XP op. Daarmee stijg je in level, bouw je een streak op en speel je profielbeloningen vrij.</p><a href="#player-missions" data-scroll-target="player-missions">Bekijk je missies <span aria-hidden="true">↗</span></a></article>
           </div>
           <div class="sb-ph-how-note"><span aria-hidden="true">ℹ</span><p><strong>Goed om te weten:</strong> SocialBoost houdt jouw eigen activiteiten bij. Het leest geen GTA-savegame uit. Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij; dezelfde kaartlocatie levert per account binnen Story Mode maximaal één keer XP op.</p></div>
           <div class="sb-ph-how-foot"><span>Je kunt zonder account beginnen.</span><span>Met een gratis account bewaar en synchroniseer je je voortgang.</span></div>
