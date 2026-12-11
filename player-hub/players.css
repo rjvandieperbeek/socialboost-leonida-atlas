@@ -3189,3 +3189,16 @@
 .sb-ph-command-mode-status{align-self:center;color:#ffb347;font-size:10px}
 @media(max-width:760px){.sb-ph-reference-header{position:relative;flex-wrap:wrap;gap:9px;padding:10px 12px}.sb-ph-reference-brand{min-width:0;flex:1}.sb-ph-reference-modes{order:3;width:100%;justify-content:center}.sb-ph-reference-modes button{flex:1}.sb-ph-reference-search{order:4;flex-basis:100%;max-width:none;margin:0}.sb-ph-reference-user{font-size:9px;padding:6px 9px}.sb-ph-reference-account{min-height:34px;padding:0 10px;font-size:9px}.sb-ph-reference-results{top:calc(100% + 5px);left:8px;right:8px}}
 @media(prefers-reduced-motion:reduce){.sb-ph-reference-header *{transition:none!important}}
+
+/* Keep the supplied Journey layout as the single visual source of truth. */
+.sb-ph-hero,.sb-ph-map-feature{display:none!important}
+.sb-ph-command-progress{margin-top:20px;padding:17px;border:1px solid rgba(255,92,147,.2);border-radius:15px;background:linear-gradient(120deg,rgba(255,92,147,.09),rgba(139,92,246,.08)),var(--bg-panel,#191626)}
+.sb-ph-command-progress-head,.sb-ph-command-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sb-ph-command-progress-head>div{display:grid;gap:5px}
+.sb-ph-command-progress-head>div>strong{color:var(--text-primary,#fff);font-size:14px}
+.sb-ph-command-progress-head>div>strong b{color:#ff8eb2}
+.sb-ph-command-xp{color:#ffcf77;font-size:15px;white-space:nowrap}
+.sb-ph-command-progress-track{height:9px;margin:12px 0 8px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.1)}
+.sb-ph-command-progress-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#ff5c93,#9a6bff,#ffb347);transition:width .3s ease}
+.sb-ph-command-progress-foot{color:var(--text-muted,#aaa3b8);font-size:10px}
+@media(max-width:600px){.sb-ph-command-progress{padding:13px}.sb-ph-command-progress-head>div>strong{font-size:12px}.sb-ph-command-xp{font-size:13px}}
