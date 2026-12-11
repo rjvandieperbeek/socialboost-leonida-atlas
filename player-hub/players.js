@@ -870,10 +870,10 @@
 
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
     view.insertAdjacentHTML('beforeend', `<nav class="sb-ph-mobile-nav" aria-label="Snelle navigatie">
-        <a href="#player-overview" data-scroll-target="player-overview"><span>${icon('home')}</span><small>Vandaag</small></a>
+        <a href="#player-overview" data-scroll-target="player-overview"><span>${icon('compass')}</span><small>Vandaag</small></a>
         <a href="#/map"><span>${icon('map')}</span><small>Kaart</small></a>
         <button type="button" data-mobile-search><span>${icon('search')}</span><small>Zoeken</small></button>
-        <a href="#player-missions" data-scroll-target="player-missions"><span>${icon('clipboard-list')}</span><small>Plan</small></a>
+        <a href="#player-missions" data-scroll-target="player-missions"><span>${icon('calendar')}</span><small>Plan</small></a>
         <a href="#player-profile" data-scroll-target="player-profile"><span>${icon('user-round')}</span><small>Profiel</small></a>
       </nav>
       <button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
@@ -936,7 +936,7 @@
     setCharacterScope(activeCharacterScope);
 
     const tourCards = [
-      {title:'1. Kies je spelmodus',copy:'Begin met Story Mode. GTA Online krijgt een eigen voortgangsscope en blijft zichtbaar als binnenkort, zodat je voortgang nooit door elkaar loopt.',target:'.sb-ph-reference-header'},
+      {title:'1. Kies Story Mode',copy:'Begin met Story Mode. GTA Online krijgt een eigen voortgangsscope en blijft zichtbaar als binnenkort, zodat je voortgang nooit door elkaar loopt.',target:'.sb-ph-reference-header'},
       {title:'2. Kies Jason, Lucia of Shared',copy:'Je ontdekkingen per personage blijven apart zichtbaar. Hetzelfde kaartitem levert binnen één account en spelmodus maar één keer XP op.',target:'[data-character-scope]'},
       {title:'3. Verken de kaart',copy:'Open de kaart, kies een locatie en registreer een nieuwe ontdekking. Je ziet daarna je bijgewerkte ontdekkingen en voortgang.',target:'.sb-ph-map-feature'},
       {title:'4. Volg missies en beloningen',copy:'Dagelijkse en wekelijkse missies, levels en beloningen helpen je om stap voor stap verder te komen. Alleen echte serverbevestigde voortgang telt mee.',target:'#player-missions'},
