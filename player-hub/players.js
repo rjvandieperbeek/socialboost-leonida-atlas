@@ -289,9 +289,36 @@
             <span class="sb-ph-progression-streak-wrap"><span>JOUW STREAK</span><strong class="sb-ph-progression-streak">Nog niet gestart</strong></span>
           </div>
         </header>
-<nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
-          <a href="#players" data-scroll-target="player-overview" class="is-active">Start</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#/map">Kaart</a><a href="#players" data-scroll-target="player-rewards">XP & beloningen</a><a href="#players" data-scroll-target="player-profile">Profiel</a>
-        </nav>
+<section class="sb-ph-command" aria-label="Navigatie en zoeken in Mijn Leonida">
+          <div class="sb-ph-command-main">
+            <label class="sb-ph-command-search"><span aria-hidden="true">⌕</span><input id="sb-ph-command-search" type="search" placeholder="Zoek in Mijn Leonida…" autocomplete="off" aria-label="Zoek onderdelen en pagina's"><kbd>/</kbd></label>
+            <p class="sb-ph-command-results" id="sb-ph-command-results" aria-live="polite">Snel naar een onderdeel of ontdekking.</p>
+            <nav class="sb-ph-command-groups" id="sb-ph-command-groups" aria-label="Hoofdnavigatie">
+              <section class="sb-ph-command-group"><h3>JOUW VOORTGANG</h3>
+                <a href="#players" data-scroll-target="player-overview" class="is-active" data-search-terms="start overzicht dashboard begin"> <span>⌂</span> Vandaag</a>
+                <a href="#players" data-scroll-target="player-missions" data-search-terms="missies dagelijks wekelijks opdrachten streak"> <span>✦</span> Missies</a>
+                <a href="#players" data-scroll-target="player-rewards" data-search-terms="xp beloningen levels rang rewards"> <span>◈</span> XP & beloningen</a>
+                <a href="#players" data-scroll-target="player-profile" data-search-terms="profiel account instellingen gamertag"> <span>◎</span> Profiel & account</a>
+              </section>
+              <section class="sb-ph-command-group"><h3>DATABASE & ONTDEKKEN</h3>
+                <a href="#/map" data-search-terms="kaart map locaties ontdekken leonida"> <span>⌖</span> Leonida-kaart</a>
+                <a href="#/wiki" data-search-terms="database wiki locaties bedrijven voertuigen wapens personages"> <span>▤</span> Database</a>
+                <a href="#/tracker" data-search-terms="collectibles verzamelobjecten tracker"> <span>◇</span> Collectibles</a>
+                <a href="#/intel" data-search-terms="gidsen intel tips walkthrough"> <span>▧</span> Gidsen & tips</a>
+              </section>
+              <section class="sb-ph-command-group"><h3>OVER DE GAME</h3>
+                <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies"> <span>◷</span> Voortgang & statistieken</a>
+                <a href="#/saved" data-search-terms="opgeslagen favorieten collecties plan"> <span>♡</span> Opgeslagen & plan</a>
+              </section>
+              <section class="sb-ph-command-group"><h3>GTA ONLINE</h3>
+                <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>◎</span> Online <em>BINNENKORT</em></a>
+              </section>
+            </nav>
+          </div>
+          <div class="sb-ph-command-content">
+            <div class="sb-ph-command-context"><span class="sb-ph-eyebrow">MIJN LEONIDA <i>›</i> DASHBOARD</span><span class="sb-ph-command-shortcut">SNELTOETS <kbd>/</kbd> ZOEKEN</span></div>
+          </div>
+        </section>
 <section class="sb-ph-character-choice" aria-labelledby="sb-ph-character-title">
           <div><span class="sb-ph-eyebrow">STORY MODE</span><h2 id="sb-ph-character-title">Wie neemt de leiding?</h2><p>Kies Jason, Lucia of Shared om de ontdekkingsstatus per personage te bekijken. Je account-XP blijft gedeeld binnen Story Mode.</p></div>
           <div class="sb-ph-character-tabs" role="group" aria-label="Kies je Story Mode-personage">
@@ -775,6 +802,39 @@
           <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
         </div>
       </section>`);
+    // Grouped navigation and keyboard-first search, kept inside the existing Player Hub route.
+    const commandSearch = document.getElementById('sb-ph-command-search');
+    const commandResults = document.getElementById('sb-ph-command-results');
+    const commandLinks = [...document.querySelectorAll('#sb-ph-command-groups a')];
+    const filterCommandLinks = (query) => {
+      const term = String(query || '').trim().toLocaleLowerCase('nl');
+      let shown = 0;
+      commandLinks.forEach(link => {
+        const haystack = (link.textContent + ' ' + (link.dataset.searchTerms || '')).toLocaleLowerCase('nl');
+        const match = !term || haystack.includes(term);
+        link.hidden = !match;
+        if (match) shown++;
+      });
+      document.querySelectorAll('.sb-ph-command-group').forEach(group => {
+        group.hidden = !group.querySelector('a:not([hidden])');
+      });
+      if (commandResults) commandResults.textContent = term ? (shown ? shown + ' resultaten voor “' + query + '”.' : 'Geen resultaten. Probeer een andere zoekterm.') : 'Snel naar een onderdeel of ontdekking.';
+    };
+    commandSearch?.addEventListener('input', () => filterCommandLinks(commandSearch.value));
+    document.addEventListener('keydown', event => {
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !['INPUT','TEXTAREA'].includes(document.activeElement?.tagName) && !document.activeElement?.isContentEditable) {
+        event.preventDefault(); commandSearch?.focus();
+      }
+      if (event.key === 'Escape' && document.activeElement === commandSearch) { commandSearch.value=''; filterCommandLinks(''); commandSearch.blur(); }
+      if (event.key === 'ArrowDown' && document.activeElement === commandSearch) {
+        const first = commandLinks.find(link => !link.hidden); if (first) { event.preventDefault(); first.focus(); }
+      }
+    });
+    commandLinks.forEach((link,index) => link.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      const visible = commandLinks.filter(item => !item.hidden); const current=visible.indexOf(link);
+      const next=visible[current+(event.key==='ArrowDown'?1:-1)]; if(next){event.preventDefault();next.focus();}
+    }));
     const characterScopeCopy = {jason:'Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.',lucia:'Lucia geselecteerd · je Lucia-ontdekkingen worden apart bijgehouden.',shared:'Shared geselecteerd · gezamenlijke ontdekkingen worden apart bijgehouden.'};
     document.querySelectorAll('[data-character-scope]').forEach(button => button.addEventListener('click', () => {
       const selected=button.dataset.characterScope;
