@@ -45,6 +45,8 @@
     clapperboard:'<path d="M4 4h16v16H4z"/><path d="m4 8 16-4M8 4l4 4m4-4 4 4"/>',
     menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
     userRound:'<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+    chart:'<path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/>',
+    'palm-tree':'<path d="M12 21c.2-5 1-9 3-13"/><path d="M14 8C8 8 5 5 4 3c5-1 9 1 10 5 1-4 4-6 7-6-1 4-3 6-7 6Z"/><path d="M14 8c-5-2-8-1-11 1 3 3 7 3 11 1"/>',
   };
   const icon = (name, extra='') => `<svg class="sb-ph-icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
 
