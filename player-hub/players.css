@@ -2923,3 +2923,134 @@
 
 .sb-playerhub .sb-ph-hero-explainer{max-width:760px;margin:13px 0 0;color:#c1ccd5;font-size:13px;line-height:1.7}
 @media(max-width:680px){.sb-playerhub .sb-ph-hero-explainer{margin-top:10px;font-size:12px;line-height:1.6}}
+
+
+/* Mijn Leonida V1 reference design — applied to the real Player Hub.
+   Palette and hierarchy follow the approved Leonida Journey demo. */
+.sb-playerhub{
+  --sb-demo-pink:#ff6d9b;
+  --sb-demo-gold:#f4c16e;
+  --sb-demo-cyan:#76d9dc;
+  --sb-demo-ink:#0b1017;
+  --sb-demo-panel:#121923;
+  --sb-demo-panel-raised:#182331;
+  max-width:1220px;
+  padding:clamp(14px,2.4vw,30px);
+  color:#f4f6f8;
+}
+.sb-playerhub .sb-ph-hero{
+  border:1px solid rgba(255,109,155,.25);
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 86% 12%,rgba(118,217,220,.13),transparent 34%),
+    radial-gradient(ellipse at 4% 100%,rgba(255,109,155,.13),transparent 40%),
+    linear-gradient(135deg,#20202b 0%,#111923 54%,#0b1017 100%);
+  box-shadow:0 24px 70px rgba(0,0,0,.32);
+}
+.sb-playerhub .sb-ph-kicker,.sb-playerhub .sb-ph-eyebrow{color:var(--sb-demo-pink);letter-spacing:.15em}
+.sb-playerhub .sb-ph-overline{color:var(--sb-demo-gold)!important}
+.sb-playerhub .sb-ph-hero h1{font-size:clamp(34px,5.3vw,58px);letter-spacing:-.055em}
+.sb-playerhub .sb-ph-hero h1 span{color:var(--sb-demo-pink)}
+.sb-playerhub .sb-ph-hero-explainer{max-width:720px;color:#c3cbd2}
+.sb-playerhub .sb-ph-avatar{border-color:rgba(255,109,155,.3);background:linear-gradient(145deg,rgba(255,109,155,.16),rgba(118,217,220,.12))}
+.sb-playerhub .sb-ph-level-top strong,.sb-playerhub .sb-ph-level-top .sb-ph-xp{color:var(--sb-demo-gold)}
+.sb-playerhub .sb-ph-progress{height:10px;background:rgba(255,255,255,.1)}
+.sb-playerhub .sb-ph-progress span{background:linear-gradient(90deg,var(--sb-demo-pink),var(--sb-demo-cyan),var(--sb-demo-gold))}
+.sb-playerhub .sb-ph-progression-meta>span{border-color:rgba(255,255,255,.09);background:rgba(8,13,20,.48)}
+.sb-playerhub .sb-ph-progression-meta strong{color:#f5f7f8}
+.sb-playerhub .sb-ph-progression-next strong{color:var(--sb-demo-gold)}
+.sb-playerhub .sb-ph-dashboard-nav{
+  border-color:rgba(118,217,220,.2);
+  background:rgba(10,16,23,.96);
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+.sb-playerhub .sb-ph-dashboard-nav a{color:#c1cbd2}
+.sb-playerhub .sb-ph-dashboard-nav a:hover,.sb-playerhub .sb-ph-dashboard-nav a.is-active{
+  border-color:rgba(255,109,155,.32);
+  background:rgba(255,109,155,.1);
+  color:#ff9fba;
+}
+.sb-playerhub .sb-ph-modes-heading h2,.sb-playerhub .sb-ph-how-heading h2,
+.sb-playerhub .sb-ph-section-heading h2,.sb-playerhub .sb-ph-missions-heading h2{color:#f6f7f8}
+.sb-playerhub .sb-ph-modes-heading p,.sb-playerhub .sb-ph-how-heading p{color:#bac5ce}
+.sb-playerhub .sb-ph-mode-tabs{gap:10px}
+.sb-playerhub .sb-ph-mode-tab{
+  border-color:rgba(255,255,255,.1);
+  border-radius:13px;
+  background:linear-gradient(145deg,#17212b,#101720);
+}
+.sb-playerhub .sb-ph-mode-tab.is-active{
+  border-color:rgba(255,109,155,.55);
+  background:linear-gradient(135deg,rgba(255,109,155,.13),rgba(118,217,220,.07)),#151d27;
+  box-shadow:inset 0 0 0 1px rgba(255,109,155,.08),0 10px 28px rgba(0,0,0,.16);
+}
+.sb-playerhub .sb-ph-mode-tab.is-active strong{color:#ff9fba}
+.sb-playerhub .sb-ph-mode-tab em{color:var(--sb-demo-gold)}
+.sb-playerhub .sb-ph-mode-panel,.sb-playerhub .sb-ph-how{
+  border-color:rgba(118,217,220,.2);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(20,32,43,.98),rgba(11,17,25,.98));
+}
+.sb-playerhub .sb-ph-mode-panel h3,.sb-playerhub .sb-ph-how-card h3{color:#f5f7f8}
+.sb-playerhub .sb-ph-mode-links a,.sb-playerhub .sb-ph-how-card>a{color:var(--sb-demo-cyan)}
+.sb-playerhub .sb-ph-how-card{
+  border-color:rgba(255,255,255,.1);
+  border-radius:14px;
+  background:linear-gradient(150deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+}
+.sb-playerhub .sb-ph-how-number{color:var(--sb-demo-gold)}
+.sb-playerhub .sb-ph-how-icon{border-color:rgba(255,109,155,.25);background:rgba(255,109,155,.09)}
+.sb-playerhub .sb-ph-how-note{border-color:rgba(244,193,110,.25);background:rgba(244,193,110,.06)}
+.sb-playerhub .sb-ph-how-note>span,.sb-playerhub .sb-ph-how-note strong{color:var(--sb-demo-gold)}
+.sb-playerhub .sb-ph-onboarding,.sb-playerhub .sb-ph-missions,
+.sb-playerhub .sb-ph-map-progress,.sb-playerhub .sb-ph-profile{
+  border-color:rgba(255,255,255,.1);
+  border-radius:17px;
+}
+.sb-playerhub .sb-ph-next-step{
+  border-color:rgba(244,193,110,.35);
+  background:linear-gradient(110deg,rgba(58,43,27,.62),rgba(13,21,30,.98));
+}
+.sb-playerhub .sb-ph-button{
+  border-radius:9px;
+  background:linear-gradient(110deg,var(--sb-demo-pink),#ff8eaa);
+  color:#21131b;
+  box-shadow:0 7px 20px rgba(255,109,155,.15);
+}
+.sb-playerhub .sb-ph-button-secondary{
+  border:1px solid rgba(118,217,220,.3);
+  background:rgba(118,217,220,.07);
+  color:#c7f5f3;
+  box-shadow:none;
+}
+.sb-playerhub .sb-ph-quick-card,.sb-playerhub .sb-ph-stat,
+.sb-playerhub .sb-ph-activity-item,.sb-playerhub .sb-ph-achievement{
+  border-color:rgba(255,255,255,.1);
+  background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 72%),#121a24;
+}
+.sb-playerhub .sb-ph-quick-card:hover,.sb-playerhub .sb-ph-stat:hover{
+  border-color:rgba(255,109,155,.4);
+  background:linear-gradient(145deg,rgba(255,109,155,.07),transparent 72%),#182331;
+}
+.sb-playerhub .sb-ph-quick-card>span:last-child{color:var(--sb-demo-cyan)}
+.sb-playerhub .sb-ph-quick-card b,.sb-playerhub .sb-ph-stat-icon{color:var(--sb-demo-gold)}
+.sb-playerhub .sb-ph-auth{
+  border-color:rgba(118,217,220,.24);
+  background:linear-gradient(135deg,rgba(118,217,220,.07),rgba(255,109,155,.045)),#121a24;
+}
+.sb-playerhub .sb-ph-auth-heading h2{color:#f5f7f8}
+.sb-playerhub a:focus-visible,.sb-playerhub button:focus-visible,
+.sb-playerhub input:focus-visible,.sb-playerhub select:focus-visible{
+  outline-color:var(--sb-demo-gold);
+}
+@media(max-width:720px){
+  .sb-playerhub{padding:10px 12px 30px}
+  .sb-playerhub .sb-ph-hero{border-radius:17px}
+  .sb-playerhub .sb-ph-dashboard-nav{position:sticky;top:8px;z-index:20}
+  .sb-playerhub .sb-ph-progression-meta{grid-template-columns:1fr}
+  .sb-playerhub .sb-ph-mode-tab{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .sb-playerhub .sb-ph-button,.sb-playerhub .sb-ph-quick-card,
+  .sb-playerhub .sb-ph-stat{transition:none!important}
+}
