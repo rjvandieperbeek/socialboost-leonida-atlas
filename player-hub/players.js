@@ -268,7 +268,7 @@
         <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
           <div class="sb-ph-journey-copy"><span class="sb-ph-journey-eyebrow">SOCIALBOOST / JOUW PERSOONLIJKE GTA VI-HUB</span><h1 id="sb-ph-journey-title">Leonida ligt<br><span>aan je voeten.</span></h1>
             <p>Elke ontdekking brengt je verder. Kies je verhaal, verken de wereld en bouw aan jouw eigen Leonida-profiel. Van de eerste locatie tot 100% completion: jouw reis begint hier.</p>
-            <div class="sb-ph-journey-actions"><a class="sb-ph-journey-primary" href="#players" data-scroll-target="player-overview">Start jouw avontuur <span aria-hidden="true">↗</span></a><a class="sb-ph-journey-secondary" href="#/map">Eerst de wereld verkennen →</a></div>
+            <div class="sb-ph-journey-actions"><a class="sb-ph-journey-primary" href="#players" data-hub-view="dash" data-scroll-target="player-overview">Start jouw avontuur <span aria-hidden="true">↗</span></a><a class="sb-ph-journey-secondary" href="#/map">Eerst de wereld verkennen →</a></div>
             <div class="sb-ph-journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="sb-ph-journey-privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Je houdt controle over je gegevens.</p>
           </div>
           <div class="sb-ph-journey-art" aria-hidden="true"><span class="sb-ph-journey-sun"></span><span class="sb-ph-journey-palm">${icon('globe')}</span><span class="sb-ph-journey-city">VICE<br>CITY</span><span class="sb-ph-journey-water"></span></div>
