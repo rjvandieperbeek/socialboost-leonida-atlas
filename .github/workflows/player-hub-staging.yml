@@ -281,8 +281,14 @@ jobs:
             await iframe.waitFor({ state: 'visible', timeout: 15000 });
             const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
             const welcomeVisible = await ux.getByRole('heading', { name: /Leonida ligt/i }).isVisible();
+            const mainNavLinks = await ux.locator('.main-nav a').count();
+            const mainNavVisible = await ux.locator('.main-nav').isVisible();
             await ux.locator('#startAdventure').click();
             const dashboardVisible = await ux.locator('#dash').evaluate(el => !el.classList.contains('hidden'));
+            await ux.locator('.main-nav [data-view="nav"]').click();
+            const navigationViewWorks = await ux.locator('#nav').evaluate(el => !el.classList.contains('hidden'));
+            await ux.locator('.main-nav [data-view="dash"]').click();
+            const dashboardNavWorks = await ux.locator('#dash').evaluate(el => !el.classList.contains('hidden'));
             const characterTabs = await ux.locator('[data-character]').count();
             await ux.locator('#online').click();
             const onlineSwitchWorks = await ux.locator('#online').evaluate(el => el.classList.contains('active'));
@@ -314,7 +320,7 @@ jobs:
             const report = {
               requestedUrl: 'https://player-test.socialboost.nl/#players',
               httpStatus: response ? response.status() : null,
-              welcomeVisible, dashboardVisible, characterTabs,
+              welcomeVisible, mainNavVisible, mainNavLinks, dashboardVisible, navigationViewWorks, dashboardNavWorks, characterTabs,
               onlineSwitchWorks, storySwitchWorks, iframeLayout,
               accountRoute, accountUiPresent,
               sessionHttpStatus: sessionResponse.status(),
@@ -325,7 +331,7 @@ jobs:
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
             await browser.close();
-            if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !dashboardVisible
+            if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
               || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || iframeLayout.horizontalOverflow
               || !accountRoute || !accountUiPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
