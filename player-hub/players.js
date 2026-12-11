@@ -241,6 +241,22 @@
 
     view.innerHTML = `
       <section class="sb-playerhub">
+        <div class="sb-ph-journey-topbar">
+          <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">S</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
+          <nav aria-label="Snelle navigatie"><a href="#players" data-scroll-target="player-overview">Mijn overzicht</a><a href="#/map">Leonida-kaart</a><a href="#/wiki">Database</a><a href="#players" data-scroll-target="player-missions">Missies</a></nav>
+          <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
+        </div>
+        <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
+          <div class="sb-ph-journey-copy"><span class="sb-ph-journey-eyebrow">SOCIALBOOST / JOUW PERSOONLIJKE GTA VI-HUB</span><h1 id="sb-ph-journey-title">Leonida ligt<br><span>aan je voeten.</span></h1>
+            <p>Elke ontdekking brengt je verder. Kies je verhaal, verken de wereld en bouw aan jouw eigen Leonida-profiel. Van de eerste locatie tot 100% completion: jouw reis begint hier.</p>
+            <div class="sb-ph-journey-actions"><a class="sb-ph-journey-primary" href="#players" data-scroll-target="player-overview">Start jouw avontuur <span aria-hidden="true">↗</span></a><a class="sb-ph-journey-secondary" href="#/map">Eerst de wereld verkennen →</a></div>
+            <div class="sb-ph-journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="sb-ph-journey-privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Je houdt controle over je gegevens.</p>
+          </div>
+          <div class="sb-ph-journey-art" aria-hidden="true"><span class="sb-ph-journey-sun"></span><span class="sb-ph-journey-palm">🌴</span><span class="sb-ph-journey-city">VICE<br>CITY</span><span class="sb-ph-journey-water"></span></div>
+        </section>
+        <section class="sb-ph-journey-benefits" aria-label="Wat je met Mijn Leonida kunt doen">
+          <article><span>🗺️</span><strong>Ontdek de wereld</strong><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></article><article><span>🏆</span><strong>Houd je voortgang bij</strong><p>Vink ontdekkingen, collectibles en doelen af.</p></article><article><span>⭐</span><strong>Verdien XP en levels</strong><p>Verdien XP met nieuwe ontdekkingen en groei door 50 levels.</p></article><article><span>🧭</span><strong>Maak je eigen plan</strong><p>Bewaar dingen die je later wilt doen.</p></article>
+        </section>
         <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n
         <header class="sb-ph-hero">
           <div class="sb-ph-kicker">SOCIALBOOST <span>·</span> PLAYER HUB</div>
@@ -276,6 +292,16 @@
 <nav class="sb-ph-dashboard-nav" aria-label="Onderdelen van Mijn Leonida">
           <a href="#players" data-scroll-target="player-overview" class="is-active">Start</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#/map">Kaart</a><a href="#players" data-scroll-target="player-rewards">XP & beloningen</a><a href="#players" data-scroll-target="player-profile">Profiel</a>
         </nav>
+<section class="sb-ph-character-choice" aria-labelledby="sb-ph-character-title">
+          <div><span class="sb-ph-eyebrow">STORY MODE</span><h2 id="sb-ph-character-title">Wie neemt de leiding?</h2><p>Kies Jason, Lucia of Shared om de ontdekkingsstatus per personage te bekijken. Je account-XP blijft gedeeld binnen Story Mode.</p></div>
+          <div class="sb-ph-character-tabs" role="group" aria-label="Kies je Story Mode-personage">
+            <button type="button" class="is-selected" data-character-scope="jason" aria-pressed="true"><span>🧔🏻</span><strong>Jason</strong><small>Eigen ontdekkingen</small></button>
+            <button type="button" data-character-scope="lucia" aria-pressed="false"><span>👩🏻</span><strong>Lucia</strong><small>Eigen ontdekkingen</small></button>
+            <button type="button" data-character-scope="shared" aria-pressed="false"><span>🤝</span><strong>Shared</strong><small>Gezamenlijke ontdekkingen</small></button>
+          </div>
+          <p class="sb-ph-character-note" id="sb-ph-character-note" aria-live="polite">Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.</p>
+          <p class="sb-ph-character-rule"><strong>Één account, één XP-beloning per ontdekking.</strong> Jason, Lucia en Shared hebben elk hun eigen ontdekkingsstatus. Hetzelfde kaartitem levert binnen Story Mode per SocialBoost-account maximaal één keer XP op. GTA Online heeft een volledig aparte XP-scope.</p>
+        </section>
 <section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
           <div class="sb-ph-modes-heading">
             <div><span class="sb-ph-eyebrow">JOUW GTA VI-ERVARING</span><h2 id="sb-ph-modes-title">Kies jouw spelmodus</h2><p>Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles straks netjes gescheiden.</p></div>
@@ -749,6 +775,13 @@
           <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
         </div>
       </section>`);
+    const characterScopeCopy = {jason:'Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.',lucia:'Lucia geselecteerd · je Lucia-ontdekkingen worden apart bijgehouden.',shared:'Shared geselecteerd · gezamenlijke ontdekkingen worden apart bijgehouden.'};
+    document.querySelectorAll('[data-character-scope]').forEach(button => button.addEventListener('click', () => {
+      const selected=button.dataset.characterScope;
+      document.querySelectorAll('[data-character-scope]').forEach(item=>{const active=item===button;item.classList.toggle('is-selected',active);item.setAttribute('aria-pressed',String(active));});
+      const note=document.getElementById('sb-ph-character-note');if(note)note.textContent=characterScopeCopy[selected]||'';
+    }));
+
     const tourCards = [
       {title:'1. Kies Story Mode',copy:'Begin met Story Mode: dit onderdeel is beschikbaar om je ontdekkingen en voortgang bij te houden. GTA Online blijft een afzonderlijke spelmodus en wordt duidelijk als in voorbereiding getoond.'},
       {title:'2. Kies Jason, Lucia of Shared',copy:'Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij. Zo zie je per personage wat je hebt ontdekt, zonder dat je drie aparte SocialBoost-accounts nodig hebt.'},
