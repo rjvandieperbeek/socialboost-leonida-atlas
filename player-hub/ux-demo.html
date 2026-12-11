@@ -27,8 +27,36 @@
 }
 @media(max-height:650px) and (max-width:700px){.tour-card{max-height:62dvh;padding-top:12px}.tour-card p{font-size:13px}}
 
+
+/* Mobile layout correction: remove stacked navigation clutter and keep every action reachable. */
+@media(max-width:700px){
+  header .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px}
+  header .brand{grid-column:1;min-width:0}
+  header .mode{grid-column:2;grid-row:1;margin:0;justify-self:end;display:flex;gap:4px}
+  header .mode button{padding:10px 12px;font-size:13px}
+  header .spacer,header .chip{display:none!important}
+  header .searchbtn{grid-column:1/-1;width:100%;min-width:0;text-align:left;justify-content:flex-start;padding:12px 14px;min-height:46px}
+  header #accountLink,header #tourHelp{grid-column:span 1;width:100%;min-width:0;min-height:48px;padding:11px 9px;text-align:center;justify-content:center;font-size:13px;white-space:normal}
+  header #accountLink{grid-column:1}
+  header #tourHelp{grid-column:2}
+  .main-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;gap:5px;padding:9px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .main-nav::-webkit-scrollbar{display:none}
+  .main-nav .nav-brand{display:none}
+  .main-nav a{flex:0 0 auto;font-size:12px;padding:10px 12px}
+  main{padding:14px 12px 34px}
+  .crumb{font-size:12px;line-height:1.5}
+  .hero{min-height:0;padding:24px 18px}
+  .hero h1{font-size:clamp(34px,10vw,46px);line-height:1.04;overflow-wrap:anywhere}
+  .hero .actions{display:grid;grid-template-columns:1fr;gap:10px}
+  .hero .actions .btn{width:100%;justify-content:center}
+  footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+  header .mode button{padding:9px 9px;font-size:12px}
+  header #accountLink,header #tourHelp{font-size:12px}
+}
 </style></head><body>
-<header><div class="top"><a class="brand" href="#"><span class="logo">✦</span><span>MIJN LEONIDA<small>POWERED BY SOCIALBOOST</small></span></a><div class="mode"><button id="story" class="active">Story</button><button id="online">Online <span class="soon">BINNENKORT</span></button></div><div class="spacer"></div><button class="searchbtn" id="searchOpen">⌕ Zoek locaties, voertuigen…</button><span class="chip" id="user">Gastmodus</span><a class="btn primary" id="accountLink" href="/#players?account=1">Inloggen / registreren ↗</a><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button></div></header>
+<header><div class="top"><a class="brand" href="#"><span class="logo">✦</span><span>MIJN LEONIDA<small>POWERED BY SOCIALBOOST</small></span></a><div class="mode"><button id="story" class="active">Story</button><button id="online">Online <span class="soon">BINNENKORT</span></button></div><div class="spacer"></div><button class="searchbtn" id="searchOpen">⌕ Zoek locaties, voertuigen…</button><span class="chip" id="user">Gastmodus</span><a class="btn primary" id="accountLink" href="/#players?account=1">Inloggen / registreren ↗</a><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button></div></header>
 <main><nav class="main-nav" aria-label="Hoofdnavigatie"><a class="nav-brand" href="#home" data-view="sales">MIJN LEONIDA</a><a href="#home" data-view="sales">Start</a><a href="#dashboard" data-view="dash">Mijn overzicht</a><a href="/#/map">Kaart</a><a href="#database" data-view="nav">Database</a><a href="/#/tracker">Collectibles</a><a href="/#/intel">Gidsen</a><a href="/#/news">Nieuws</a><a href="/#/progress">Voortgang</a><a href="/#/saved">Mijn plan</a><a href="/#players?account=1">Account</a></nav><section id="sales"><div class="crumb">SocialBoost › Mijn Leonida › Welkom</div><div class="hero"><div class="hero-inner"><div class="eyebrow">SOCIALBOOST / JOUW PERSOONLIJKE GTA VI-HUB</div><h1>Leonida ligt<br><span>aan je voeten.</span></h1><p>Elke ontdekking brengt je verder. Kies je verhaal, verken de wereld en bouw aan jouw eigen Leonida-profiel. Van de eerste locatie tot 100% completion: jouw reis begint hier.</p><div class="actions"><button class="btn primary" id="startAdventure">Start jouw avontuur ↗</button><a class="btn secondary" href="/#/map">Eerst de wereld verkennen →</a></div><div class="journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Jij houdt controle over je gegevens.</p></div></div>
 <div class="section"><div><h2>Alles voor jouw avontuur</h2><p>Dit kun je met Mijn Leonida doen.</p></div></div><div class="benefits"><div class="card"><b>🗺️ Ontdek de wereld</b><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></div><div class="card"><b>🏆 Houd je voortgang bij</b><p>Vink ontdekkingen, collectibles en doelen af.</p></div><div class="card"><b>⭐ Verdien XP en levels</b><p>Verdien XP met bevestigde ontdekkingen en groei door 50 levels.</p></div><div class="card"><b>🧭 Maak je eigen plan</b><p>Bewaar dingen die je later wilt doen.</p></div><div class="card"><b>👥 Deel met vrienden</b><p>Kies zelf wat je deelt. Je profiel kan privé blijven.</p></div><div class="card"><b>📚 Alles bij elkaar</b><p>Zoek locaties, voertuigen, activiteiten en gidsen.</p></div></div>
 <div class="section"><div><h2>Zo werkt het</h2><p>Je hoeft niet alles tegelijk te doen. Begin klein.</p></div></div><div class="steps"><div class="card"><div class="stepno">1</div><b>Maak je gratis save</b><p>Maak een account zodat je voortgang met je mee kan gaan.</p></div><div class="card"><div class="stepno">2</div><b>Kies je spelmodus</b><p>Begin met Story Mode. GTA Online blijft apart beschikbaar.</p></div><div class="card"><div class="stepno">3</div><b>Ontdek en vink af</b><p>Gebruik kaart en database. Verdien XP en kies je volgende stap.</p></div></div>
