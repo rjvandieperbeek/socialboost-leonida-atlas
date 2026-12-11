@@ -280,6 +280,18 @@ jobs:
             await legacyProbe.waitForTimeout(1200);
             const legacyRouteRedirects = new URL(legacyProbe.url()).hash === '#players';
             await legacyProbe.close();
+            // The site-wide spoiler preference dialog can cover the page on a fresh browser profile.
+            // This integration check targets the Player Hub underneath it; close the native dialog
+            // explicitly so pointer interception cannot create a false-negative mode-switch test.
+            const openDialogs = page.locator('dialog[open]');
+            const openDialogCount = await openDialogs.count();
+            if (openDialogCount) {
+              await openDialogs.evaluateAll(dialogs => dialogs.forEach(dialog => {
+                if (typeof dialog.close === 'function') dialog.close();
+                else dialog.removeAttribute('open');
+              }));
+              await page.waitForTimeout(150);
+            }
             await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { timeout: 30000 });
             const hero = await page.locator('.sb-ph-map-feature').isVisible();
             const basemapLoaded = await page.locator('.sb-ph-map-feature-visual img').evaluate(img => img.complete && img.naturalWidth > 0);
