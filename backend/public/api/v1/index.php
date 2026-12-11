@@ -4,8 +4,11 @@ declare(strict_types=1);
 use function SocialBoost\PlayerHub\Map\buildScopedDiscoveryXpIdentity;
 use function SocialBoost\PlayerHub\Progression\awardNewProgressClaims;
 
-require_once __DIR__ . '/../../lib/MapIdentityAdapter.php';
-require_once __DIR__ . '/../../lib/ProgressionClaims.php';
+$privateLibraryDir = defined('SB_PLAYERHUB_TESTING')
+    ? dirname(__DIR__, 3) . '/lib'
+    : dirname(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') . '/private/playerhub/lib';
+require_once $privateLibraryDir . '/MapIdentityAdapter.php';
+require_once $privateLibraryDir . '/ProgressionClaims.php';
 
 /*
  * SocialBoost Player Hub API — staging foundation.
