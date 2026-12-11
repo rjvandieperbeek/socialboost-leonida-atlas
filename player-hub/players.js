@@ -826,6 +826,7 @@
     // Approved Leonida Journey header, integrated inside the existing SocialBoost shell.
     view.insertAdjacentHTML('afterbegin', `<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
       <a class="sb-ph-reference-brand" href="#players" aria-label="Mijn Leonida"><span class="sb-ph-reference-mark">L</span><span><strong>MIJN LEONIDA</strong><small>POWERED BY SOCIALBOOST</small></span></a>
+      <button type="button" class="sb-ph-reference-menu" id="sb-ph-reference-menu" aria-expanded="false" aria-controls="sb-ph-navigation-drawer"><span aria-hidden="true">${icon('menu')}</span> Menu</button>
       <div class="sb-ph-reference-modes" role="group" aria-label="Spelmodus">
         <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story</button>
         <button type="button" data-command-mode="online" aria-pressed="false">Online <em>BINNENKORT</em></button>
@@ -835,6 +836,25 @@
       <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Maak gratis save</a>
       <div class="sb-ph-reference-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
     </header>`);
+    const navBackdrop = document.createElement('div');
+    navBackdrop.className='sb-ph-nav-backdrop';
+    navBackdrop.id='sb-ph-nav-backdrop';
+    navBackdrop.hidden=true;
+    view.append(navBackdrop);
+    const navDrawer = document.querySelector('.sb-ph-command-main');
+    const navToggle = document.getElementById('sb-ph-reference-menu');
+    if(navDrawer){navDrawer.id='sb-ph-navigation-drawer';navDrawer.setAttribute('aria-label','Hoofdnavigatie');}
+    const setNavigationOpen = (open) => {
+      view.classList.toggle('sb-ph-navigation-open',open);
+      navBackdrop.hidden=!open;
+      navToggle?.setAttribute('aria-expanded',String(open));
+      if(open)document.getElementById('sb-ph-command-search')?.focus();
+      else navToggle?.focus();
+    };
+    navToggle?.addEventListener('click',()=>setNavigationOpen(!view.classList.contains('sb-ph-navigation-open')));
+    navBackdrop.addEventListener('click',()=>setNavigationOpen(false));
+    navDrawer?.addEventListener('click',event=>{if(event.target.closest('a'))setNavigationOpen(false);});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&view.classList.contains('sb-ph-navigation-open')){event.preventDefault();setNavigationOpen(false);}});
     const globalSearch = document.getElementById('sb-ph-global-search');
     const searchResults = document.getElementById('sb-ph-search-results');
     const searchIndex = [
