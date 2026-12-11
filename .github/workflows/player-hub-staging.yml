@@ -46,6 +46,9 @@ jobs:
           php -l backend/public/api/v1/index.php
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
+          # Mirror the deployed /api/v1 + /lib layout for source-tree PHP tests.
+          mkdir -p backend/public/lib
+          cp backend/lib/*.php backend/public/lib/
           php backend/tests/progression.test.php
           php backend/tests/map-identity-adapter.test.php
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
@@ -244,7 +247,7 @@ jobs:
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: player-hub-live-browser-inspection
           path: artifacts/
