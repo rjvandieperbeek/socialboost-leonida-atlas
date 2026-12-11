@@ -178,15 +178,10 @@ jobs:
             page.on('pageerror', e => errors.push(e.message));
             page.on('console', m => { if (m.type() !== 'error') return; const message = m.text(); if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return; errors.push(message); });
             page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
-            // Load the canonical route first; legacy-route probing must never block the main browser inspection.
+            // Smoke-test the canonical staging page and its assets only.
+            // The dedicated Mijn Leonida test below owns iframe, navigation and account assertions.
             const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
-            const legacyProbe = await context.newPage();
-            await legacyProbe.goto('https://player-test.socialboost.nl/#/my-leonida', { waitUntil: 'domcontentloaded', timeout: 60000 });
-            await legacyProbe.waitForTimeout(1200);
-            const legacyRouteRedirects = new URL(legacyProbe.url()).hash === '#players';
-            await legacyProbe.close();
             await page.waitForTimeout(1500);
-            await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').waitFor({ state: 'visible', timeout: 15000 });
             const startupButton = page.getByRole('button', { name: /continue|doorgaan/i }).first();
             const startupPromptVisible = await startupButton.isVisible().catch(() => false);
             if (startupPromptVisible) {
