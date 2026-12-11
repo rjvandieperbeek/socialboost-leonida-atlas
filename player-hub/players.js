@@ -745,33 +745,35 @@
     view.insertAdjacentHTML('beforeend', `<button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Uitleg & hulp</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
         <div class="sb-ph-tour-card"><button type="button" class="sb-ph-tour-close" id="sb-ph-tour-close" aria-label="Rondleiding sluiten">×</button>
-          <span class="sb-ph-eyebrow" id="sb-ph-tour-step">UITLEG · 1 VAN 3</span><h2 id="sb-ph-tour-title">Verdien XP</h2><p id="sb-ph-tour-copy">Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.</p>
+          <span class="sb-ph-eyebrow" id="sb-ph-tour-step">UITLEG · 1 VAN 5</span><h2 id="sb-ph-tour-title">Verdien XP</h2><p id="sb-ph-tour-copy">Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.</p>
           <div class="sb-ph-tour-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-tour-back" disabled>Vorige</button><button type="button" class="sb-ph-button" id="sb-ph-tour-next">Volgende</button></div>
         </div>
       </section>`);
     const tourCards = [
-      {title:'1. Kies Story Mode',copy:'Dit is het onderdeel waarmee je nu aan de slag kunt. GTA Online is nog in voorbereiding en krijgt later een eigen plek. Je Story Mode-ontdekkingen blijven apart van Online.'},
-      {title:'2. Ontdek en houd bij',copy:'Open de kaart of database. Kies Jason, Lucia of Shared wanneer je een kaartontdekking registreert. Vink ook gidsstappen af en houd collectibles bij. Je hoeft niet alles tegelijk te doen.'},
-      {title:'3. Zie je voortgang groeien',copy:'Je activiteiten leveren SocialBoost-XP op voor levels, streaks, missies en profielbeloningen. Dit zijn SocialBoost-statistieken, geen automatisch uitgelezen GTA-savegamegegevens. Een gratis account bewaart je voortgang op meerdere apparaten.'}
+      {title:'1. Kies je spelmodus',copy:'Begin met Story Mode: dit onderdeel is beschikbaar om je ontdekkingen en voortgang bij te houden. GTA Online blijft een afzonderlijke spelmodus en wordt duidelijk als in voorbereiding getoond.'},
+      {title:'2. Kies Jason, Lucia of Shared',copy:'Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij. Zo zie je per personage wat je hebt ontdekt, zonder dat je drie aparte SocialBoost-accounts nodig hebt.'},
+      {title:'3. Ontdek Leonida',copy:'Open de kaart of database en kies een locatie, bedrijf, voertuig of ander item. Registreer je ontdekking vanuit de beschikbare pagina. Je hoeft niet alles tegelijk te doen.'},
+      {title:'4. Bouw je voortgang op',copy:'Je geregistreerde activiteiten leveren SocialBoost-XP op. Volg je level, missies, streak en vrijgespeelde profielbeloningen. Dezelfde kaartlocatie levert binnen Story Mode per account maximaal één keer XP op.'},
+      {title:'5. Bewaar je reis',copy:'Je kunt zonder account beginnen. Met een gratis account kun je je profiel en voortgang bewaren en synchroniseren. SocialBoost leest je GTA-savegame niet automatisch uit; Story Mode en GTA Online blijven gescheiden.'}
     ];
     let tourIndex = 0;
     const tour = document.getElementById('sb-ph-tour');
     const renderTour = () => {
       const card = tourCards[tourIndex];
-      document.getElementById('sb-ph-tour-step').textContent = 'UITLEG · ' + (tourIndex+1) + ' VAN 3';
+      document.getElementById('sb-ph-tour-step').textContent = 'UITLEG · ' + (tourIndex+1) + ' VAN ' + tourCards.length;
       document.getElementById('sb-ph-tour-title').textContent = card.title;
       document.getElementById('sb-ph-tour-copy').textContent = card.copy;
       document.getElementById('sb-ph-tour-back').disabled = tourIndex === 0;
-      document.getElementById('sb-ph-tour-next').textContent = tourIndex === 2 ? 'Afronden' : 'Volgende';
+      document.getElementById('sb-ph-tour-next').textContent = tourIndex === tourCards.length - 1 ? 'Afronden' : 'Volgende';
     };
     const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch { /* The help button remains available when storage is disabled. */ } document.getElementById('sb-ph-help-open')?.focus(); };
     const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.getElementById('sb-ph-tour-next')?.focus(); };
     document.getElementById('sb-ph-help-open')?.addEventListener('click',openTour);
     document.getElementById('sb-ph-tour-close')?.addEventListener('click',closeTour);
     document.getElementById('sb-ph-tour-back')?.addEventListener('click',()=>{tourIndex=Math.max(0,tourIndex-1);renderTour();});
-    document.getElementById('sb-ph-tour-next')?.addEventListener('click',()=>{if(tourIndex===2){closeTour();return;}tourIndex++;renderTour();});
+    document.getElementById('sb-ph-tour-next')?.addEventListener('click',()=>{if(tourIndex===tourCards.length-1){closeTour();return;}tourIndex++;renderTour();});
     tour?.addEventListener('click',event=>{if(event.target===tour)closeTour();});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&tour&&!tour.hidden)closeTour();});
+    document.addEventListener('keydown',event=>{if(!tour||tour.hidden)return;if(event.key==='Escape'){event.preventDefault();closeTour();return;}if(event.key==='ArrowRight'){event.preventDefault();if(tourIndex<tourCards.length-1){tourIndex++;renderTour();}return;}if(event.key==='ArrowLeft'){event.preventDefault();if(tourIndex>0){tourIndex--;renderTour();}return;}if(event.key==='Tab'){const focusable=[...tour.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
     try{if(!localStorage.getItem('sb-ph-tour-seen-v1'))openTour();}catch{ /* tour remains available from the help button */ }
     const dashboardLinks=[...document.querySelectorAll('.sb-ph-dashboard-nav a[data-scroll-target]')];
     const setActiveDashboardSection=(id)=>dashboardLinks.forEach(item=>item.classList.toggle('is-active',item.dataset.scrollTarget===id));
