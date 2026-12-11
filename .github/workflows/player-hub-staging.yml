@@ -276,78 +276,59 @@ jobs:
               if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return;
               errors.push(message);
             });
-            // Load the canonical route first; legacy-route probing must never block the main browser inspection.
             const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
-            const legacyProbe = await context.newPage();
-            await legacyProbe.goto('https://player-test.socialboost.nl/#/my-leonida', { waitUntil: 'domcontentloaded', timeout: 60000 });
-            await legacyProbe.waitForTimeout(1200);
-            const legacyRouteRedirects = new URL(legacyProbe.url()).hash === '#players';
-            await legacyProbe.close();
-            // The site-wide spoiler preference dialog can cover the page on a fresh browser profile.
-            // This integration check targets the Player Hub underneath it; close the native dialog
-            // explicitly so pointer interception cannot create a false-negative mode-switch test.
-            const openDialogs = page.locator('dialog[open]');
-            const openDialogCount = await openDialogs.count();
-            if (openDialogCount) {
-              await openDialogs.evaluateAll(dialogs => dialogs.forEach(dialog => {
-                if (typeof dialog.close === 'function') dialog.close();
-                else dialog.removeAttribute('open');
-              }));
-              await page.waitForTimeout(150);
-            }
-            // Approved UX starts on welcome; enter the real dashboard before checking its map feature.
-            const startJourney = page.locator('.sb-playerhub .sb-ph-journey-primary[data-hub-view="dash"]');
-            if (await startJourney.isVisible().catch(() => false)) await startJourney.evaluate(link => link.click());
-            await page.waitForFunction(() => document.querySelector('.sb-playerhub')?.dataset.hubView === 'dash', null, { timeout: 10000 });
-            await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { state: 'visible', timeout: 30000 });
-            const hero = await page.locator('.sb-ph-map-feature').isVisible();
-            const basemapLoaded = await page.locator('.sb-ph-map-feature-visual img').evaluate(img => img.complete && img.naturalWidth > 0);
-            const characterIds = [
-              'sb-ph-map-story-jason','sb-ph-map-story-lucia','sb-ph-map-story-shared',
-              'sb-ph-map-online-jason','sb-ph-map-online-lucia','sb-ph-map-online-shared'
-            ];
-            const charactersPresent = await Promise.all(characterIds.map(async id => (await page.locator('#' + id).count()) === 1));
-            // The approved HTML uses the compact header mode switch; the legacy in-page tab group is intentionally hidden.
-            const storyTab = page.locator('.sb-ph-reference-modes [data-command-mode="story"]');
-            const onlineTab = page.locator('.sb-ph-reference-modes [data-command-mode="online"]');
-            // A site-wide collaboration notice may open asynchronously and cover the header.
-            // Trigger the actual button DOM event: this verifies the Player Hub handler without
-            // coupling its mode-switch regression test to unrelated overlay pointer layers.
-            await onlineTab.evaluate(button => button.click());
-            await page.waitForTimeout(100);
-            const onlineSwitchWorks = await onlineTab.getAttribute('aria-pressed') === 'true'
-              && await page.locator('#sb-ph-mode-online').last().evaluate(panel => !panel.hidden);
-            await storyTab.evaluate(button => button.click());
-            await page.waitForTimeout(100);
-            const storySwitchWorks = await storyTab.getAttribute('aria-pressed') === 'true'
-              && await page.locator('#sb-ph-mode-story').last().evaluate(panel => !panel.hidden);
-            const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
-              && await page.locator('#sb-ph-auth-form').count() === 1;
+            const iframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            await iframe.waitFor({ state: 'visible', timeout: 15000 });
+            const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            const welcomeVisible = await ux.getByRole('heading', { name: /Leonida ligt/i }).isVisible();
+            await ux.locator('#startAdventure').click();
+            const dashboardVisible = await ux.locator('#dash').evaluate(el => !el.classList.contains('hidden'));
+            const characterTabs = await ux.locator('[data-character]').count();
+            await ux.locator('#online').click();
+            const onlineSwitchWorks = await ux.locator('#online').evaluate(el => el.classList.contains('active'));
+            await ux.locator('#story').click();
+            const storySwitchWorks = await ux.locator('#story').evaluate(el => el.classList.contains('active'));
+            const iframeLayout = await ux.locator('body').evaluate(el => ({
+              width: el.scrollWidth,
+              viewport: el.ownerDocument.documentElement.clientWidth,
+              horizontalOverflow: el.scrollWidth > el.ownerDocument.documentElement.clientWidth
+            }));
             const sessionResponse = await page.request.get('https://player-test.socialboost.nl/api/v1/session');
             const sessionPayload = await sessionResponse.json().catch(() => ({}));
-            const routeLinks = await page.locator('.sb-playerhub a[href="#players"]').count();
-            const desktop = {
-              heroVisible: hero, basemapLoaded, allSixCharacterCountersPresent: charactersPresent.every(Boolean),
-              onlineSwitchWorks, storySwitchWorks, accountUiPresent,
-              sessionHttpStatus: sessionResponse.status(), sessionEnvelopeOk: sessionPayload.ok === true,
-              canonicalPlayersLinks: routeLinks, legacyRouteRedirects
-            };
-            await page.screenshot({ path: 'artifacts/my-leonida-desktop.png', fullPage: true });
+            await page.screenshot({ path: 'artifacts/my-leonida-ux-desktop.png', fullPage: true });
+
+            // Separately verify that the existing account route still renders its original account UI.
+            await page.goto('https://player-test.socialboost.nl/#players?account=1', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForSelector('#sb-ph-auth-status', { state: 'attached', timeout: 15000 });
+            const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
+              && await page.locator('#sb-ph-auth-form').count() === 1;
+            const accountRoute = page.url().includes('#players?account=1');
+            await page.screenshot({ path: 'artifacts/my-leonida-account-desktop.png', fullPage: true });
+
             await page.setViewportSize({ width: 390, height: 844 });
             const mobile = await page.evaluate(() => ({
               viewportWidth: window.innerWidth,
               documentWidth: document.documentElement.scrollWidth,
               horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth
             }));
-            await page.screenshot({ path: 'artifacts/my-leonida-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, desktop, mobile, pageErrors: errors };
+            const report = {
+              requestedUrl: 'https://player-test.socialboost.nl/#players',
+              httpStatus: response ? response.status() : null,
+              welcomeVisible, dashboardVisible, characterTabs,
+              onlineSwitchWorks, storySwitchWorks, iframeLayout,
+              accountRoute, accountUiPresent,
+              sessionHttpStatus: sessionResponse.status(),
+              sessionEnvelopeOk: sessionPayload.ok === true,
+              mobile, pageErrors: errors
+            };
             require('fs').writeFileSync('artifacts/my-leonida-route-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
             await browser.close();
-            if ((response && response.status() >= 400) || !documentReady || !hero || !basemapLoaded || !charactersPresent.every(Boolean)
-              || !onlineSwitchWorks || !storySwitchWorks || !accountUiPresent
-              || routeLinks < 1 || sessionResponse.status() >= 400 || sessionPayload.ok !== true || mobile.horizontalOverflow || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !dashboardVisible
+              || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || iframeLayout.horizontalOverflow
+              || !accountRoute || !accountUiPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
+              || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
