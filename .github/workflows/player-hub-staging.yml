@@ -292,6 +292,11 @@ jobs:
             const ux = page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
             await ux.locator('body').waitFor({ state: 'visible', timeout: 15000 });
             await ux.getByRole('heading', { name: /Leonida ligt/i }).waitFor({ state: 'visible', timeout: 15000 });
+            // The host app's first-visit collaboration dialog is a top-layer element and can intercept
+            // pointer events even when the welcome page is correctly loaded inside the iframe.
+            // Close that dialog explicitly in the top-level document before testing iframe interactions.
+            await page.locator('dialog.collab-note[open]').evaluateAll(nodes => nodes.forEach(dialog => dialog.close())).catch(() => {});
+            await page.waitForTimeout(250);
             const welcomeVisible = await ux.getByRole('heading', { name: /Leonida ligt/i }).isVisible();
             const mainNavLinks = await ux.locator('.main-nav a').count();
             const mainNavVisible = await ux.locator('.main-nav').isVisible();
