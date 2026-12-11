@@ -3054,3 +3054,52 @@
   .sb-playerhub .sb-ph-button,.sb-playerhub .sb-ph-quick-card,
   .sb-playerhub .sb-ph-stat{transition:none!important}
 }
+
+
+/* Approved Mijn Leonida journey layout — translated from the supplied UX demo. */
+.sb-playerhub{width:min(1400px,100%);padding:10px 0 64px;color:#f7f4fb}
+.sb-ph-journey-topbar{position:relative;display:flex;align-items:center;gap:24px;padding:12px 20px;margin:0 0 20px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(16,14,26,.94);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.sb-ph-journey-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:12px;font-weight:950;letter-spacing:.08em;white-space:nowrap}
+.sb-ph-journey-brand small{display:block;color:#aaa3b8;font-size:9px;letter-spacing:.17em}
+.sb-ph-journey-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#ff5c93,#9c69ff);font-size:17px}
+.sb-ph-journey-topbar nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,32px);flex:1}
+.sb-ph-journey-topbar nav a,.sb-ph-journey-account{color:#c8c1d3;text-decoration:none;font-size:12px;font-weight:750}
+.sb-ph-journey-topbar nav a:hover,.sb-ph-journey-account:hover{color:#fff}
+.sb-ph-journey-account{padding:9px 13px;border:1px solid #39334d;border-radius:10px;color:#fff}
+.sb-ph-journey-welcome{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);min-height:390px;overflow:hidden;border:1px solid rgba(255,92,147,.25);border-radius:22px;background:radial-gradient(ellipse at 75% 15%,rgba(156,105,255,.24),transparent 42%),radial-gradient(ellipse at 5% 100%,rgba(45,212,191,.13),transparent 45%),linear-gradient(120deg,#191626 0%,#100e1a 72%)}
+.sb-ph-journey-copy{position:relative;z-index:2;align-self:center;padding:clamp(28px,5vw,62px)}
+.sb-ph-journey-eyebrow{display:block;margin-bottom:16px;color:#ff8bb2;font-size:10px;font-weight:900;letter-spacing:.18em}
+.sb-ph-journey-copy h1{margin:0 0 16px;color:#f7f4fb;font-size:clamp(38px,5.5vw,68px);line-height:.98;letter-spacing:-.055em;font-weight:950}
+.sb-ph-journey-copy h1 span{color:#ff8bb2}
+.sb-ph-journey-copy>p:not(.sb-ph-journey-privacy){max-width:620px;margin:0;color:#c0b9cb;font-size:15px;line-height:1.75}
+.sb-ph-journey-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:25px 0 20px}
+.sb-ph-journey-primary,.sb-ph-journey-secondary{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:0 18px;border-radius:11px;text-decoration:none;font-size:13px;font-weight:900}
+.sb-ph-journey-primary{color:#170f1b;background:linear-gradient(110deg,#ff8bb2,#ffb347);box-shadow:0 8px 26px rgba(255,92,147,.2)}
+.sb-ph-journey-secondary{color:#eee8f5;border:1px solid #51475f;background:rgba(25,22,38,.68)}
+.sb-ph-journey-note{display:flex;align-items:center;gap:9px;color:#d9d2e1;font-size:10px;font-weight:850;letter-spacing:.1em}
+.sb-ph-journey-note i{width:7px;height:7px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 12px #2dd4bf}
+.sb-ph-journey-privacy{margin:12px 0 0!important;color:#aaa3b8!important;font-size:11px!important}
+.sb-ph-journey-art{position:relative;min-height:340px;overflow:hidden;background:linear-gradient(180deg,rgba(16,14,26,.02),rgba(16,14,26,.2)),radial-gradient(ellipse at 55% 40%,rgba(255,179,71,.34),transparent 24%),linear-gradient(160deg,#49334f 0%,#27213c 46%,#142f3c 100%)}
+.sb-ph-journey-sun{position:absolute;top:17%;right:21%;width:150px;height:150px;border-radius:50%;background:linear-gradient(145deg,#ffb347,#ff5c93);box-shadow:0 0 80px rgba(255,92,147,.35)}
+.sb-ph-journey-palm{position:absolute;right:13%;top:12%;font-size:clamp(100px,14vw,190px);filter:drop-shadow(0 18px 20px rgba(0,0,0,.3));transform:rotate(-8deg)}
+.sb-ph-journey-city{position:absolute;right:22%;bottom:24%;color:rgba(255,255,255,.75);font-size:clamp(25px,4vw,48px);font-weight:1000;line-height:.8;letter-spacing:.1em;text-align:right;text-shadow:0 3px 20px rgba(0,0,0,.45)}
+.sb-ph-journey-water{position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(175deg,rgba(45,212,191,.17) 0 2px,transparent 2px 15px),linear-gradient(180deg,transparent,#102d39)}
+.sb-ph-journey-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 26px}
+.sb-ph-journey-benefits article{min-width:0;padding:19px;border:1px solid #39334d;border-radius:15px;background:linear-gradient(145deg,#211d30,#191626)}
+.sb-ph-journey-benefits article>span{display:block;margin-bottom:10px;font-size:22px}
+.sb-ph-journey-benefits strong{display:block;color:#f7f4fb;font-size:13px}
+.sb-ph-journey-benefits p{margin:6px 0 0;color:#aaa3b8;font-size:11px;line-height:1.6}
+.sb-ph-character-choice{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:14px 24px;align-items:center;margin:0 0 18px;padding:22px;border:1px solid #39334d;border-radius:17px;background:linear-gradient(145deg,#211d30,#191626)}
+.sb-ph-character-choice h2{margin:5px 0 7px;color:#f7f4fb;font-size:21px}
+.sb-ph-character-choice>div:first-child p{margin:0;color:#aaa3b8;font-size:12px;line-height:1.6}
+.sb-ph-character-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.sb-ph-character-tabs button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;align-items:center;gap:0 9px;padding:12px;border:1px solid #39334d;border-radius:12px;background:#100e1a;color:#f7f4fb;text-align:left;cursor:pointer}
+.sb-ph-character-tabs button>span{grid-row:1/3;font-size:25px}
+.sb-ph-character-tabs button strong{font-size:13px}
+.sb-ph-character-tabs button small{color:#aaa3b8;font-size:9px}
+.sb-ph-character-tabs button.is-selected{border-color:#ff5c93;background:linear-gradient(145deg,rgba(255,92,147,.17),rgba(45,212,191,.07));box-shadow:inset 0 0 0 1px rgba(255,92,147,.15)}
+.sb-ph-character-note{grid-column:2;margin:-5px 0 0;color:#2dd4bf;font-size:11px}
+.sb-ph-character-rule{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:10px;background:rgba(45,212,191,.07);color:#c7c0d0;font-size:11px;line-height:1.65}
+.sb-ph-character-rule strong{color:#fff}
+@media(max-width:760px){.sb-ph-journey-topbar{gap:10px;padding:10px}.sb-ph-journey-topbar nav{display:none}.sb-ph-journey-account{margin-left:auto;font-size:10px}.sb-ph-journey-welcome{grid-template-columns:1fr;min-height:0}.sb-ph-journey-copy{padding:30px 22px 18px}.sb-ph-journey-art{min-height:170px}.sb-ph-journey-sun{width:100px;height:100px;top:8%;right:30%}.sb-ph-journey-palm{font-size:115px;right:18%;top:-5%}.sb-ph-journey-city{font-size:30px;right:12%;bottom:23%}.sb-ph-journey-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-ph-journey-benefits article{padding:14px}.sb-ph-character-choice{grid-template-columns:1fr;padding:17px}.sb-ph-character-note{grid-column:1}.sb-ph-character-rule{grid-column:1}.sb-ph-character-tabs button{grid-template-columns:1fr;text-align:center;justify-items:center;padding:10px 5px}.sb-ph-character-tabs button>span{grid-row:auto}.sb-ph-character-tabs button small{font-size:8px}}
+@media(max-width:390px){.sb-ph-journey-copy h1{font-size:38px}.sb-ph-journey-actions{align-items:stretch;flex-direction:column}.sb-ph-journey-primary,.sb-ph-journey-secondary{width:100%}.sb-ph-journey-benefits{gap:8px}.sb-ph-journey-benefits article{padding:11px}}
