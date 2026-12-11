@@ -3262,3 +3262,33 @@
   .sb-playerhub .sb-ph-reward-grid{max-width:100%;min-width:0}
   .sb-playerhub img,.sb-playerhub svg,.sb-playerhub video{max-width:100%}
 }
+
+
+/* Approved Leonida Journey HTML: remove the duplicate legacy intro and keep one clear dashboard flow. */
+.sb-playerhub .sb-ph-journey-welcome,
+.sb-playerhub .sb-ph-journey-benefits,
+.sb-playerhub .sb-ph-how{display:none!important}
+.sb-playerhub{--bg:#100e1a;--panel:#191626;--panel-raised:#211d30;--panel-soft:#29243a;--line:#39334d;--muted:#aaa3b8;--pink:#ff5c93;--orange:#ffb347;--teal:#2dd4bf;color:#f7f4fb}
+.sb-playerhub .sb-ph-reference-header{background:rgba(16,14,26,.94);border:1px solid #39334d;box-shadow:0 12px 36px rgba(0,0,0,.2)}
+.sb-playerhub .sb-ph-reference-brand{color:#f7f4fb}
+.sb-playerhub .sb-ph-reference-brand small{color:#aaa3b8}
+.sb-playerhub .sb-ph-map-feature{border:1px solid #514052;border-radius:25px;overflow:hidden}
+.sb-playerhub .sb-ph-map-feature-visual{min-height:440px}
+.sb-playerhub .sb-ph-map-feature-copy h2{letter-spacing:-.045em}
+.sb-playerhub .sb-ph-character-choice,
+.sb-playerhub .sb-ph-modes,
+.sb-playerhub .sb-ph-onboarding,
+.sb-playerhub .sb-ph-missions,
+.sb-playerhub .sb-ph-map-progress,
+.sb-playerhub .sb-ph-auth,
+.sb-playerhub .sb-ph-profile,
+.sb-playerhub .sb-ph-card{border-color:#39334d}
+.sb-playerhub .sb-ph-eyebrow{color:#ff9fbd}
+.sb-playerhub .sb-ph-button{background:linear-gradient(100deg,#ff5c93,#ff7b82);color:#24101b;border:0}
+.sb-playerhub .sb-ph-button-secondary{background:#29243a;color:#f7f4fb;border:1px solid #49415c}
+.sb-playerhub .sb-ph-stat,.sb-playerhub .sb-ph-character-tabs button,.sb-playerhub .sb-ph-mode-tab{background:#191626;border-color:#39334d}
+.sb-playerhub .sb-ph-stat strong{color:#ffcf77}
+@media(max-width:680px){
+ .sb-playerhub .sb-ph-map-feature-visual{min-height:560px}
+ .sb-playerhub .sb-ph-reference-header{margin-bottom:12px}
+}
