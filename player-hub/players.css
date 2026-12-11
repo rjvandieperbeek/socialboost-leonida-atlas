@@ -3265,8 +3265,6 @@
 
 
 /* Approved Leonida Journey HTML: remove the duplicate legacy intro and keep one clear dashboard flow. */
-.sb-playerhub .sb-ph-journey-welcome,
-.sb-playerhub .sb-ph-journey-benefits,
 .sb-playerhub .sb-ph-how{display:none!important}
 .sb-playerhub{--bg:#100e1a;--panel:#191626;--panel-raised:#211d30;--panel-soft:#29243a;--line:#39334d;--muted:#aaa3b8;--pink:#ff5c93;--orange:#ffb347;--teal:#2dd4bf;color:#f7f4fb}
 .sb-playerhub .sb-ph-reference-header{background:rgba(16,14,26,.94);border:1px solid #39334d;box-shadow:0 12px 36px rgba(0,0,0,.2)}
@@ -3295,8 +3293,6 @@
 
 
 /* V2: strict visible scope from the approved HTML. Keep the existing backend controls, remove legacy dashboard sections absent from that HTML. */
-.sb-playerhub .sb-ph-journey-welcome,
-.sb-playerhub .sb-ph-journey-benefits,
 .sb-playerhub .sb-ph-how,
 .sb-playerhub .sb-ph-modes,
 .sb-playerhub .sb-ph-map-progress,
