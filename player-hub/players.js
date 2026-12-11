@@ -317,6 +317,14 @@
           </div>
           <div class="sb-ph-command-content">
             <div class="sb-ph-command-context"><span class="sb-ph-eyebrow">MIJN LEONIDA <i>›</i> DASHBOARD</span><span class="sb-ph-command-shortcut">SNELTOETS <kbd>/</kbd> ZOEKEN</span></div>
+            <div class="sb-ph-command-welcome"><span class="sb-ph-eyebrow">JOUW PERSOONLIJKE REIS</span><h2>Welkom terug, ${esc(gamertag)}.</h2><p>Leonida ligt aan je voeten. Kies waar je verdergaat en bouw stap voor stap aan jouw eigen voortgang.</p>
+              <div class="sb-ph-command-tiles">
+                <a href="#/map"><span>🗺️</span><strong>Ontdek de kaart</strong><small>Verken locaties in Leonida</small><b>OPEN KAART ↗</b></a>
+                <a href="#/wiki"><span>▤</span><strong>Database</strong><small>Zoek voertuigen, plekken en meer</small><b>BEKIJK DATABASE ↗</b></a>
+                <a href="#players" data-scroll-target="player-missions"><span>✦</span><strong>Dagmissies</strong><small>Werk aan je dagelijkse doelen</small><b>NAAR MISSIES ↗</b></a>
+                <a href="#players" data-scroll-target="player-profile"><span>◎</span><strong>Jouw profiel</strong><small>Beheer je account en reis</small><b>BEKIJK PROFIEL ↗</b></a>
+              </div>
+            </div>
           </div>
         </section>
 <section class="sb-ph-character-choice" aria-labelledby="sb-ph-character-title">
