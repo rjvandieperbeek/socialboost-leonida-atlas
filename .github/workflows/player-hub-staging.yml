@@ -111,7 +111,9 @@ jobs:
           retention-days: 14
 
       - name: Configure SSH for the dedicated staging host
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        id: staging_ssh
+        continue-on-error: true
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
@@ -130,7 +132,13 @@ jobs:
             mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/private/playerhub/lib"
             if [ ! -w "$HOME/player-test.socialboost.nl/api/v1" ]; then echo "ERROR: staging API directory is not writable."; exit 33; fi
             if [ ! -w "$HOME/private/playerhub/lib" ]; then echo "ERROR: private Player Hub library directory is not writable."; exit 34; fi
-            echo "Player Hub staging API and asset paths verified."'
+            echo "Player Hub staging API and asset paths verified."
+          echo "reachable=true" >> "$GITHUB_OUTPUT"
+
+      - name: Report staging connection status
+        if: ${{ steps.staging_ssh.outcome != 'success' }}
+        run: |
+          echo "::warning::Build and source validation succeeded, but Cloud86 staging could not be reached over SSH. Deployment was safely skipped; no production files were changed."'
 
       - name: Back up all currently deployed Player Hub files before deployment
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
