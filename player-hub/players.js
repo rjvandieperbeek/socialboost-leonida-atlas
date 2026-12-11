@@ -361,6 +361,16 @@
                 <div class="sb-ph-command-progress-track" role="progressbar" aria-label="Voortgang naar volgend level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span id="sb-ph-command-xp-fill" style="width:${progress}%"></span></div>
                 <div class="sb-ph-command-progress-foot"><span id="sb-ph-command-next">${level < 50 ? levelXP.toLocaleString('nl-NL') + ' / ' + xpForNext.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt'}</span><span id="sb-ph-command-percent">${progress}%</span></div>
               </section>
+              <section class="sb-ph-start-here" aria-labelledby="sb-ph-start-here-title">
+                <div class="sb-ph-start-here-heading"><div><span class="sb-ph-eyebrow">EERSTE KEER HIER?</span><h3 id="sb-ph-start-here-title">Start hier</h3><p>Vier korte stappen om jouw Leonida-reis op gang te brengen.</p></div><span class="sb-ph-start-here-count">4 STAPPEN</span></div>
+                <ol class="sb-ph-start-here-list">
+                  <li><a href="#players" data-scroll-target="player-modes"><span class="sb-ph-start-here-number">01</span><span><strong>Kies je spelmodus</strong><small>Begin met Story Mode. GTA Online blijft een aparte modus.</small></span><b aria-hidden="true">→</b></a></li>
+                  <li><a href="#players" data-scroll-target="player-overview"><span class="sb-ph-start-here-number">02</span><span><strong>Bekijk je voortgang</strong><small>Bekijk je echte XP, level en ontdekkingen.</small></span><b aria-hidden="true">→</b></a></li>
+                  <li><a href="#/wiki"><span class="sb-ph-start-here-number">03</span><span><strong>Open de database</strong><small>Zoek locaties, voertuigen, personages en meer.</small></span><b aria-hidden="true">→</b></a></li>
+                  <li><a href="#/saved"><span class="sb-ph-start-here-number">04</span><span><strong>Maak je eerste plan</strong><small>Bewaar wat je later wilt ontdekken.</small></span><b aria-hidden="true">→</b></a></li>
+                </ol>
+                <p class="sb-ph-start-here-note">Deze stappen geven geen demo-XP. Alleen echte, door SocialBoost bevestigde activiteiten tellen mee voor je voortgang.</p>
+              </section>
             </div>
           </div>
         </section>
