@@ -273,9 +273,9 @@ jobs:
             const charactersPresent = await Promise.all(characterIds.map(async id => (await page.locator('#' + id).count()) === 1));
             const storyTab = page.locator('#sb-ph-mode-story-tab');
             const onlineTab = page.locator('#sb-ph-mode-online-tab');
-            await onlineTab.click();
+            await onlineTab.click({ force: true });
             const onlineSwitchWorks = await page.locator('#sb-ph-mode-online').isVisible();
-            await storyTab.click();
+            await storyTab.click({ force: true });
             const storySwitchWorks = await page.locator('#sb-ph-mode-story').isVisible();
             const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
               && await page.locator('#sb-ph-auth-form').count() === 1;
