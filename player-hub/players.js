@@ -338,6 +338,11 @@
                 <a href="#players" data-scroll-target="player-missions"><span>${icon('target')}</span><strong>Dagmissies</strong><small>Werk aan je dagelijkse doelen</small><b>NAAR MISSIES ↗</b></a>
                 <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span><strong>Jouw profiel</strong><small>Beheer je account en reis</small><b>BEKIJK PROFIEL ↗</b></a>
               </div>
+              <section class="sb-ph-command-progress" aria-label="Jouw SocialBoost-voortgang">
+                <div class="sb-ph-command-progress-head"><div><span class="sb-ph-eyebrow">JOUW VOORTGANG</span><strong>Level <b id="sb-ph-command-level">${level}</b> · <span id="sb-ph-command-rank">${esc(rank)}</span></strong></div><strong class="sb-ph-command-xp" id="sb-ph-command-xp">${safeXP.toLocaleString('nl-NL')} XP</strong></div>
+                <div class="sb-ph-command-progress-track" role="progressbar" aria-label="Voortgang naar volgend level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span id="sb-ph-command-xp-fill" style="width:${progress}%"></span></div>
+                <div class="sb-ph-command-progress-foot"><span id="sb-ph-command-next">${level < 50 ? levelXP.toLocaleString('nl-NL') + ' / ' + xpForNext.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt'}</span><span id="sb-ph-command-percent">${progress}%</span></div>
+              </section>
             </div>
           </div>
         </section>
@@ -996,6 +1001,20 @@
       const bar = document.querySelector('.sb-ph-progress > span');
       const bottom = document.querySelectorAll('.sb-ph-level-bottom small');
       const nextLevelText = level < 50 ? currentLevelXp.toLocaleString('nl-NL') + ' / ' + nextLevelXp.toLocaleString('nl-NL') + ' XP naar level ' + (level + 1) : 'Maximale rang bereikt';
+      const commandLevel=document.getElementById('sb-ph-command-level');
+      const commandRank=document.getElementById('sb-ph-command-rank');
+      const commandXp=document.getElementById('sb-ph-command-xp');
+      const commandFill=document.getElementById('sb-ph-command-xp-fill');
+      const commandTrack=commandFill?.parentElement;
+      const commandNext=document.getElementById('sb-ph-command-next');
+      const commandPercent=document.getElementById('sb-ph-command-percent');
+      if(commandLevel)commandLevel.textContent=String(level);
+      if(commandRank)commandRank.textContent=rank;
+      if(commandXp)commandXp.textContent=totalXp.toLocaleString('nl-NL')+' XP';
+      if(commandFill)commandFill.style.width=percent+'%';
+      if(commandTrack)commandTrack.setAttribute('aria-valuenow',String(percent));
+      if(commandNext)commandNext.textContent=nextLevelText;
+      if(commandPercent)commandPercent.textContent=percent+'%';
       if (levelNumber) levelNumber.textContent = String(level);
       if (rankNode) rankNode.textContent = rank;
       if (xpNode) xpNode.textContent = totalXp.toLocaleString('nl-NL') + ' XP';
