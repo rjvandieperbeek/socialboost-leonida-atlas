@@ -292,7 +292,11 @@ jobs:
               }));
               await page.waitForTimeout(150);
             }
-            await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { timeout: 30000 });
+            // Approved UX starts on welcome; enter the real dashboard before checking its map feature.
+            const startJourney = page.locator('.sb-playerhub .sb-ph-journey-primary[data-hub-view="dash"]');
+            if (await startJourney.isVisible().catch(() => false)) await startJourney.evaluate(link => link.click());
+            await page.waitForFunction(() => document.querySelector('.sb-playerhub')?.dataset.hubView === 'dash', null, { timeout: 10000 });
+            await page.waitForSelector('.sb-playerhub .sb-ph-map-feature', { state: 'visible', timeout: 30000 });
             const hero = await page.locator('.sb-ph-map-feature').isVisible();
             const basemapLoaded = await page.locator('.sb-ph-map-feature-visual img').evaluate(img => img.complete && img.naturalWidth > 0);
             const characterIds = [
