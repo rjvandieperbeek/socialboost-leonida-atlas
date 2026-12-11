@@ -3292,3 +3292,58 @@
  .sb-playerhub .sb-ph-map-feature-visual{min-height:560px}
  .sb-playerhub .sb-ph-reference-header{margin-bottom:12px}
 }
+
+
+/* V2: strict visible scope from the approved HTML. Keep the existing backend controls, remove legacy dashboard sections absent from that HTML. */
+.sb-playerhub .sb-ph-journey-welcome,
+.sb-playerhub .sb-ph-journey-benefits,
+.sb-playerhub .sb-ph-how,
+.sb-playerhub .sb-ph-modes,
+.sb-playerhub .sb-ph-map-feature,
+.sb-playerhub .sb-ph-map-progress,
+.sb-playerhub .sb-ph-section-heading#player-achievements,
+.sb-playerhub .sb-ph-next-milestone,
+.sb-playerhub .sb-ph-all-milestones,
+.sb-playerhub .sb-ph-achievements-details,
+.sb-playerhub .sb-ph-rewards-panel,
+.sb-playerhub .sb-ph-xp-history,
+.sb-playerhub .sb-ph-quick-section,
+.sb-playerhub .sb-ph-activity-section,
+.sb-playerhub .sb-ph-xp-info,
+.sb-playerhub .sb-ph-premium,
+.sb-playerhub .sb-ph-section-heading#player-progress,
+.sb-playerhub .sb-ph-extra-stats,
+.sb-playerhub .sb-ph-stats{display:none!important}
+.sb-playerhub .sb-ph-command{margin-bottom:18px}
+.sb-playerhub .sb-ph-character-choice{margin:0 0 18px}
+.sb-playerhub .sb-ph-character-choice,
+.sb-playerhub .sb-ph-onboarding,
+.sb-playerhub .sb-ph-next-step,
+.sb-playerhub .sb-ph-missions,
+.sb-playerhub .sb-ph-auth,
+.sb-playerhub .sb-ph-profile{background:#191626;border:1px solid #39334d;border-radius:18px;padding:20px}
+.sb-playerhub .sb-ph-onboarding{margin-top:18px}
+.sb-playerhub .sb-ph-next-step{margin-top:16px}
+.sb-playerhub .sb-ph-missions{margin-top:16px}
+.sb-playerhub .sb-ph-auth{margin-top:18px}
+.sb-playerhub .sb-ph-profile{margin-top:14px}
+.sb-playerhub .sb-ph-onboarding-head h2,
+.sb-playerhub .sb-ph-missions-heading h2,
+.sb-playerhub .sb-ph-auth-heading h2{color:#f7f4fb}
+.sb-playerhub .sb-ph-onboarding-item,
+.sb-playerhub .sb-ph-mission-period,
+.sb-playerhub .sb-ph-weekly-details{background:#211d30;border-color:#39334d}
+.sb-playerhub .sb-ph-character-choice p,
+.sb-playerhub .sb-ph-onboarding p,
+.sb-playerhub .sb-ph-missions p,
+.sb-playerhub .sb-ph-auth p{color:#aaa3b8}
+.sb-playerhub .sb-ph-reference-header .sb-ph-reference-mode button[aria-pressed="true"],
+.sb-playerhub .sb-ph-reference-header .is-active{background:#29243a;color:#fff}
+@media(max-width:680px){
+ .sb-playerhub .sb-ph-character-choice,
+ .sb-playerhub .sb-ph-onboarding,
+ .sb-playerhub .sb-ph-next-step,
+ .sb-playerhub .sb-ph-missions,
+ .sb-playerhub .sb-ph-auth,
+ .sb-playerhub .sb-ph-profile{padding:14px}
+}
