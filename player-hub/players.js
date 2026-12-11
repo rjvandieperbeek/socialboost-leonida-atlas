@@ -27,8 +27,7 @@
     arrow:'<path d="M7 17 17 7M7 7h10v10"/>',
     activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
     check:'<path d="m5 12 4 4L19 6"/>',
-    sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 11 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/>'
-
+    sparkle:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 11 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/>',
     users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
@@ -819,17 +818,17 @@
     });
 
     // Approved Leonida Journey header, integrated inside the existing SocialBoost shell.
-    view.insertAdjacentHTML('afterbegin', \`<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
+    view.insertAdjacentHTML('afterbegin', `<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
       <a class="sb-ph-reference-brand" href="#players" aria-label="Mijn Leonida"><span class="sb-ph-reference-mark">L</span><span><strong>MIJN LEONIDA</strong><small>POWERED BY SOCIALBOOST</small></span></a>
       <div class="sb-ph-reference-modes" role="group" aria-label="Spelmodus">
         <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story</button>
         <button type="button" data-command-mode="online" aria-pressed="false">Online <em>BINNENKORT</em></button>
       </div>
-      <label class="sb-ph-reference-search"><span aria-hidden="true">\${icon('compass')}</span><input id="sb-ph-global-search" type="search" placeholder="Zoek locaties, voertuigen…" autocomplete="off" aria-label="Zoek locaties, voertuigen en pagina's"><kbd>/</kbd></label>
+      <label class="sb-ph-reference-search"><span aria-hidden="true">${icon('compass')}</span><input id="sb-ph-global-search" type="search" placeholder="Zoek locaties, voertuigen…" autocomplete="off" aria-label="Zoek locaties, voertuigen en pagina's"><kbd>/</kbd></label>
       <span class="sb-ph-reference-user" id="sb-ph-reference-user">Gastmodus</span>
       <a class="sb-ph-reference-account" href="#player-account" data-scroll-target="player-account">Maak gratis save</a>
       <div class="sb-ph-reference-results" id="sb-ph-search-results" role="status" aria-live="polite" hidden></div>
-    </header>\`);
+    </header>`);
     const globalSearch = document.getElementById('sb-ph-global-search');
     const searchResults = document.getElementById('sb-ph-search-results');
     const searchIndex = [
