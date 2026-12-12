@@ -278,7 +278,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 
 /* In-place authentication bridge: existing API, session cookie and progression remain canonical. */
 (()=>{
- const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),message=$('accountMessage'),google=$('accountGoogle');
+ const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),missionMessage=$('accountMissionMessage'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
  let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private',pendingProgressImport=null;
  const emailLabel=form.querySelector('label:nth-of-type(1)'),passwordLabel=form.querySelector('label:nth-of-type(2)');
