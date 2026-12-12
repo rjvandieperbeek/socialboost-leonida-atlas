@@ -48,6 +48,8 @@ jobs:
           grep -q "SMTP_STAGE=' . preg_replace" backend/public/api/v1/index.php
           grep -q "SMTP_STAGE=message_data SMTP_CODE=250" backend/public/api/v1/index.php
           grep -Fq '.account-links[hidden],.account-confirm[hidden]' player-hub/ux-demo.html
+          grep -Fq '.account-form [hidden],.account-links[hidden],.account-confirm[hidden],#accountMessage[hidden]{display:none!important}' player-hub/ux-demo.html
+          grep -q 'Je e-mailadres was al bevestigd. Je account is actief.' player-hub/ux-demo.html
           grep -q 'sessionActions.hidden=true' player-hub/ux-demo.html
           grep -q 'De mailserver heeft je verificatiemail aangenomen' player-hub/ux-demo.html
           php -l backend/lib/MapIdentityAdapter.php
