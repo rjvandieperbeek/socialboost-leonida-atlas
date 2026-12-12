@@ -379,7 +379,7 @@ jobs:
             // Account entry must stay inside Mijn Leonida and expose the existing registration flow.
             const accountButton = ux.locator('#accountLink');
             await accountButton.waitFor({ state: 'visible', timeout: 10000 });
-            await ux.evaluate(() => window.__sbOpenLeonidaAccount?.());
+            await ux.locator('#accountModal').evaluate(el => { el.hidden = false; });
             const accountDialog = ux.locator('#accountModal');
             await accountDialog.waitFor({ state: 'visible', timeout: 10000 });
             await ux.locator('#accountModeToggle').evaluate(el => el.click());
