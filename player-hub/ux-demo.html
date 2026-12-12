@@ -372,6 +372,12 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
     <form id="communityPlayerSearch"><label>Zoek een speler<input name="q" type="search" minlength="2" maxlength="24" placeholder="Typ minimaal 2 tekens" required></label><button class="btn primary" type="submit">Spelers zoeken</button></form>
     <div class="community-results" id="communityPlayerResults" role="status" aria-live="polite">Zoek op een gamertag om openbare spelers te ontdekken.</div>
    </section>
+   <section class="community-card"><h3>Jouw community</h3><p>Beheer spelers die je volgt, je volgers en je favoriete profielen.</p>
+    <div class="community-social-tabs"><button type="button" data-community-list="following" aria-pressed="true">Volgend</button><button type="button" data-community-list="followers" aria-pressed="false">Volgers</button><button type="button" data-community-list="favorites" aria-pressed="false">Favorieten</button></div>
+    <div class="community-list" id="communitySocialList" aria-live="polite">Je community wordt geladen…</div>
+   </section>
+   <section class="community-card community-feed-card"><h3>Communitytijdlijn</h3><p>Goedgekeurde ontdekkingen, collecties en achievements van spelers die jij volgt.</p><button class="btn secondary" id="communityFeedRefresh" type="button">Tijdlijn vernieuwen</button><div class="community-list" id="communityFeed" aria-live="polite">Volg spelers om hun updates te zien.</div></section>
+   <section class="community-card"><h3>Deel een achievement</h3><p>Alleen achievements die al in je accountvoortgang zijn opgeslagen kunnen worden ingestuurd.</p><div class="community-list" id="communityAchievementPicker">Vrijgespeelde achievements laden…</div></section>
    <form class="community-card" id="communityShareForm"><h3>Deel een ontdekking</h3><p>Kies een ontdekking die al met je account is gesynchroniseerd. Elke inzending wordt eerst gecontroleerd voordat anderen deze kunnen bekijken.</p>
     <label>Jouw ontdekking<select name="discovery" required><option value="">Ontdekkingen laden…</option></select></label>
     <label>Titel<input name="title" maxlength="80" placeholder="Bijv. Mijn favoriete plek in Leonida" required></label>
