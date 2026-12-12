@@ -389,12 +389,15 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
  const progressNote=(text,kind='')=>{progressMessage.hidden=false;progressMessage.textContent=text;progressMessage.className='account-message'+(kind?' '+kind:'');};
  const refreshAccountProgress=async()=>{
-  const [cloud,progression]=await Promise.all([request('progress',{},'GET'),request('progression',{},'GET')]);
+  const cloud=await request('progress',{},'GET');
   scopedProgress=cloud.progress?.['discovered-scoped']||{};updateCharacterStats();
-  if(Number.isFinite(Number(progression.totalXp)))$('accountXp').textContent=Number(progression.totalXp).toLocaleString('nl-NL');
-  if(Number.isFinite(Number(progression.level)))$('accountLevel').textContent='Lv. '+progression.level;
-  if(Number.isFinite(Number(progression.streakDays)))$('accountStreak').textContent=String(progression.streakDays);
-  if(progression.rank)$('accountLevelBadge').textContent='LEVEL '+progression.level+' · '+progression.rank;
+  try{
+   const progression=await request('progression',{},'GET');
+   if(Number.isFinite(Number(progression.totalXp)))$('accountXp').textContent=Number(progression.totalXp).toLocaleString('nl-NL');
+   if(Number.isFinite(Number(progression.level)))$('accountLevel').textContent='Lv. '+progression.level;
+   if(Number.isFinite(Number(progression.streakDays)))$('accountStreak').textContent=String(progression.streakDays);
+   if(progression.rank)$('accountLevelBadge').textContent='LEVEL '+progression.level+' · '+progression.rank;
+  }catch{}
   return cloud;
  };
  progressPreview.addEventListener('click',async()=>{
