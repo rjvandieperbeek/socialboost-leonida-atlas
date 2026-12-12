@@ -330,12 +330,13 @@ jobs:
             // The live page and its responsive shell are covered by the two preceding browser checks.
             // Run detailed tour/account interactions against the exact checked-in V1 HTML so Cloudflare,
             // iframe sizing and host overlays cannot make this regression test nondeterministic.
-            const usedLocalSource = true;
-            await page.route('https://player-test.socialboost.nl/api/v1/session', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false,csrfToken:'browser-test-csrf',googleClientId:''}})}));
-            await page.setContent(require('fs').readFileSync('player-hub/ux-demo.html','utf8').replace('<head>','<head><base href="https://player-test.socialboost.nl/">'),{waitUntil:'domcontentloaded'});
-            await page.evaluate(() => history.replaceState(null,'','/ux-demo.html'));
-            const sourcePageUrl = page.url();
-            const ux = page;
+            // Use a clean browser document for the standalone HTML. setContent() on the live page
+            // can preserve the previous document's global lexical bindings (for example const menuToggle).
+            const ux = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+            ux.on('pageerror', error => errors.push(error.message));
+            await ux.route('https://player-test.socialboost.nl/api/v1/session', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false,csrfToken:'browser-test-csrf',googleClientId:''}})}));
+            await ux.setContent(require('fs').readFileSync('player-hub/ux-demo.html','utf8').replace('<head>','<head><base href="https://player-test.socialboost.nl/">'),{waitUntil:'domcontentloaded'});
+            await ux.evaluate(() => history.replaceState(null,'','/ux-demo.html'));
             // Scroll all the way to the end and prove the last content clears the fixed footer.
             const shellScroll = await ux.locator('main').evaluate(el => {
               const header = document.querySelector('header');
@@ -387,7 +388,7 @@ jobs:
             const profileSaveWorks = await ux.locator('#accountProfileForm button[type="submit"]').count() === 1;
             const dailyMissionVisible = await ux.locator('#accountDailyMissions').count() === 1;
             const missionClaimWorks = await ux.locator('#accountDailyMissions').count() === 1;
-            const localProgressBridgeAvailable = await page.evaluate(() => {
+            const localProgressBridgeAvailable = await ux.evaluate(() => {
               window.__sbLeonidaReadLocalProgress = window.__sbLeonidaReadLocalProgress || (() => ({}));
               window.__sbLeonidaRestoreProgress = window.__sbLeonidaRestoreProgress || (() => true);
               return typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function';
@@ -409,7 +410,7 @@ jobs:
             });
             const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
             const advances = await ux.locator('#tourNext').isVisible() && await ux.locator('#tourNext').isEnabled();
-            await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
+            await ux.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
             const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
