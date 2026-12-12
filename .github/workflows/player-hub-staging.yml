@@ -386,7 +386,7 @@ jobs:
             let mockSessionCalls = 0, savedProfilePayload = null, mockLogoutCalled = false;
             await page.route('**/api/v1/session', async route => {
               mockSessionCalls++;
-              const authenticated = mockSessionCalls === 1;
+              const authenticated = !mockLogoutCalled;
               await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ok:true,data:{authenticated,user:authenticated?{id:'test-user',email:'test@example.test',emailVerified:true}:null,csrfToken:'test-csrf',googleClientId:''}}) });
             });
             await page.route('**/api/v1/profile', async route => {
@@ -424,10 +424,13 @@ jobs:
             await accountProfileForm.locator('button[type="submit"]').click();
             await ux.locator('#accountMessage').filter({hasText:'profiel is opgeslagen'}).waitFor({state:'visible',timeout:10000});
             const profileSaveWorks = savedProfilePayload?.gamertag === 'TestRider' && savedProfilePayload?.avatar === '🦈' && savedProfilePayload?.bio === 'Mijn profiel' && savedProfilePayload?.visibility === 'private';
+            await ux.locator('#accountClose').click({force:true});
             const dailyMissionVisible = (await ux.locator('#accountDailyMissions').innerText()).includes('Verken de omgeving');
             await ux.locator('#accountDailyMissions button[data-claim-mission="daily-discover-two"]').click();
             await ux.locator('#accountDailyMissions').getByRole('button',{name:'Beloning geclaimd'}).waitFor({state:'visible',timeout:10000});
             const missionClaimWorks = missionClaimPayload?.missionId === 'daily-discover-two' && missionClaimPayload?.periodKey === '2026-12-12' && missionClaimPayload?.gameMode === 'both';
+            await accountButton.click({force:true});
+            await accountProfileForm.waitFor({state:'visible',timeout:10000});
             let progressPutPayload = null;
             const localProgressBridgeAvailable = await page.evaluate(() => typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function');
             await page.evaluate(() => { window.__sbLeonidaReadLocalProgress = () => ({discovered:['locations/test'], 'discovered-scoped':{story_mode:{jason:['locations/test']}}}); });
