@@ -179,6 +179,38 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .avatar-choice.is-selected{border-color:#ff5c93;background:linear-gradient(145deg,#392338,#211b30);box-shadow:0 0 0 2px #ff5c9330}
 .avatar-choice:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
 @media(max-width:600px){.avatar-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Final mobile toolbar layout: three explicit columns prevent the mode and account controls from overlapping. */
+@media(max-width:700px){
+  header .top{
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    grid-template-areas:"menu search account" "brand brand mode";
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+  }
+  header #menuToggle{grid-area:menu;width:44px;min-width:44px;height:42px;padding:8px;justify-content:center}
+  header #menuToggle span{display:none}
+  header .brand{grid-area:brand;min-width:0;font-size:12px}
+  header .brand .logo{width:30px;height:30px}
+  header .mode{grid-area:mode;justify-self:end;min-width:0;max-width:100%;gap:2px}
+  header .mode button{padding:7px 8px;font-size:11px;white-space:nowrap}
+  header .searchbtn{grid-area:search;display:flex;width:100%;min-width:0;height:42px;min-height:42px;padding:0 10px;justify-self:stretch}
+  header .searchbtn span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  header #accountLink{grid-area:account;width:44px;min-width:44px;height:42px;min-height:42px;padding:0;display:grid;place-items:center}
+  header #accountLink span{display:none}
+  header #characterProgressQuick,header #tourHelp,header .spacer,header .chip{display:none!important}
+  .main-nav{max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+  main{min-width:0}
+  footer{flex-shrink:0}
+}
+@media(max-width:390px){
+  header .top{grid-template-columns:42px minmax(0,1fr) 42px;gap:7px;padding:9px 10px}
+  header #menuToggle,header #accountLink{width:42px;min-width:42px}
+  header .mode button{padding:7px 6px;font-size:10px}
+}
+
 </style></head><body>
 <header><div class="top"><a class="brand" href="#"><span class="logo">✦</span><span>MIJN LEONIDA<small>POWERED BY SOCIALBOOST</small></span></a><button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainMenu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="menu"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><button type="button" class="menu-toggle progress-quick" id="characterProgressQuick" aria-label="Voortgang Jason, Lucia en Shared"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Voortgang</span></button><div class="mode"><button id="story" class="active">Story</button><button id="online">Online <span class="soon">BINNENKORT</span></button></div><div class="spacer"></div><button class="searchbtn" id="searchOpen"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="search"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Zoek locaties, voertuigen…</span></button><span class="chip" id="user">Gastmodus</span><button class="btn primary" id="accountLink" type="button" aria-haspopup="dialog" aria-controls="accountModal" onclick="window.__sbOpenLeonidaAccount?.()"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="user-round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Inloggen / registreren</span></button><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button></div><nav class="menu-panel" id="mainMenu" aria-label="Hoofdnavigatie" hidden><button type="button" class="menu-item" data-view="sales"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Start"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Start</span></button>
 <button type="button" class="menu-item" data-view="dash"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Mijn overzicht"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg><span>Mijn overzicht</span></button>
@@ -279,10 +311,9 @@ const $=id=>document.getElementById(id);let mode='story';function view(v){['sale
   const closeMainMenu = () => { if(mainMenu && menuToggle){mainMenu.hidden=true;menuToggle.setAttribute("aria-expanded","false");} };
   const showCharacterProgress = () => {
     closeMainMenu();
-    document.getElementById("sales")?.classList.add("hidden");
-    document.getElementById("nav")?.classList.add("hidden");
-    document.getElementById("dash")?.classList.remove("hidden");
-    const main=document.querySelector("main"); if(main) main.scrollTo({top:0,behavior:"smooth"});
+    view("dash");
+    const main=document.querySelector("main");
+    if(main) main.scrollTo({top:0,behavior:"instant"});
     requestAnimationFrame(()=>document.getElementById("characterPanel")?.scrollIntoView({behavior:"smooth",block:"start"}));
   };
   if(menuToggle && mainMenu){
@@ -290,7 +321,8 @@ const $=id=>document.getElementById(id);let mode='story';function view(v){['sale
     document.addEventListener("click",event=>{if(!event.target.closest("#mainMenu")&&!event.target.closest("#menuToggle"))closeMainMenu();});
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();menuToggle.focus();}});
     mainMenu.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{const target=button.dataset.view;closeMainMenu();view(target);}));
-    mainMenu.querySelector('[data-action="character-progress"]')?.addEventListener("click",showCharacterProgress);
+    const characterProgressAction=mainMenu.querySelector('[data-action="character-progress"]');
+    if(characterProgressAction) characterProgressAction.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();showCharacterProgress();});
     mainMenu.querySelector('#menuTourStart')?.addEventListener('click',()=>{closeMainMenu();document.getElementById('tourHelp')?.click();});
     document.getElementById("characterProgressQuick")?.addEventListener("click",showCharacterProgress);
     mainMenu.querySelector("[data-action=account]")?.addEventListener("click",()=>{closeMainMenu();document.getElementById("accountLink")?.click();});
