@@ -409,6 +409,7 @@ jobs:
             await ux.locator('#accountMessage').filter({hasText:'profiel is opgeslagen'}).waitFor({state:'visible',timeout:10000});
             const profileSaveWorks = savedProfilePayload?.gamertag === 'TestRider' && savedProfilePayload?.avatar === '🦈' && savedProfilePayload?.bio === 'Mijn profiel' && savedProfilePayload?.visibility === 'private';
             let progressPutPayload = null;
+            const localProgressBridgeAvailable = await page.evaluate(() => typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function');
             await page.evaluate(() => { window.__sbLeonidaReadLocalProgress = () => ({discovered:['locations/test'], 'discovered-scoped':{story_mode:{jason:['locations/test']}}}); });
             await page.route('**/api/v1/progress/preview', async route => {
               await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{revision:7,wouldAddItems:1,conflictsKeptOnAccount:0,parts:{discovered:{localItems:1,wouldAddItems:1,conflictsKeptOnAccount:0}}}})});
@@ -449,11 +450,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
