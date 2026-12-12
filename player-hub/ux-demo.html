@@ -209,7 +209,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
   footer{flex-shrink:0}
 }
 @media(max-width:390px){
-  header .top{grid-template-columns:42px minmax(0,1fr) 42px;gap:7px;padding:9px 10px}
+  header .top{grid-template-columns:42px minmax(0,1fr) auto 42px;gap:6px;padding:9px 10px}
   header #menuToggle,header #accountLink{width:42px;min-width:42px}
   header .mode button{padding:7px 6px;font-size:10px}
 }
@@ -308,7 +308,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 </section>
 <div class="modal" id="modal"><div class="searchbox"><div class="searchtop"><input id="q" placeholder="Zoek locaties, voertuigen, personages…"><button class="btn secondary" id="searchClose">Sluiten</button></div><div id="results" style="padding:10px"><a class="result" data-q="kaart map locaties" href="/#/map">🗺️ Open de kaart</a><a class="result" data-q="database voertuigen locaties" href="/#/wiki">📚 Database</a><a class="result" data-q="collectibles tracker" href="/#/tracker">💎 Collectibles</a><a class="result" data-q="gidsen tips intel" href="/#/intel">🧭 Gidsen</a></div><div class="help">Typ om te filteren · druk op Esc om te sluiten · sneltoets /</div></div></div>
 <script>
-const $=id=>document.getElementById(id);let mode='story';function view(v){['sales','dash','nav'].forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==v)});document.querySelectorAll('.main-nav [data-view]').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const main=document.querySelector('main');if(main)main.scrollTo({top:0,behavior:'smooth'});}function setMode(m){mode=m;['story','online'].forEach(x=>$(x).classList.toggle('active',x===m));$('characterPanel').classList.toggle('online-mode',m==='online');document.querySelectorAll('[data-character]').forEach(x=>x.disabled=m==='online');updateCharacterStats();}function openSearch(){$('modal').classList.add('open');$('q').value='';filter();$('q').focus()}function filter(){let q=$('q').value.toLowerCase();document.querySelectorAll('.result').forEach(x=>x.style.display=x.dataset.q.includes(q)?'flex':'none')}function closeSearch(){$('modal').classList.remove('open')}$('story').onclick=()=>setMode('story');$('online').onclick=()=>setMode('online');$('chooseStory').onclick=()=>{setMode('story');view('dash')};$('chooseOnline').onclick=()=>{setMode('online');view('dash')};$('startAdventure').onclick=()=>view('dash');$('searchOpen').onclick=openSearch;$('searchClose').onclick=closeSearch;$('q').oninput=filter;$('modal').onclick=e=>{if(e.target===$('modal'))closeSearch()};$('onlineNav').onclick=e=>{e.preventDefault();setMode('online');view('dash')};document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href')||'';if(href.startsWith('/')&&a.target!=='_blank'){e.preventDefault();window.top.location.href=new URL(href,window.location.origin).href}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();openSearch()}});document.querySelectorAll('.main-nav [data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();view(a.dataset.view)}));
+const $=id=>document.getElementById(id);function setAccountButtonLabel(label){const button=$('accountLink');if(!button)return;const text=button.querySelector('span');if(text)text.textContent=label;button.setAttribute('aria-label',label);}let mode='story';function view(v){['sales','dash','nav'].forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==v)});document.querySelectorAll('.main-nav [data-view]').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const main=document.querySelector('main');if(main)main.scrollTo({top:0,behavior:'smooth'});}function setMode(m){mode=m;['story','online'].forEach(x=>$(x).classList.toggle('active',x===m));$('characterPanel').classList.toggle('online-mode',m==='online');document.querySelectorAll('[data-character]').forEach(x=>x.disabled=m==='online');updateCharacterStats();}function openSearch(){$('modal').classList.add('open');$('q').value='';filter();$('q').focus()}function filter(){let q=$('q').value.toLowerCase();document.querySelectorAll('.result').forEach(x=>x.style.display=x.dataset.q.includes(q)?'flex':'none')}function closeSearch(){$('modal').classList.remove('open')}$('story').onclick=()=>setMode('story');$('online').onclick=()=>setMode('online');$('chooseStory').onclick=()=>{setMode('story');view('dash')};$('chooseOnline').onclick=()=>{setMode('online');view('dash')};$('startAdventure').onclick=()=>view('dash');$('searchOpen').onclick=openSearch;$('searchClose').onclick=closeSearch;$('q').oninput=filter;$('modal').onclick=e=>{if(e.target===$('modal'))closeSearch()};$('onlineNav').onclick=e=>{e.preventDefault();setMode('online');view('dash')};document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href')||'';if(href.startsWith('/')&&a.target!=='_blank'){e.preventDefault();window.top.location.href=new URL(href,window.location.origin).href}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();openSearch()}});document.querySelectorAll('.main-nav [data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();view(a.dataset.view)}));
   const menuToggle = document.getElementById("menuToggle");
   const mainMenu = document.getElementById("mainMenu");
   const closeMainMenu = () => { if(mainMenu && menuToggle){mainMenu.hidden=true;menuToggle.setAttribute("aria-expanded","false");} };
@@ -346,7 +346,7 @@ fetch('/api/v1/session',{credentials:'same-origin',headers:{Accept:'application/
 .then(async response=>{
  const d=response.data||{},authenticated=d.authenticated===true;
  $('user').textContent=authenticated?(d.user?.email||'Ingelogd'):'Gastmodus';
- $('accountLink').textContent=authenticated?'Mijn account ↗':'Inloggen / registreren ↗';
+ setAccountButtonLabel(authenticated?'Mijn account ↗':'Inloggen / registreren ↗');
  if(!authenticated)return;
  const [profileResponse,progressionResponse,progressResponse]=await Promise.all([
   fetch('/api/v1/profile',{credentials:'same-origin',headers:{Accept:'application/json'}}),
@@ -369,7 +369,7 @@ fetch('/api/v1/session',{credentials:'same-origin',headers:{Accept:'application/
  }
 if(progressResponse.ok){const payload=await progressResponse.json();scopedProgress=payload.data?.progress?.['discovered-scoped']||{};updateCharacterStats();}
 })
-.catch(()=>{$('user').textContent='Gastmodus';$('accountLink').textContent='Inloggen / registreren ↗'});
+.catch(()=>{$('user').textContent='Gastmodus';setAccountButtonLabel('Inloggen / registreren ↗')});
 
 
 /* In-place authentication bridge: existing API, session cookie and progression remain canonical. */
@@ -401,7 +401,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.ok)throw new Error(j.error?.message||'De accountservice reageert niet.');
   csrf=j.data?.csrfToken||'';clientId=j.data?.googleClientId||'';
-  if(j.data?.authenticated){$('user').textContent=j.data.user?.email||'Ingelogd';$('accountLink').textContent='Mijn account';}
+  if(j.data?.authenticated){$('user').textContent=j.data.user?.email||'Ingelogd';setAccountButtonLabel('Mijn account');}
   else{$('user').textContent='Gastmodus';$('accountLink').textContent='Inloggen / registreren ↗';}
   if(j.data?.authenticated)loadOwnerAdmin();
   else if($('ownerAdminPanel'))$('ownerAdminPanel').hidden=true;
