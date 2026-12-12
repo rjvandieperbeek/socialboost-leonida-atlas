@@ -707,7 +707,7 @@ function communityFindNodeById($value, string $wanted) {
 }
 function communityCleanShare(array $data): array {
     $type = (string)($data['resourceType'] ?? '');
-    if (!in_array($type, ['collection','discovery'], true)) fail(400, 'INVALID_SHARE_TYPE', 'Dit type kan niet worden gedeeld.');
+    if (!in_array($type, ['collection','discovery','achievement'], true)) fail(400, 'INVALID_SHARE_TYPE', 'Dit type kan niet worden gedeeld.');
     $title = trim((string)($data['title'] ?? ''));
     if ($title === '' || mb_strlen($title, 'UTF-8') > 80) fail(400, 'INVALID_SHARE_TITLE', 'Geef een titel op van maximaal 80 tekens.');
     $resourceId = trim((string)($data['resourceId'] ?? ''));
@@ -1575,12 +1575,18 @@ if ($method === 'POST' && $path === '/api/v1/community/shares') {
     $progressQ->execute([$user['id']]);
     $savedProgress=json_decode((string)($progressQ->fetchColumn() ?: '{}'),true);
     if(!is_array($savedProgress)) $savedProgress=[];
-    $sourceNode = $clean['type']==='collection'
-        ? communityFindCollectionById($savedProgress['collections'] ?? [],$clean['resourceId'])
-        : (in_array($clean['resourceId'], is_array($savedProgress['discovered'] ?? null) ? $savedProgress['discovered'] : [], true) ? $clean['resourceId'] : null);
-    if($sourceNode===null) fail(409,'SHARE_SOURCE_NOT_SYNCED','Deze collectie of ontdekking staat niet in je gesynchroniseerde accountvoortgang.');
-    foreach($clean['payload']['items'] as $sharedItem) {
-        if(communityFindNodeById($sourceNode,$sharedItem['id'])===null) fail(400,'SHARE_ITEM_NOT_IN_SOURCE','Een gedeeld item hoort niet bij de gekozen collectie of ontdekking.');
+    $discovered = is_array($savedProgress['discovered'] ?? null) ? $savedProgress['discovered'] : [];
+    $earned = is_array($savedProgress['trophies-earned'] ?? null) ? $savedProgress['trophies-earned'] : [];
+    if ($clean['type'] === 'achievement') {
+        if (!array_key_exists($clean['resourceId'], $earned) || empty($earned[$clean['resourceId']])) fail(409,'SHARE_SOURCE_NOT_SYNCED','Deze achievement is nog niet vrijgespeeld in je account.');
+        if (count($clean['payload']['items']) !== 1 || $clean['payload']['items'][0]['id'] !== $clean['resourceId']) fail(400,'SHARE_ITEM_NOT_IN_SOURCE','Een achievement-inzending moet precies de vrijgespeelde achievement bevatten.');
+    } elseif ($clean['type'] === 'discovery') {
+        if (!in_array($clean['resourceId'], $discovered, true) || count($clean['payload']['items']) !== 1 || $clean['payload']['items'][0]['id'] !== $clean['resourceId']) fail(409,'SHARE_SOURCE_NOT_SYNCED','Deze ontdekking staat niet in je gesynchroniseerde accountvoortgang.');
+    } else {
+        if (count($clean['payload']['items']) < 2) fail(400,'INVALID_SHARE_ITEMS','Een collectie bevat minimaal twee ontdekkingen.');
+        foreach ($clean['payload']['items'] as $sharedItem) {
+            if (!in_array($sharedItem['id'], $discovered, true)) fail(400,'SHARE_ITEM_NOT_IN_SOURCE','Een gedeeld item is niet als ontdekking in je account geregistreerd.');
+        }
     }
     $token = bin2hex(random_bytes(32));
     $insert = $pdo->prepare("INSERT INTO player_public_shares (owner_user_id,share_token_hash,resource_type,resource_id,title,public_payload,status) VALUES (?,?,?,?,?,?,'pending')");
