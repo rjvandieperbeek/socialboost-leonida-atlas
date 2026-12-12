@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     env:
       CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
@@ -147,8 +147,8 @@ jobs:
           ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
           echo "SSH key format is valid."
           echo "Checking connection and remote staging directories..."
-          for attempt in 1 2 3; do
-            echo "Cloud86 SSH connection attempt $attempt/3..."
+          for attempt in 1 2 3 4 5; do
+            echo "Cloud86 SSH connection attempt $attempt/5..."
             if ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
             echo "SSH login successful."
             printf "Remote home directory: %s\\n" "$HOME"
@@ -161,8 +161,8 @@ jobs:
               echo "Cloud86 SSH connection established."
               break
             fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "::error::Cloud86 SSH remained unreachable after three attempts. Deployment is blocked; this run will fail instead of reporting a false green build."
+            if [ "$attempt" -eq 5 ]; then
+              echo "::error::Cloud86 SSH remained unreachable after five attempts. Deployment is blocked; this run will fail instead of reporting a false green build."
               exit 1
             fi
             sleep 10
