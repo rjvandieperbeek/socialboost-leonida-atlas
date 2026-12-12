@@ -614,6 +614,11 @@
           <section class="sb-ph-owner-tools" id="sb-ph-owner-tools" hidden aria-label="Gebruikersbeheer">
             <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">ALLEEN EIGENAAR</span><h3>Gebruikersbeheer</h3><p>Bekijk registraties, verificatiestatus en verwijder ongewenste accounts.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-owner-users-refresh">Gebruikers laden</button></div>
             <div class="sb-ph-owner-counts" id="sb-ph-owner-counts" aria-live="polite"></div>
+            <div class="sb-ph-owner-filters">
+              <label>Zoek e-mailadres<input id="sb-ph-owner-search" type="search" placeholder="Zoek op e-mailadres…" autocomplete="off"></label>
+              <label>Verificatiestatus<select id="sb-ph-owner-filter"><option value="all">Alle accounts</option><option value="pending">Niet bevestigd</option><option value="verified">Wel bevestigd</option><option value="disabled">Uitgeschakeld</option></select></label>
+            </div>
+            <p class="sb-ph-owner-note">De verificatiestatus wordt rechtstreeks uit de accountdatabase gelezen. ‘Mail opnieuw sturen’ betekent dat de mailserver het verzendverzoek heeft aangenomen; dit is geen ontvangstbevestiging van de mailbox.</p>
             <div class="sb-ph-owner-users" id="sb-ph-owner-users" aria-live="polite"><p>Klik op ‘Gebruikers laden’ om het overzicht te openen.</p></div>
           </section>
           <div class="sb-ph-auth-methods" id="sb-ph-auth-methods">
@@ -1835,6 +1840,58 @@
     const ownerUsersHost = document.getElementById('sb-ph-owner-users');
     const ownerCountsHost = document.getElementById('sb-ph-owner-counts');
     const ownerUsersRefresh = document.getElementById('sb-ph-owner-users-refresh');
+    const ownerSearch = document.getElementById('sb-ph-owner-search');
+    const ownerFilter = document.getElementById('sb-ph-owner-filter');
+    let ownerUserCache = [];
+    let ownerCurrentUserId = '';
+    const renderOwnerUsers = () => {
+      if (!ownerUsersHost) return;
+      const term = String(ownerSearch?.value || '').trim().toLowerCase();
+      const filter = ownerFilter?.value || 'all';
+      const visible = ownerUserCache.filter(item => {
+        const verified = Boolean(item.email_verified_at);
+        const status = String(item.status || '').toLowerCase();
+        if (term && !String(item.email || '').toLowerCase().includes(term)) return false;
+        if (filter === 'pending' && (verified || status !== 'pending_verification')) return false;
+        if (filter === 'verified' && !verified) return false;
+        if (filter === 'disabled' && status !== 'disabled') return false;
+        return true;
+      });
+      ownerUsersHost.replaceChildren();
+      visible.forEach(item => {
+        const row = document.createElement('article'); row.className = 'sb-ph-owner-user';
+        const info = document.createElement('div'); info.className = 'sb-ph-owner-user-info';
+        const email = document.createElement('strong'); email.textContent = item.email;
+        const meta = document.createElement('small');
+        const verified = item.email_verified_at ? 'Bevestigd op ' + new Date(String(item.email_verified_at).replace(' ','T') + 'Z').toLocaleString('nl-NL') : 'E-mailadres nog niet bevestigd';
+        const created = new Date(String(item.created_at).replace(' ','T') + 'Z').toLocaleString('nl-NL');
+        meta.textContent = verified + ' · Status: ' + (item.status || 'onbekend') + ' · Registratie: ' + created;
+        info.append(email,meta);
+        const actions = document.createElement('div'); actions.className = 'sb-ph-owner-actions';
+        if (!item.email_verified_at && item.status === 'pending_verification') {
+          const resend = document.createElement('button'); resend.type = 'button'; resend.className = 'sb-ph-button sb-ph-button-secondary'; resend.textContent = 'Verificatiemail opnieuw sturen';
+          resend.addEventListener('click', async () => {
+            resend.disabled = true; resend.textContent = 'Verzenden…';
+            try {
+              await apiRequest('resend-verification', { email:item.email });
+              resend.textContent = 'Verzoek verzonden';
+              const note = document.createElement('small'); note.textContent = 'Mailserver heeft het verzoek aangenomen; daadwerkelijke bezorging is niet bevestigd.'; actions.append(note);
+            } catch (error) { resend.disabled = false; resend.textContent = 'Opnieuw proberen'; window.alert(error.message); }
+          });
+          actions.append(resend);
+        }
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'sb-ph-button sb-ph-button-danger sb-ph-owner-delete'; remove.textContent = 'Verwijderen';
+        remove.disabled = String(item.id) === String(ownerCurrentUserId);
+        remove.addEventListener('click', async () => {
+          if (!window.confirm('Weet je zeker dat je het account van ' + item.email + ' definitief wilt verwijderen?')) return;
+          remove.disabled = true;
+          try { await apiRequest('admin/users/' + encodeURIComponent(item.id), null, 'DELETE'); await loadOwnerUsers(); }
+          catch (error) { window.alert(error.message); remove.disabled = false; }
+        });
+        actions.append(remove); row.append(info,actions); ownerUsersHost.append(row);
+      });
+      if (!visible.length) ownerUsersHost.textContent = ownerUserCache.length ? 'Geen accounts gevonden voor deze zoek- of filterinstelling.' : 'Er zijn nog geen accounts geregistreerd.';
+    };
     const loadOwnerUsers = async () => {
       if (!ownerUsersHost || !ownerUsersRefresh) return;
       ownerUsersRefresh.disabled = true;
@@ -1842,37 +1899,22 @@
       try {
         const data = await apiRequest('admin/users', null, 'GET');
         if (ownerTools) ownerTools.hidden = false;
+        ownerUserCache = Array.isArray(data.users) ? data.users : [];
+        ownerCurrentUserId = String(data.currentUserId || '');
         const counts = data.counts || {};
         if (ownerCountsHost) ownerCountsHost.innerHTML = [
           ['Totaal', counts.total || 0], ['Actief', counts.active || 0],
           ['Wachten op verificatie', counts.pending || 0], ['Uitgeschakeld', counts.disabled || 0]
         ].map(([label,value]) => '<div class="sb-ph-owner-count"><strong>' + esc(value) + '</strong><small>' + esc(label) + '</small></div>').join('');
-        ownerUsersHost.replaceChildren();
-        (data.users || []).forEach(item => {
-          const row = document.createElement('article'); row.className = 'sb-ph-owner-user';
-          const info = document.createElement('div'); info.className = 'sb-ph-owner-user-info';
-          const email = document.createElement('strong'); email.textContent = item.email;
-          const meta = document.createElement('small');
-          const verified = item.email_verified_at ? 'E-mailadres bevestigd' : 'Nog niet bevestigd';
-          meta.textContent = verified + ' · ' + (item.status || 'onbekend') + ' · ' + new Date(item.created_at + ' UTC').toLocaleString('nl-NL');
-          info.append(email,meta);
-          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'sb-ph-button sb-ph-button-danger sb-ph-owner-delete'; remove.textContent = 'Verwijderen';
-          remove.disabled = String(item.id) === String(data.currentUserId || '');
-          remove.addEventListener('click', async () => {
-            if (!window.confirm('Weet je zeker dat je het account van ' + item.email + ' definitief wilt verwijderen?')) return;
-            remove.disabled = true;
-            try { await apiRequest('admin/users/' + encodeURIComponent(item.id), null, 'DELETE'); await loadOwnerUsers(); }
-            catch (error) { window.alert(error.message); remove.disabled = false; }
-          });
-          row.append(info,remove); ownerUsersHost.append(row);
-        });
-        if (!ownerUsersHost.children.length) ownerUsersHost.textContent = 'Er zijn nog geen accounts geregistreerd.';
+        renderOwnerUsers();
       } catch (error) {
         if (error.status === 403 || /geen toegang|eigenaar/i.test(error.message)) { if (ownerTools) ownerTools.hidden = true; return; }
         ownerUsersHost.textContent = error.message;
       } finally { ownerUsersRefresh.disabled = false; }
     };
     ownerUsersRefresh?.addEventListener('click', loadOwnerUsers);
+    ownerSearch?.addEventListener('input', renderOwnerUsers);
+    ownerFilter?.addEventListener('change', renderOwnerUsers);
     const deleteForm = document.getElementById('sb-ph-delete-form');
     document.getElementById('sb-ph-export')?.addEventListener('click', async event => {
       const button = event.currentTarget;
