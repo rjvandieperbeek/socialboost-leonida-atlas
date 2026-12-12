@@ -336,11 +336,14 @@ jobs:
             const progressShortcut = ux.locator('#mainMenu [data-action="character-progress"]');
             await progressShortcut.waitFor({ state: 'visible', timeout: 5000 });
             await progressShortcut.click({ force: true });
+            await ux.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('#characterPanel').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('[data-character="lucia"]').click({ force: true });
             const luciaProgressSelectable = await ux.locator('[data-character="lucia"]').getAttribute('aria-pressed') === 'true';
             await ux.locator('[data-character="shared"]').click({ force: true });
             const sharedProgressSelectable = await ux.locator('[data-character="shared"]').getAttribute('aria-pressed') === 'true';
+            await ux.locator('#characterProgressQuick').click({ force: true });
+            const directProgressShortcutVisible = await ux.locator('#characterPanel').isVisible();
             // Account entry must stay inside Mijn Leonida and expose the existing registration flow.
             const accountButton = ux.locator('#accountLink');
             await accountButton.waitFor({ state: 'visible', timeout: 10000 });
@@ -367,11 +370,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
