@@ -3876,3 +3876,5 @@
 .sb-ph-streak-guide h4{margin:4px 0 8px;color:var(--text-primary,#f7f3f7);font-size:15px}
 .sb-ph-streak-guide p{margin:7px 0 0;color:var(--text-muted,#aaa3b8);font-size:12px;line-height:1.65}
 .sb-ph-streak-guide p strong{color:var(--text-primary,#f7f3f7)}
+
+/* Keep staging build in sync with the current mobile regression workflow. */
