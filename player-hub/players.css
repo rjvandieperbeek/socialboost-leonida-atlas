@@ -3863,3 +3863,11 @@
 @media(prefers-reduced-motion:reduce){
   .sb-playerhub .sb-ph-command-group a,.sb-playerhub .sb-ph-reference-tour{transition:none}
 }
+
+.sb-ph-owner-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:10px;margin:14px 0}
+.sb-ph-owner-filters label{display:grid;gap:6px;color:var(--text-muted,#aaa3b8);font-size:11px}
+.sb-ph-owner-filters input,.sb-ph-owner-filters select{width:100%;min-height:42px;padding:10px 12px;border:1px solid rgba(243,160,188,.2);border-radius:9px;background:rgba(8,7,19,.45);color:var(--text-primary,#f7f3f7);font:inherit}
+.sb-ph-owner-note{margin:0 0 12px;color:var(--text-muted,#aaa3b8);font-size:11px;line-height:1.55}
+.sb-ph-owner-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.sb-ph-owner-actions small{flex-basis:100%;color:var(--text-muted,#aaa3b8);font-size:10px;text-align:right}
+@media(max-width:620px){.sb-ph-owner-filters{grid-template-columns:1fr}.sb-ph-owner-actions{width:100%;justify-content:stretch}.sb-ph-owner-actions button{flex:1 1 100%}.sb-ph-owner-actions small{text-align:left}}
