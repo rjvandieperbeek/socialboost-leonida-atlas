@@ -1,4 +1,4 @@
-/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL */
+/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL, requestAnimationFrame */
 (() => {
   'use strict';
   if (window.__sbPlayersLoaded) return;
