@@ -75,6 +75,9 @@ jobs:
           grep -q "request('progress/preview',{progress})" player-hub/ux-demo.html
           grep -q '__sbLeonidaReadLocalProgress' player-hub/players.js
           grep -q '__sbLeonidaRestoreProgress' player-hub/players.js
+          grep -q 'id="accountDailyMissions"' player-hub/ux-demo.html
+          grep -q "request('progression/missions',{},'GET')" player-hub/ux-demo.html
+          grep -q "progression/mission-claim" player-hub/ux-demo.html
           grep -q "request('verify-email',{token:verificationToken})" player-hub/ux-demo.html
           grep -q 'SocialBoost leest je GTA-savegame niet uit' player-hub/players.js
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
@@ -398,6 +401,19 @@ jobs:
               mockLogoutCalled = true;
               await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false}})});
             });
+            let missionClaimed = false, missionClaimPayload = null;
+            await page.route('**/api/v1/progression/missions', async route => {
+              const dailyMission = {id:'daily-discover-two',type:'discovery',gameMode:'both',title:'Verken de omgeving',description:'Ontdek 2 locaties',target:2,rewardXp:20,progress:2,completed:true,claimed:missionClaimed,periodKey:'2026-12-12'};
+              const weeklyMission = {id:'weekly-discover-ten',type:'discovery',gameMode:'both',title:'Leonida verkennen',description:'Ontdek 10 locaties',target:10,rewardXp:75,progress:1,completed:false,claimed:false,periodKey:'2026-W50'};
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{daily:{periodKey:'2026-12-12',missions:[dailyMission]},weekly:{periodKey:'2026-W50',missions:[weeklyMission]}}})});
+            });
+            await page.route('**/api/v1/progression/mission-claim', async route => {
+              missionClaimPayload = route.request().postDataJSON();missionClaimed=true;
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{message:'Beloning toegevoegd',progression:{totalXp:20,level:1,rank:'Nieuwkomer',progressPercent:20,streakDays:1}}})});
+            });
+            await page.route('**/api/v1/progression', async route => {
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{totalXp:20,level:1,rank:'Nieuwkomer',progressPercent:20,streakDays:1}})});
+            });
             await accountButton.click({ force: true });
             const accountProfileForm = ux.locator('#accountProfileForm');
             await accountProfileForm.waitFor({state:'visible',timeout:10000});
@@ -408,6 +424,10 @@ jobs:
             await accountProfileForm.locator('button[type="submit"]').click();
             await ux.locator('#accountMessage').filter({hasText:'profiel is opgeslagen'}).waitFor({state:'visible',timeout:10000});
             const profileSaveWorks = savedProfilePayload?.gamertag === 'TestRider' && savedProfilePayload?.avatar === '🦈' && savedProfilePayload?.bio === 'Mijn profiel' && savedProfilePayload?.visibility === 'private';
+            const dailyMissionVisible = (await ux.locator('#accountDailyMissions').innerText()).includes('Verken de omgeving');
+            await ux.locator('#accountDailyMissions button[data-claim-mission="daily-discover-two"]').click();
+            await ux.locator('#accountDailyMissions').getByRole('button',{name:'Beloning geclaimd'}).waitFor({state:'visible',timeout:10000});
+            const missionClaimWorks = missionClaimPayload?.missionId === 'daily-discover-two' && missionClaimPayload?.periodKey === '2026-12-12' && missionClaimPayload?.gameMode === 'both';
             let progressPutPayload = null;
             const localProgressBridgeAvailable = await page.evaluate(() => typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function');
             await page.evaluate(() => { window.__sbLeonidaReadLocalProgress = () => ({discovered:['locations/test'], 'discovered-scoped':{story_mode:{jason:['locations/test']}}}); });
@@ -421,9 +441,6 @@ jobs:
                 progressPutPayload = route.request().postDataJSON();
                 await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{message:'Voortgang gesynchroniseerd',addedItems:1,conflictsKeptOnAccount:0,xpAwarded:5}})});
               }
-            });
-            await page.route('**/api/v1/progression', async route => {
-              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{totalXp:5,level:1,rank:'Nieuwkomer',progressPercent:5,streakDays:1}})});
             });
             const progressPanelVisible = await ux.locator('#accountProgressPanel').isVisible();
             await ux.locator('#accountProgressPreview').click();
@@ -450,11 +467,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimWorks || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 

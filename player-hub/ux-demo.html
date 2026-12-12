@@ -156,7 +156,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 </section><section id="dash" class="hidden"><div class="crumb">Mijn Leonida › Dashboard</div><h1 id="dashboardWelcome">Welkom terug, speler.</h1><span class="pill teal" id="accountLevelBadge">Accountvoortgang</span><p class="muted">Kies één volgende stap en ga lekker verder.</p><div class="character-panel" id="characterPanel"><div class="character-head"><div><h2>Voortgang per personage</h2><p>Kies Jason, Lucia of Shared om hun eigen ontdekkingen en statistieken te bekijken.</p></div><span class="pill pink">STORY MODE</span></div><div class="character-tabs" role="group" aria-label="Kies Jason, Lucia of Shared voor je Story Mode-voortgang"><button class="character-tab" data-character="jason" aria-pressed="true"><span class="character-avatar">🧔🏻</span><span><strong>Jason</strong><small>Eigen ontdekkingen</small></span></button><button class="character-tab" data-character="lucia" aria-pressed="false"><span class="character-avatar">👩🏻</span><span><strong>Lucia</strong><small>Eigen ontdekkingen</small></span></button><button class="character-tab" data-character="shared" aria-pressed="false"><span class="character-avatar">🤝</span><span><strong>Shared</strong><small>Gezamenlijke ontdekkingen</small></span></button></div><div class="character-stats"><div class="character-stat"><strong id="charDiscoveries">—</strong><span>Ontdekkingen</span></div><div class="character-stat"><strong id="charComplete">—</strong><span>Afgerond</span></div><div class="character-stat"><strong id="charTracked">—</strong><span>Op je radar</span></div></div><div class="shared-xp-note"><strong>Één account, één XP-beloning per ontdekking.</strong> Jason, Lucia en Shared hebben elk hun eigen ontdekkingsstatus. Je echte aantallen verschijnen zodra je accountdata is gekoppeld.</div><div class="mode-online-note">GTA Online heeft een eigen voortgangsscope. De Story-personages Jason, Lucia en Shared zijn hier niet van toepassing.</div></div>
 <div class="progress"><div><h2>Jouw voortgang</h2><p class="muted" id="modeExplain">Story Mode en GTA Online hebben ieder hun eigen voortgang.</p><p class="muted">Je persoonlijke XP en level worden uit je SocialBoost-account geladen; er worden hier geen voorbeeldscores getoond.</p><a class="btn primary" href="#account">Account & voortgang bekijken →</a></div><div class="metrics"><div class="metric"><strong id="accountXp">—</strong><span>Totale XP</span></div><div class="metric"><strong id="accountLevel">—</strong><span>Level</span></div><div class="metric"><strong id="accountStreak">—</strong><span>Dagen op rij</span></div></div></div>
 <div class="section"><div><h2>Waar wil je heen?</h2><p>Kies een onderdeel. Je kunt later altijd terugkomen.</p></div></div><div class="tiles"><a class="tile" href="/#/map">🗺️<h3>De kaart</h3><p>Bekijk locaties en plan je ontdekkingstocht.</p></a><a class="tile" href="/#/wiki">📚<h3>Database</h3><p>Locaties, voertuigen, personages en meer.</p></a><a class="tile" href="/#/tracker">💎<h3>Collectibles</h3><p>Houd je verzamelobjecten bij.</p></a><a class="tile" href="/#/intel">🧭<h3>Gidsen</h3><p>Volg tips en stappenplannen.</p></a></div>
-<div class="twocol" style="margin-top:14px"><div class="panel"><h3>Jouw volgende stappen</h3><p class="sub">Kies een activiteit om verder te gaan.</p><div class="row">📍 <div class="rowtext"><b>Ontdek nieuwe locaties</b><small>Open de kaart en registreer wat je vindt.</small></div><a class="btn secondary" href="/#/map">Bekijk</a></div><div class="row">🎒 <div class="rowtext"><b>Controleer je collectibles</b><small>Bekijk je eigen afvinklijst.</small></div><a class="btn secondary" href="/#/tracker">Bekijk</a></div><div class="row">🧭 <div class="rowtext"><b>Maak je speelsessie klaar</b><small>Bewaar interessante plekken.</small></div><a class="btn primary" href="/#/saved">Mijn plan</a></div></div><div class="panel"><h3>Jouw dagelijkse missie</h3><p class="sub">Je echte missies verschijnen vanuit je account.</p><div class="row"><div class="rowtext"><b>Dagelijkse missies</b><small>Geen demo-beloningen of fictieve streaks.</small></div><span class="pill pink">Account</span></div><a class="btn secondary" href="#account">Account verbinden →</a></div></div></section>
+<div class="twocol" style="margin-top:14px"><div class="panel"><h3>Jouw volgende stappen</h3><p class="sub">Kies een activiteit om verder te gaan.</p><div class="row">📍 <div class="rowtext"><b>Ontdek nieuwe locaties</b><small>Open de kaart en registreer wat je vindt.</small></div><a class="btn secondary" href="/#/map">Bekijk</a></div><div class="row">🎒 <div class="rowtext"><b>Controleer je collectibles</b><small>Bekijk je eigen afvinklijst.</small></div><a class="btn secondary" href="/#/tracker">Bekijk</a></div><div class="row">🧭 <div class="rowtext"><b>Maak je speelsessie klaar</b><small>Bewaar interessante plekken.</small></div><a class="btn primary" href="/#/saved">Mijn plan</a></div></div><div class="panel" id="missionPanel"><h3>Jouw missies</h3><p class="sub" id="accountMissionMessage" role="status" aria-live="polite">Log in om je echte dagelijkse en wekelijkse missies te laden.</p><h4>Dagelijks</h4><div id="accountDailyMissions"><p class="sub">Dagelijkse missies verschijnen na het inloggen.</p></div><h4>Wekelijks</h4><div id="accountWeeklyMissions"><p class="sub">Wekelijkse missies verschijnen na het inloggen.</p></div></div></div></section>
 <section id="nav" class="hidden"><div class="crumb">Mijn Leonida › Database</div><div class="navlayout"><aside class="sidebar">
 <nav class="navgroup" aria-label="GTA Online"><h4>GTA Online</h4><a class="navitem" href="#online" id="onlineNav"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="globe"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span>GTA Online</span><span class="pill orange">Binnenkort</span></a></nav>
 <nav class="navgroup" aria-label="Leonida navigatie"><h4>Explore Leonida</h4>
@@ -278,7 +278,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 
 /* In-place authentication bridge: existing API, session cookie and progression remain canonical. */
 (()=>{
- const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),message=$('accountMessage'),google=$('accountGoogle');
+ const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),missionMessage=$('accountMissionMessage'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
  let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private',pendingProgressImport=null;
  const emailLabel=form.querySelector('label:nth-of-type(1)'),passwordLabel=form.querySelector('label:nth-of-type(2)');
@@ -335,6 +335,49 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':recovery?'Gebruik een nieuw wachtwoord van minimaal 12 tekens.':verification?'Klik op bevestigen om je account te activeren.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
  }
  function close(){modal.hidden=true;document.body.style.overflow='';if(focusBefore?.focus)focusBefore.focus();}
+ const renderMissionGroup=(target,period,periodName)=>{
+  target.replaceChildren();
+  const missions=Array.isArray(period?.missions)?period.missions:[];
+  if(!missions.length){const empty=document.createElement('p');empty.className='sub';empty.textContent='Geen '+periodName.toLowerCase()+' missies beschikbaar.';target.appendChild(empty);return;}
+  missions.forEach(mission=>{
+   const row=document.createElement('div');row.className='row';
+   const copy=document.createElement('div');copy.className='rowtext';
+   const title=document.createElement('b');title.textContent=mission.title||'Missie';
+   const detail=document.createElement('small');detail.textContent=(mission.description||'')+' · '+Number(mission.progress||0)+'/'+Number(mission.target||0)+' · '+Number(mission.rewardXp||0)+' XP';
+   copy.append(title,detail);
+   const button=document.createElement('button');button.type='button';button.className='btn secondary';
+   button.textContent=mission.claimed?'Beloning geclaimd':mission.completed?'+'+Number(mission.rewardXp||0)+' XP claimen':'Bezig';
+   button.disabled=mission.claimed||!mission.completed;
+   button.dataset.claimMission=mission.id;button.dataset.periodKey=mission.periodKey||period.periodKey||'';
+   button.dataset.gameMode=mission.gameMode||'both';
+   button.addEventListener('click',async()=>{
+    button.disabled=true;button.textContent='Beloning ophalen…';
+    try{
+     const result=await request('progression/mission-claim',{missionId:mission.id,gameMode:mission.gameMode||'both',periodKey:mission.periodKey||period.periodKey||''});
+     if(result.progression){
+      const p=result.progression;
+      if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');
+      if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;
+      if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);
+      if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;
+     }
+     missionMessage.textContent=result.message||'Je missiebeloning is verwerkt.';
+     await loadMissions();
+     try{await refreshAccountProgress();}catch{}
+    }catch(error){missionMessage.textContent=error.message;button.disabled=false;button.textContent='Opnieuw proberen';}
+   });
+   row.append(copy,button);target.appendChild(row);
+  });
+ };
+ const loadMissions=async()=>{
+  try{
+   const data=await request('progression/missions',{},'GET');
+   renderMissionGroup($('accountDailyMissions'),data.daily,'Dagelijkse');
+   renderMissionGroup($('accountWeeklyMissions'),data.weekly,'Wekelijkse');
+   missionMessage.textContent='Je dagelijkse en wekelijkse missies zijn bijgewerkt.';
+   return data;
+  }catch(error){missionMessage.textContent='Missies konden niet worden geladen: '+error.message;throw error;}
+ };
  async function showAccountProfile(){
   const d=await request('profile',{},'GET'),p=d.profile||{};
   savedAvatar=p.avatar||'default';savedVisibility=p.visibility||'private';
@@ -360,7 +403,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     say('Stel een nieuw wachtwoord in. Gebruik minimaal 12 tekens.');
     form.elements.password.focus();
    }else if(d.authenticated){
-    await showAccountProfile();
+    await showAccountProfile();await loadMissions();
    }else{form.elements.email.focus();setupGoogle();}
   }catch(e){say(e.message,'error');}
  }
@@ -375,7 +418,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   const [pr,gr]=await Promise.all([fetch('/api/v1/profile',{credentials:'same-origin',headers:{Accept:'application/json'}}),fetch('/api/v1/progression',{credentials:'same-origin',headers:{Accept:'application/json'}})]);
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}
-  await showAccountProfile();say(label||'Je bent ingelogd.','success');
+  await showAccountProfile();await loadMissions();say(label||'Je bent ingelogd.','success');
  }
  window.__sbOpenLeonidaAccount=open;
  $('accountLink').addEventListener('click',e=>{e.preventDefault();if(modal.hidden)open();});
@@ -386,7 +429,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountForgot').addEventListener('click',()=>{form.hidden=true;reset.hidden=false;$('accountTitle').textContent='Wachtwoord herstellen';$('accountLead').textContent='We sturen je een veilige herstellink als het adres bij een account hoort.';google.hidden=true;$('accountDivider').hidden=true;say('Vul het e-mailadres van je account in.');});
  $('accountResetBack').addEventListener('click',()=>{setMode('login');});
  profileForm.addEventListener('submit',async e=>{e.preventDefault();const button=profileForm.querySelector('button[type="submit"]');button.disabled=true;try{const data={gamertag:String(profileForm.elements.gamertag.value||'').trim(),avatar:String(profileForm.elements.avatar.value||'').trim(),bio:String(profileForm.elements.bio.value||'').trim(),visibility:savedVisibility};if(!data.gamertag)throw new Error('Vul een gamertag in.');if(!['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'].includes(data.avatar))throw new Error('Kies een geldige avatar-emoji.');await request('profile',data,'PUT');savedAvatar=data.avatar;$('user').textContent=data.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+data.gamertag+'.';say('Je spelersprofiel is opgeslagen.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
- $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
+ $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';$('accountDailyMissions').replaceChildren();$('accountWeeklyMissions').replaceChildren();missionMessage.textContent='Log in om je echte dagelijkse en wekelijkse missies te laden.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
  const progressNote=(text,kind='')=>{progressMessage.hidden=false;progressMessage.textContent=text;progressMessage.className='account-message'+(kind?' '+kind:'');};
  const refreshAccountProgress=async()=>{
   const cloud=await request('progress',{},'GET');
@@ -469,6 +512,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountResend').addEventListener('click',async()=>{try{const d=await request('resend-verification',{email:lastEmail});say(d.message||'Als er een account wacht op bevestiging, is een nieuwe mail verstuurd.','success');}catch(e){say(e.message,'error');}});
  reset.addEventListener('submit',async e=>{e.preventDefault();try{const d=await request('forgot-password',{email:String(reset.elements.email.value||'').trim()});say(d.message||'Als er een account bestaat, ontvang je instructies om je wachtwoord opnieuw in te stellen.','success');}catch(err){say(err.message,'error');}});
  document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){e.preventDefault();close();}});
+ session().then(d=>{if(d.authenticated)loadMissions();}).catch(()=>{});
  if(returnAction())open();
 })();
 
