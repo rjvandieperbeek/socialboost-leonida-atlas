@@ -271,7 +271,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 (()=>{
  const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),sessionActions=$('accountSessionActions'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
- let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',savedAvatar='default',savedVisibility='private';
+ let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private';
  const emailLabel=form.querySelector('label:nth-of-type(1)'),passwordLabel=form.querySelector('label:nth-of-type(2)');
  const say=(text,kind='')=>{message.textContent=text;message.className='account-message'+(kind?' '+kind:'')};
  function returnAction(){
@@ -307,23 +307,23 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  }
  function setMode(next){
   mode=next;form.hidden=false;reset.hidden=true;profileForm.hidden=true;sessionActions.hidden=true;$('accountConfirm').hidden=true;
-  const recovery=next==='reset-password';
-  emailLabel.hidden=recovery;
-  passwordLabel.hidden=false;
+  const recovery=next==='reset-password',verification=next==='verify-email';
+  emailLabel.hidden=recovery||verification;
+  passwordLabel.hidden=verification;
   passwordLabel.firstChild.textContent=recovery?'Nieuw wachtwoord':'Wachtwoord';
-  form.elements.email.required=!recovery;
-  form.elements.password.required=true;
+  form.elements.email.required=!recovery&&!verification;
+  form.elements.password.required=!verification;
   form.elements.password.autocomplete=recovery?'new-password':'current-password';
   form.elements.password.value='';
-  $('accountTitle').textContent=next==='register'?'Maak je gratis account':recovery?'Nieuw wachtwoord instellen':'Welkom terug';
-  $('accountLead').textContent=next==='register'?'Maak je account aan met je e-mailadres. Je ontvangt een verificatiemail.':recovery?'Kies een nieuw wachtwoord van minimaal 12 tekens.':'Log in om je profiel en voortgang te bewaren en te synchroniseren.';
-  $('accountSubmit').textContent=next==='register'?'Gratis account aanmaken →':recovery?'Wachtwoord opslaan →':'Inloggen op Mijn Leonida →';
-  $('accountModeToggle').hidden=recovery;
+  $('accountTitle').textContent=next==='register'?'Maak je gratis account':recovery?'Nieuw wachtwoord instellen':verification?'Bevestig je e-mailadres':'Welkom terug';
+  $('accountLead').textContent=next==='register'?'Maak je account aan met je e-mailadres. Je ontvangt een verificatiemail.':recovery?'Kies een nieuw wachtwoord van minimaal 12 tekens.':verification?'Controleer of je dit account hebt aangemaakt en bevestig je e-mailadres.':'Log in om je profiel en voortgang te bewaren en te synchroniseren.';
+  $('accountSubmit').textContent=next==='register'?'Gratis account aanmaken →':recovery?'Wachtwoord opslaan →':verification?'E-mailadres bevestigen →':'Inloggen op Mijn Leonida →';
+  $('accountModeToggle').hidden=recovery||verification;
   $('accountModeToggle').textContent=next==='register'?'Terug naar inloggen':'Gratis account aanmaken';
   $('accountForgot').hidden=next!=='login';
   $('accountDivider').hidden=next!=='login';
   google.hidden=next!=='login';
-  say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':recovery?'Gebruik een nieuw wachtwoord van minimaal 12 tekens.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
+  say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':recovery?'Gebruik een nieuw wachtwoord van minimaal 12 tekens.':verification?'Klik op bevestigen om je account te activeren.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
  }
  function close(){modal.hidden=true;document.body.style.overflow='';if(focusBefore?.focus)focusBefore.focus();}
  async function showAccountProfile(){
@@ -344,14 +344,8 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    const d=await session();
    const action=returnAction();
    if(action?.action==='verify'){
-    say('Je e-mailadres wordt bevestigd…');
-    const result=await request('verify-email',{token:action.token});
-    clearReturnAction();
-    if(result.email)form.elements.email.value=result.email;
-    say(result.message||'Je e-mailadres is bevestigd. Je kunt nu inloggen.','success');
-    $('accountTitle').textContent='E-mailadres bevestigd';
-    $('accountLead').textContent='Je account is klaar. Log hieronder in om verder te gaan.';
-    setupGoogle();
+    verificationToken=action.token;clearReturnAction();setMode('verify-email');
+    say('Klik op de knop om je e-mailadres te bevestigen.');
    }else if(action?.action==='reset-password'){
     recoveryToken=action.token;clearReturnAction();setMode('reset-password');
     say('Stel een nieuw wachtwoord in. Gebruik minimaal 12 tekens.');
@@ -401,6 +395,12 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     const d=await request('reset-password',{token:recoveryToken,password});
     recoveryToken='';form.hidden=true;reset.hidden=true;$('accountTitle').textContent='Wachtwoord gewijzigd';$('accountLead').textContent='Je kunt nu inloggen met je nieuwe wachtwoord.';
     say(d.message||'Je wachtwoord is gewijzigd. Je kunt nu opnieuw inloggen.','success');
+   }else if(mode==='verify-email'){
+    say('Je e-mailadres wordt bevestigd…');
+    const d=await request('verify-email',{token:verificationToken});
+    verificationToken='';setMode('login');if(d.email)form.elements.email.value=d.email;
+    $('accountTitle').textContent='E-mailadres bevestigd';$('accountLead').textContent='Je account is klaar. Log hieronder in om verder te gaan.';
+    say(d.message||'Je e-mailadres is bevestigd. Je kunt nu inloggen.','success');setupGoogle();
    }else{
     say('Bezig met inloggen…');await request('login',{email:lastEmail,password});await afterLogin('Je bent ingelogd.');
    }
