@@ -128,10 +128,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Validate staging deployment credentials
+        run: |
+          test -n "$CLOUD86_SSH_HOST"
+          test -n "$CLOUD86_SSH_USER"
+          test -n "$CLOUD86_SSH_KEY"
+          test -n "$CLOUD86_SSH_KNOWN_HOSTS"
+
       - name: Configure SSH for the dedicated staging host
         id: staging_ssh
-        continue-on-error: true
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
@@ -142,7 +147,9 @@ jobs:
           ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
           echo "SSH key format is valid."
           echo "Checking connection and remote staging directories..."
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
+          for attempt in 1 2 3; do
+            echo "Cloud86 SSH connection attempt $attempt/3..."
+            if ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
             echo "SSH login successful."
             printf "Remote home directory: %s\\n" "$HOME"
             if [ ! -d "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is missing: ~/player-test.socialboost.nl"; exit 31; fi
@@ -150,7 +157,16 @@ jobs:
             mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/private/playerhub/lib"
             if [ ! -w "$HOME/player-test.socialboost.nl/api/v1" ]; then echo "ERROR: staging API directory is not writable."; exit 33; fi
             if [ ! -w "$HOME/private/playerhub/lib" ]; then echo "ERROR: private Player Hub library directory is not writable."; exit 34; fi
-            echo "Player Hub staging API and asset paths verified."'
+            echo "Player Hub staging API and asset paths verified."'; then
+              echo "Cloud86 SSH connection established."
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Cloud86 SSH remained unreachable after three attempts. Deployment is blocked; this run will fail instead of reporting a false green build."
+              exit 1
+            fi
+            sleep 10
+          done
           echo "reachable=true" >> "$GITHUB_OUTPUT"
 
       - name: Report staging connection status
@@ -159,7 +175,7 @@ jobs:
           echo "::warning::Build and source validation succeeded, but Cloud86 staging could not be reached over SSH. Deployment was safely skipped; no production files were changed."
 
       - name: Back up all currently deployed Player Hub files before deployment
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
             docroot="$HOME/player-test.socialboost.nl"
@@ -180,7 +196,7 @@ jobs:
             echo "Full Player Hub file backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
@@ -188,7 +204,7 @@ jobs:
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
       - name: Inspect the live staging page in Chromium
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           mkdir -p /tmp/playerhub-browser artifacts
           npm install --prefix /tmp/playerhub-browser playwright@1.58.2
@@ -249,7 +265,7 @@ jobs:
           NODE
 
       - name: Inspect mobile Player Hub layout in Chromium
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
@@ -298,7 +314,7 @@ jobs:
           NODE
 
       - name: Inspect Mijn Leonida guided tour on a mobile viewport in Chromium
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
@@ -487,7 +503,7 @@ jobs:
           NODE
 
       - name: Inspect Mijn Leonida route and account integration in Chromium
-        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
