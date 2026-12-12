@@ -174,7 +174,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .avatar-choice-help{margin:5px 0 10px;color:#aaa3b8;font-size:11px}
 .avatar-choice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .avatar-choice{min-width:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #39334d;border-radius:12px;background:#151321;color:#f7f4fb;padding:8px 5px}
-.avatar-choice span{font-size:25px;line-height:1.2}
+.avatar-choice svg{width:28px;height:28px;fill:none;stroke:#ffb4cc;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 28px}
 .avatar-choice small{font-size:10px;color:#aaa3b8}
 .avatar-choice.is-selected{border-color:#ff5c93;background:linear-gradient(145deg,#392338,#211b30);box-shadow:0 0 0 2px #ff5c9330}
 .avatar-choice:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
@@ -233,18 +233,18 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
   <form class="account-form" id="accountProfileForm" hidden>
    <label>Gamertag<input name="gamertag" type="text" maxlength="24" autocomplete="nickname" placeholder="Jouw gamertag" required></label>
    <div class="avatar-choice-field"><span class="avatar-choice-title">Kies je Leonida-icoon</span><p class="avatar-choice-help">Geen portretavatars, maar herkenbare game-iconen. Je kunt altijd een andere keuze maken.</p><input name="avatar" type="hidden" value="🎮" required><div class="avatar-choice-grid" role="group" aria-label="Kies je GTA VI-thema-icoon">
-<button type="button" class="avatar-choice is-selected" data-avatar="🎮" aria-pressed="true"><span>🎮</span><small>Controller</small></button>
-<button type="button" class="avatar-choice" data-avatar="🚘" aria-pressed="false"><span>🚘</span><small>Voertuig</small></button>
-<button type="button" class="avatar-choice" data-avatar="🌴" aria-pressed="false"><span>🌴</span><small>Leonida</small></button>
-<button type="button" class="avatar-choice" data-avatar="🦈" aria-pressed="false"><span>🦈</span><small>Wildlife</small></button>
-<button type="button" class="avatar-choice" data-avatar="🐊" aria-pressed="false"><span>🐊</span><small>Everglades</small></button>
-<button type="button" class="avatar-choice" data-avatar="🏁" aria-pressed="false"><span>🏁</span><small>Racing</small></button>
-<button type="button" class="avatar-choice" data-avatar="🌊" aria-pressed="false"><span>🌊</span><small>Coast</small></button>
-<button type="button" class="avatar-choice" data-avatar="⭐" aria-pressed="false"><span>⭐</span><small>Legend</small></button>
-<button type="button" class="avatar-choice" data-avatar="💀" aria-pressed="false"><span>💀</span><small>Outlaw</small></button>
-<button type="button" class="avatar-choice" data-avatar="🔥" aria-pressed="false"><span>🔥</span><small>Hot streak</small></button>
-<button type="button" class="avatar-choice" data-avatar="🦅" aria-pressed="false"><span>🦅</span><small>Skyline</small></button>
-<button type="button" class="avatar-choice" data-avatar="🐬" aria-pressed="false"><span>🐬</span><small>Ocean</small></button>
+<button type="button" class="avatar-choice is-selected" data-avatar="🎮" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 3.8 5l-1 3a2 2 0 0 1-3.3 1l-2-2H9.5l-2 2a2 2 0 0 1-3.3-1l-1-3A4 4 0 0 1 7 8Z"/><path d="M8 10v4m-2-2h4m6-1h.01M18 13h.01"/></svg><small>Controller</small></button>
+<button type="button" class="avatar-choice" data-avatar="🚘" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 1.5-5h13L20 11l1.5 2v5H2.5v-5L4 11Z"/><path d="M5 11h14M6 16h.01M18 16h.01M7 18v2m10-2v2"/></svg><small>Voertuig</small></button>
+<button type="button" class="avatar-choice" data-avatar="🌴" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c0-6 1-10 3-14"/><path d="M14 8C8 8 5 5 4 3c5-1 9 1 10 5 1-4 4-6 7-6-1 4-3 6-7 6Z"/><path d="M14 8c-5-2-8-1-11 1 3 3 7 3 11 1"/></svg><small>Leonida</small></button>
+<button type="button" class="avatar-choice" data-avatar="🦈" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14c4-5 9-7 16-5l4 3-4 3c-7 2-12 0-16-1Z"/><path d="m9 10 3-6 3 5m-6 7 3 4 2-4m3-4h.01"/></svg><small>Wildlife</small></button>
+<button type="button" class="avatar-choice" data-avatar="🐊" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c3-4 7-5 12-4l6 2-2 4H8l-3 2-2-4Z"/><path d="m8 10 1-3 3 2m4 6 1 3m-7-3-1 3m9-7h.01"/></svg><small>Everglades</small></button>
+<button type="button" class="avatar-choice" data-avatar="🏁" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1h14l-2 4 2 4H5"/><path d="M8 5v4h4V5m4 4v4h3"/></svg><small>Racing</small></button>
+<button type="button" class="avatar-choice" data-avatar="🌊" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 21c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></svg><small>Coast</small></button>
+<button type="button" class="avatar-choice" data-avatar="⭐" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z"/></svg><small>Legend</small></button>
+<button type="button" class="avatar-choice" data-avatar="💀" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-5 14v3h10v-3a8 8 0 0 0-5-14Z"/><circle cx="9" cy="11" r="1.5"/><circle cx="15" cy="11" r="1.5"/><path d="M10 17v3m4-3v3"/></svg><small>Outlaw</small></button>
+<button type="button" class="avatar-choice" data-avatar="🔥" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-3-1.5-5-4-8 .2 3-1.2 4-2 5-1-2-2-3-2-6-3 3-5 6-5 9a6 6 0 0 0 6 7Z"/></svg><small>Hot streak</small></button>
+<button type="button" class="avatar-choice" data-avatar="🦅" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8C8 4 4 4 2 5c2 4 5 6 10 7-5 0-8 2-9 5 4 1 7 0 9-3 2 3 5 4 9 3-1-3-4-5-9-5 5-1 8-3 10-7-2-1-6-1-10 3Z"/><path d="m12 8 1 8"/></svg><small>Skyline</small></button>
+<button type="button" class="avatar-choice" data-avatar="🐬" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14c3-5 8-7 14-5l4 3-4 2c-4 2-8 2-11 0l-2 4-1-4Z"/><path d="m12 10 2-5 3 5m-7 5 3 3m3-7h.01"/></svg><small>Ocean</small></button>
 </div></div>
    <label>Spelersbio<input name="bio" type="text" maxlength="100" placeholder="Vertel iets over jezelf"></label>
    <button class="btn primary account-submit" type="submit">Profiel opslaan →</button>
