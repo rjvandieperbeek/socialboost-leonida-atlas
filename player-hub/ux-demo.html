@@ -335,6 +335,49 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':recovery?'Gebruik een nieuw wachtwoord van minimaal 12 tekens.':verification?'Klik op bevestigen om je account te activeren.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
  }
  function close(){modal.hidden=true;document.body.style.overflow='';if(focusBefore?.focus)focusBefore.focus();}
+ const renderMissionGroup=(target,period,periodName)=>{
+  target.replaceChildren();
+  const missions=Array.isArray(period?.missions)?period.missions:[];
+  if(!missions.length){const empty=document.createElement('p');empty.className='sub';empty.textContent='Geen '+periodName.toLowerCase()+' missies beschikbaar.';target.appendChild(empty);return;}
+  missions.forEach(mission=>{
+   const row=document.createElement('div');row.className='row';
+   const copy=document.createElement('div');copy.className='rowtext';
+   const title=document.createElement('b');title.textContent=mission.title||'Missie';
+   const detail=document.createElement('small');detail.textContent=(mission.description||'')+' · '+Number(mission.progress||0)+'/'+Number(mission.target||0)+' · '+Number(mission.rewardXp||0)+' XP';
+   copy.append(title,detail);
+   const button=document.createElement('button');button.type='button';button.className='btn secondary';
+   button.textContent=mission.claimed?'Beloning geclaimd':mission.completed?'+'+Number(mission.rewardXp||0)+' XP claimen':'Bezig';
+   button.disabled=mission.claimed||!mission.completed;
+   button.dataset.claimMission=mission.id;button.dataset.periodKey=mission.periodKey||period.periodKey||'';
+   button.dataset.gameMode=mission.gameMode||'both';
+   button.addEventListener('click',async()=>{
+    button.disabled=true;button.textContent='Beloning ophalen…';
+    try{
+     const result=await request('progression/mission-claim',{missionId:mission.id,gameMode:mission.gameMode||'both',periodKey:mission.periodKey||period.periodKey||''});
+     if(result.progression){
+      const p=result.progression;
+      if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');
+      if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;
+      if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);
+      if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;
+     }
+     missionMessage.textContent=result.message||'Je missiebeloning is verwerkt.';
+     await loadMissions();
+     try{await refreshAccountProgress();}catch{}
+    }catch(error){missionMessage.textContent=error.message;button.disabled=false;button.textContent='Opnieuw proberen';}
+   });
+   row.append(copy,button);target.appendChild(row);
+  });
+ };
+ const loadMissions=async()=>{
+  try{
+   const data=await request('progression/missions',{},'GET');
+   renderMissionGroup($('accountDailyMissions'),data.daily,'Dagelijkse');
+   renderMissionGroup($('accountWeeklyMissions'),data.weekly,'Wekelijkse');
+   missionMessage.textContent='Je dagelijkse en wekelijkse missies zijn bijgewerkt.';
+   return data;
+  }catch(error){missionMessage.textContent='Missies konden niet worden geladen: '+error.message;throw error;}
+ };
  async function showAccountProfile(){
   const d=await request('profile',{},'GET'),p=d.profile||{};
   savedAvatar=p.avatar||'default';savedVisibility=p.visibility||'private';
@@ -360,7 +403,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     say('Stel een nieuw wachtwoord in. Gebruik minimaal 12 tekens.');
     form.elements.password.focus();
    }else if(d.authenticated){
-    await showAccountProfile();
+    await showAccountProfile();await loadMissions();
    }else{form.elements.email.focus();setupGoogle();}
   }catch(e){say(e.message,'error');}
  }
@@ -375,7 +418,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   const [pr,gr]=await Promise.all([fetch('/api/v1/profile',{credentials:'same-origin',headers:{Accept:'application/json'}}),fetch('/api/v1/progression',{credentials:'same-origin',headers:{Accept:'application/json'}})]);
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}
-  await showAccountProfile();say(label||'Je bent ingelogd.','success');
+  await showAccountProfile();await loadMissions();say(label||'Je bent ingelogd.','success');
  }
  window.__sbOpenLeonidaAccount=open;
  $('accountLink').addEventListener('click',e=>{e.preventDefault();if(modal.hidden)open();});
@@ -386,7 +429,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountForgot').addEventListener('click',()=>{form.hidden=true;reset.hidden=false;$('accountTitle').textContent='Wachtwoord herstellen';$('accountLead').textContent='We sturen je een veilige herstellink als het adres bij een account hoort.';google.hidden=true;$('accountDivider').hidden=true;say('Vul het e-mailadres van je account in.');});
  $('accountResetBack').addEventListener('click',()=>{setMode('login');});
  profileForm.addEventListener('submit',async e=>{e.preventDefault();const button=profileForm.querySelector('button[type="submit"]');button.disabled=true;try{const data={gamertag:String(profileForm.elements.gamertag.value||'').trim(),avatar:String(profileForm.elements.avatar.value||'').trim(),bio:String(profileForm.elements.bio.value||'').trim(),visibility:savedVisibility};if(!data.gamertag)throw new Error('Vul een gamertag in.');if(!['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'].includes(data.avatar))throw new Error('Kies een geldige avatar-emoji.');await request('profile',data,'PUT');savedAvatar=data.avatar;$('user').textContent=data.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+data.gamertag+'.';say('Je spelersprofiel is opgeslagen.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
- $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
+ $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';$('accountDailyMissions').replaceChildren();$('accountWeeklyMissions').replaceChildren();missionMessage.textContent='Log in om je echte dagelijkse en wekelijkse missies te laden.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
  const progressNote=(text,kind='')=>{progressMessage.hidden=false;progressMessage.textContent=text;progressMessage.className='account-message'+(kind?' '+kind:'');};
  const refreshAccountProgress=async()=>{
   const cloud=await request('progress',{},'GET');
@@ -469,6 +512,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountResend').addEventListener('click',async()=>{try{const d=await request('resend-verification',{email:lastEmail});say(d.message||'Als er een account wacht op bevestiging, is een nieuwe mail verstuurd.','success');}catch(e){say(e.message,'error');}});
  reset.addEventListener('submit',async e=>{e.preventDefault();try{const d=await request('forgot-password',{email:String(reset.elements.email.value||'').trim()});say(d.message||'Als er een account bestaat, ontvang je instructies om je wachtwoord opnieuw in te stellen.','success');}catch(err){say(err.message,'error');}});
  document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){e.preventDefault();close();}});
+ session().then(d=>{if(d.authenticated)loadMissions();}).catch(()=>{});
  if(returnAction())open();
 })();
 
