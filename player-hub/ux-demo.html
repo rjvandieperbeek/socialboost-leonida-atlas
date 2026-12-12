@@ -295,6 +295,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   if(!r.ok||!j.ok)throw new Error(j.error?.message||'De accountservice reageert niet.');
   csrf=j.data?.csrfToken||'';clientId=j.data?.googleClientId||'';
   if(j.data?.authenticated){$('user').textContent=j.data.user?.email||'Ingelogd';$('accountLink').textContent='Mijn account';}
+  else{$('user').textContent='Gastmodus';$('accountLink').textContent='Inloggen / registreren ↗';}
   return j.data||{};
  }
  async function request(path,data,method='POST'){
@@ -325,6 +326,18 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':recovery?'Gebruik een nieuw wachtwoord van minimaal 12 tekens.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
  }
  function close(){modal.hidden=true;document.body.style.overflow='';if(focusBefore?.focus)focusBefore.focus();}
+ async function showAccountProfile(){
+  const d=await request('profile',{},'GET'),p=d.profile||{};
+  savedAvatar=p.avatar||'default';savedVisibility=p.visibility||'private';
+  profileForm.elements.gamertag.value=p.gamertag||'';
+  profileForm.elements.avatar.value=savedAvatar==='default'?'🎮':savedAvatar;
+  profileForm.elements.bio.value=p.bio||'';
+  form.hidden=true;reset.hidden=true;profileForm.hidden=false;sessionActions.hidden=false;
+  $('accountConfirm').hidden=true;google.hidden=true;$('accountDivider').hidden=true;
+  $('accountTitle').textContent='Mijn account';
+  $('accountLead').textContent='Beheer je spelersprofiel en bewaar je gegevens.';
+  say('Je account is gekoppeld. Je profiel is privé tenzij je dit zelf wijzigt.','success');
+ }
  async function open(){
   focusBefore=document.activeElement;modal.hidden=false;document.body.style.overflow='hidden';setMode('login');
   try{
@@ -344,9 +357,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     say('Stel een nieuw wachtwoord in. Gebruik minimaal 12 tekens.');
     form.elements.password.focus();
    }else if(d.authenticated){
-    say('Je bent al ingelogd. Je account is gekoppeld.','success');
-    $('accountTitle').textContent='Je account is gekoppeld';$('accountLead').textContent=d.user?.email||'Je bent ingelogd.';
-    form.hidden=true;google.hidden=true;$('accountDivider').hidden=true;
+    await showAccountProfile();
    }else{form.elements.email.focus();setupGoogle();}
   }catch(e){say(e.message,'error');}
  }
@@ -361,7 +372,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   const [pr,gr]=await Promise.all([fetch('/api/v1/profile',{credentials:'same-origin',headers:{Accept:'application/json'}}),fetch('/api/v1/progression',{credentials:'same-origin',headers:{Accept:'application/json'}})]);
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}
-  await showAccountProfile();if(gr.ok){const p=(await gr.json()).data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}say(label||'Je bent ingelogd.','success');
+  await showAccountProfile();say(label||'Je bent ingelogd.','success');
  }
  window.__sbOpenLeonidaAccount=open;
  $('accountLink').addEventListener('click',e=>{e.preventDefault();if(modal.hidden)open();});
