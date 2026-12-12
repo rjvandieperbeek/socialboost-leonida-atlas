@@ -621,6 +621,124 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountForgot').addEventListener('click',()=>{form.hidden=true;reset.hidden=false;$('accountTitle').textContent='Wachtwoord herstellen';$('accountLead').textContent='We sturen je een veilige herstellink als het adres bij een account hoort.';google.hidden=true;$('accountDivider').hidden=true;say('Vul het e-mailadres van je account in.');});
  $('accountResetBack').addEventListener('click',()=>{setMode('login');});
  profileForm.addEventListener('submit',async e=>{e.preventDefault();const button=profileForm.querySelector('button[type="submit"]');button.disabled=true;try{const data={gamertag:String(profileForm.elements.gamertag.value||'').trim(),avatar:String(profileForm.elements.avatar.value||'').trim(),bio:String(profileForm.elements.bio.value||'').trim(),visibility:savedVisibility};if(!data.gamertag)throw new Error('Vul een gamertag in.');if(!['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'].includes(data.avatar))throw new Error('Kies een geldige avatar-emoji.');await request('profile',data,'PUT');savedAvatar=data.avatar;$('user').textContent=data.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+data.gamertag+'.';say('Je spelersprofiel is opgeslagen.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
+
+ const communityModal=$('communityModal'),communityOpenButton=$('communityOpenButton');
+ const communityStatus=(id,text)=>{const node=$(id);if(node)node.textContent=text;};
+ const closeCommunity=()=>{if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();};
+ const renderCommunityShares=async()=>{
+  const host=$('communityMyShares');if(!host)return;
+  try{
+   const data=await request('community/shares/mine',{},'GET');host.replaceChildren();
+   if(!data.shares?.length){host.textContent='Je hebt nog geen gedeelde inzendingen.';return;}
+   data.shares.forEach(item=>{
+    const row=document.createElement('div');row.className='community-row';
+    const title=document.createElement('strong');title.textContent=item.title+' · '+item.status+(item.moderation_note?' · '+item.moderation_note:'');
+    const revoke=document.createElement('button');revoke.type='button';revoke.textContent='Intrekken';revoke.disabled=item.status==='revoked';
+    revoke.addEventListener('click',async()=>{revoke.disabled=true;try{await request('community/shares/'+item.id,{},'DELETE');await renderCommunityShares();}catch(error){title.textContent=error.message;revoke.disabled=false;}});
+    row.append(title,revoke);host.append(row);
+   });
+  }catch(error){host.textContent=error.message;}
+ };
+ const loadCommunityDiscoveries=async()=>{
+  const form=$('communityShareForm'),select=form?.elements.discovery;if(!select)return;
+  select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Ontdekkingen laden…';select.append(first);
+  try{
+   const data=await request('progress',{},'GET'),progress=data.progress||{};
+   const discovered=Array.isArray(progress.discovered)?progress.discovered:[];
+   select.replaceChildren();
+   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=discovered.length?'Kies een ontdekking':'Nog geen gesynchroniseerde ontdekkingen';select.append(placeholder);
+   discovered.slice(0,500).forEach(id=>{
+    const value=String(id),option=document.createElement('option');option.value=value;
+    const slug=value.split('/').filter(Boolean).pop()||value;
+    option.textContent=slug.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());select.append(option);
+   });
+   form.querySelector('button[type="submit"]').disabled=!discovered.length;
+   if(!discovered.length)communityStatus('communityShareStatus','Synchroniseer eerst je ontdekkingen via Mijn account. Daarna kun je een locatie delen.');
+  }catch(error){select.replaceChildren();const option=document.createElement('option');option.value='';option.textContent='Ontdekkingen niet beschikbaar';select.append(option);communityStatus('communityShareStatus',error.message);}
+ };
+ const openCommunity=async()=>{
+  modal.hidden=true;communityModal.hidden=false;$('communityClose')?.focus();
+  communityStatus('communityPrivacyStatus','Instellingen laden…');
+  try{
+   const data=await request('profile',{},'GET'),profile=data.profile||{};
+   const privacy=$('communityPrivacyForm');
+   privacy.elements.visibility.value=profile.visibility||'private';
+   privacy.querySelectorAll('[name="statsVisibility"]').forEach(input=>input.checked=(profile.statsVisibility||[]).includes(input.value));
+   communityStatus('communityPrivacyStatus',profile.visibility==='public'?'Je profiel is openbaar. Jij bepaalt welke statistieken zichtbaar zijn.':'Je profiel is privé.');
+  }catch(error){communityStatus('communityPrivacyStatus',error.message);}
+  await Promise.all([renderCommunityShares(),loadCommunityDiscoveries()]);
+  const moderation=$('communityModeration');
+  try{await request('community/moderation/queue',{},'GET');if(moderation)moderation.hidden=false;}catch{if(moderation)moderation.hidden=true;}
+ };
+ communityOpenButton?.addEventListener('click',openCommunity);
+ $('communityClose')?.addEventListener('click',closeCommunity);
+ communityModal?.addEventListener('click',event=>{if(event.target===communityModal)closeCommunity();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityModal&&!communityModal.hidden){event.preventDefault();closeCommunity();}});
+ $('communityPrivacyForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+  try{
+   const visibility=form.elements.visibility.value,statsVisibility=[...form.querySelectorAll('[name="statsVisibility"]:checked')].map(input=>input.value);
+   const saved=await request('profile/privacy',{visibility,statsVisibility},'PUT');
+   if(visibility==='public'){
+    const link=await request('profile/share-link',{});
+    communityStatus('communityPrivacyStatus','Je profiel staat openbaar. Deel deze link: '+link.url);
+   }else communityStatus('communityPrivacyStatus','Je profiel staat weer privé. De openbare profielpagina is niet meer zichtbaar.');
+  }catch(error){communityStatus('communityPrivacyStatus',error.message);}
+  finally{button.disabled=false;}
+ });
+ $('communityProfileLink')?.addEventListener('click',async()=>{
+  try{const result=await request('profile/share-link',{});communityStatus('communityPrivacyStatus','Deelbare profielpagina: '+result.url);}
+  catch(error){communityStatus('communityPrivacyStatus',error.message);}
+ });
+ $('communityPlayerSearch')?.addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,query=String(form.elements.q.value||'').trim(),host=$('communityPlayerResults'),button=form.querySelector('button[type="submit"]');
+  if(query.length<2){host.textContent='Vul minimaal 2 tekens in.';return;}
+  button.disabled=true;host.textContent='Openbare spelers zoeken…';
+  try{
+   const data=await request('community/players?q='+encodeURIComponent(query),{},'GET');host.replaceChildren();
+   if(!data.players?.length){host.textContent='Geen openbare spelers gevonden. Alleen spelers met een openbaar profiel verschijnen hier.';return;}
+   data.players.forEach(player=>{
+    const row=document.createElement('article');row.className='community-player';
+    const avatar=document.createElement('span');avatar.className='community-avatar';avatar.textContent=player.avatar||'🎮';
+    const copy=document.createElement('span');copy.className='community-player-copy';
+    const name=document.createElement('strong');name.textContent=player.gamertag||'Leonida-speler';
+    const bio=document.createElement('small');bio.textContent=player.bio||'Openbaar spelersprofiel';
+    copy.append(name,bio);
+    const link=document.createElement('a');link.href='/#/players?public='+encodeURIComponent(player.publicSlug);link.target='_top';link.rel='noopener';link.textContent='Bekijk profiel ↗';
+    row.append(avatar,copy,link);host.append(row);
+   });
+  }catch(error){host.textContent=error.message;}
+  finally{button.disabled=false;}
+ });
+ $('communityShareForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),id=String(form.elements.discovery.value||'');
+  if(!id){communityStatus('communityShareStatus','Kies eerst een ontdekking.');return;}
+  button.disabled=true;
+  try{
+   const slug=id.split('/').filter(Boolean).pop()||id;
+   const title=form.elements.title.value.trim()||('Ontdekking: '+slug);
+   const result=await request('community/shares',{resourceType:'discovery',resourceId:id,title,items:[{id,label:slug.replace(/[-_]/g,' '),category:'Ontdekking'}]});
+   communityStatus('communityShareStatus','Je ontdekking is ingestuurd en wacht op moderatie. Na goedkeuring wordt deze deelbaar.');
+   form.elements.title.value='';await renderCommunityShares();
+  }catch(error){communityStatus('communityShareStatus',error.message);}
+  finally{button.disabled=false;}
+ });
+ const loadCommunityModeration=async()=>{
+  const host=$('communityModerationQueue');if(!host)return;host.textContent='Wachtrij laden…';
+  try{
+   const data=await request('community/moderation/queue',{},'GET');host.replaceChildren();
+   const render=(items,type)=>items.forEach(item=>{
+    const row=document.createElement('article');row.className='community-row';
+    const copy=document.createElement('strong');copy.textContent=(type==='share'?'Inzending: ':'Melding: ')+(item.title||item.reason||('#'+item.id))+(item.gamertag?' · '+item.gamertag:'');row.append(copy);
+    const actions=type==='share'?[['approve','Goedkeuren'],['reject','Afwijzen']]:[['reviewing','In behandeling'],['resolved','Afgerond'],['dismissed','Afwijzen']];
+    actions.forEach(([decision,label])=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',async()=>{button.disabled=true;try{if(type==='share')await request('community/moderation/shares/'+item.id,{decision,reason:'Beoordeeld via Mijn Leonida'});else await request('community/moderation/reports/'+item.id,{status:decision,note:'Beoordeeld via Mijn Leonida'});await loadCommunityModeration();}catch(error){button.disabled=false;copy.textContent=error.message;}});row.append(button);});
+    host.append(row);
+   });
+   render(data.shares||[],'share');render(data.reports||[],'report');if(!host.children.length)host.textContent='De moderatiewachtrij is leeg.';
+  }catch(error){host.textContent=error.message;}
+ };
+ $('communityModerationRefresh')?.addEventListener('click',loadCommunityModeration);
+ $('communityOpenButton')?.addEventListener('click',()=>{});
  $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';$('accountDailyMissions').replaceChildren();$('accountWeeklyMissions').replaceChildren();missionMessage.textContent='Log in om je echte dagelijkse en wekelijkse missies te laden.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
  const progressNote=(text,kind='')=>{progressMessage.hidden=false;progressMessage.textContent=text;progressMessage.className='account-message'+(kind?' '+kind:'');};
  const refreshAccountProgress=async()=>{
