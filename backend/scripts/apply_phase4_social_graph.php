@@ -27,14 +27,9 @@ try {
     );
     $sql = file_get_contents($migrationPath);
     if (!is_string($sql) || trim($sql) === '') throw new RuntimeException('Migration file is empty.');
-    $statements = preg_split('/;\\s*(?=\\r?\\n|$)/', $sql);
-    foreach ($statements as $statement) {
+    $sql = preg_replace('~^--.*$~m', '', $sql);
+    foreach (explode(';', $sql) as $statement) {
         $statement = trim($statement);
-        if ($statement === '' || str_starts_with($statement, '--')) {
-            $lines = preg_split('/\\R/', $statement);
-            $lines = array_values(array_filter($lines, static fn($line) => !str_starts_with(trim($line), '--')));
-            $statement = trim(implode("\\n", $lines));
-        }
         if ($statement !== '') $pdo->exec($statement);
     }
     $required = [
