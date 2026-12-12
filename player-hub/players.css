@@ -3704,7 +3704,7 @@
 /* Player Hub 2026 visual refinement — consistent iconography, hierarchy and responsive navigation. */
 .sb-playerhub .sb-ph-reference-header{
   display:grid;
-  grid-template-columns:auto auto minmax(170px,1fr) auto auto auto;
+  grid-template-columns:auto auto auto minmax(170px,1fr) auto auto auto;
   align-items:center;
   gap:10px;
   padding:12px clamp(12px,1.8vw,22px);
