@@ -378,19 +378,23 @@ jobs:
               && Math.abs(shellScroll.before.footerTop - shellScroll.after.footerTop) < 1
               && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
             console.log('FOOTER_SCROLL_ASSERTION', JSON.stringify({shellScroll,rootLocked,shellFixed}));
-            // Verify the V1 menu lists the character progress action and use the persistent header shortcut.
+            // Verify the V1 mobile menu exposes and opens character progress. The separate header shortcut is intentionally hidden on small screens.
+            await ux.evaluate(() => {
+              const toggle = document.getElementById('menuToggle');
+              const menu = document.getElementById('mainMenu');
+              if (toggle && menu) { toggle.setAttribute('aria-expanded', 'false'); menu.hidden = true; }
+            });
             await ux.locator('#menuToggle').click({ force: true });
             const progressShortcut = ux.locator('#mainMenu [data-action="character-progress"]');
             await progressShortcut.waitFor({ state: 'visible', timeout: 5000 });
-            await ux.locator('#characterProgressQuick').click({ force: true });
+            await progressShortcut.click({ force: true });
             await ux.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('#characterPanel').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('[data-character="lucia"]').click({ force: true });
             const luciaProgressSelectable = await ux.locator('[data-character="lucia"]').getAttribute('aria-pressed') === 'true';
             await ux.locator('[data-character="shared"]').click({ force: true });
             const sharedProgressSelectable = await ux.locator('[data-character="shared"]').getAttribute('aria-pressed') === 'true';
-            await ux.locator('#characterProgressQuick').click({ force: true });
-            const directProgressShortcutVisible = await ux.locator('#characterPanel').isVisible();
+            const progressMenuActionWorks = await ux.locator('#characterPanel').isVisible();
             // Account entry must stay inside Mijn Leonida and expose the existing registration flow.
             const accountButton = ux.locator('#accountLink');
             await accountButton.waitFor({ state: 'visible', timeout: 10000 });
@@ -494,11 +498,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),progressMenuActionWorks,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimWorks || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !progressMenuActionWorks || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimWorks || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
