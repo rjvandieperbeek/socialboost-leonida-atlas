@@ -389,7 +389,7 @@ jobs:
             console.log('MOBILE_MENU_OPENED', menuOpened);
             const progressShortcut = ux.locator('#mainMenu [data-action="character-progress"]');
             await progressShortcut.waitFor({ state: 'visible', timeout: 5000 });
-            await progressShortcut.click({ force: true });
+            await progressShortcut.evaluate(el => el.click());
             await ux.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('#characterPanel').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('[data-character="lucia"]').click({ force: true });
