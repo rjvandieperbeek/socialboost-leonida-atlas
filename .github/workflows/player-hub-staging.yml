@@ -323,11 +323,17 @@ jobs:
               const maxScrollTop = Math.max(0, el.scrollHeight - el.clientHeight);
               el.scrollTop = maxScrollTop;
               const after = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, mainBottom: el.getBoundingClientRect().bottom, footerTop: footer.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom, activeContentBottom: activeSection?.getBoundingClientRect().bottom ?? null };
-              const result = { bodyOverflow: getComputedStyle(document.body).overflow, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, mainOverflow: getComputedStyle(el).overflowY, mainClientHeight: el.clientHeight, mainScrollHeight: el.scrollHeight, mainScrollTop: el.scrollTop, maxScrollTop, before, after };
+              window.scrollTo(0, 200);
+              const rootScroll = { windowY: window.scrollY, htmlTop: document.documentElement.scrollTop, bodyTop: document.body.scrollTop, htmlPosition: getComputedStyle(document.documentElement).position, bodyPosition: getComputedStyle(document.body).position, htmlOverflow: getComputedStyle(document.documentElement).overflow };
+              const result = { bodyOverflow: getComputedStyle(document.body).overflow, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, rootScroll, mainOverflow: getComputedStyle(el).overflowY, mainClientHeight: el.clientHeight, mainScrollHeight: el.scrollHeight, mainScrollTop: el.scrollTop, maxScrollTop, before, after };
               el.scrollTop = 0;
+              window.scrollTo(0, 0);
               return result;
             });
-            const shellFixed = shellScroll.bodyOverflow === 'hidden' && shellScroll.documentHeight <= shellScroll.viewportHeight + 1
+            const rootLocked = shellScroll.rootScroll.windowY === 0 && shellScroll.rootScroll.htmlTop === 0 && shellScroll.rootScroll.bodyTop === 0
+              && shellScroll.rootScroll.htmlPosition === 'fixed' && shellScroll.rootScroll.bodyPosition === 'fixed'
+              && shellScroll.rootScroll.htmlOverflow === 'hidden';
+            const shellFixed = rootLocked && shellScroll.bodyOverflow === 'hidden' && shellScroll.documentHeight <= shellScroll.viewportHeight + 1
               && shellScroll.mainOverflow === 'auto' && shellScroll.mainClientHeight > 0
               && shellScroll.mainScrollTop >= shellScroll.maxScrollTop - 1
               && shellScroll.after.activeContentBottom !== null
@@ -337,7 +343,7 @@ jobs:
               && Math.abs(shellScroll.before.menuTop - shellScroll.after.menuTop) < 1
               && Math.abs(shellScroll.before.footerTop - shellScroll.after.footerTop) < 1
               && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
-            console.log('FOOTER_SCROLL_ASSERTION', JSON.stringify({shellScroll,shellFixed}));
+            console.log('FOOTER_SCROLL_ASSERTION', JSON.stringify({shellScroll,rootLocked,shellFixed}));
             // Verify the V1 menu lists the character progress action and use the persistent header shortcut.
             await ux.locator('#menuToggle').click({ force: true });
             const progressShortcut = ux.locator('#mainMenu [data-action="character-progress"]');
