@@ -49,7 +49,7 @@ function appConfig(): array {
     $config = require $configPath;
     return is_array($config) ? $config : [];
 }
-function smtpRead($socket, array $expected): bool {
+function smtpRead($socket, array $expected, string $stage = 'command'): bool {
     $response = '';
     while (($line = fgets($socket, 515)) !== false) {
         $response .= $line;
@@ -57,14 +57,17 @@ function smtpRead($socket, array $expected): bool {
     }
     $code = (int)substr($response, 0, 3);
     if (!in_array($code, $expected, true)) {
-        error_log('Player Hub SMTP transport rejected a command. SMTP_CODE=' . $code);
+        error_log('Player Hub SMTP transport rejected a command. SMTP_STAGE=' . preg_replace('/[^a-z0-9_]/i', '', $stage) . ' SMTP_CODE=' . $code);
         return false;
     }
     return true;
 }
-function smtpCommand($socket, string $command, array $expected): bool {
-    if (fwrite($socket, $command . "\r\n") === false) return false;
-    return smtpRead($socket, $expected);
+function smtpCommand($socket, string $command, array $expected, string $stage = 'command'): bool {
+    if (fwrite($socket, $command . "\r\n") === false) {
+        error_log('Player Hub SMTP transport write failed. SMTP_STAGE=' . preg_replace('/[^a-z0-9_]/i', '', $stage));
+        return false;
+    }
+    return smtpRead($socket, $expected, $stage);
 }
 function smtpConfigured(array $config): bool {
     $mail = $config['mail'] ?? [];
@@ -95,27 +98,28 @@ function sendSmtpEmail(string $email, string $subject, string $body, array $conf
     }
     stream_set_timeout($socket, 12);
     try {
-        if (!smtpRead($socket,[220])) return false;
+        if (!smtpRead($socket,[220],'greeting')) return false;
         $hello = preg_replace('/[^A-Za-z0-9.-]/','', (string)($_SERVER['HTTP_HOST'] ?? 'socialboost.nl')) ?: 'socialboost.nl';
-        if (!smtpCommand($socket,'EHLO '.$hello,[250])) return false;
+        if (!smtpCommand($socket,'EHLO '.$hello,[250],'ehlo')) return false;
         if ($encryption === 'tls') {
-            if (!smtpCommand($socket,'STARTTLS',[220])) return false;
+            if (!smtpCommand($socket,'STARTTLS',[220],'starttls')) return false;
             if (!stream_socket_enable_crypto($socket,true,STREAM_CRYPTO_METHOD_TLS_CLIENT)) return false;
             if (!smtpCommand($socket,'EHLO '.$hello,[250])) return false;
         }
-        if (!smtpCommand($socket,'AUTH LOGIN',[334]) || !smtpCommand($socket,base64_encode($username),[334]) || !smtpCommand($socket,base64_encode($password),[235])) return false;
-        if (!smtpCommand($socket,'MAIL FROM:<'.$from.'>',[250]) || !smtpCommand($socket,'RCPT TO:<'.$email.'>',[250,251]) || !smtpCommand($socket,'DATA',[354])) return false;
+        if (!smtpCommand($socket,'AUTH LOGIN',[334],'auth_login') || !smtpCommand($socket,base64_encode($username),[334],'auth_username') || !smtpCommand($socket,base64_encode($password),[235],'auth_password')) return false;
+        if (!smtpCommand($socket,'MAIL FROM:<'.$from.'>',[250],'mail_from') || !smtpCommand($socket,'RCPT TO:<'.$email.'>',[250,251],'recipient') || !smtpCommand($socket,'DATA',[354],'data_begin')) return false;
         $encodedSubject = '=?UTF-8?B?'.base64_encode($subject).'?=';
         $headers = "From: SocialBoost Player Hub <".$from.">\r\n";
         $headers .= "To: <".$email.">\r\nSubject: ".$encodedSubject."\r\n";
         $headers .= "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n";
         $message = $headers."\r\n".str_replace(["\r\n","\r"],"\n",$body);
         $message = preg_replace('/\n\./', "\n..", $message);
-        if (fwrite($socket, str_replace("\n","\r\n",$message)."\r\n.\r\n") === false || !smtpRead($socket,[250])) return false;
-        smtpCommand($socket,'QUIT',[221]);
+        if (fwrite($socket, str_replace("\n","\r\n",$message)."\r\n.\r\n") === false || !smtpRead($socket,[250],'message_data')) return false;
+        smtpCommand($socket,'QUIT',[221],'quit');
+        error_log('Player Hub SMTP server accepted the verification message for transport. SMTP_STAGE=message_data SMTP_CODE=250');
         return true;
     } catch (Throwable $e) {
-        error_log('Player Hub SMTP transport failed. TYPE='.get_class($e));
+        error_log('Player Hub SMTP transport failed. SMTP_STAGE=exception TYPE='.get_class($e));
         return false;
     } finally {
         fclose($socket);
