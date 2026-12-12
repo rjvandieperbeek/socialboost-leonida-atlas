@@ -402,7 +402,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   if(!r.ok||!j.ok)throw new Error(j.error?.message||'De accountservice reageert niet.');
   csrf=j.data?.csrfToken||'';clientId=j.data?.googleClientId||'';
   if(j.data?.authenticated){$('user').textContent=j.data.user?.email||'Ingelogd';setAccountButtonLabel('Mijn account');}
-  else{$('user').textContent='Gastmodus';$('accountLink').textContent='Inloggen / registreren ↗';}
+  else{$('user').textContent='Gastmodus';setAccountButtonLabel('Inloggen / registreren ↗');}
   if(j.data?.authenticated)loadOwnerAdmin();
   else if($('ownerAdminPanel'))$('ownerAdminPanel').hidden=true;
   return j.data||{};
@@ -524,7 +524,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   let s=document.getElementById('account-google-script');if(!s){s=document.createElement('script');s.id='account-google-script';s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;s.onload=render;s.onerror=()=>say('Google-login kon niet worden geladen. Gebruik e-mail en wachtwoord.','error');document.head.appendChild(s);}else s.addEventListener('load',render,{once:true});
  }
  async function afterLogin(label){
-  const d=await session();$('user').textContent=d.user?.email||'Ingelogd';$('accountLink').textContent='Mijn account';
+  const d=await session();$('user').textContent=d.user?.email||'Ingelogd';setAccountButtonLabel('Mijn account');
   const [pr,gr]=await Promise.all([fetch('/api/v1/profile',{credentials:'same-origin',headers:{Accept:'application/json'}}),fetch('/api/v1/progression',{credentials:'same-origin',headers:{Accept:'application/json'}})]);
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}
