@@ -1,4 +1,4 @@
-/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL */
+/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL, requestAnimationFrame */
 (() => {
   'use strict';
   if (window.__sbPlayersLoaded) return;
@@ -878,7 +878,7 @@
     const playerHubRoot = view.querySelector('.sb-playerhub') || view;
     playerHubRoot.insertAdjacentHTML('afterbegin', `<header class="sb-ph-reference-header" aria-label="Mijn Leonida">
       <a class="sb-ph-reference-brand" href="#players" aria-label="Mijn Leonida"><span class="sb-ph-reference-mark">L</span><span><strong>MIJN LEONIDA</strong><small>POWERED BY SOCIALBOOST</small></span></a>
-      <button type="button" class="sb-ph-reference-menu" id="sb-ph-reference-menu" aria-expanded="false" aria-controls="sb-ph-navigation-drawer"><span aria-hidden="true">${icon('menu')}</span> Menu</button>
+      <button type="button" class="sb-ph-reference-menu" id="sb-ph-reference-menu" aria-expanded="false" aria-controls="sb-ph-navigation-drawer"><span aria-hidden="true">${icon('menu')}</span> Navigatie</button>
       <div class="sb-ph-reference-modes" role="group" aria-label="Spelmodus">
         <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story</button>
         <button type="button" data-command-mode="online" aria-pressed="false">Online <em>BINNENKORT</em></button>

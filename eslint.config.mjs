@@ -20,6 +20,22 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
+
+  {
+    files: ['player-hub/**/*.test.cjs'],
+    languageOptions: {
+      globals: {
+        require: 'readonly',
+        window: 'readonly',
+        document: 'readonly',
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
   {
     files: ['*.config.mjs', '*.config.mts', 'scripts/**/*.mjs'],
     languageOptions: {
