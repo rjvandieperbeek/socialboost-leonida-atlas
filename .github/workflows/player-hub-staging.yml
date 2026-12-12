@@ -372,7 +372,42 @@ jobs:
             const accountEmailVisible = await ux.locator('#accountForm [name="email"]').isVisible();
             const accountPasswordVisible = await ux.locator('#accountForm [name="password"]').isVisible();
             const accountStayedInHub = await ux.locator('body').evaluate(() => location.pathname.endsWith('/ux-demo.html')) || page.url() === sourcePageUrl;
+            await ux.locator('#accountModeToggle').click({ force: true });
             await ux.locator('#accountClose').click({ force: true });
+
+            // Mock an authenticated account to exercise profile load/save and logout without touching real user data.
+            let mockSessionCalls = 0, savedProfilePayload = null, mockLogoutCalled = false;
+            await ux.route('**/api/v1/session', async route => {
+              mockSessionCalls++;
+              const authenticated = mockSessionCalls === 1;
+              await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ok:true,data:{authenticated,user:authenticated?{id:'test-user',email:'test@example.test',emailVerified:true}:null,csrfToken:'test-csrf',googleClientId:''}}) });
+            });
+            await ux.route('**/api/v1/profile', async route => {
+              if (route.request().method() === 'GET') {
+                await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{profile:{gamertag:'TestPlayer',avatar:'🎮',bio:'Test bio',visibility:'private'}}})});
+              } else {
+                savedProfilePayload = route.request().postDataJSON();
+                await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{saved:true}})});
+              }
+            });
+            await ux.route('**/api/v1/logout', async route => {
+              mockLogoutCalled = true;
+              await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false}})});
+            });
+            await accountButton.click({ force: true });
+            const accountProfileForm = ux.locator('#accountProfileForm');
+            await accountProfileForm.waitFor({state:'visible',timeout:10000});
+            const profileLoaded = await accountProfileForm.locator('[name="gamertag"]').inputValue() === 'TestPlayer';
+            await accountProfileForm.locator('[name="gamertag"]').fill('TestRider');
+            await accountProfileForm.locator('[name="avatar"]').fill('🦈');
+            await accountProfileForm.locator('[name="bio"]').fill('Mijn profiel');
+            await accountProfileForm.locator('button[type="submit"]').click();
+            await ux.locator('#accountMessage').filter({hasText:'profiel is opgeslagen'}).waitFor({state:'visible',timeout:10000});
+            const profileSaveWorks = savedProfilePayload?.gamertag === 'TestRider' && savedProfilePayload?.avatar === '🦈' && savedProfilePayload?.bio === 'Mijn profiel' && savedProfilePayload?.visibility === 'private';
+            await ux.locator('#accountLogout').click();
+            await ux.locator('#accountForm').waitFor({state:'visible',timeout:10000});
+            const logoutWorks = mockLogoutCalled && await accountProfileForm.evaluate(el => el.hidden) && mockSessionCalls >= 2;
+            await ux.unrouteAll({behavior:'wait'});
             const tourHelp = ux.locator('#tourHelp').first();
             await tourHelp.waitFor({ state: 'visible', timeout: 20000 });
             await tourHelp.evaluate(el => el.click());
@@ -387,11 +422,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),directProgressShortcutVisible,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !directProgressShortcutVisible || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
