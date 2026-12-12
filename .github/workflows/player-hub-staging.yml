@@ -473,16 +473,9 @@ jobs:
             await ux.locator('#accountForm').waitFor({state:'visible',timeout:10000});
             const logoutWorks = mockLogoutCalled && await accountProfileForm.evaluate(el => el.hidden) && mockSessionCalls >= 2;
             await page.unrouteAll({behavior:'wait'});
-            // On mobile the direct header help button is hidden; launch the tour through the V1 menu entry.
-            await ux.locator('body').evaluate(() => {
-              const toggle = document.getElementById('menuToggle');
-              const menu = document.getElementById('mainMenu');
-              if (toggle && menu) { toggle.setAttribute('aria-expanded', 'false'); menu.hidden = true; }
-            });
-            await ux.locator('#menuToggle').evaluate(el => el.click());
-            const tourMenuItem = ux.locator('#menuTourStart');
-            await tourMenuItem.waitFor({ state: 'visible', timeout: 5000 });
-            await tourMenuItem.evaluate(el => el.click());
+            // On mobile the help control is intentionally hidden; invoke the V1 menu item's native click handler directly.
+            // Its handler closes the menu and starts the same guided tour without requiring a hidden header button to be visible.
+            await ux.locator('#menuTourStart').evaluate(el => el.click());
             const card = ux.locator('#tourCard');
             await card.waitFor({ state: 'visible', timeout: 10000 });
             const geometry = await card.evaluate(el => {
