@@ -117,6 +117,7 @@
 <a href="/#/tracker"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="diamond"><path d="m6 3 12 0 4 6-10 12L2 9l4-6Z"/><path d="M2 9h20M8 3l4 18 4-18"/></svg><span><b>Collectibles</b><small>Verzamel alles in Leonida</small></span></a>
 <a href="/#/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="news"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span><b>Nieuws</b><small>Updates en aankondigingen</small></span></a>
 <a href="/#/progress"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="progress"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>Voortgang</b><small>Jouw ontdekkingstocht</small></span></a>
+<a href="#database" id="moreBrowse"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="browse"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span><b>Browse</b><small>Alle onderdelen en categorieën</small></span></a>
 <a href="#account" id="moreAccount"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="account"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span><b>Account</b><small>Profiel en instellingen</small></span></a>
 </div></div></nav><section id="sales"><div class="crumb">SocialBoost › Mijn Leonida › Welkom</div><div class="hero"><div class="hero-inner"><div class="eyebrow">SOCIALBOOST / JOUW PERSOONLIJKE GTA VI-HUB</div><h1>Leonida ligt<br><span>aan je voeten.</span></h1><p>Elke ontdekking brengt je verder. Kies je verhaal, verken de wereld en bouw aan jouw eigen Leonida-profiel. Van de eerste locatie tot 100% completion: jouw reis begint hier.</p><div class="actions"><button class="btn primary" id="startAdventure">Start jouw avontuur ↗</button><a class="btn secondary" href="/#/map">Eerst de wereld verkennen →</a></div><div class="journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Jij houdt controle over je gegevens.</p></div></div>
 <div class="section"><div><h2>Alles voor jouw avontuur</h2><p>Dit kun je met Mijn Leonida doen.</p></div></div><div class="benefits"><div class="card"><b>🗺️ Ontdek de wereld</b><p>Bekijk de kaart, locaties en interessante plekken in Leonida.</p></div><div class="card"><b>🏆 Houd je voortgang bij</b><p>Vink ontdekkingen, collectibles en doelen af.</p></div><div class="card"><b>⭐ Verdien XP en levels</b><p>Verdien XP met bevestigde ontdekkingen en groei door 50 levels.</p></div><div class="card"><b>🧭 Maak je eigen plan</b><p>Bewaar dingen die je later wilt doen.</p></div><div class="card"><b>👥 Deel met vrienden</b><p>Kies zelf wat je deelt. Je profiel kan privé blijven.</p></div><div class="card"><b>📚 Alles bij elkaar</b><p>Zoek locaties, voertuigen, activiteiten en gidsen.</p></div></div>
@@ -185,6 +186,14 @@ const $=id=>document.getElementById(id);let mode='story';function view(v){['sale
       if (event.key === 'Escape') { moreMenu.hidden = true; moreToggle.setAttribute('aria-expanded', 'false'); moreToggle.focus(); }
     });
   }
+
+  const moreBrowse = document.getElementById('moreBrowse');
+  if (moreBrowse) moreBrowse.addEventListener('click', (event) => {
+    event.preventDefault();
+    moreMenu.hidden = true;
+    moreToggle.setAttribute('aria-expanded', 'false');
+    view('nav');
+  });
 let activeCharacter='jason',scopedProgress={};
 function updateCharacterStats(){
  const scope=mode==='online'?'gta_online':'story_mode';
