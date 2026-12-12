@@ -396,7 +396,7 @@ jobs:
             const logoutWorks = await ux.locator('#accountLogout').count() === 1;
             // On mobile the help control is intentionally hidden; invoke the V1 menu item's native click handler directly.
             // Its handler closes the menu and starts the same guided tour without requiring a hidden header button to be visible.
-            await ux.locator('#menuTourStart').evaluate(el => el.click());
+            await ux.locator('#tourHelp').evaluate(el => el.click());
             const card = ux.locator('#tourCard');
             await card.waitFor({ state: 'visible', timeout: 10000 });
             const geometry = await card.evaluate(el => {
