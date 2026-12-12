@@ -2255,7 +2255,7 @@
       try{
         const route=kind==='favorites'?'community/favorites':'community/follows?type='+encodeURIComponent(kind);
         const data=await apiRequest(route,null,'GET');socialListHost.replaceChildren();
-        (data.players||[]).forEach(player=>socialListHost.append(renderSocialPlayer(player,false)));
+        (data.players||[]).forEach(player=>{if(kind==='following')player.following=true;if(kind==='favorites')player.favorite=true;socialListHost.append(renderSocialPlayer(player,true));});
         if(!socialListHost.children.length)socialListHost.textContent=kind==='followers'?'Je hebt nog geen openbare volgers.':kind==='favorites'?'Je hebt nog geen favoriete spelers.':'Je volgt nog geen spelers. Ontdek hierboven nieuwe spelers.';
       }catch(error){socialListHost.textContent=error.message;}
     };
