@@ -336,7 +336,6 @@ jobs:
             ux.on('pageerror', error => errors.push(error.message));
             await ux.route('https://player-test.socialboost.nl/api/v1/session', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false,csrfToken:'browser-test-csrf',googleClientId:''}})}));
             await ux.setContent(require('fs').readFileSync('player-hub/ux-demo.html','utf8').replace('<head>','<head><base href="https://player-test.socialboost.nl/">'),{waitUntil:'domcontentloaded'});
-            await ux.evaluate(() => history.replaceState(null,'','/ux-demo.html'));
             // Scroll all the way to the end and prove the last content clears the fixed footer.
             const shellScroll = await ux.locator('main').evaluate(el => {
               const header = document.querySelector('header');
