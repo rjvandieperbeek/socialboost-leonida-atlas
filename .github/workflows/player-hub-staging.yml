@@ -575,7 +575,7 @@ jobs:
             await page.waitForSelector('#sb-ph-auth-status', { state: 'attached', timeout: 15000 });
             const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
               && await page.locator('#sb-ph-auth-form').count() === 1;
-            const accountRoute = page.url().includes('#players?account=1');
+            const accountRoute = page.url().includes('players?account=1');
             await page.screenshot({ path: 'artifacts/my-leonida-account-desktop.png', fullPage: true });
 
             await page.setViewportSize({ width: 390, height: 844 });
