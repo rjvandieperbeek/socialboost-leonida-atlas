@@ -68,6 +68,10 @@ jobs:
           grep -q 'sb-ph-map-online-shared' player-hub/players.js
           grep -q 'discovered-scoped' player-hub/players.js
           grep -q 'id="sb-ph-profile-form"' player-hub/players.js
+          grep -q 'id="accountProfileForm"' player-hub/ux-demo.html
+          grep -q "request('profile',data,'PUT')" player-hub/ux-demo.html
+          grep -q "request('logout',{})" player-hub/ux-demo.html
+          grep -q "request('verify-email',{token:verificationToken})" player-hub/ux-demo.html
           grep -q 'SocialBoost leest je GTA-savegame niet uit' player-hub/players.js
           grep -q 'socialboost-player-profile-v1' player-hub/players.js
           grep -q 'readStore(' player-hub/players.js
