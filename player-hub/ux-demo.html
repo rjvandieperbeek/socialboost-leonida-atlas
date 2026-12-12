@@ -68,7 +68,7 @@
 .account-form input{display:block;width:100%;margin-top:6px;border:1px solid #51445f;border-radius:11px;background:#100e1a;color:white;padding:13px;font-size:16px;min-height:48px}
 .account-form .account-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important}
 .account-submit{width:100%;margin-top:12px;min-height:50px}
-.account-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+.account-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}\n .account-links[hidden],.account-confirm[hidden],#accountMessage[hidden]{display:none!important}
 .account-links button,.account-resend{border:0;background:transparent;color:#ff9fbd;text-decoration:underline;font-weight:800;padding:8px 0}
 .account-message{padding:12px;border-radius:12px;background:#2b2438;color:#ddd5e5;font-size:13px;margin-top:14px}
 .account-message.error{background:#40242e;color:#ffd2dc}
@@ -489,8 +489,8 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     if(!form.elements.email.validity.valid||password.length<12)throw new Error('Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.');
     say('Je account wordt veilig aangemaakt…');
     const d=await request('register',{email:lastEmail,password,website:String(form.elements.website.value||'')});
-    form.hidden=true;$('accountConfirm').hidden=false;$('accountConfirmText').textContent=d.message||'Je account is aangemaakt. Controleer je inbox en bevestig je e-mailadres.';
-    say('Registratie ontvangen. Controleer je e-mail.','success');
+    form.hidden=true;sessionActions.hidden=true;$('accountConfirm').hidden=false;$('accountConfirmText').textContent='De mailserver heeft je verificatiemail aangenomen. Bezorging kan enkele minuten duren; controleer ook je spammap.';
+    say('Registratie ontvangen. De mailserver heeft de verificatiemail aangenomen. Controleer ook je spammap.','success');
    }else if(mode==='reset-password'){
     if(password.length<12)throw new Error('Gebruik een nieuw wachtwoord van minimaal 12 tekens.');
     say('Je wachtwoord wordt veilig gewijzigd…');
@@ -509,7 +509,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   }catch(err){say(err.message+(err.code?' ['+err.code+']':''),'error');}
   finally{button.disabled=false;}
  });
- $('accountResend').addEventListener('click',async()=>{try{const d=await request('resend-verification',{email:lastEmail});say(d.message||'Als er een account wacht op bevestiging, is een nieuwe mail verstuurd.','success');}catch(e){say(e.message,'error');}});
+ $('accountResend').addEventListener('click',async()=>{try{const d=await request('resend-verification',{email:lastEmail});say('De mailserver heeft het verzoek verwerkt. Controleer je inbox en spammap.','success');}catch(e){say(e.message,'error');}});
  reset.addEventListener('submit',async e=>{e.preventDefault();try{const d=await request('forgot-password',{email:String(reset.elements.email.value||'').trim()});say(d.message||'Als er een account bestaat, ontvang je instructies om je wachtwoord opnieuw in te stellen.','success');}catch(err){say(err.message,'error');}});
  document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){e.preventDefault();close();}});
  session().then(d=>{if(d.authenticated)loadMissions();}).catch(()=>{});
