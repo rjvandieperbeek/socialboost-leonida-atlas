@@ -184,6 +184,61 @@
     const gamertag = String(profile.gamertag || 'Leonida Player').trim().slice(0, 24) || 'Leonida Player';
     const bio = String(profile.bio || DEFAULT_BIO).trim().slice(0, 100);
     const avatar = AVATARS.includes(profile.avatar) ? profile.avatar : '🎮';
+    // Bridge the existing host UserStore to the isolated same-origin Mijn Leonida iframe.
+    // Cloud writes still require the API preview + explicit confirmation inside the iframe.
+    const cloudSyncParts = ['favourites','favourite-pins','collections','discovered','discovered-scoped','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
+    const mergeBridgeValue = (local, remote, part = '') => {
+      if (Array.isArray(local) && Array.isArray(remote)) {
+        const result = [...local];
+        if (part === 'journal') {
+          const knownIds = new Set(local.filter(item => item && typeof item === 'object' && typeof item.id === 'string' && item.id).map(item => item.id));
+          const seen = new Set(local.map(item => JSON.stringify(item)));
+          remote.forEach(item => {
+            if (item && typeof item === 'object' && typeof item.id === 'string' && item.id) {
+              if (!knownIds.has(item.id)) { result.push(item); knownIds.add(item.id); }
+              return;
+            }
+            const key = JSON.stringify(item);
+            if (!seen.has(key)) { result.push(item); seen.add(key); }
+          });
+          return result;
+        }
+        const seen = new Set(local.map(item => JSON.stringify(item)));
+        remote.forEach(item => { const key = JSON.stringify(item); if (!seen.has(key)) { result.push(item); seen.add(key); } });
+        return result;
+      }
+      if (local && remote && typeof local === 'object' && typeof remote === 'object' && !Array.isArray(local) && !Array.isArray(remote)) {
+        const result = { ...local };
+        Object.entries(remote).forEach(([key,value]) => {
+          result[key] = Object.prototype.hasOwnProperty.call(result,key) ? mergeBridgeValue(result[key],value,part) : value;
+        });
+        return result;
+      }
+      return local === undefined ? remote : local;
+    };
+    window.__sbLeonidaReadLocalProgress = () => {
+      const progress = {};
+      cloudSyncParts.forEach(part => {
+        const value = readStore(part, null);
+        if (!value || typeof value !== 'object') return;
+        const hasRecords = Array.isArray(value) ? value.length > 0 : Object.keys(value).length > 0;
+        if (hasRecords) progress[part] = value;
+      });
+      return progress;
+    };
+    window.__sbLeonidaRestoreProgress = remote => {
+      if (!remote || typeof remote !== 'object' || typeof UserStore === 'undefined' || !UserStore || typeof UserStore.set !== 'function') {
+        throw new Error('Lokale voortgangsopslag is niet beschikbaar. Er is niets gewijzigd.');
+      }
+      let changed = 0;
+      cloudSyncParts.forEach(part => {
+        if (!Object.prototype.hasOwnProperty.call(remote, part)) return;
+        const local = readStore(part, Array.isArray(remote[part]) ? [] : {});
+        const merged = mergeBridgeValue(local, remote[part], part);
+        if (JSON.stringify(local) !== JSON.stringify(merged)) { UserStore.set(part, merged); changed++; }
+      });
+      return { changed };
+    };
     // Render the supplied Mijn Leonida UX as the live staging experience.
     // The existing account/profile implementation remains available via ?account=1.
     if (publicParams.get('account') !== '1') {
