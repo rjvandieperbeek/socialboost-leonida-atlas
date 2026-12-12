@@ -395,7 +395,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
    <section class="community-card community-feed-card"><h3>Communitytijdlijn</h3><p>Goedgekeurde ontdekkingen, collecties en achievements van spelers die jij volgt.</p><button class="btn secondary" id="communityFeedRefresh" type="button">Tijdlijn vernieuwen</button><div class="community-list" id="communityFeed" aria-live="polite">Volg spelers om hun updates te zien.</div></section>
    <section class="community-card"><h3>Deel een achievement</h3><p>Alleen achievements die al in je accountvoortgang zijn opgeslagen kunnen worden ingestuurd.</p><div class="community-list" id="communityAchievementPicker">Vrijgespeelde achievements laden…</div></section>
    <form class="community-card" id="communityShareForm"><h3>Deel een ontdekking</h3><p>Kies een ontdekking die al met je account is gesynchroniseerd. Elke inzending wordt eerst gecontroleerd voordat anderen deze kunnen bekijken.</p>
-    <label>Jouw ontdekking<select name="discovery" required><option value="">Ontdekkingen laden…</option></select></label>
+    <label>Jouw ontdekking<select name="discovery" multiple size="5" required aria-describedby="communityDiscoveryHint"><option value="">Ontdekkingen laden…</option></select></label><p id="communityDiscoveryHint" class="community-hint">Selecteer één ontdekking of houd meerdere ontdekkingen geselecteerd om een collectie te delen.</p>
     <label>Titel<input name="title" maxlength="80" placeholder="Bijv. Mijn favoriete plek in Leonida" required></label>
     <button class="btn primary" type="submit" disabled>Inzending ter beoordeling sturen</button><p class="community-status" id="communityShareStatus" role="status" aria-live="polite"></p>
    </form>
@@ -661,6 +661,11 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    });
   }catch(error){host.textContent=error.message;}
  };
+ const communityDiscoverySelect=$('communityShareForm')?.elements.discovery;
+ communityDiscoverySelect?.addEventListener('change',()=>{
+  const button=$('communityShareForm')?.querySelector('button[type="submit"]');
+  if(button)button.disabled=communityDiscoverySelect.selectedOptions.length===0;
+ });
  const loadCommunityDiscoveries=async()=>{
   const form=$('communityShareForm'),select=form?.elements.discovery;if(!select)return;
   select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Ontdekkingen laden…';select.append(first);
