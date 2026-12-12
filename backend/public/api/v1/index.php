@@ -1471,7 +1471,9 @@ if ($method === 'GET' && $path === '/api/v1/community/players') {
     $term = mb_substr($term, 0, 24, 'UTF-8');
     $term = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
     if (mb_strlen($term, 'UTF-8') < 2) fail(400, 'PLAYER_SEARCH_TOO_SHORT', 'Vul minimaal 2 tekens van een gamertag in.');
-    $q = $pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio
+    $q = $pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,
+          EXISTS(SELECT 1 FROM player_follows f WHERE f.follower_user_id=? AND f.followed_user_id=p.user_id) AS is_following,
+          EXISTS(SELECT 1 FROM player_favorites v WHERE v.user_id=? AND v.favorite_user_id=p.user_id) AS is_favorite
         FROM player_profiles p
         JOIN users u ON u.id=p.user_id
         WHERE p.visibility='public'
@@ -1487,12 +1489,14 @@ if ($method === 'GET' && $path === '/api/v1/community/players') {
           )
         ORDER BY p.gamertag ASC
         LIMIT 30");
-    $q->execute([(int)$viewer['id'], '%'.$term.'%', (int)$viewer['id'], (int)$viewer['id']]);
+    $q->execute([(int)$viewer['id'],(int)$viewer['id'],(int)$viewer['id'], '%'.$term.'%', (int)$viewer['id'], (int)$viewer['id']]);
     $players = array_map(static fn($row) => [
         'publicSlug' => $row['public_slug'],
         'gamertag' => $row['gamertag'],
         'avatar' => $row['avatar_key'],
-        'bio' => $row['bio']
+        'bio' => $row['bio'],
+        'following' => (bool)$row['is_following'],
+        'favorite' => (bool)$row['is_favorite']
     ], $q->fetchAll());
     respond(200, ['ok'=>true,'data'=>['players'=>$players,'count'=>count($players)]]);
 }
@@ -1504,7 +1508,15 @@ if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22
     $p = $q->fetch();
     if (!$p || communityViewerBlocked($pdo,(int)$p['user_id'])) fail(404, 'PUBLIC_PROFILE_NOT_FOUND', 'Dit spelersprofiel is niet beschikbaar.');
     $visible = communityStatsVisibility($p['stats_visibility'] ?? null);
-    $profile = ['gamertag'=>$p['gamertag'],'avatar'=>$p['avatar_key'],'bio'=>$p['bio']];
+    $viewer = currentUser($pdo);
+    $social = ['followers'=>0,'following'=>false,'favorite'=>false];
+    $count=$pdo->prepare('SELECT COUNT(*) FROM player_follows WHERE followed_user_id=?');$count->execute([(int)$p['user_id']]);$social['followers']=(int)$count->fetchColumn();
+    if($viewer && (int)$viewer['id']!==(int)$p['user_id']) {
+        $check=$pdo->prepare('SELECT EXISTS(SELECT 1 FROM player_follows WHERE follower_user_id=? AND followed_user_id=?) AS following, EXISTS(SELECT 1 FROM player_favorites WHERE user_id=? AND favorite_user_id=?) AS favorite');
+        $check->execute([(int)$viewer['id'],(int)$p['user_id'],(int)$viewer['id'],(int)$p['user_id']]);$stateSocial=$check->fetch() ?: [];
+        $social['following']=(bool)($stateSocial['following'] ?? false);$social['favorite']=(bool)($stateSocial['favorite'] ?? false);
+    }
+    $profile = ['gamertag'=>$p['gamertag'],'avatar'=>$p['avatar_key'],'bio'=>$p['bio'],'social'=>$social];
     if ($visible) {
         $stateQ = $pdo->prepare('SELECT payload FROM player_progress WHERE user_id=? LIMIT 1');
         $stateQ->execute([$p['user_id']]);
