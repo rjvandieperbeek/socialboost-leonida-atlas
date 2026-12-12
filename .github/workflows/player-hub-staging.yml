@@ -379,7 +379,7 @@ jobs:
               && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
             console.log('FOOTER_SCROLL_ASSERTION', JSON.stringify({shellScroll,rootLocked,shellFixed}));
             // Verify the V1 mobile menu exposes and opens character progress. The separate header shortcut is intentionally hidden on small screens.
-            await ux.evaluate(() => {
+            await ux.locator('body').evaluate(() => {
               const toggle = document.getElementById('menuToggle');
               const menu = document.getElementById('mainMenu');
               if (toggle && menu) { toggle.setAttribute('aria-expanded', 'false'); menu.hidden = true; }
