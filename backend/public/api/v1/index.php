@@ -1509,7 +1509,7 @@ if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22
     if (!$p || communityViewerBlocked($pdo,(int)$p['user_id'])) fail(404, 'PUBLIC_PROFILE_NOT_FOUND', 'Dit spelersprofiel is niet beschikbaar.');
     $visible = communityStatsVisibility($p['stats_visibility'] ?? null);
     $viewer = currentUser($pdo);
-    $social = ['followers'=>0,'following'=>false,'favorite'=>false];
+    $social = ['followers'=>0,'following'=>false,'favorite'=>false,'isOwner'=>$viewer && (int)$viewer['id']===(int)$p['user_id']];
     $count=$pdo->prepare('SELECT COUNT(*) FROM player_follows WHERE followed_user_id=?');$count->execute([(int)$p['user_id']]);$social['followers']=(int)$count->fetchColumn();
     if($viewer && (int)$viewer['id']!==(int)$p['user_id']) {
         $check=$pdo->prepare('SELECT EXISTS(SELECT 1 FROM player_follows WHERE follower_user_id=? AND followed_user_id=?) AS following, EXISTS(SELECT 1 FROM player_favorites WHERE user_id=? AND favorite_user_id=?) AS favorite');
