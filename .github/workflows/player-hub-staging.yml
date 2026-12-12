@@ -44,7 +44,21 @@ jobs:
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
           node --check player-hub/players.js
+          node - <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          const html = fs.readFileSync('player-hub/ux-demo.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(source => source.trim());
+          if (!scripts.length) throw new Error('No inline UX demo script found');
+          scripts.forEach((source, index) => new vm.Script(source, { filename: 'ux-demo-inline-' + index + '.js' }));
+          console.log('UX demo inline JavaScript syntax passed.');
+          NODE
           php -l backend/public/api/v1/index.php
+          grep -q "community/players" backend/public/api/v1/index.php
+          grep -q "id=\"communityModal\"" player-hub/ux-demo.html
+          grep -q "id=\"communityPlayerSearch\"" player-hub/ux-demo.html
+          grep -q "profile/privacy" player-hub/ux-demo.html
+          grep -q "community/moderation/queue" player-hub/ux-demo.html
           grep -q "SMTP_STAGE=' . preg_replace" backend/public/api/v1/index.php
           grep -q "SMTP_STAGE=message_data SMTP_CODE=250" backend/public/api/v1/index.php
           grep -Fq '.account-links[hidden],.account-confirm[hidden]' player-hub/ux-demo.html
