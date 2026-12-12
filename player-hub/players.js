@@ -169,6 +169,7 @@
             host.querySelector('.sb-ph-public-avatar').textContent=p.avatar||'🎮';host.querySelector('h1').textContent=p.gamertag||'Leonida Player';host.querySelector('.sb-ph-public-bio').textContent=p.bio||'';
             const social=p.social||{};host.querySelector('.sb-ph-public-followers').textContent=(social.followers||0)+' volgers';
             const followButton=host.querySelector('#sb-ph-public-follow'),favoriteButton=host.querySelector('#sb-ph-public-favorite');
+            if(social.isOwner){followButton.hidden=true;favoriteButton.hidden=true;}
             followButton.textContent=social.following?'Volgend':'Volgen';favoriteButton.textContent=social.favorite?'★ Favoriet':'☆ Favoriet';
             const socialSession=await fetch('/api/v1/session',{credentials:'same-origin'}).then(r=>r.json()).catch(()=>({data:{authenticated:false}}));
             if(!socialSession.data?.authenticated){followButton.disabled=true;favoriteButton.disabled=true;followButton.title='Log in om spelers te volgen.';favoriteButton.title='Log in om favorieten te beheren.';}
@@ -752,7 +753,7 @@
             <section class="sb-ph-community-card" id="sb-ph-player-discovery">
               <h3>Ontdek spelers</h3><p>Zoek spelers die hun profiel openbaar hebben gemaakt. Volgen en favoriet maken kan altijd weer ongedaan worden gemaakt.</p>
               <form id="sb-ph-player-search"><label>Zoek op gamertag<input name="q" minlength="2" maxlength="24" placeholder="Minimaal 2 tekens" required></label><button class="sb-ph-button" type="submit">Spelers zoeken</button></form>
-              <div id="sb-ph-player-results" class="sb-ph-community-list" aria-live="polite">Zoek spelers om nieuwe profielen te ontdekken.</div>
+              <p class="sb-ph-save-message" id="sb-ph-player-search-message" aria-live="polite"></p><div id="sb-ph-player-results" class="sb-ph-community-list" aria-live="polite">Zoek spelers om nieuwe profielen te ontdekken.</div>
             </section>
             <section class="sb-ph-community-card" id="sb-ph-social-lists">
               <h3>Jouw community</h3><div class="sb-ph-social-tabs"><button type="button" data-social-list="following" aria-pressed="true">Volgend</button><button type="button" data-social-list="followers" aria-pressed="false">Volgers</button><button type="button" data-social-list="favorites" aria-pressed="false">Favorieten</button></div>
