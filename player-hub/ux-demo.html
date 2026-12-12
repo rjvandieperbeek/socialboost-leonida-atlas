@@ -65,6 +65,7 @@
 .account-close{width:42px;height:42px;border-radius:12px;border:1px solid #55445f;background:#29243a;color:white;font-size:22px}
 .account-lead{color:#c6bdd1;font-size:13px;margin:0 0 16px}
 .account-form label{display:block;color:#ddd5e5;font-size:12px;font-weight:800;margin:12px 0}
+.account-form [hidden],.account-links[hidden],.account-confirm[hidden],#accountMessage[hidden]{display:none!important}
 .account-form input{display:block;width:100%;margin-top:6px;border:1px solid #51445f;border-radius:11px;background:#100e1a;color:white;padding:13px;font-size:16px;min-height:48px}
 .account-form .account-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important}
 .account-submit{width:100%;margin-top:12px;min-height:50px}
@@ -502,8 +503,8 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     say('Je e-mailadres wordt bevestigd…');
     const d=await request('verify-email',{token:verificationToken});
     verificationToken='';setMode('login');if(d.email)form.elements.email.value=d.email;
-    $('accountTitle').textContent='E-mailadres bevestigd';$('accountLead').textContent='Je account is klaar. Log hieronder in om verder te gaan.';
-    say(d.message||'Je e-mailadres is bevestigd. Je kunt nu inloggen.','success');setupGoogle();
+    $('accountTitle').textContent='E-mailadres bevestigd';$('accountLead').textContent='Je account is actief. Log hieronder in om je aan te melden bij Mijn Leonida.';
+    say(d.alreadyVerified?'Je e-mailadres was al bevestigd. Je account is actief. Log hieronder in om verder te gaan.':(d.message||'Je e-mailadres is bevestigd. Je account is actief. Log hieronder in om verder te gaan.'),'success');setupGoogle();
    }else{
     say('Bezig met inloggen…');await request('login',{email:lastEmail,password});await afterLogin('Je bent ingelogd.');
    }
