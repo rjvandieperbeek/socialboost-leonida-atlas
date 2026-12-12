@@ -429,15 +429,19 @@ jobs:
             await page.locator('dialog.collab-note[open]').evaluateAll(nodes => nodes.forEach(dialog => dialog.close())).catch(() => {});
             await page.waitForTimeout(250);
             const welcomeVisible = await ux.getByRole('heading', { name: /Leonida ligt/i }).isVisible();
-            const mainNavLinks = await ux.locator('.main-nav a').count();
-            const mainNavVisible = await ux.locator('.main-nav').isVisible();
+            const menuToggleVisible = await ux.locator('#menuToggle').isVisible();
+            await ux.locator('#menuToggle').click({ force: true });
+            const mainNavVisible = await ux.locator('#mainMenu').isVisible();
+            const mainNavLinks = await ux.locator('#mainMenu .menu-item').count();
             // The host collaboration dialog is intentionally left alone; force the in-iframe
             // interaction so the host's top-layer dialog does not invalidate this UI smoke test.
             await ux.locator('#startAdventure').click({ force: true });
             const dashboardVisible = await ux.locator('#dash').evaluate(el => !el.classList.contains('hidden'));
-            await ux.locator('.main-nav [data-view="nav"]').click();
+            await ux.locator('#menuToggle').click({ force: true });
+            await ux.locator('#mainMenu [data-view="nav"]').click({ force: true });
             const navigationViewWorks = await ux.locator('#nav').evaluate(el => !el.classList.contains('hidden'));
-            await ux.locator('.main-nav [data-view="dash"]').click();
+            await ux.locator('#menuToggle').click({ force: true });
+            await ux.locator('#mainMenu [data-view="dash"]').click({ force: true });
             const dashboardNavWorks = await ux.locator('#dash').evaluate(el => !el.classList.contains('hidden'));
             const characterTabs = await ux.locator('[data-character]').count();
             await ux.locator('#online').click();
@@ -445,7 +449,7 @@ jobs:
             await ux.locator('#story').click();
             const storySwitchWorks = await ux.locator('#story').evaluate(el => el.classList.contains('active'));
             const tourButtonPresent = await ux.locator('#tourHelp').count() >= 1;
-            const accountEntryPresent = await ux.locator('.top a[href*="account=1"]').count() >= 1;
+            const accountEntryPresent = await ux.locator('#accountLink').count() >= 1;
             await ux.locator('#tourHelp').first().click();
             const tourOpens = await ux.locator('#tourCard[role="dialog"]').isVisible();
             const tourFirstStep = await ux.locator('#tourKicker').innerText();
@@ -479,7 +483,7 @@ jobs:
             const report = {
               requestedUrl: 'https://player-test.socialboost.nl/#players',
               httpStatus: response ? response.status() : null,
-              welcomeVisible, mainNavVisible, mainNavLinks, dashboardVisible, navigationViewWorks, dashboardNavWorks, characterTabs,
+              welcomeVisible, menuToggleVisible, mainNavVisible, mainNavLinks, dashboardVisible, navigationViewWorks, dashboardNavWorks, characterTabs,
               onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
               accountRoute, accountUiPresent,
               sessionHttpStatus: sessionResponse.status(),
@@ -490,7 +494,7 @@ jobs:
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
             await browser.close();
-            if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
+            if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !menuToggleVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
               || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || !tourButtonPresent || !accountEntryPresent || !tourOpens || !tourAdvances || !tourCloses || iframeLayout.horizontalOverflow
               || !accountRoute || !accountUiPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
