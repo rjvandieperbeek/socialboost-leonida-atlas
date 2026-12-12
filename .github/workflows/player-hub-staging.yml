@@ -309,7 +309,28 @@ jobs:
                 await page.waitForTimeout(500);
               }
             }
+            // Dismiss the host application's first-visit collaboration dialog before interacting with the embedded hub.
+            await page.locator('dialog.collab-note[open]').evaluateAll(nodes => nodes.forEach(dialog => dialog.close())).catch(() => {});
+            await page.waitForTimeout(250);
             const ux = usedLocalSource ? page : page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            // Verify the banner/navigation/footer stay fixed while only the main content scrolls.
+            const shellScroll = await ux.locator('main').evaluate(el => {
+              const header = document.querySelector('header');
+              const nav = document.querySelector('.main-nav');
+              const footer = document.querySelector('footer');
+              const before = { headerTop: header.getBoundingClientRect().top, navTop: nav.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom };
+              el.scrollTop = Math.min(180, Math.max(0, el.scrollHeight - el.clientHeight));
+              const after = { headerTop: header.getBoundingClientRect().top, navTop: nav.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom };
+              const result = { bodyOverflow: getComputedStyle(document.body).overflow, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, mainOverflow: getComputedStyle(el).overflowY, mainScrollTop: el.scrollTop, before, after };
+              el.scrollTop = 0;
+              return result;
+            });
+            const shellFixed = shellScroll.bodyOverflow === 'hidden' && shellScroll.documentHeight <= shellScroll.viewportHeight + 1
+              && shellScroll.mainOverflow === 'auto' && shellScroll.mainScrollTop > 0
+              && Math.abs(shellScroll.before.headerTop - shellScroll.after.headerTop) < 1
+              && Math.abs(shellScroll.before.navTop - shellScroll.after.navTop) < 1
+              && Math.abs(shellScroll.before.footerBottom - shellScroll.after.footerBottom) < 1
+              && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
             // Account entry must stay inside Mijn Leonida and expose the existing registration flow.
             const accountButton = ux.locator('#accountLink');
             await accountButton.waitFor({ state: 'visible', timeout: 10000 });
@@ -336,11 +357,11 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if ((response && response.status() >= 400) || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !controlsVisible || !advances || errors.length) process.exit(1);
+            if ((response && response.status() >= 400) || !shellFixed || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
