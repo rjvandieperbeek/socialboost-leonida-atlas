@@ -3871,3 +3871,8 @@
 .sb-ph-owner-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .sb-ph-owner-actions small{flex-basis:100%;color:var(--text-muted,#aaa3b8);font-size:10px;text-align:right}
 @media(max-width:620px){.sb-ph-owner-filters{grid-template-columns:1fr}.sb-ph-owner-actions{width:100%;justify-content:stretch}.sb-ph-owner-actions button{flex:1 1 100%}.sb-ph-owner-actions small{text-align:left}}
+
+.sb-ph-streak-guide{margin-top:16px;padding:16px;border:1px solid rgba(243,160,188,.18);border-radius:12px;background:rgba(8,7,19,.28)}
+.sb-ph-streak-guide h4{margin:4px 0 8px;color:var(--text-primary,#f7f3f7);font-size:15px}
+.sb-ph-streak-guide p{margin:7px 0 0;color:var(--text-muted,#aaa3b8);font-size:12px;line-height:1.65}
+.sb-ph-streak-guide p strong{color:var(--text-primary,#f7f3f7)}
