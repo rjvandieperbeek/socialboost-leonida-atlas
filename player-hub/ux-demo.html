@@ -264,8 +264,24 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 (()=>{
  const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
- let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null;
+ let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='';
+ const emailLabel=form.querySelector('label:nth-of-type(1)'),passwordLabel=form.querySelector('label:nth-of-type(2)');
  const say=(text,kind='')=>{message.textContent=text;message.className='account-message'+(kind?' '+kind:'')};
+ function returnAction(){
+  try{
+   const hash=window.parent.location.hash||'';
+   const query=hash.includes('?')?hash.slice(hash.indexOf('?')+1):'';
+   const params=new URLSearchParams(query);
+   const action=params.get('account')||'';
+   const token=params.get('token')||'';
+   return ['verify','reset-password'].includes(action)&&/^[a-f0-9]{64}$/.test(token)?{action,token}:null;
+  }catch{return null;}
+ }
+ function clearReturnAction(){
+  try{
+   if(window.parent!==window)window.parent.history.replaceState(null,'',window.parent.location.pathname+window.parent.location.search+'#players');
+  }catch{}
+ }
  async function session(){
   const r=await fetch('/api/v1/session',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
   const j=await r.json().catch(()=>({}));
@@ -283,20 +299,50 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  }
  function setMode(next){
   mode=next;form.hidden=false;reset.hidden=true;$('accountConfirm').hidden=true;
-  form.querySelector('label:nth-of-type(2)').hidden=false;
-  form.querySelector('[name="password"]').required=true;
-  form.querySelector('[name="password"]').value='';
-  $('accountTitle').textContent=next==='register'?'Maak je gratis account':'Welkom terug';
-  $('accountLead').textContent=next==='register'?'Maak je account aan met je e-mailadres. Je ontvangt een verificatiemail.':'Log in om je profiel en voortgang te bewaren en te synchroniseren.';
-  $('accountSubmit').textContent=next==='register'?'Gratis account aanmaken →':'Inloggen op Mijn Leonida →';
+  const recovery=next==='reset-password';
+  emailLabel.hidden=recovery;
+  passwordLabel.hidden=false;
+  passwordLabel.firstChild.textContent=recovery?'Nieuw wachtwoord':'Wachtwoord';
+  form.elements.email.required=!recovery;
+  form.elements.password.required=true;
+  form.elements.password.autocomplete=recovery?'new-password':'current-password';
+  form.elements.password.value='';
+  $('accountTitle').textContent=next==='register'?'Maak je gratis account':recovery?'Nieuw wachtwoord instellen':'Welkom terug';
+  $('accountLead').textContent=next==='register'?'Maak je account aan met je e-mailadres. Je ontvangt een verificatiemail.':recovery?'Kies een nieuw wachtwoord van minimaal 12 tekens.':'Log in om je profiel en voortgang te bewaren en te synchroniseren.';
+  $('accountSubmit').textContent=next==='register'?'Gratis account aanmaken →':recovery?'Wachtwoord opslaan →':'Inloggen op Mijn Leonida →';
+  $('accountModeToggle').hidden=recovery;
   $('accountModeToggle').textContent=next==='register'?'Terug naar inloggen':'Gratis account aanmaken';
-  $('accountForgot').hidden=next==='register';
-  $('accountDivider').hidden=next==='register';
-  google.hidden=next==='register';
-  say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
+  $('accountForgot').hidden=next!=='login';
+  $('accountDivider').hidden=next!=='login';
+  google.hidden=next!=='login';
+  say(next==='register'?'Gebruik een geldig e-mailadres en een wachtwoord van minimaal 12 tekens.':recovery?'Gebruik een nieuw wachtwoord van minimaal 12 tekens.':'Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.');
  }
  function close(){modal.hidden=true;document.body.style.overflow='';if(focusBefore?.focus)focusBefore.focus();}
- async function open(){focusBefore=document.activeElement;modal.hidden=false;document.body.style.overflow='hidden';setMode('login');form.elements.email.focus();try{const d=await session();if(d.authenticated){say('Je bent al ingelogd. Je account is gekoppeld.','success');$('accountTitle').textContent='Je account is gekoppeld';$('accountLead').textContent=d.user?.email||'Je bent ingelogd.';form.hidden=true;google.hidden=true;$('accountDivider').hidden=true;}else setupGoogle();}catch(e){say(e.message,'error');}}
+ async function open(){
+  focusBefore=document.activeElement;modal.hidden=false;document.body.style.overflow='hidden';setMode('login');
+  try{
+   const d=await session();
+   const action=returnAction();
+   if(action?.action==='verify'){
+    say('Je e-mailadres wordt bevestigd…');
+    const result=await request('verify-email',{token:action.token});
+    clearReturnAction();
+    if(result.email)form.elements.email.value=result.email;
+    say(result.message||'Je e-mailadres is bevestigd. Je kunt nu inloggen.','success');
+    $('accountTitle').textContent='E-mailadres bevestigd';
+    $('accountLead').textContent='Je account is klaar. Log hieronder in om verder te gaan.';
+    setupGoogle();
+   }else if(action?.action==='reset-password'){
+    recoveryToken=action.token;clearReturnAction();setMode('reset-password');
+    say('Stel een nieuw wachtwoord in. Gebruik minimaal 12 tekens.');
+    form.elements.password.focus();
+   }else if(d.authenticated){
+    say('Je bent al ingelogd. Je account is gekoppeld.','success');
+    $('accountTitle').textContent='Je account is gekoppeld';$('accountLead').textContent=d.user?.email||'Je bent ingelogd.';
+    form.hidden=true;google.hidden=true;$('accountDivider').hidden=true;
+   }else{form.elements.email.focus();setupGoogle();}
+  }catch(e){say(e.message,'error');}
+ }
  function setupGoogle(){
   if(!clientId||googleReady)return;
   const render=()=>{if(!window.google?.accounts?.id)return;window.google.accounts.id.initialize({client_id:clientId,auto_select:false,callback:async result=>{try{await request('google-login',{credential:result.credential});await afterLogin('Je bent ingelogd met Google.');}catch(e){say(e.message,'error');}}});window.google.accounts.id.renderButton(google,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',logo_alignment:'left',width:Math.max(200,Math.min(400,google.clientWidth||340)),locale:'nl'});googleReady=true;};
@@ -315,13 +361,35 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  document.querySelectorAll('a[href="#account"]').forEach(a=>a.onclick=e=>{e.preventDefault();open()});
  $('accountClose').addEventListener('click',close);$('accountCloseBottom').addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close();});
- $('accountModeToggle').addEventListener('click',()=>setMode(mode==='login'?'register':'login'));
+ $('accountModeToggle').addEventListener('click',()=>setMode(mode==='register'?'login':'register'));
  $('accountForgot').addEventListener('click',()=>{form.hidden=true;reset.hidden=false;$('accountTitle').textContent='Wachtwoord herstellen';$('accountLead').textContent='We sturen je een veilige herstellink als het adres bij een account hoort.';google.hidden=true;$('accountDivider').hidden=true;say('Vul het e-mailadres van je account in.');});
  $('accountResetBack').addEventListener('click',()=>{setMode('login');});
- form.addEventListener('submit',async e=>{e.preventDefault();const button=$('accountSubmit');button.disabled=true;lastEmail=String(form.elements.email.value||'').trim();const password=String(form.elements.password.value||'');try{if(mode==='register'){if(!form.elements.email.validity.valid||password.length<12)throw new Error('Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.');say('Je account wordt veilig aangemaakt…');const d=await request('register',{email:lastEmail,password,website:String(form.elements.website.value||'')});form.hidden=true;$('accountConfirm').hidden=false;$('accountConfirmText').textContent=d.message||'Je account is aangemaakt. Controleer je inbox en bevestig je e-mailadres.';say('Registratie ontvangen. Controleer je e-mail.','success');}else{say('Bezig met inloggen…');await request('login',{email:lastEmail,password});await afterLogin('Je bent ingelogd.');}}catch(err){say(err.message+(err.code?' ['+err.code+']':''),'error');}finally{button.disabled=false;}});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const button=$('accountSubmit');button.disabled=true;
+  lastEmail=String(form.elements.email.value||'').trim();const password=String(form.elements.password.value||'');
+  try{
+   if(mode==='register'){
+    if(!form.elements.email.validity.valid||password.length<12)throw new Error('Vul een geldig e-mailadres en een wachtwoord van minimaal 12 tekens in.');
+    say('Je account wordt veilig aangemaakt…');
+    const d=await request('register',{email:lastEmail,password,website:String(form.elements.website.value||'')});
+    form.hidden=true;$('accountConfirm').hidden=false;$('accountConfirmText').textContent=d.message||'Je account is aangemaakt. Controleer je inbox en bevestig je e-mailadres.';
+    say('Registratie ontvangen. Controleer je e-mail.','success');
+   }else if(mode==='reset-password'){
+    if(password.length<12)throw new Error('Gebruik een nieuw wachtwoord van minimaal 12 tekens.');
+    say('Je wachtwoord wordt veilig gewijzigd…');
+    const d=await request('reset-password',{token:recoveryToken,password});
+    recoveryToken='';form.hidden=true;reset.hidden=true;$('accountTitle').textContent='Wachtwoord gewijzigd';$('accountLead').textContent='Je kunt nu inloggen met je nieuwe wachtwoord.';
+    say(d.message||'Je wachtwoord is gewijzigd. Je kunt nu opnieuw inloggen.','success');
+   }else{
+    say('Bezig met inloggen…');await request('login',{email:lastEmail,password});await afterLogin('Je bent ingelogd.');
+   }
+  }catch(err){say(err.message+(err.code?' ['+err.code+']':''),'error');}
+  finally{button.disabled=false;}
+ });
  $('accountResend').addEventListener('click',async()=>{try{const d=await request('resend-verification',{email:lastEmail});say(d.message||'Als er een account wacht op bevestiging, is een nieuwe mail verstuurd.','success');}catch(e){say(e.message,'error');}});
  reset.addEventListener('submit',async e=>{e.preventDefault();try{const d=await request('forgot-password',{email:String(reset.elements.email.value||'').trim()});say(d.message||'Als er een account bestaat, ontvang je instructies om je wachtwoord opnieuw in te stellen.','success');}catch(err){say(err.message,'error');}});
  document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){e.preventDefault();close();}});
+ if(returnAction())open();
 })();
 
 /* Guided tour from the supplied Mijn Leonida HTML, connected to the live views. */
