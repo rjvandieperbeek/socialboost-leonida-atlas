@@ -377,12 +377,12 @@ jobs:
 
             // Mock an authenticated account to exercise profile load/save and logout without touching real user data.
             let mockSessionCalls = 0, savedProfilePayload = null, mockLogoutCalled = false;
-            await ux.route('**/api/v1/session', async route => {
+            await page.route('**/api/v1/session', async route => {
               mockSessionCalls++;
               const authenticated = mockSessionCalls === 1;
               await route.fulfill({ status:200, contentType:'application/json', body:JSON.stringify({ok:true,data:{authenticated,user:authenticated?{id:'test-user',email:'test@example.test',emailVerified:true}:null,csrfToken:'test-csrf',googleClientId:''}}) });
             });
-            await ux.route('**/api/v1/profile', async route => {
+            await page.route('**/api/v1/profile', async route => {
               if (route.request().method() === 'GET') {
                 await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{profile:{gamertag:'TestPlayer',avatar:'🎮',bio:'Test bio',visibility:'private'}}})});
               } else {
@@ -390,7 +390,7 @@ jobs:
                 await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{saved:true}})});
               }
             });
-            await ux.route('**/api/v1/logout', async route => {
+            await page.route('**/api/v1/logout', async route => {
               mockLogoutCalled = true;
               await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false}})});
             });
@@ -407,7 +407,7 @@ jobs:
             await ux.locator('#accountLogout').click();
             await ux.locator('#accountForm').waitFor({state:'visible',timeout:10000});
             const logoutWorks = mockLogoutCalled && await accountProfileForm.evaluate(el => el.hidden) && mockSessionCalls >= 2;
-            await ux.unrouteAll({behavior:'wait'});
+            await page.unrouteAll({behavior:'wait'});
             const tourHelp = ux.locator('#tourHelp').first();
             await tourHelp.waitFor({ state: 'visible', timeout: 20000 });
             await tourHelp.evaluate(el => el.click());
