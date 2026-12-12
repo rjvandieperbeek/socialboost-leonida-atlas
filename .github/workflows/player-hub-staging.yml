@@ -324,21 +324,16 @@ jobs:
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
-            await page.route('https://player-test.socialboost.nl/', async route => {
-              const response = await route.fetch();
-              const headers = { ...response.headers() };
-              delete headers['content-security-policy'];
-              delete headers['content-security-policy-report-only'];
-              await route.fulfill({ response, headers });
-            });
             const liveResponse = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
+            // Reset the document context before loading the checked-in HTML to avoid duplicate global lexical declarations.
+            await page.goto('about:blank');
             // The live page and its responsive shell are covered by the two preceding browser checks.
             // Run detailed tour/account interactions against the exact checked-in V1 HTML so Cloudflare,
             // iframe sizing and host overlays cannot make this regression test nondeterministic.
             const usedLocalSource = true;
             await page.route('https://player-test.socialboost.nl/api/v1/session', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false,csrfToken:'browser-test-csrf',googleClientId:''}})}));
             await page.setContent(require('fs').readFileSync('player-hub/ux-demo.html','utf8').replace('<head>','<head><base href="https://player-test.socialboost.nl/">'),{waitUntil:'domcontentloaded'});
-            await page.evaluate(() => history.replaceState(null,'',location.pathname.replace(/[^/]*$/,'ux-demo.html')));
+            await page.evaluate(() => history.replaceState(null,'','/ux-demo.html'));
             const sourcePageUrl = page.url();
             const ux = page;
             // Scroll all the way to the end and prove the last content clears the fixed footer.
