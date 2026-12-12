@@ -2217,6 +2217,75 @@
         row.append(title,revoke);host.append(row);
       });
     };
+    const socialListHost = document.getElementById('sb-ph-social-list');
+    const renderSocialPlayer = (player, actions = false) => {
+      const row=document.createElement('article');row.className='sb-ph-community-row sb-ph-social-player';
+      const identity=document.createElement('a');identity.href='#/players?public='+encodeURIComponent(player.public_slug);identity.className='sb-ph-social-identity';
+      const avatar=document.createElement('span');avatar.className='sb-ph-social-avatar';avatar.textContent=player.avatar_key||'🎮';
+      const copy=document.createElement('span');copy.className='sb-ph-social-copy';
+      const name=document.createElement('strong');name.textContent=player.gamertag||'Leonida-speler';
+      const bio=document.createElement('small');bio.textContent=player.bio||'Openbaar spelersprofiel';
+      copy.append(name,bio);identity.append(avatar,copy);row.append(identity);
+      if(actions){
+        const follow=document.createElement('button');follow.type='button';follow.textContent=player.following?'Volgend':'Volgen';
+        follow.addEventListener('click',async()=>{follow.disabled=true;try{if(player.following){await apiRequest('community/follows/'+player.public_slug,{},'DELETE');player.following=false;}else{await apiRequest('community/follows',{publicSlug:player.public_slug});player.following=true;}follow.textContent=player.following?'Volgend':'Volgen';await loadSocialList(activeSocialList);await loadCommunityFeed();}catch(error){communityMessage('sb-ph-player-search-message',error.message);follow.disabled=false;}});
+        const favorite=document.createElement('button');favorite.type='button';favorite.textContent=player.favorite?'★ Favoriet':'☆ Favoriet';
+        favorite.addEventListener('click',async()=>{favorite.disabled=true;try{if(player.favorite){await apiRequest('community/favorites/'+player.public_slug,{},'DELETE');player.favorite=false;}else{await apiRequest('community/favorites',{publicSlug:player.public_slug});player.favorite=true;}favorite.textContent=player.favorite?'★ Favoriet':'☆ Favoriet';await loadSocialList(activeSocialList);}catch(error){communityMessage('sb-ph-player-search-message',error.message);favorite.disabled=false;}});
+        row.append(follow,favorite);
+      }
+      return row;
+    };
+    let activeSocialList='following';
+    const loadSocialList=async(kind='following')=>{
+      activeSocialList=kind;if(!socialListHost)return;socialListHost.textContent='Laden…';
+      document.querySelectorAll('[data-social-list]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.socialList===kind?'true':'false'));
+      try{
+        const route=kind==='favorites'?'community/favorites':'community/follows?type='+encodeURIComponent(kind);
+        const data=await apiRequest(route,null,'GET');socialListHost.replaceChildren();
+        (data.players||[]).forEach(player=>socialListHost.append(renderSocialPlayer(player,false)));
+        if(!socialListHost.children.length)socialListHost.textContent=kind==='followers'?'Je hebt nog geen openbare volgers.':kind==='favorites'?'Je hebt nog geen favoriete spelers.':'Je volgt nog geen spelers. Ontdek hierboven nieuwe spelers.';
+      }catch(error){socialListHost.textContent=error.message;}
+    };
+    const loadCommunityFeed=async()=>{
+      const host=document.getElementById('sb-ph-community-feed');if(!host)return;host.textContent='Tijdlijn laden…';
+      try{
+        const data=await apiRequest('community/feed?limit=20',null,'GET');host.replaceChildren();
+        (data.items||[]).forEach(item=>{
+          const card=document.createElement('article');card.className='sb-ph-feed-item';
+          const header=document.createElement('div');header.className='sb-ph-feed-header';
+          const avatar=document.createElement('span');avatar.className='sb-ph-social-avatar';avatar.textContent=item.player?.avatar||'🎮';
+          const player=document.createElement('a');player.href='#/players?public='+encodeURIComponent(item.player?.publicSlug||'');player.textContent=item.player?.gamertag||'Leonida-speler';
+          const date=document.createElement('time');date.dateTime=item.createdAt||'';date.textContent=item.createdAt?new Date(item.createdAt.replace(' ','T')+'Z').toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'Recent';
+          header.append(avatar,player,date);const title=document.createElement('strong');title.textContent=item.title||'Gedeelde ontdekking';
+          const type=document.createElement('small');type.textContent=item.resourceType==='achievement'?'Achievement':item.resourceType==='collection'?'Collectie':'Ontdekking';
+          const items=document.createElement('ul');(item.items||[]).forEach(entry=>{const li=document.createElement('li');li.textContent=(entry.label||entry.id)+(entry.category?' · '+entry.category:'');items.append(li);});
+          card.append(header,title,type,items);host.append(card);
+        });
+        if(!host.children.length)host.textContent='Je tijdlijn is nog leeg. Volg spelers om hun goedgekeurde ontdekkingen en achievements te zien.';
+      }catch(error){host.textContent=error.message;}
+    };
+    const loadAchievementSharePicker=()=>{
+      const host=document.getElementById('sb-ph-achievement-picker');if(!host)return;host.replaceChildren();
+      const earned=readStore('trophies-earned',{}),known=Array.isArray(state?.wiki?.achievements)?state.wiki.achievements:[];
+      const items=known.filter(item=>item?.slug&&earned&&Object.prototype.hasOwnProperty.call(earned,item.slug)&&Boolean(earned[item.slug]));
+      if(!items.length){host.textContent='Je hebt nog geen vrijgespeelde achievements om te delen.';return;}
+      items.forEach(item=>{
+        const row=document.createElement('div');row.className='sb-ph-community-row';
+        const label=document.createElement('strong');label.textContent='🏆 '+(item.title||item.name||item.slug);
+        const share=document.createElement('button');share.type='button';share.textContent='Achievement delen';
+        share.addEventListener('click',async()=>{share.disabled=true;try{await apiRequest('community/shares',{resourceType:'achievement',resourceId:item.slug,title:'Achievement: '+(item.title||item.name||item.slug),items:[{id:item.slug,label:item.title||item.name||item.slug,category:'Achievement'}]});share.textContent='Ingestuurd ✓';await loadCommunityShares();}catch(error){communityMessage('sb-ph-community-share-message',error.message);share.disabled=false;}});
+        row.append(label,share);host.append(row);
+      });
+    };
+    document.getElementById('sb-ph-player-search')?.addEventListener('submit',async event=>{
+      event.preventDefault();const form=event.currentTarget,query=String(form.elements.q.value||'').trim(),host=document.getElementById('sb-ph-player-results'),button=form.querySelector('button[type="submit"]');
+      if(query.length<2){host.textContent='Vul minimaal 2 tekens in.';return;}
+      button.disabled=true;host.textContent='Spelers zoeken…';
+      try{const data=await apiRequest('community/players?q='+encodeURIComponent(query),null,'GET');host.replaceChildren();(data.players||[]).forEach(player=>host.append(renderSocialPlayer(player,true)));if(!host.children.length)host.textContent='Geen openbare spelers gevonden.';}
+      catch(error){host.textContent=error.message;}finally{button.disabled=false;}
+    });
+    document.querySelectorAll('[data-social-list]').forEach(button=>button.addEventListener('click',()=>loadSocialList(button.dataset.socialList)));
+    document.getElementById('sb-ph-feed-refresh')?.addEventListener('click',loadCommunityFeed);
     const loadCommunityBlocks = async () => {
       const host=document.getElementById('sb-ph-block-list'); if(!host)return;
       const data=await apiRequest('community/blocks',null,'GET'); host.replaceChildren();
@@ -2232,7 +2301,8 @@
         const profileData=await apiRequest('profile',null,'GET');
         const privacy=document.getElementById('sb-ph-privacy-form');
         if(privacy){privacy.elements.visibility.value=profileData.profile.visibility||'private';privacy.querySelectorAll('[name="statsVisibility"]').forEach(c=>c.checked=(profileData.profile.statsVisibility||[]).includes(c.value));}
-        await Promise.all([loadCommunityShares(),loadCommunityBlocks()]);
+        await Promise.all([loadCommunityShares(),loadCommunityBlocks(),loadSocialList('following'),loadCommunityFeed()]);
+      loadAchievementSharePicker();
       } catch(error) { communityMessage('sb-ph-community-privacy-message',error.message); }
       const mod=document.getElementById('sb-ph-moderation-panel');
       try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; }
