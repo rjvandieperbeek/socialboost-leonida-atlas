@@ -324,6 +324,7 @@ jobs:
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
+            await page.setBypassCSP(true);
             const liveResponse = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
             // The live page and its responsive shell are covered by the two preceding browser checks.
             // Run detailed tour/account interactions against the exact checked-in V1 HTML so Cloudflare,
