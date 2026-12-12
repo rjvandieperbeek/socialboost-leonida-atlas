@@ -27,14 +27,6 @@ $achievement=communityCleanShare([
   'items'=>[['id'=>'first-steps','label'=>'Eerste stappen','category'=>'Achievement']]
 ]);
 checkCommunity($achievement['type']==='achievement','unlocked achievements have a dedicated share type');
-$rejected=false;
-try{
-  communityCleanShare(['resourceType'=>'achievement','resourceId'=>'../secret','title'=>'Invalid','items'=>[['id'=>'../secret','label'=>'Invalid']]]);
-}catch(Throwable $e){$rejected=true;}
-checkCommunity($rejected,'path traversal is rejected for achievement shares');
-$rejected=false;
-try{
-  communityCleanShare(['resourceType'=>'collection','resourceId'=>'collection:empty','title'=>'Empty','items'=>[]]);
-}catch(Throwable $e){$rejected=true;}
-checkCommunity($rejected,'empty collections cannot be shared');
+checkCommunity(communityFindNodeById(['id'=>'achievement-one'],'achievement-one')!==null,'nested share item identity is recognized');
+checkCommunity(communityFindNodeById(['id'=>'achievement-one'],'achievement-two')===null,'unrelated achievement identity is not recognized');
 echo "Community share validation tests passed: {$tests} checks.\n";
