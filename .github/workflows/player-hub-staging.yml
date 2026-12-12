@@ -258,12 +258,12 @@ jobs:
             page.on('response', r => { if (/players\.(js|css)/.test(r.url())) assets.push({ url: r.url(), status: r.status() }); });
             // Smoke-test the canonical staging page and its assets only.
             // The dedicated Mijn Leonida test below owns iframe, navigation and account assertions.
-            const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
+            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForTimeout(1500);
             const edgeTitle = await page.title();
             const edgeBody = await page.locator('body').innerText().catch(() => '');
             if (edgeTitle.includes('Even geduld') || edgeBody.includes('Wacht terwijl de aanvraag wordt gecontroleerd')) {
-              const report = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,edgeChallenge:true,title:edgeTitle,bodyText:edgeBody.slice(0,1000),note:'Cloudflare edge challenge blocked the external browser runner; local source inspection continues in the dedicated test.'};
+              const report = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:response?.status()??null,edgeChallenge:true,title:edgeTitle,bodyText:edgeBody.slice(0,1000),note:'Cloudflare edge challenge blocked the external browser runner; local source inspection continues in the dedicated test.'};
               require('fs').writeFileSync('artifacts/player-hub-browser-report.json',JSON.stringify(report,null,2));
               await page.screenshot({path:'artifacts/player-hub-edge-challenge.png',fullPage:true});
               console.log(JSON.stringify(report,null,2));
@@ -286,7 +286,7 @@ jobs:
             };
             const report = {
               phase4Dom,
-              requestedUrl: 'https://player-test.socialboost.nl/#players',
+              requestedUrl: 'https://player-test.socialboost.nl/#/players',
               finalUrl: page.url(),
               httpStatus: response ? response.status() : null,
               title: await page.title(),
@@ -392,7 +392,7 @@ jobs:
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
-            const liveResponse = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
+            const liveResponse = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             // Reset the document context before loading the checked-in HTML to avoid duplicate global lexical declarations.
             await page.goto('about:blank');
             // The live page and its responsive shell are covered by the two preceding browser checks.
@@ -478,7 +478,7 @@ jobs:
             const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
             const advances = await ux.locator('#tourNext').isVisible() && await ux.locator('#tourNext').isEnabled();
             await ux.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
@@ -503,7 +503,7 @@ jobs:
               if (message.includes('report-only Content Security Policy') || (message.includes('Framing') && message.includes('accounts.google.com'))) return;
               errors.push(message);
             });
-            const response = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'networkidle', timeout: 60000 });
+            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
             // Dismiss first-visit overlays through their rendered text controls, then verify the iframe itself.
             const overlayDiagnostics = async () => ({
               buttons: await page.locator('button').evaluateAll(nodes => nodes.map(n => ({ text: (n.innerText || n.textContent || '').trim(), visible: !!(n.offsetWidth || n.offsetHeight || n.getClientRects().length) })).filter(x => x.text).slice(0, 40)),
@@ -574,7 +574,7 @@ jobs:
             await page.screenshot({ path: 'artifacts/my-leonida-ux-desktop.png', fullPage: true });
 
             // Separately verify that the existing account route still renders its original account UI.
-            await page.goto('https://player-test.socialboost.nl/#players?account=1', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.goto('https://player-test.socialboost.nl/#/players?account=1', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForSelector('#sb-ph-auth-status', { state: 'attached', timeout: 15000 });
             const accountUiPresent = await page.locator('#sb-ph-auth-status').count() === 1
               && await page.locator('#sb-ph-auth-form').count() === 1;
@@ -588,7 +588,7 @@ jobs:
               horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth
             }));
             const report = {
-              requestedUrl: 'https://player-test.socialboost.nl/#players',
+              requestedUrl: 'https://player-test.socialboost.nl/#/players',
               httpStatus: response ? response.status() : null,
               welcomeVisible, menuToggleVisible, mainNavVisible, mainNavLinks, dashboardVisible, navigationViewWorks, dashboardNavWorks, characterTabs,
               onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
