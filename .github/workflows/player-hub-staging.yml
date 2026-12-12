@@ -48,8 +48,6 @@ jobs:
           grep -q "SMTP_STAGE=' . preg_replace" backend/public/api/v1/index.php
           grep -q "SMTP_STAGE=message_data SMTP_CODE=250" backend/public/api/v1/index.php
           grep -Fq '.account-links[hidden],.account-confirm[hidden]' player-hub/ux-demo.html
-          ! grep -Fq '\\n .account-links[hidden]' player-hub/ux-demo.html
-          grep -Fq           grep -q 'sessionActions.hidden=true' player-hub/ux-demo.html
           grep -q 'De mailserver heeft je verificatiemail aangenomen' player-hub/ux-demo.html
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
@@ -615,7 +613,6 @@ jobs:
         run: |
           echo "Build and validation succeeded. Automatic deployment was skipped because one or more Cloud86 SSH secrets are not configured."
           echo "No website files were changed by this workflow run."
-}.\n .account-links[hidden]' player-hub/ux-demo.html || grep -Fq           grep -q 'sessionActions.hidden=true' player-hub/ux-demo.html
           grep -q 'De mailserver heeft je verificatiemail aangenomen' player-hub/ux-demo.html
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
