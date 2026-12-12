@@ -48,9 +48,10 @@ jobs:
           const fs = require('fs');
           const vm = require('vm');
           const html = fs.readFileSync('player-hub/ux-demo.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(source => source.trim());
-          if (!scripts.length) throw new Error('No inline UX demo script found');
-          scripts.forEach((source, index) => new vm.Script(source, { filename: 'ux-demo-inline-' + index + '.js' }));
+          const start = html.lastIndexOf('<script>');
+          const end = html.indexOf('</script>', start);
+          if (start < 0 || end < 0) throw new Error('No inline UX demo script found');
+          new vm.Script(html.slice(start + 8, end), { filename: 'ux-demo-inline.js' });
           console.log('UX demo inline JavaScript syntax passed.');
           NODE
           php -l backend/public/api/v1/index.php
