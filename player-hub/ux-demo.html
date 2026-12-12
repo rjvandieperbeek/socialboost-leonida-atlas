@@ -906,3 +906,18 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 })();
 
 </script></body></html>
+
+/* Phase 4 social layer — compact cards and touch-friendly controls in the approved dark Leonida theme. */
+.community-social-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.community-social-tabs button{min-height:38px;padding:8px 12px;border:1px solid #55445f;border-radius:10px;background:#171421;color:#cfc6d7;font:inherit;font-size:12px}
+.community-social-tabs button[aria-pressed=true]{border-color:#ff5c93;background:#392136;color:#ffd2e0}
+.community-player>button{padding:7px 10px;border:1px solid #6b526d;border-radius:9px;background:#29243a;color:#ffd2e0;font-size:11px}
+.community-feed-item{padding:13px;border:1px solid #39334d;border-radius:13px;background:#151321}
+.community-feed-header{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.community-feed-header a{color:#f6eaf0;font-weight:800;font-size:12px;text-decoration:none}
+.community-feed-header time{margin-left:auto;color:#9e96aa;font-size:10px}
+.community-feed-item>strong{display:block;color:#fff;font-size:14px}
+.community-feed-item>small{display:inline-block;margin-top:5px;color:#ff9fbd;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.community-feed-item ul{display:grid;gap:5px;margin:9px 0 0;padding-left:18px;color:#b9b1c2;font-size:12px}
+.community-social-tabs button:focus-visible,.community-player>button:focus-visible{outline:2px solid #ff8fb2;outline-offset:2px}
+@media(max-width:650px){.community-player{align-items:flex-start;flex-wrap:wrap}.community-player>button{margin-left:48px}.community-feed-header{flex-wrap:wrap}}
