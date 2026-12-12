@@ -313,23 +313,29 @@ jobs:
             await page.locator('dialog.collab-note[open]').evaluateAll(nodes => nodes.forEach(dialog => dialog.close())).catch(() => {});
             await page.waitForTimeout(250);
             const ux = usedLocalSource ? page : page.frameLocator('iframe[title="Mijn Leonida — nieuwe interface"]');
-            // Verify the approved V1 header/menu/footer stay fixed while only main content scrolls.
+            // Scroll all the way to the end and prove the last content clears the fixed footer.
             const shellScroll = await ux.locator('main').evaluate(el => {
               const header = document.querySelector('header');
               const menu = document.querySelector('#menuToggle');
               const footer = document.querySelector('footer');
-              const before = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom };
-              el.scrollTop = Math.min(180, Math.max(0, el.scrollHeight - el.clientHeight));
-              const after = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom };
-              const result = { bodyOverflow: getComputedStyle(document.body).overflow, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, mainOverflow: getComputedStyle(el).overflowY, mainScrollTop: el.scrollTop, before, after };
+              const activeSection = [...el.querySelectorAll(':scope > section')].find(section => !section.classList.contains('hidden'));
+              const before = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, footerTop: footer.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom };
+              const maxScrollTop = Math.max(0, el.scrollHeight - el.clientHeight);
+              el.scrollTop = maxScrollTop;
+              const after = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, mainBottom: el.getBoundingClientRect().bottom, footerTop: footer.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom, activeContentBottom: activeSection?.getBoundingClientRect().bottom ?? null };
+              const result = { bodyOverflow: getComputedStyle(document.body).overflow, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, mainOverflow: getComputedStyle(el).overflowY, mainClientHeight: el.clientHeight, mainScrollHeight: el.scrollHeight, mainScrollTop: el.scrollTop, maxScrollTop, before, after };
               el.scrollTop = 0;
               return result;
             });
             const shellFixed = shellScroll.bodyOverflow === 'hidden' && shellScroll.documentHeight <= shellScroll.viewportHeight + 1
-              && shellScroll.mainOverflow === 'auto' && shellScroll.mainScrollTop > 0
+              && shellScroll.mainOverflow === 'auto' && shellScroll.mainClientHeight > 0
+              && shellScroll.mainScrollTop >= shellScroll.maxScrollTop - 1
+              && shellScroll.after.activeContentBottom !== null
+              && shellScroll.after.activeContentBottom <= shellScroll.after.mainBottom + 1
+              && Math.abs(shellScroll.after.mainBottom - shellScroll.after.footerTop) < 1
               && Math.abs(shellScroll.before.headerTop - shellScroll.after.headerTop) < 1
               && Math.abs(shellScroll.before.menuTop - shellScroll.after.menuTop) < 1
-              && Math.abs(shellScroll.before.footerBottom - shellScroll.after.footerBottom) < 1
+              && Math.abs(shellScroll.before.footerTop - shellScroll.after.footerTop) < 1
               && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
             // Verify the approved V1 menu and direct Jason/Lucia/Shared progress shortcut.
             await ux.locator('#menuToggle').click({ force: true });
