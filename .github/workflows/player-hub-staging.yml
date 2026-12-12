@@ -51,6 +51,12 @@ jobs:
           const fs = require('fs');
           const vm = require('vm');
           const html = fs.readFileSync('player-hub/ux-demo.html', 'utf8');
+          const htmlEnd = html.lastIndexOf('</html>');
+          const phase4CssMarker = '/* Phase 4 social layer — compact cards and touch-friendly controls in the approved dark Leonida theme. */';
+          const phase4CssStart = html.indexOf(phase4CssMarker);
+          const styleEnd = html.indexOf('</style>');
+          if (htmlEnd < 0 || html.slice(htmlEnd + 7).trim()) throw new Error('Unexpected content after closing HTML document; CSS or markup may leak into the visible page.');
+          if (phase4CssStart < 0 || styleEnd < 0 || phase4CssStart > styleEnd) throw new Error('Phase 4 community CSS must remain inside the document style element.');
           const start = html.lastIndexOf('<script>');
           const end = html.indexOf('</script>', start);
           if (start < 0 || end < 0) throw new Error('No inline UX demo script found');
