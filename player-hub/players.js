@@ -850,14 +850,19 @@
 
         <section class="sb-ph-xp-info">
           <div><span class="sb-ph-eyebrow">ZO WERKT HET</span><h3>Verdien SocialBoost XP</h3></div>
-          <p>XP meet alleen je activiteit op SocialBoost. Het is geen voortgang in GTA VI zelf en wordt niet uit je game opgeslagen of uitgelezen.</p>
+          <p>Verdien SocialBoost XP door nieuwe locaties te ontdekken, collectibles te registreren, gidsstappen af te ronden, trophies te behalen en challenges te voltooien. XP is jouw voortgang op SocialBoost; het is geen GTA VI-level en wordt niet uit je game uitgelezen. Alleen nieuwe, door de server gecontroleerde activiteiten tellen mee. Dezelfde actie levert niet telkens opnieuw XP op.</p>
           <div class="sb-ph-xp-rules">
-            <span><b>+10 XP</b> Per ontdekking</span>
+            <span><b>+10 XP</b> Per nieuwe ontdekking</span>
             <span><b>+5 XP</b> Per collectible</span>
             <span><b>+5 XP</b> Per gidsstap</span>
             <span><b>+20 XP</b> Per trophy</span>
             <span><b>+10 XP</b> Per challenge</span>
             <span><b>+5 XP</b> Dagelijkse login</span>
+          </div>
+          <div class="sb-ph-streak-guide">
+            <div><span class="sb-ph-eyebrow">BOUW AAN JE REEKS</span><h4>Houd je streak levend</h4></div>
+            <p>Je streak telt opeenvolgende dagen waarop je minimaal één geldige SocialBoost-activiteit registreert. Ook je dagelijkse login levert +5 XP op en telt mee. Sla je een volledige dag over, dan wordt je reeks onderbroken. Kom terug, verdien XP en bouw een nieuwe reeks op.</p>
+            <p><strong>Tip:</strong> kies elke dag één kleine actie: ontdek een plek, voltooi een gidsstap of claim een afgeronde missie. Je voortgang en streak worden door de server bijgehouden, niet door een lokaal aangepast getal.</p>
           </div>
           
         </section>
