@@ -384,7 +384,9 @@ jobs:
               const menu = document.getElementById('mainMenu');
               if (toggle && menu) { toggle.setAttribute('aria-expanded', 'false'); menu.hidden = true; }
             });
-            await ux.locator('#menuToggle').click({ force: true });
+            await ux.locator('#menuToggle').evaluate(el => el.click());
+            const menuOpened = await ux.locator('#mainMenu').evaluate(el => !el.hidden);
+            console.log('MOBILE_MENU_OPENED', menuOpened);
             const progressShortcut = ux.locator('#mainMenu [data-action="character-progress"]');
             await progressShortcut.waitFor({ state: 'visible', timeout: 5000 });
             await progressShortcut.click({ force: true });
