@@ -521,6 +521,12 @@ jobs:
             const storySwitchWorks = await ux.locator('#story').evaluate(el => el.classList.contains('active'));
             const tourButtonPresent = await ux.locator('#tourHelp').count() >= 1;
             const accountEntryPresent = await ux.locator('#accountLink').count() >= 1;
+            const communityWorkspacePresent = await ux.locator('#communityModal').count() === 1;
+            const communityOpenButtonPresent = await ux.locator('#communityOpenButton').count() === 1;
+            const communityPlayerSearchPresent = await ux.locator('#communityPlayerSearch').count() === 1;
+            const communityPrivacyPresent = await ux.locator('#communityPrivacyForm').count() === 1;
+            const communitySharePresent = await ux.locator('#communityShareForm').count() === 1;
+            const communityModerationPresent = await ux.locator('#communityModeration').count() === 1;
             await ux.locator('#tourHelp').first().click();
             const tourOpens = await ux.locator('#tourCard[role="dialog"]').isVisible();
             const tourFirstStep = await ux.locator('#tourKicker').innerText();
@@ -557,6 +563,7 @@ jobs:
               welcomeVisible, menuToggleVisible, mainNavVisible, mainNavLinks, dashboardVisible, navigationViewWorks, dashboardNavWorks, characterTabs,
               onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
               accountRoute, accountUiPresent,
+              communityWorkspacePresent, communityOpenButtonPresent, communityPlayerSearchPresent, communityPrivacyPresent, communitySharePresent, communityModerationPresent,
               sessionHttpStatus: sessionResponse.status(),
               sessionEnvelopeOk: sessionPayload.ok === true,
               mobile, pageErrors: errors
@@ -567,7 +574,7 @@ jobs:
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !menuToggleVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
               || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || !tourButtonPresent || !accountEntryPresent || !tourOpens || !tourAdvances || !tourCloses || iframeLayout.horizontalOverflow
-              || !accountRoute || !accountUiPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
+              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
