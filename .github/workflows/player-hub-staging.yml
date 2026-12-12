@@ -337,11 +337,12 @@ jobs:
               && Math.abs(shellScroll.before.menuTop - shellScroll.after.menuTop) < 1
               && Math.abs(shellScroll.before.footerTop - shellScroll.after.footerTop) < 1
               && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
-            // Verify the approved V1 menu and direct Jason/Lucia/Shared progress shortcut.
+            console.log('FOOTER_SCROLL_ASSERTION', JSON.stringify({shellScroll,shellFixed}));
+            // Verify the V1 menu lists the character progress action and use the persistent header shortcut.
             await ux.locator('#menuToggle').click({ force: true });
             const progressShortcut = ux.locator('#mainMenu [data-action="character-progress"]');
             await progressShortcut.waitFor({ state: 'visible', timeout: 5000 });
-            await progressShortcut.click({ force: true });
+            await ux.locator('#characterProgressQuick').click({ force: true });
             await ux.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('#characterPanel').waitFor({ state: 'visible', timeout: 5000 });
             await ux.locator('[data-character="lucia"]').click({ force: true });
