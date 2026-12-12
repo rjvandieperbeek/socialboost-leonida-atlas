@@ -192,6 +192,15 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
    <label>Spelersbio<input name="bio" type="text" maxlength="100" placeholder="Vertel iets over jezelf"></label>
    <button class="btn primary account-submit" type="submit">Profiel opslaan →</button>
   </form>
+  <section id="accountProgressPanel" hidden>
+   <p class="account-lead">Cloudvoortgang</p>
+   <div class="account-links">
+    <button class="btn secondary" type="button" id="accountProgressPreview">Voorbeeld synchronisatie</button>
+    <button class="btn secondary" type="button" id="accountProgressRestore">Accountvoortgang herstellen</button>
+   </div>
+   <p class="account-message" id="accountProgressMessage" role="status" aria-live="polite" hidden></p>
+   <button class="btn primary account-submit" type="button" id="accountProgressConfirm" hidden disabled>Bevestig en voeg voortgang samen</button>
+  </section>
   <div class="account-links" id="accountSessionActions" hidden><button type="button" id="accountLogout">Uitloggen</button></div>
   <div class="account-confirm" id="accountConfirm" hidden><strong>Bijna klaar!</strong><span id="accountConfirmText">Je account is aangemaakt. Controleer je e-mail en bevestig je adres.</span><button class="account-resend" id="accountResend" type="button">Verificatiemail opnieuw versturen</button></div>
   <p class="account-message" id="accountMessage" role="status" aria-live="polite">Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.</p>
@@ -269,9 +278,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 
 /* In-place authentication bridge: existing API, session cookie and progression remain canonical. */
 (()=>{
- const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),sessionActions=$('accountSessionActions'),message=$('accountMessage'),google=$('accountGoogle');
+ const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
- let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private';
+ let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private',pendingProgressImport=null;
  const emailLabel=form.querySelector('label:nth-of-type(1)'),passwordLabel=form.querySelector('label:nth-of-type(2)');
  const say=(text,kind='')=>{message.textContent=text;message.className='account-message'+(kind?' '+kind:'')};
  function returnAction(){
@@ -306,7 +315,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   return j.data||{};
  }
  function setMode(next){
-  mode=next;form.hidden=false;reset.hidden=true;profileForm.hidden=true;sessionActions.hidden=true;$('accountConfirm').hidden=true;
+  mode=next;form.hidden=false;reset.hidden=true;profileForm.hidden=true;progressPanel.hidden=true;sessionActions.hidden=true;$('accountConfirm').hidden=true;
   const recovery=next==='reset-password',verification=next==='verify-email';
   emailLabel.hidden=recovery||verification;
   passwordLabel.hidden=verification;
@@ -332,7 +341,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   profileForm.elements.gamertag.value=p.gamertag||'';
   profileForm.elements.avatar.value=savedAvatar==='default'?'🎮':savedAvatar;
   profileForm.elements.bio.value=p.bio||'';
-  form.hidden=true;reset.hidden=true;profileForm.hidden=false;sessionActions.hidden=false;
+  form.hidden=true;reset.hidden=true;profileForm.hidden=false;progressPanel.hidden=false;sessionActions.hidden=false;
   $('accountConfirm').hidden=true;google.hidden=true;$('accountDivider').hidden=true;
   $('accountTitle').textContent='Mijn account';
   $('accountLead').textContent='Beheer je spelersprofiel en bewaar je gegevens.';
@@ -378,6 +387,56 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountResetBack').addEventListener('click',()=>{setMode('login');});
  profileForm.addEventListener('submit',async e=>{e.preventDefault();const button=profileForm.querySelector('button[type="submit"]');button.disabled=true;try{const data={gamertag:String(profileForm.elements.gamertag.value||'').trim(),avatar:String(profileForm.elements.avatar.value||'').trim(),bio:String(profileForm.elements.bio.value||'').trim(),visibility:savedVisibility};if(!data.gamertag)throw new Error('Vul een gamertag in.');if(!['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'].includes(data.avatar))throw new Error('Kies een geldige avatar-emoji.');await request('profile',data,'PUT');savedAvatar=data.avatar;$('user').textContent=data.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+data.gamertag+'.';say('Je spelersprofiel is opgeslagen.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
  $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
+ const progressNote=(text,kind='')=>{progressMessage.hidden=false;progressMessage.textContent=text;progressMessage.className='account-message'+(kind?' '+kind:'');};
+ const refreshAccountProgress=async()=>{
+  const cloud=await request('progress',{},'GET');
+  scopedProgress=cloud.progress?.['discovered-scoped']||{};updateCharacterStats();
+  try{
+   const progression=await request('progression',{},'GET');
+   if(Number.isFinite(Number(progression.totalXp)))$('accountXp').textContent=Number(progression.totalXp).toLocaleString('nl-NL');
+   if(Number.isFinite(Number(progression.level)))$('accountLevel').textContent='Lv. '+progression.level;
+   if(Number.isFinite(Number(progression.streakDays)))$('accountStreak').textContent=String(progression.streakDays);
+   if(progression.rank)$('accountLevelBadge').textContent='LEVEL '+progression.level+' · '+progression.rank;
+  }catch{}
+  return cloud;
+ };
+ progressPreview.addEventListener('click',async()=>{
+  const button=progressPreview;button.disabled=true;progressConfirm.hidden=true;pendingProgressImport=null;
+  try{
+   if(typeof window.parent.__sbLeonidaReadLocalProgress!=='function')throw new Error('De lokale voortgangsopslag is niet beschikbaar. Vernieuw Mijn Leonida en probeer opnieuw.');
+   const progress=window.parent.__sbLeonidaReadLocalProgress();
+   if(!progress||!Object.keys(progress).length)throw new Error('Er is geen lokale voortgang op dit apparaat gevonden.');
+   if(new Blob([JSON.stringify(progress)]).size>200000)throw new Error('Je lokale voortgang is groter dan de veilige importlimiet. Er is niets overgezet.');
+   const preview=await request('progress/preview',{progress});
+   pendingProgressImport={progress,revision:preview.revision};
+   const parts=Object.entries(preview.parts||{}).filter(([,value])=>value.localItems>0).map(([key,value])=>key.replaceAll('-',' ')+': '+value.localItems+' lokaal, '+(value.wouldAddItems||0)+' nieuw, '+(value.conflictsKeptOnAccount||0)+' conflicten blijven in account');
+   progressNote('VOORBEELD — '+(preview.wouldAddItems||0)+' nieuwe gegevens. '+(preview.conflictsKeptOnAccount||0)+' conflicten blijven ongewijzigd in je account. '+(parts.join(' | ')||'Geen nieuwe gegevens gevonden.')+' Er is nog niets opgeslagen.','success');
+   progressConfirm.hidden=false;progressConfirm.disabled=false;
+  }catch(e){progressNote(e.message,'error');}
+  finally{button.disabled=false;}
+ });
+ progressConfirm.addEventListener('click',async()=>{
+  if(!pendingProgressImport)return;progressConfirm.disabled=true;
+  try{
+   const result=await request('progress',{progress:pendingProgressImport.progress,expectedRevision:pendingProgressImport.revision},'PUT');
+   pendingProgressImport=null;progressConfirm.hidden=true;
+   progressNote((result.message||'Je voortgang is samengevoegd.')+' Nieuw toegevoegd: '+(result.addedItems||0)+'. Conflicten behouden: '+(result.conflictsKeptOnAccount||0)+'. Verdiende XP: '+(result.xpAwarded||0)+'.','success');
+   await refreshAccountProgress();
+  }catch(e){pendingProgressImport=null;progressConfirm.hidden=true;progressNote(e.message+' Maak een nieuwe voorbeeldweergave voordat je het opnieuw probeert.','error');}
+  finally{progressConfirm.disabled=false;}
+ });
+ progressRestore.addEventListener('click',async()=>{
+  const button=progressRestore;button.disabled=true;
+  try{
+   const data=await request('progress',{},'GET');
+   if(typeof window.parent.__sbLeonidaRestoreProgress!=='function')throw new Error('De lokale voortgangsopslag is niet beschikbaar. Vernieuw Mijn Leonida en probeer opnieuw.');
+   const result=window.parent.__sbLeonidaRestoreProgress(data.progress||{});
+   scopedProgress=data.progress?.['discovered-scoped']||{};updateCharacterStats();
+   progressNote(result.changed?'Accountvoortgang is op dit apparaat hersteld in '+result.changed+' gegevenscategorieën.':'Je apparaat bevat deze accountvoortgang al. Er waren geen wijzigingen nodig.','success');
+   await refreshAccountProgress();
+  }catch(e){progressNote(e.message,'error');}
+  finally{button.disabled=false;}
+ });
 
  form.addEventListener('submit',async e=>{
   e.preventDefault();const button=$('accountSubmit');button.disabled=true;
