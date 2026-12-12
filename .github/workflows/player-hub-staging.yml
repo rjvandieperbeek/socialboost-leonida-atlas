@@ -84,6 +84,8 @@ jobs:
           grep -q 'id="communitySocialList"' player-hub/ux-demo.html
           grep -q 'id="communityFeed"' player-hub/ux-demo.html
           grep -q 'id="communityAchievementPicker"' player-hub/ux-demo.html
+          grep -Fq 'name="discovery" multiple size="5"' player-hub/ux-demo.html
+          grep -Fq "communityDiscoverySelect?.addEventListener('change'" player-hub/ux-demo.html
           grep -q "SMTP_STAGE=' . preg_replace" backend/public/api/v1/index.php
           grep -q "SMTP_STAGE=message_data SMTP_CODE=250" backend/public/api/v1/index.php
           grep -Fq '.account-links[hidden],.account-confirm[hidden]' player-hub/ux-demo.html
@@ -560,6 +562,19 @@ jobs:
             const communitySocialListPresent = await ux.locator('#communitySocialList').count() === 1;
             const communityFeedPresent = await ux.locator('#communityFeed').count() === 1;
             const communityAchievementPickerPresent = await ux.locator('#communityAchievementPicker').count() === 1;
+            const communityCollectionMultiSelectWorks = await ux.locator('#communityShareForm select[name="discovery"]').evaluate(el => {
+              if (!el.multiple) return false;
+              el.replaceChildren();
+              for (const value of ['locations/vice-city','locations/port-gellhorn']) {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+                option.selected = true;
+                el.append(option);
+              }
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+              return el.selectedOptions.length === 2 && !el.form.querySelector('button[type="submit"]').disabled;
+            });
             await ux.locator('#tourHelp').first().click();
             const tourOpens = await ux.locator('#tourCard[role="dialog"]').isVisible();
             const tourFirstStep = await ux.locator('#tourKicker').innerText();
@@ -597,7 +612,7 @@ jobs:
               onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
               accountRoute, accountUiPresent,
               communityWorkspacePresent, communityOpenButtonPresent, communityPlayerSearchPresent, communityPrivacyPresent, communitySharePresent, communityModerationPresent,
-              communitySocialListPresent, communityFeedPresent, communityAchievementPickerPresent,
+              communitySocialListPresent, communityFeedPresent, communityAchievementPickerPresent, communityCollectionMultiSelectWorks,
               sessionHttpStatus: sessionResponse.status(),
               sessionEnvelopeOk: sessionPayload.ok === true,
               mobile, pageErrors: errors
@@ -608,7 +623,7 @@ jobs:
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !menuToggleVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
               || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || !tourButtonPresent || !accountEntryPresent || !tourOpens || !tourAdvances || !tourCloses || iframeLayout.horizontalOverflow
-              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || !communitySocialListPresent || !communityFeedPresent || !communityAchievementPickerPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
+              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || !communitySocialListPresent || !communityFeedPresent || !communityAchievementPickerPresent || !communityCollectionMultiSelectWorks || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
