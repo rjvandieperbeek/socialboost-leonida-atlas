@@ -737,6 +737,23 @@
               <p class="sb-ph-save-message" id="sb-ph-community-share-message" aria-live="polite"></p>
             </form>
             <section class="sb-ph-community-card"><h3>Mijn gedeelde inzendingen</h3><div id="sb-ph-my-shares" class="sb-ph-community-list">Nog geen inzendingen geladen.</div></section>
+            <section class="sb-ph-community-card" id="sb-ph-player-discovery">
+              <h3>Ontdek spelers</h3><p>Zoek spelers die hun profiel openbaar hebben gemaakt. Volgen en favoriet maken kan altijd weer ongedaan worden gemaakt.</p>
+              <form id="sb-ph-player-search"><label>Zoek op gamertag<input name="q" minlength="2" maxlength="24" placeholder="Minimaal 2 tekens" required></label><button class="sb-ph-button" type="submit">Spelers zoeken</button></form>
+              <div id="sb-ph-player-results" class="sb-ph-community-list" aria-live="polite">Zoek spelers om nieuwe profielen te ontdekken.</div>
+            </section>
+            <section class="sb-ph-community-card" id="sb-ph-social-lists">
+              <h3>Jouw community</h3><div class="sb-ph-social-tabs"><button type="button" data-social-list="following" aria-pressed="true">Volgend</button><button type="button" data-social-list="followers" aria-pressed="false">Volgers</button><button type="button" data-social-list="favorites" aria-pressed="false">Favorieten</button></div>
+              <div id="sb-ph-social-list" class="sb-ph-community-list" aria-live="polite">Je community wordt geladen…</div>
+            </section>
+            <section class="sb-ph-community-card" id="sb-ph-community-feed-card">
+              <h3>Communitytijdlijn</h3><p>Nieuwe, goedgekeurde ontdekkingen en collecties van spelers die jij volgt.</p><button class="sb-ph-button sb-ph-button-secondary" id="sb-ph-feed-refresh" type="button">Tijdlijn vernieuwen</button>
+              <div id="sb-ph-community-feed" class="sb-ph-community-list" aria-live="polite">Volg spelers om hun gedeelde ontdekkingen hier te zien.</div>
+            </section>
+            <section class="sb-ph-community-card" id="sb-ph-achievement-share">
+              <h3>Deel je achievements</h3><p>Deel een vrijgespeelde mijlpaal met de community. Alleen achievements die op je account zijn geregistreerd kunnen worden ingestuurd.</p>
+              <div id="sb-ph-achievement-picker" class="sb-ph-community-list">Je vrijgespeelde achievements worden geladen…</div>
+            </section>
             <form class="sb-ph-community-card" id="sb-ph-block-form"><h3>Speler blokkeren</h3><p>Vul de profielcode in van een openbare speler. Je kunt blokkades later opheffen.</p><label>Profielcode<input name="publicSlug" maxlength="22" required></label><button class="sb-ph-button sb-ph-button-secondary" type="submit">Speler blokkeren</button><div id="sb-ph-block-list" class="sb-ph-community-list"></div><p class="sb-ph-save-message" id="sb-ph-block-message" aria-live="polite"></p></form>
             <form class="sb-ph-community-card" id="sb-ph-report-form"><h3>Content of speler melden</h3><label>Profielcode (optioneel)<input name="publicSlug" maxlength="22"></label><label>Deelcode (optioneel)<input name="shareToken" maxlength="64"></label><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500" rows="3"></textarea></label><button class="sb-ph-button sb-ph-button-secondary" type="submit">Melding versturen</button><p class="sb-ph-save-message" id="sb-ph-report-message" aria-live="polite"></p></form>
           </div>
