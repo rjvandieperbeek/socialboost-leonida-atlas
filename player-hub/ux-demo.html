@@ -186,6 +186,13 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
    <button class="btn primary account-submit" type="submit">Herstellink versturen</button>
    <div class="account-links"><button type="button" id="accountResetBack">Terug naar inloggen</button></div>
   </form>
+  <form class="account-form" id="accountProfileForm" hidden>
+   <label>Gamertag<input name="gamertag" type="text" maxlength="24" autocomplete="nickname" placeholder="Jouw gamertag" required></label>
+   <label>Avatar (emoji)<input name="avatar" type="text" maxlength="2" placeholder="🎮" required></label>
+   <label>Spelersbio<input name="bio" type="text" maxlength="100" placeholder="Vertel iets over jezelf"></label>
+   <button class="btn primary account-submit" type="submit">Profiel opslaan →</button>
+  </form>
+  <div class="account-links" id="accountSessionActions" hidden><button type="button" id="accountLogout">Uitloggen</button></div>
   <div class="account-confirm" id="accountConfirm" hidden><strong>Bijna klaar!</strong><span id="accountConfirmText">Je account is aangemaakt. Controleer je e-mail en bevestig je adres.</span><button class="account-resend" id="accountResend" type="button">Verificatiemail opnieuw versturen</button></div>
   <p class="account-message" id="accountMessage" role="status" aria-live="polite">Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.</p>
   <div class="account-links"><button type="button" id="accountCloseBottom">Terug naar Mijn Leonida</button></div>
@@ -262,9 +269,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 
 /* In-place authentication bridge: existing API, session cookie and progression remain canonical. */
 (()=>{
- const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),message=$('accountMessage'),google=$('accountGoogle');
+ const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),sessionActions=$('accountSessionActions'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
- let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='';
+ let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',savedAvatar='default',savedVisibility='private';
  const emailLabel=form.querySelector('label:nth-of-type(1)'),passwordLabel=form.querySelector('label:nth-of-type(2)');
  const say=(text,kind='')=>{message.textContent=text;message.className='account-message'+(kind?' '+kind:'')};
  function returnAction(){
@@ -298,7 +305,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   return j.data||{};
  }
  function setMode(next){
-  mode=next;form.hidden=false;reset.hidden=true;$('accountConfirm').hidden=true;
+  mode=next;form.hidden=false;reset.hidden=true;profileForm.hidden=true;sessionActions.hidden=true;$('accountConfirm').hidden=true;
   const recovery=next==='reset-password';
   emailLabel.hidden=recovery;
   passwordLabel.hidden=false;
@@ -354,7 +361,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   const [pr,gr]=await Promise.all([fetch('/api/v1/profile',{credentials:'same-origin',headers:{Accept:'application/json'}}),fetch('/api/v1/progression',{credentials:'same-origin',headers:{Accept:'application/json'}})]);
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}
-  form.hidden=true;reset.hidden=true;$('accountConfirm').hidden=true;$('accountTitle').textContent='Welkom terug in Leonida';$('accountLead').textContent='Je bent ingelogd. Je account en voortgang zijn gekoppeld.';google.hidden=true;$('accountDivider').hidden=true;say(label||'Je bent ingelogd.','success');
+  await showAccountProfile();if(gr.ok){const p=(await gr.json()).data||{};if(Number.isFinite(Number(p.totalXp)))$('accountXp').textContent=Number(p.totalXp).toLocaleString('nl-NL');if(Number.isFinite(Number(p.level)))$('accountLevel').textContent='Lv. '+p.level;if(Number.isFinite(Number(p.streakDays)))$('accountStreak').textContent=String(p.streakDays);if(p.rank)$('accountLevelBadge').textContent='LEVEL '+p.level+' · '+p.rank;}say(label||'Je bent ingelogd.','success');
  }
  window.__sbOpenLeonidaAccount=open;
  $('accountLink').addEventListener('click',e=>{e.preventDefault();if(modal.hidden)open();});
@@ -364,6 +371,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountModeToggle').addEventListener('click',()=>setMode(mode==='register'?'login':'register'));
  $('accountForgot').addEventListener('click',()=>{form.hidden=true;reset.hidden=false;$('accountTitle').textContent='Wachtwoord herstellen';$('accountLead').textContent='We sturen je een veilige herstellink als het adres bij een account hoort.';google.hidden=true;$('accountDivider').hidden=true;say('Vul het e-mailadres van je account in.');});
  $('accountResetBack').addEventListener('click',()=>{setMode('login');});
+ profileForm.addEventListener('submit',async e=>{e.preventDefault();const button=profileForm.querySelector('button[type="submit"]');button.disabled=true;try{const data={gamertag:String(profileForm.elements.gamertag.value||'').trim(),avatar:String(profileForm.elements.avatar.value||'').trim(),bio:String(profileForm.elements.bio.value||'').trim(),visibility:savedVisibility};if(!data.gamertag)throw new Error('Vul een gamertag in.');if(!['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'].includes(data.avatar))throw new Error('Kies een geldige avatar-emoji.');await request('profile',data,'PUT');savedAvatar=data.avatar;$('user').textContent=data.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+data.gamertag+'.';say('Je spelersprofiel is opgeslagen.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
+ $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
+
  form.addEventListener('submit',async e=>{
   e.preventDefault();const button=$('accountSubmit');button.disabled=true;
   lastEmail=String(form.elements.email.value||'').trim();const password=String(form.elements.password.value||'');
