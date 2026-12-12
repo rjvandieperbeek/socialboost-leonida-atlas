@@ -1464,6 +1464,39 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
 
 
 
+/* Phase 4 — authenticated player discovery. Only explicitly public, verified profiles are searchable. */
+if ($method === 'GET' && $path === '/api/v1/community/players') {
+    $viewer = requireUser($pdo);
+    $term = trim((string)($_GET['q'] ?? ''));
+    $term = mb_substr($term, 0, 24, 'UTF-8');
+    $term = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
+    if (mb_strlen($term, 'UTF-8') < 2) fail(400, 'PLAYER_SEARCH_TOO_SHORT', 'Vul minimaal 2 tekens van een gamertag in.');
+    $q = $pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio
+        FROM player_profiles p
+        JOIN users u ON u.id=p.user_id
+        WHERE p.visibility='public'
+          AND p.public_slug IS NOT NULL
+          AND p.user_id<>?
+          AND u.status='active'
+          AND u.email_verified_at IS NOT NULL
+          AND p.gamertag LIKE ? ESCAPE '!'
+          AND NOT EXISTS (
+            SELECT 1 FROM player_blocks b
+            WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id)
+               OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)
+          )
+        ORDER BY p.gamertag ASC
+        LIMIT 30");
+    $q->execute([(int)$viewer['id'], '%'.$term.'%', (int)$viewer['id'], (int)$viewer['id']]);
+    $players = array_map(static fn($row) => [
+        'publicSlug' => $row['public_slug'],
+        'gamertag' => $row['gamertag'],
+        'avatar' => $row['avatar_key'],
+        'bio' => $row['bio']
+    ], $q->fetchAll());
+    respond(200, ['ok'=>true,'data'=>['players'=>$players,'count'=>count($players)]]);
+}
+
 /* Phase 4 — public profiles are explicit opt-in and expose only allowlisted fields. */
 if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22})$#', $path, $m)) {
     $q = $pdo->prepare("SELECT p.user_id,p.gamertag,p.avatar_key,p.bio,p.stats_visibility,p.visibility,p.public_slug FROM player_profiles p JOIN users u ON u.id=p.user_id WHERE p.public_slug=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
