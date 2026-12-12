@@ -431,10 +431,11 @@ jobs:
             const missionClaimWorks = missionClaimPayload?.missionId === 'daily-discover-two' && missionClaimPayload?.periodKey === '2026-12-12' && missionClaimPayload?.gameMode === 'both';
             await accountButton.click({force:true});
             await accountProfileForm.waitFor({state:'visible',timeout:10000});
-            let progressPutPayload = null;
+            let progressPutPayload = null, progressPreviewCalled = false;
             const localProgressBridgeAvailable = await page.evaluate(() => typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function');
             await page.evaluate(() => { window.__sbLeonidaReadLocalProgress = () => ({discovered:['locations/test'], 'discovered-scoped':{story_mode:{jason:['locations/test']}}}); });
             await page.route('**/api/v1/progress/preview', async route => {
+              progressPreviewCalled = true;
               await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{revision:7,wouldAddItems:1,conflictsKeptOnAccount:0,parts:{discovered:{localItems:1,wouldAddItems:1,conflictsKeptOnAccount:0}}}})});
             });
             await page.route('**/api/v1/progress', async route => {
@@ -448,7 +449,7 @@ jobs:
             const progressPanelVisible = await ux.locator('#accountProgressPanel').isVisible();
             await ux.locator('#accountProgressPreview').click();
             await ux.locator('#accountProgressConfirm').waitFor({state:'visible',timeout:10000});
-            const progressPreviewWorks = (await ux.locator('#accountProgressMessage').innerText()).includes('VOORBEELD');
+            const progressPreviewWorks = progressPreviewCalled && await ux.locator('#accountProgressConfirm').isVisible();
             await ux.locator('#accountProgressConfirm').click();
             await ux.locator('#accountProgressMessage').filter({hasText:'Nieuw toegevoegd'}).waitFor({state:'visible',timeout:10000});
             const progressSyncWorks = progressPutPayload?.expectedRevision === 7 && progressPutPayload?.progress?.discovered?.includes('locations/test');
