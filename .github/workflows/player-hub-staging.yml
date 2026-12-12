@@ -75,6 +75,9 @@ jobs:
           grep -q "id=\"communityPlayerSearch\"" player-hub/ux-demo.html
           grep -q "profile/privacy" player-hub/ux-demo.html
           grep -q "community/moderation/queue" player-hub/ux-demo.html
+          grep -q 'id="communitySocialList"' player-hub/ux-demo.html
+          grep -q 'id="communityFeed"' player-hub/ux-demo.html
+          grep -q 'id="communityAchievementPicker"' player-hub/ux-demo.html
           grep -q "SMTP_STAGE=' . preg_replace" backend/public/api/v1/index.php
           grep -q "SMTP_STAGE=message_data SMTP_CODE=250" backend/public/api/v1/index.php
           grep -Fq '.account-links[hidden],.account-confirm[hidden]' player-hub/ux-demo.html
@@ -277,15 +280,7 @@ jobs:
               await page.waitForTimeout(1000);
             }
             await page.screenshot({ path: 'artifacts/player-hub-players-desktop.png', fullPage: true });
-            const phase4Dom = {
-              communityLauncher: await page.locator('#sb-ph-community-open').count() === 1,
-              playerSearch: await page.locator('#sb-ph-player-search').count() === 1,
-              socialLists: await page.locator('#sb-ph-social-list').count() === 1,
-              communityFeed: await page.locator('#sb-ph-community-feed').count() === 1,
-              achievementPicker: await page.locator('#sb-ph-achievement-picker').count() === 1
-            };
             const report = {
-              phase4Dom,
               requestedUrl: 'https://player-test.socialboost.nl/#/players',
               finalUrl: page.url(),
               httpStatus: response ? response.status() : null,
@@ -304,7 +299,6 @@ jobs:
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (Object.values(phase4Dom).some(value => !value)) process.exit(1);
             if (errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
@@ -557,6 +551,9 @@ jobs:
             const communityPrivacyPresent = await ux.locator('#communityPrivacyForm').count() === 1;
             const communitySharePresent = await ux.locator('#communityShareForm').count() === 1;
             const communityModerationPresent = await ux.locator('#communityModeration').count() === 1;
+            const communitySocialListPresent = await ux.locator('#communitySocialList').count() === 1;
+            const communityFeedPresent = await ux.locator('#communityFeed').count() === 1;
+            const communityAchievementPickerPresent = await ux.locator('#communityAchievementPicker').count() === 1;
             await ux.locator('#tourHelp').first().click();
             const tourOpens = await ux.locator('#tourCard[role="dialog"]').isVisible();
             const tourFirstStep = await ux.locator('#tourKicker').innerText();
@@ -594,6 +591,7 @@ jobs:
               onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
               accountRoute, accountUiPresent,
               communityWorkspacePresent, communityOpenButtonPresent, communityPlayerSearchPresent, communityPrivacyPresent, communitySharePresent, communityModerationPresent,
+              communitySocialListPresent, communityFeedPresent, communityAchievementPickerPresent,
               sessionHttpStatus: sessionResponse.status(),
               sessionEnvelopeOk: sessionPayload.ok === true,
               mobile, pageErrors: errors
@@ -604,7 +602,7 @@ jobs:
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !menuToggleVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
               || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || !tourButtonPresent || !accountEntryPresent || !tourOpens || !tourAdvances || !tourCloses || iframeLayout.horizontalOverflow
-              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
+              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || !communitySocialListPresent || !communityFeedPresent || !communityAchievementPickerPresent || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
