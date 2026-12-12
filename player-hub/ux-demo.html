@@ -738,7 +738,6 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   }catch(error){host.textContent=error.message;}
  };
  $('communityModerationRefresh')?.addEventListener('click',loadCommunityModeration);
- $('communityOpenButton')?.addEventListener('click',()=>{});
  $('accountLogout').addEventListener('click',async()=>{const button=$('accountLogout');button.disabled=true;try{await request('logout',{});await session();setMode('login');form.elements.email.value='';$('accountTitle').textContent='Welkom bij Mijn Leonida';$('accountLead').textContent='Je bent uitgelogd. Je lokale voortgang blijft op dit apparaat staan.';$('accountDailyMissions').replaceChildren();$('accountWeeklyMissions').replaceChildren();missionMessage.textContent='Log in om je echte dagelijkse en wekelijkse missies te laden.';say('Je bent veilig uitgelogd.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
  const progressNote=(text,kind='')=>{progressMessage.hidden=false;progressMessage.textContent=text;progressMessage.className='account-message'+(kind?' '+kind:'');};
  const refreshAccountProgress=async()=>{
