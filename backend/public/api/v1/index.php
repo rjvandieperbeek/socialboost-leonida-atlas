@@ -1632,6 +1632,77 @@ if ($method === 'DELETE' && preg_match('#^/api/v1/community/blocks/([A-Za-z0-9_-
     respond(200,['ok'=>true,'data'=>['unblocked'=>$q->rowCount()===1]]);
 }
 
+/* Phase 4 — follows, favorites and a privacy-filtered community feed. */
+if ($method === 'POST' && $path === '/api/v1/community/follows') {
+    requireCsrf(); $user=requireUser($pdo); $data=requestJson();
+    $slug=(string)($data['publicSlug'] ?? '');
+    if(!preg_match('/^[A-Za-z0-9_-]{22}$/',$slug)) fail(400,'INVALID_FOLLOW_TARGET','Kies een geldig openbaar spelersprofiel.');
+    $q=$pdo->prepare("SELECT p.user_id FROM player_profiles p JOIN users u ON u.id=p.user_id WHERE p.public_slug=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
+    $q->execute([$slug]); $target=(int)$q->fetchColumn();
+    if(!$target || $target===(int)$user['id'] || communityViewerBlocked($pdo,$target)) fail(404,'FOLLOW_TARGET_NOT_FOUND','Deze speler kan niet worden gevolgd.');
+    $q=$pdo->prepare('INSERT IGNORE INTO player_follows (follower_user_id,followed_user_id) VALUES (?,?)');
+    $q->execute([(int)$user['id'],$target]);
+    respond(200,['ok'=>true,'data'=>['following'=>true]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/community/follows/([A-Za-z0-9_-]{22})$#',$path,$m)) {
+    requireCsrf(); $user=requireUser($pdo);
+    $q=$pdo->prepare('DELETE f FROM player_follows f JOIN player_profiles p ON p.user_id=f.followed_user_id WHERE f.follower_user_id=? AND p.public_slug=?');
+    $q->execute([(int)$user['id'],$m[1]]);
+    respond(200,['ok'=>true,'data'=>['following'=>false,'changed'=>$q->rowCount()===1]]);
+}
+if ($method === 'GET' && $path === '/api/v1/community/follows') {
+    $user=requireUser($pdo); $kind=(string)($_GET['type'] ?? 'following');
+    if($kind==='followers') {
+        $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.follower_user_id JOIN users u ON u.id=p.user_id WHERE f.followed_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
+        $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
+    } else {
+        $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.followed_user_id JOIN users u ON u.id=p.user_id WHERE f.follower_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
+        $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
+    }
+    respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll(),'type'=>$kind]]);
+}
+if ($method === 'POST' && $path === '/api/v1/community/favorites') {
+    requireCsrf(); $user=requireUser($pdo); $data=requestJson();
+    $slug=(string)($data['publicSlug'] ?? '');
+    if(!preg_match('/^[A-Za-z0-9_-]{22}$/',$slug)) fail(400,'INVALID_FAVORITE_TARGET','Kies een geldig openbaar spelersprofiel.');
+    $q=$pdo->prepare("SELECT p.user_id FROM player_profiles p JOIN users u ON u.id=p.user_id WHERE p.public_slug=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL LIMIT 1");
+    $q->execute([$slug]); $target=(int)$q->fetchColumn();
+    if(!$target || $target===(int)$user['id'] || communityViewerBlocked($pdo,$target)) fail(404,'FAVORITE_TARGET_NOT_FOUND','Deze speler kan niet als favoriet worden opgeslagen.');
+    $q=$pdo->prepare('INSERT IGNORE INTO player_favorites (user_id,favorite_user_id) VALUES (?,?)');
+    $q->execute([(int)$user['id'],$target]);
+    respond(200,['ok'=>true,'data'=>['favorite'=>true]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/community/favorites/([A-Za-z0-9_-]{22})$#',$path,$m)) {
+    requireCsrf(); $user=requireUser($pdo);
+    $q=$pdo->prepare('DELETE f FROM player_favorites f JOIN player_profiles p ON p.user_id=f.favorite_user_id WHERE f.user_id=? AND p.public_slug=?');
+    $q->execute([(int)$user['id'],$m[1]]);
+    respond(200,['ok'=>true,'data'=>['favorite'=>false,'changed'=>$q->rowCount()===1]]);
+}
+if ($method === 'GET' && $path === '/api/v1/community/favorites') {
+    $user=requireUser($pdo);
+    $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,f.created_at FROM player_favorites f JOIN player_profiles p ON p.user_id=f.favorite_user_id JOIN users u ON u.id=p.user_id WHERE f.user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
+    $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
+    respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll()]]);
+}
+if ($method === 'GET' && $path === '/api/v1/community/feed') {
+    $user=requireUser($pdo);
+    $limit=max(1,min(30,(int)($_GET['limit'] ?? 20)));
+    $q=$pdo->prepare("SELECT s.id,s.title,s.resource_type,s.public_payload,s.created_at,p.public_slug,p.gamertag,p.avatar_key
+      FROM player_public_shares s
+      JOIN player_follows f ON f.followed_user_id=s.owner_user_id AND f.follower_user_id=?
+      JOIN player_profiles p ON p.user_id=s.owner_user_id AND p.visibility='public'
+      JOIN users u ON u.id=p.user_id AND u.status='active' AND u.email_verified_at IS NOT NULL
+      WHERE s.status='approved'
+        AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=s.owner_user_id) OR (b.blocker_user_id=s.owner_user_id AND b.blocked_user_id=?))
+      ORDER BY s.created_at DESC LIMIT ".$limit);
+    $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
+    $items=array_map(static function($row){
+      $payload=json_decode((string)$row['public_payload'],true);
+      return ['id'=>(int)$row['id'],'title'=>$row['title'],'resourceType'=>$row['resource_type'],'items'=>is_array($payload['items'] ?? null)?$payload['items']:[],'createdAt'=>$row['created_at'],'player'=>['publicSlug'=>$row['public_slug'],'gamertag'=>$row['gamertag'],'avatar'=>$row['avatar_key']]];
+    },$q->fetchAll());
+    respond(200,['ok'=>true,'data'=>['items'=>$items,'count'=>count($items)]]);
+}
+
 if ($method === 'POST' && $path === '/api/v1/community/reports') {
     requireCsrf();
     $user = requireUser($pdo);
