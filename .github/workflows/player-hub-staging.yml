@@ -1178,7 +1178,6 @@ jobs:
         run: |
           echo "Build and validation succeeded. Automatic deployment was skipped because one or more Cloud86 SSH secrets are not configured."
           echo "No website files were changed by this workflow run."
-}\n .account-links[hidden]' player-hub/ux-demo.html
           grep -q 'sessionActions.hidden=true' player-hub/ux-demo.html
           grep -q 'De mailserver heeft je verificatiemail aangenomen' player-hub/ux-demo.html
           php -l backend/lib/MapIdentityAdapter.php
