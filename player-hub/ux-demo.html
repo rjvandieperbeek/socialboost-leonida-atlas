@@ -184,22 +184,25 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 @media(max-width:700px){
   header .top{
     display:grid;
-    grid-template-columns:44px minmax(0,1fr) 44px;
-    grid-template-areas:"menu search account" "brand brand mode";
+    grid-template-columns:44px minmax(0,1fr) auto 44px;
+    grid-template-areas:"brand brand mode mode" "menu search search account";
     align-items:center;
     gap:8px;
     padding:10px 12px;
   }
   header #menuToggle{grid-area:menu;width:44px;min-width:44px;height:42px;padding:8px;justify-content:center}
   header #menuToggle span{display:none}
-  header .brand{grid-area:brand;min-width:0;font-size:12px}
-  header .brand .logo{width:30px;height:30px}
+  header .brand{grid-area:brand;min-width:0;font-size:12px;max-width:100%}
+  header .brand>span:last-child{min-width:0;overflow:hidden}
+  header .brand small{font-size:8px;letter-spacing:1.2px;white-space:nowrap}
+  header .brand .logo{width:30px;height:30px;flex:0 0 30px}
   header .mode{grid-area:mode;justify-self:end;min-width:0;max-width:100%;gap:2px}
   header .mode button{padding:7px 8px;font-size:11px;white-space:nowrap}
   header .searchbtn{grid-area:search;display:flex;width:100%;min-width:0;height:42px;min-height:42px;padding:0 10px;justify-self:stretch}
   header .searchbtn span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-  header #accountLink{grid-area:account;width:44px;min-width:44px;height:42px;min-height:42px;padding:0;display:grid;place-items:center}
-  header #accountLink span{display:none}
+  header #accountLink{grid-area:account;width:44px;min-width:44px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;font-size:0}
+  header #accountLink span{display:none!important}
+  header #accountLink .menu-icon{width:20px;height:20px;display:block}
   header #characterProgressQuick,header #tourHelp,header .spacer,header .chip{display:none!important}
   .main-nav{max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap}
   main{min-width:0}
