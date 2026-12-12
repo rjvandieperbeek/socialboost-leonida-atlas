@@ -46,6 +46,8 @@ jobs:
           test -s player-hub/players.js
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
+          test -s player-hub/community-e2e.test.cjs
+          node --check player-hub/community-e2e.test.cjs
           node --check player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
@@ -634,6 +636,11 @@ jobs:
               || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+
+      - name: Exercise authenticated Phase 4 community flows with mocked API
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}
