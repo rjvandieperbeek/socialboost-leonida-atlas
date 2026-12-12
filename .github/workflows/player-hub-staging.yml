@@ -448,7 +448,7 @@ jobs:
             await accountProfileForm.waitFor({state:'visible',timeout:10000});
             const profileLoaded = await accountProfileForm.locator('[name="gamertag"]').inputValue() === 'TestPlayer';
             await accountProfileForm.locator('[name="gamertag"]').fill('TestRider');
-            await accountProfileForm.locator('[name="avatar"]').fill('🦈');
+            await accountProfileForm.locator('[data-avatar="🦈"]').click({ force: true });
             await accountProfileForm.locator('[name="bio"]').fill('Mijn profiel');
             await accountProfileForm.locator('button[type="submit"]').click();
             await ux.locator('#accountMessage').filter({hasText:'profiel is opgeslagen'}).waitFor({state:'visible',timeout:10000});
