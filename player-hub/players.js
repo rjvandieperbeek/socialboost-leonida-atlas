@@ -242,10 +242,7 @@
     // Render the supplied Mijn Leonida UX as the live staging experience.
     // The existing account/profile implementation remains available via ?account=1.
     if (publicParams.get('account') !== '1') {
-      view.innerHTML = '<iframe id="sb-ph-ux-frame" title="Mijn Leonida — nieuwe interface" src="/player-hub/ux-demo.html?v=20261212-single-scroll-admin-xp" style="display:block;width:100%;height:1200px;min-height:1200px;border:0;background:#100e1a;overflow:hidden" scrolling="no" loading="eager"></iframe>';
-      const uxFrame=document.getElementById("sb-ph-ux-frame");
-      const resizeUxFrame=(event)=>{if(event.origin!==location.origin||event.source!==uxFrame?.contentWindow||event.data?.type!=="sb-playerhub-content-height")return;const height=Number(event.data.height);if(Number.isFinite(height)&&height>400&&height<30000)uxFrame.style.height=Math.ceil(height)+"px";};
-      window.addEventListener("message",resizeUxFrame);
+      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-footer-flex-fix" style="display:block;width:100%;height:calc(100dvh - 210px);min-height:0;max-height:calc(100dvh - 210px);border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
       return;
     }
