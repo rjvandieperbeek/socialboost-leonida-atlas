@@ -187,7 +187,7 @@
     // Render the supplied Mijn Leonida UX as the live staging experience.
     // The existing account/profile implementation remains available via ?account=1.
     if (publicParams.get('account') !== '1') {
-      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-v1-navigation-progress-fix" style="display:block;width:100%;height:calc(100dvh - 210px);min-height:0;max-height:calc(100dvh - 210px);border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-footer-flex-fix" style="display:block;width:100%;height:calc(100dvh - 210px);min-height:0;max-height:calc(100dvh - 210px);border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
     }
     const { counts, xp, totalEntries, totalCollectibles } = getStats();
