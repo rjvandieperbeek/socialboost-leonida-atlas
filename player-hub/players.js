@@ -242,7 +242,11 @@
     // Render the supplied Mijn Leonida UX as the live staging experience.
     // The existing account/profile implementation remains available via ?account=1.
     if (publicParams.get('account') !== '1') {
-      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-gta-icon-pack-v2" style="display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;max-height:calc(100dvh - 150px);border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+      const mobileFrame = window.matchMedia('(max-width: 700px)').matches;
+      const frameHeight = mobileFrame ? '100dvh' : 'calc(100dvh - 150px)';
+      const frameMinHeight = mobileFrame ? '100dvh' : '520px';
+      const frameMaxHeight = mobileFrame ? 'none' : 'calc(100dvh - 150px)';
+      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-gta-icon-pack-v2" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
       return;
     }
