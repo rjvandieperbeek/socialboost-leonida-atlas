@@ -227,7 +227,7 @@ jobs:
             const edgeTitle = await page.title();
             const edgeBody = await page.locator('body').innerText().catch(() => '');
             if (edgeTitle.includes('Even geduld') || edgeBody.includes('Wacht terwijl de aanvraag wordt gecontroleerd')) {
-              const report = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:liveResponse?.status()??null,edgeChallenge:true,title:edgeTitle,bodyText:edgeBody.slice(0,1000),note:'Cloudflare edge challenge blocked the external browser runner; local source inspection continues in the dedicated test.'};
+              const report = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,edgeChallenge:true,title:edgeTitle,bodyText:edgeBody.slice(0,1000),note:'Cloudflare edge challenge blocked the external browser runner; local source inspection continues in the dedicated test.'};
               require('fs').writeFileSync('artifacts/player-hub-browser-report.json',JSON.stringify(report,null,2));
               await page.screenshot({path:'artifacts/player-hub-edge-challenge.png',fullPage:true});
               console.log(JSON.stringify(report,null,2));
@@ -494,7 +494,7 @@ jobs:
             await ux.locator('#tourKicker').filter({ hasText: 'STAP 2' }).waitFor({ state: 'visible', timeout: 5000 });
             const advances = (await ux.locator('#tourKicker').innerText()).includes('STAP 2');
             await page.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:response?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),progressMenuActionWorks,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,progressShortcutVisible:await progressShortcut.isVisible(),progressMenuActionWorks,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
