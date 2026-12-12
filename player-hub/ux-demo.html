@@ -680,7 +680,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     const slug=value.split('/').filter(Boolean).pop()||value;
     option.textContent=slug.replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());select.append(option);
    });
-   form.querySelector('button[type="submit"]').disabled=!discovered.length;
+   form.querySelector('button[type="submit"]').disabled=true;
    if(!discovered.length)communityStatus('communityShareStatus','Synchroniseer eerst je ontdekkingen via Mijn account. Daarna kun je een locatie delen.');
   }catch(error){select.replaceChildren();const option=document.createElement('option');option.value='';option.textContent='Ontdekkingen niet beschikbaar';select.append(option);communityStatus('communityShareStatus',error.message);}
  };
