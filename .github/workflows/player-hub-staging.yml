@@ -562,6 +562,12 @@ jobs:
             const communitySocialListPresent = await ux.locator('#communitySocialList').count() === 1;
             const communityFeedPresent = await ux.locator('#communityFeed').count() === 1;
             const communityAchievementPickerPresent = await ux.locator('#communityAchievementPicker').count() === 1;
+            const communityCardStyle = await ux.locator('#communityModal .community-card').first().evaluate(el => {
+              const style = getComputedStyle(el);
+              return style.borderTopStyle === 'solid' && style.borderTopWidth !== '0px' && style.backgroundColor !== 'rgba(0, 0, 0, 0)';
+            });
+            const communityCollectionPickerStyle = await ux.locator('#communityShareForm select[name="discovery"]').evaluate(el => Number.parseFloat(getComputedStyle(el).minHeight) >= 132);
+            const communityCssLeakedIntoPage = /Phase 4 social layer|\\.community-social-tabs\\{display:flex/.test(document.querySelector('iframe[title="Mijn Leonida — nieuwe interface"]')?.contentDocument?.body?.innerText || '');
             const communityCollectionMultiSelectWorks = await ux.locator('#communityShareForm select[name="discovery"]').evaluate(el => {
               if (!el.multiple) return false;
               el.replaceChildren();
@@ -612,7 +618,7 @@ jobs:
               onlineSwitchWorks, storySwitchWorks, tourButtonPresent, accountEntryPresent, tourOpens, tourFirstStep, tourAdvances, tourCloses, iframeLayout,
               accountRoute, accountUiPresent,
               communityWorkspacePresent, communityOpenButtonPresent, communityPlayerSearchPresent, communityPrivacyPresent, communitySharePresent, communityModerationPresent,
-              communitySocialListPresent, communityFeedPresent, communityAchievementPickerPresent, communityCollectionMultiSelectWorks,
+              communitySocialListPresent, communityFeedPresent, communityAchievementPickerPresent, communityCardStyle, communityCollectionPickerStyle, communityCssLeakedIntoPage, communityCollectionMultiSelectWorks,
               sessionHttpStatus: sessionResponse.status(),
               sessionEnvelopeOk: sessionPayload.ok === true,
               mobile, pageErrors: errors
@@ -623,7 +629,7 @@ jobs:
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady || !welcomeVisible || !menuToggleVisible || !mainNavVisible || mainNavLinks < 8 || !dashboardVisible || !navigationViewWorks || !dashboardNavWorks
               || characterTabs !== 3 || !onlineSwitchWorks || !storySwitchWorks || !tourButtonPresent || !accountEntryPresent || !tourOpens || !tourAdvances || !tourCloses || iframeLayout.horizontalOverflow
-              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || !communitySocialListPresent || !communityFeedPresent || !communityAchievementPickerPresent || !communityCollectionMultiSelectWorks || sessionResponse.status() >= 400 || sessionPayload.ok !== true
+              || !accountRoute || !accountUiPresent || !communityWorkspacePresent || !communityOpenButtonPresent || !communityPlayerSearchPresent || !communityPrivacyPresent || !communitySharePresent || !communityModerationPresent || !communitySocialListPresent || !communityFeedPresent || !communityAchievementPickerPresent || !communityCardStyle || !communityCollectionPickerStyle || communityCssLeakedIntoPage || !communityCollectionMultiSelectWorks || sessionResponse.status() >= 400 || sessionPayload.ok !== true
               || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
