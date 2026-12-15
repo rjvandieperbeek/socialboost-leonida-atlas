@@ -1,0 +1,181 @@
+name: GTA VI automatic content and player-test deploy
+
+on:
+  # Scheduled workflows only run from the repository's default branch.
+  # This default-branch copy always checks out and deploys the SocialBoost feature branch to player-test.
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+
+concurrency:
+  group: leonida-player-test-pipeline
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    name: Sync content, build and deploy staging
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+    steps:
+      - name: Checkout SocialBoost branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/auto-gta6-content
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Python source syntax
+        run: python -m py_compile scripts/fetch_gta6_updates.py scripts/test_gta6_updates.py scripts/inject-gta6-auto-content.py scripts/patch-gta6-hq-socialboost.py
+
+      - name: Refresh GTA VI content metadata
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python scripts/fetch_gta6_updates.py
+
+      - name: Validate generated content
+        run: |
+          python -m json.tool data/auto_clips.json >/dev/null
+          python -m json.tool data/auto_news.json >/dev/null
+          python scripts/test_gta6_updates.py
+          python -m py_compile scripts/fetch_gta6_updates.py scripts/inject-gta6-auto-content.py scripts/patch-gta6-hq-socialboost.py
+
+      - name: Commit refreshed JSON when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/auto_clips.json data/auto_news.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(content): refresh GTA VI clips and news"
+            git push origin HEAD:feature/auto-gta6-content
+          else
+            echo "No content metadata changes."
+          fi
+
+      - name: Checkout pinned upstream GTA 6 HQ source
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Apply SocialBoost integration in temporary build
+        run: |
+          rm -rf gta6-hq-source/.git
+          python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+          python3 scripts/inject-gta6-auto-content.py --source gta6-hq-source
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gta6-hq-source -> target
+
+      - name: Build and validate static website
+        working-directory: gta6-hq-source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cargo build --release
+          echo "Starting upstream data server"
+          ./target/release/gta6-hq --serve --port 4615 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          READY=0
+          for i in $(seq 1 90); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then READY=1; break; fi
+            sleep 1
+          done
+          test "$READY" = 1 || { echo "::error::Upstream web server did not become ready"; exit 1; }
+          echo "Checking upstream health endpoint"
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:4615/api/health
+          echo "Exporting static site"
+          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          echo "Copying SocialBoost feeds"
+          mkdir -p site/api site/data
+          cp ../data/auto_clips.json site/api/auto_clips.json
+          cp ../data/auto_news.json site/api/auto_news.json
+          cp ../data/auto_clips.json site/data/auto_clips.json
+          cp ../data/auto_news.json site/data/auto_news.json
+          echo "Checking generated files"
+          for file in site/index.html site/auto-content.js site/auto-content.css site/app.js site/home.js site/more.js site/shell.js site/more.js site/shell.js site/api/auto_clips.json site/api/auto_news.json site/data/auto_clips.json site/data/auto_news.json; do
+            test -s "$file" || { echo "::error::Missing or empty generated file: $file"; exit 1; }
+          done
+          echo "Checking SocialBoost integration markers"
+          grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
+          grep -q 'EXTRA_PAGES.glitches = function renderGlitches' site/more.js || { echo "::error::Native Glitches route registration missing"; exit 1; }
+          grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
+          grep -q 'SocialBoost quick route search' site/shell.js || { echo "::error::Ctrl+K quick search integration missing"; exit 1; }
+          grep -q 'data-sb-auto-home-slot' site/home.js || { echo "::error::Home feed slot missing"; exit 1; }
+          grep -q 'home-auto-content-slot' site/home.js || { echo "::error::Home feed host missing"; exit 1; }
+          grep -q "fetch('./data/" site/auto-content.js || { echo "::error::Relative data feed loading missing"; exit 1; }
+          test -s site/data/auto_clips.json && test -s site/data/auto_news.json || { echo "::error::Relative data feeds missing"; exit 1; }
+          grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
+          grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
+          echo "Checking JavaScript and data"
+          for file in site/app.js site/shell.js site/more.js site/home.js site/auto-content.js; do
+            node --check "$file" || { echo "::error::JavaScript syntax check failed: $file"; exit 1; }
+          done
+          python3 ../scripts/test_gta6_updates.py
+          python3 -m json.tool site/api/auto_clips.json >/dev/null
+          python3 -m json.tool site/api/auto_news.json >/dev/null
+          echo "Static site validation completed successfully."
+
+      - name: Upload staging build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: socialboost-gta6-player-test
+          path: gta6-hq-source/site/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Configure Cloud86 SSH
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        env:
+          SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+          SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'command -v rsync && test -d "$HOME/player-test.socialboost.nl"'
+
+      - name: Back up and deploy player-test only
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        env:
+          SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+          SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'set -eu; root="$HOME/player-test.socialboost.nl"; backup="$HOME/private/socialboost-backups/player-test-auto-content-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup"; for f in index.html styles.css app.js home.js intel.js media.js shell.js auto-content.js auto-content.css api/auto_clips.json api/auto_news.json data/auto_clips.json data/auto_news.json more.js; do if [ -f "$root/$f" ]; then mkdir -p "$backup/$(dirname "$f")"; cp -p "$root/$f" "$backup/$f"; fi; done; echo "Backup: $backup"'
+          rsync -az --partial --itemize-changes -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" gta6-hq-source/site/ "$SSH_USER@$SSH_HOST:~/player-test.socialboost.nl/"
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/auto-content.js?deploy-check=$GITHUB_SHA" | grep -q 'youtube-nocookie.com/embed/'
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/data/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/data/auto_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
+
+      - name: Explain skipped server deployment
+        if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
+        run: echo "Build passed, but Cloud86 SSH secrets are incomplete; no server files were changed."
