@@ -31,7 +31,7 @@ if "glitches: () => window.SocialBoostAutoContent.render" not in src:
 # Register quick search aliases in the existing command palette/search index.
 for name in ("shell.js","app.js"):
  f=ui/name; s=f.read_text(encoding="utf-8")
- if name=="shell.js" and "data-route=\\"glitches\\"" not in s and "#/glitches" not in s:
+ if name=="shell.js" and 'data-route="glitches"' not in s and "#/glitches" not in s:
   s += "\n// SocialBoost quick-search aliases: routed via the existing hash router.\n"
   s += "\n"
  f.write_text(s,encoding="utf-8")
