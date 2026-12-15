@@ -4,8 +4,8 @@
   if (window.__sbPlayersLoaded) return;
   window.__sbPlayersLoaded = true;
 
-  // Canonical Player Hub route is #players. Normalize legacy links so old bookmarks and emails keep working.
-  if (['#/my-leonida', '#/players'].includes(location.hash)) location.hash = '#players';
+  // Keep the requested canonical route #/players; preserve old #/my-leonida bookmarks as an alias.
+  if (location.hash === '#/my-leonida') location.hash = '#/players';
 
   const PROFILE_KEY = 'socialboost-player-profile-v1';
   const DEFAULT_BIO = 'Jouw reis door Leonida begint hier.';
@@ -2311,7 +2311,7 @@
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
-    link.href = route === 'players' ? '#players' : '#/' + route;
+    link.href = route === 'players' ? '#/players' : '#/' + route;
     link.dataset.route = route;
     link.title = label;
     link.setAttribute('aria-label', label);
