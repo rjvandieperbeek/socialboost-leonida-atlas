@@ -443,6 +443,9 @@
               <section class="sb-ph-command-group"><h3>GTA ONLINE</h3>
                 <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>${icon('globe')}</span> Online <em>BINNENKORT</em></a>
               </section>
+              <section class="sb-ph-command-group sb-ph-command-group-premium"><h3>SOCIALBOOST</h3>
+                <a href="#/premium" data-search-terms="premium abonnement extra functies advertentievrij socialboost"><span>${icon('sparkles')}</span> SocialBoost Premium <em>BINNENKORT</em></a>
+              </section>
             </nav>
           </div>
           <div class="sb-ph-command-content">
