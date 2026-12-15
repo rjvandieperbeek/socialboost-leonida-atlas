@@ -13,6 +13,7 @@ CREATE TABLE leonida_plus_waitlist (
   consent_at DATETIME NOT NULL,
   consent_version VARCHAR(32) NOT NULL,
   verification_hash CHAR(64) NULL,
+  vote_hash CHAR(64) NULL,
   unsubscribe_hash CHAR(64) NOT NULL,
   status ENUM('pending','confirmed','unsubscribed','erasure_requested') NOT NULL DEFAULT 'pending',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -21,6 +22,7 @@ CREATE TABLE leonida_plus_waitlist (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY uq_leonida_plus_email (email_normalized),
   UNIQUE KEY uq_leonida_plus_verify (verification_hash),
+  UNIQUE KEY uq_leonida_plus_vote (vote_hash),
   UNIQUE KEY uq_leonida_plus_unsubscribe (unsubscribe_hash),
   KEY idx_leonida_plus_week (created_at,status),
   CONSTRAINT fk_leonida_plus_waitlist_user FOREIGN KEY (account_user_id) REFERENCES users(id) ON DELETE SET NULL
@@ -44,7 +46,7 @@ CREATE TABLE leonida_plus_poll (
   UNIQUE KEY uq_leonida_plus_poll_identity (identity_hash),
   KEY idx_leonida_plus_poll_price (price_band,created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
- 
+
 CREATE TABLE leonida_plus_events (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   event_key ENUM('page_view','waitlist_started','waitlist_confirmed','vote_cast','poll_answered') NOT NULL,
@@ -52,4 +54,12 @@ CREATE TABLE leonida_plus_events (
   consent_at DATETIME NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_leonida_plus_event_week (event_key,created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE leonida_plus_rate_limits (
+  identity_hash CHAR(64) NOT NULL,
+  action_key VARCHAR(32) NOT NULL,
+  window_started_at DATETIME NOT NULL,
+  action_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (identity_hash,action_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
