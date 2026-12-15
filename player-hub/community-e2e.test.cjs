@@ -59,6 +59,29 @@ const { URL } = require('node:url');
   try {
     const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?community-e2e=1', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Mijn Leonida UX document must load');
+    await page.locator('#menuToggle').click();
+    const premiumNavigationLink = page.locator('#mainMenu a.menu-premium');
+    assert.equal(await premiumNavigationLink.count(), 1, 'SocialBoost Premium must be present in the main navigation');
+    assert.equal(await premiumNavigationLink.getAttribute('href'), '/#/premium', 'Premium navigation must use the existing Premium route');
+    await page.locator('#mainMenu button[data-view="dash"]').click();
+    await page.locator('#characterPanel').waitFor({ state: 'visible', timeout: 10000 });
+    const dashboardVisuals = await page.evaluate(() => {
+      const panel = document.getElementById('characterPanel');
+      const badge = panel.querySelector('.character-head > .pill');
+      const hero = document.querySelector('#dash .hero');
+      const badgeRect = badge.getBoundingClientRect();
+      return {
+        panelWidth: panel.clientWidth,
+        panelScrollWidth: panel.scrollWidth,
+        badgeWidth: badgeRect.width,
+        badgeHeight: badgeRect.height,
+        heroDecoration: getComputedStyle(hero, '::after').content
+      };
+    });
+    assert(dashboardVisuals.panelScrollWidth <= dashboardVisuals.panelWidth + 1, 'character progress panel must not overflow horizontally');
+    assert(dashboardVisuals.badgeWidth <= 160 && dashboardVisuals.badgeHeight <= 42, 'Story Mode must render as a compact aligned badge, not an oversized circle');
+    assert.equal(dashboardVisuals.heroDecoration, '""', 'dashboard hero must not render a fallback emoji silhouette');
+
     await page.waitForFunction(() => typeof window.__sbOpenLeonidaAccount === 'function');
     await page.evaluate(() => window.__sbOpenLeonidaAccount());
     await page.locator('#communityOpenButton').waitFor({ state: 'visible', timeout: 10000 });
