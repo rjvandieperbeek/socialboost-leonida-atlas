@@ -177,7 +177,7 @@ jobs:
           cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php backend/scripts/apply_leonida_plus.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/LeonidaPlus.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql scripts/apply_leonida_plus.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/LeonidaPlus.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql migrations/006_leonida_plus.sql scripts/apply_leonida_plus.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -255,7 +255,7 @@ jobs:
             for name in MapIdentityAdapter.php ProgressionClaims.php LeonidaPlus.php; do
               if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
             done
-            for name in apply_phase4_social_graph.php apply_leonida_plus.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done
+            for name in apply_phase4_social_graph.php apply_leonida_plus.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done\n            for name in 005_phase4_social_graph.sql 006_leonida_plus.sql 006_leonida_plus.sql; do if [ -f "$HOME/private/playerhub/migrations/$name" ]; then cp -p "$HOME/private/playerhub/migrations/$name" "$backup/$name"; fi; done
             echo "Full Player Hub file backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
