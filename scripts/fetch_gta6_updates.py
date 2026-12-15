@@ -113,7 +113,8 @@ def rss(raw:bytes,source:str,official:bool)->list[dict[str,Any]]:
  ns={"a":"http://www.w3.org/2005/Atom"}; entries=root.findall(".//item") or root.findall(".//a:entry",ns); out=[]
  for e in entries:
   title=e.findtext("title") or e.findtext("a:title",namespaces=ns) or ""
-  link=e.find("link")\n  if link is None: link=e.find("a:link",ns)
+  link=e.find("link")
+  if link is None: link=e.find("a:link",ns)
   url=(link.text or "").strip() if link is not None and link.text else (link.get("href","") if link is not None else "")
   if not url:continue
   desc=e.findtext("description") or e.findtext("summary") or e.findtext("a:summary",namespaces=ns) or ""
