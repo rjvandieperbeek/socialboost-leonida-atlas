@@ -28,8 +28,13 @@ jobs:
           python-version: "3.12"
       - name: Fetch metadata only
         env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_API_KEY: \${{ secrets.YOUTUBE_API_KEY }}
         run: python scripts/fetch_gta6_updates.py
+      - name: Validate data and tests
+        run: |
+          python -m json.tool data/auto_clips.json >/dev/null
+          python -m json.tool data/auto_news.json >/dev/null
+          python scripts/test_gta6_updates.py
       - name: Commit only generated JSON
         run: |
           git config user.name "github-actions[bot]"
@@ -40,10 +45,4 @@ jobs:
           else
             git commit -m "chore(content): refresh GTA VI clips and news"
             git push origin HEAD:feature/auto-gta6-content
-          fi
-      - name: Validate data and tests
-        run: |
-          python -m json.tool data/auto_clips.json >/dev/null
-          python -m json.tool data/auto_news.json >/dev/null
-          python scripts/test_gta6_updates.py
           fi
