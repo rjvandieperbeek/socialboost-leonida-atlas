@@ -344,7 +344,7 @@ if "{ route: 'glitches', label: 'Glitches & Updates'" not in more:
     anchor = "      { route: 'media', label: 'Media', blurb: 'Trailers, screenshots and wallpapers.', art: '/images/artwork/club-vip.webp' },"
     if more.count(anchor) != 1:
         raise SystemExit("Cannot locate Story and places Media item in ui/more.js.")
-    more = more.replace(anchor, anchor + "\\n      { route: 'glitches', label: 'Glitches & Updates', blurb: 'Recent GTA VI glitches, rare vehicles, cheats and updates, with clear source labels.', art: '/images/artwork/car-meet-selfie.webp' },", 1)
+    more = more.replace(anchor, anchor + "\n      { route: 'glitches', label: 'Glitches & Updates', blurb: 'Recent GTA VI glitches, rare vehicles, cheats and updates, with clear source labels.', art: '/images/artwork/car-meet-selfie.webp' },", 1)
 more_path.write_text(more, encoding="utf-8")
 
 # The left sidebar is built from GROUPS in shell.js, not from static index markup alone.
