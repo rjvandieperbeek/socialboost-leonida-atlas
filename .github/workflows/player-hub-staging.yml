@@ -68,6 +68,7 @@ jobs:
           php -l backend/public/api/v1/index.php
           php -l backend/scripts/apply_phase4_social_graph.php
           php -l backend/scripts/verify_phase4_social_graph.php
+          php -l backend/scripts/verify_phase4_api.php
           php -l backend/tests/community.test.php
           php backend/tests/community.test.php
           grep -q "community/players" backend/public/api/v1/index.php
@@ -158,7 +159,7 @@ jobs:
           cp backend/public/api/v1/index.php dist/api/v1/index.php
           cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php dist/lib/
           cp backend/database/migrations/005_phase4_social_graph.sql dist/migrations/
-          cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php dist/scripts/
+          cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
           (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
@@ -247,8 +248,8 @@ jobs:
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/005_phase4_social_graph.sql "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php"'
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php dist/scripts/verify_phase4_api.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
