@@ -59,7 +59,7 @@ jobs:
             git push origin HEAD:feature/auto-gta6-content
           fi
 
-      - name: Checkout pinned upstream source (read-only input; no push credentials) (read-only input; no push credentials)
+      - name: Checkout pinned upstream source (read-only input; no push credentials)
         uses: actions/checkout@v4
         with:
           repository: xpbeats00-sudo/gta6-hq
