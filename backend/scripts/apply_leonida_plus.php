@@ -17,8 +17,9 @@ try{
  $required=['leonida_plus_waitlist','leonida_plus_votes','leonida_plus_poll','leonida_plus_events','leonida_plus_rate_limits','leonida_plus_analytics_consents'];
  $present=[];foreach($required as $table){$q=$pdo->query('SHOW TABLES LIKE '.$pdo->quote($table));$present[$table]=(bool)$q->fetchColumn();}
  $q=$pdo->query("SHOW COLUMNS FROM users LIKE 'tier'");$tierPresent=(bool)$q->fetch();
- if($tierPresent&&count(array_filter($present))===count($required)){echo "Leonida+ migration already applied and verified.\n";exit(0);}
- if($tierPresent||count(array_filter($present))>0)throw new RuntimeException('Partial migration detected; inspect the database and restore from backup before retrying.');
+ $presentCount=count(array_filter($present));
+ if($presentCount===count($required)&&!$tierPresent){echo "Leonida+ migration already applied and verified; existing account schema is unchanged.\n";exit(0);}
+ if($presentCount>0&&$presentCount<count($required))throw new RuntimeException('Partial migration detected; inspect the database and restore from backup before retrying.');
  $backupDir=$home.'/private/playerhub/backups';if(!is_dir($backupDir)&&!mkdir($backupDir,0700,true))throw new RuntimeException('Unable to create private backup directory.');
  $backup=$backupDir.'/sb_playerhub_test-before-leonida-plus-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)).'.sql';
  $handle=fopen($backup,'xb');if(!$handle)throw new RuntimeException('Unable to create private database backup.');
@@ -52,10 +53,20 @@ try{
   fclose($handle);
  } catch(Throwable $e){if(is_resource($handle))fclose($handle);throw $e;}
  if(!is_file($backup)||filesize($backup)<1024)throw new RuntimeException('Full staging database backup did not pass its size check.');
+ if($tierPresent){
+  // The earlier research-only draft added an unused users.tier column. Remove it only
+  // after the full private backup above; no entitlement code reads or writes this field.
+  $pdo->exec('ALTER TABLE users DROP COLUMN tier');
+ }
+ if($presentCount===count($required)){
+  foreach($required as $table){$pdo->query('SELECT * FROM '.$table.' LIMIT 0');}
+  echo "Leonida+ tables verified; unused users.tier removed after backup. Full backup: ".$backup."\n";
+  exit(0);
+ }
  $sql=file_get_contents($migrationPath);if(!is_string($sql)||trim($sql)==='')throw new RuntimeException('Migration file is empty.');
  $sql=preg_replace('~^--.*$~m','',$sql);
  foreach(explode(';',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
  foreach($required as $table){$pdo->query('SELECT * FROM '.$table.' LIMIT 0');}
- $q=$pdo->query("SHOW COLUMNS FROM users LIKE 'tier'");if(!$q->fetch())throw new RuntimeException('The users.tier field is missing after migration.');
- echo "Leonida+ migration applied and verified on sb_playerhub_test. Full backup: ".$backup."\n";
+ $q=$pdo->query("SHOW COLUMNS FROM users LIKE 'tier'");if($q->fetch())throw new RuntimeException('Unexpected users.tier field remains after Leonida+ migration.');
+ echo "Leonida+ migration applied and verified on sb_playerhub_test without changing the existing account schema. Full backup: ".$backup."\n";
 }catch(Throwable $e){error_log('Leonida+ migration failed: '.get_class($e).' '.$e->getCode().' '.$e->getMessage());fwrite(STDERR,"Leonida+ migration failed. A database backup is retained if it completed; inspect before retrying.\n");exit(4);}
