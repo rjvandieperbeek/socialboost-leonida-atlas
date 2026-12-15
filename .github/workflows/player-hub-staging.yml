@@ -708,7 +708,7 @@ jobs:
               console.log('Leonida+ visual browser check skipped: Cloudflare edge challenge.');
               return;
             }
-            for(const label of ['Continue','Alleen noodzakelijk']){
+            await page.keyboard.press('Escape').catch(()=>{});\n            for(let attempt=0;attempt<3;attempt++){\n              const continueControl=page.getByText('Continue',{exact:true}).last();\n              if(await continueControl.count()&&await continueControl.isVisible().catch(()=>false)){\n                await continueControl.evaluate(el=>el.click()).catch(()=>{});\n                await page.waitForTimeout(500);\n              }else break;\n            }\n            for(const label of ['Continue','Alleen noodzakelijk']){
               const control=page.getByText(label,{exact:true}).last();
               if(await control.count()&&await control.isVisible().catch(()=>false)){
                 await control.click({force:true,timeout:5000}).catch(async()=>{await control.evaluate(el=>el.click());});
