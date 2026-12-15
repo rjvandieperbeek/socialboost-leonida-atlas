@@ -2,7 +2,7 @@
 """Metadata-only GTA VI news and YouTube embed catalogue generator."""
 from __future__ import annotations
 import argparse, html, json, os, re, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -13,9 +13,10 @@ UA="SocialBoostLeonidaContentBot/1.0 (+https://socialboost.nl)"
 MAX_AGE_DAYS=int(os.getenv("CONTENT_MAX_AGE_DAYS","120"))
 MAX_ITEMS=int(os.getenv("CONTENT_MAX_ITEMS","80"))
 SEARCHES=[
- ("Glitches & Clips", '"GTA 6 glitch" OR "GTA VI glitch"'),
- ("Cheats", '"GTA 6 cheats" OR "GTA VI secrets" OR "GTA 6 secrets"'),
- ("GTA Online", '"GTA Online" update OR money method OR weekly update'),
+ ("Glitches & Clips", "GTA 6 glitch | GTA VI glitch"),
+ ("Glitches & Clips", "GTA 6 exploit | GTA VI exploit"),
+ ("Cheats", "GTA 6 cheats | GTA VI secrets | GTA 6 easter egg"),
+ ("GTA Online", "GTA Online weekly update | GTA Online money method"),
 ]
 # Community feeds are untrusted and must be displayed with a Community label.
 # Rockstar Newswire HTML is intentionally not scraped. Add only a verified public RSS/Atom URL.
@@ -77,7 +78,7 @@ def youtube(api_key: str) -> list[dict[str,Any]]:
   params=urllib.parse.urlencode({
    "part":"snippet","q":query,"type":"video","order":"date","maxResults":15,
    "videoEmbeddable":"true","safeSearch":"moderate",
-   "publishedAfter":(datetime.now(timezone.utc)-__import__("datetime").timedelta(days=MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+   "publishedAfter":(datetime.now(timezone.utc)-timedelta(days=MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ"),
    "key":api_key,
   })
   try: payload=json.loads(get("https://www.googleapis.com/youtube/v3/search?"+params,"application/json"))
@@ -90,7 +91,7 @@ def youtube(api_key: str) -> list[dict[str,Any]]:
    title=html.unescape(sn.get("title","")).strip()
    items.append({
     "videoId":vid,"title":title,"channelName":html.unescape(sn.get("channelTitle","")).strip(),
-    "publishedAt":date_iso(sn.get("publishedAt")),"category":category(title+" "+query,fallback) or fallback,
+    "publishedAt":date_iso(sn.get("publishedAt")),"category":category(title,fallback) or fallback,
     "source":"Community","sourceType":"Community",
     "sourceUrl":f"https://www.youtube.com/watch?v={vid}",
     "embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}",
@@ -113,7 +114,9 @@ def rss_parse(raw: bytes, source: str, official: bool) -> list[dict[str,Any]]:
   description=e.findtext("description") or e.findtext("summary") or e.findtext("a:summary",namespaces=ns) or ""
   pub=e.findtext("pubDate") or e.findtext("published") or e.findtext("updated") or e.findtext("a:published",namespaces=ns) or e.findtext("a:updated",namespaces=ns) or ""
   clean_description=re.sub(r"<[^>]*>"," ",description)
-  cat=category(title+" "+clean_description, "Glitches & Clips" if official and ("gta vi" in title.casefold() or "gta 6" in title.casefold()) else None)
+  official_gta=official and any(k in (title+" "+clean_description).casefold() for k in ("gta vi","gta 6","grand theft auto vi","grand theft auto 6"))
+  fallback="GTA VI News" if official_gta else None
+  cat=category(title+" "+clean_description,fallback)
   if not url or not cat: continue
   published=date_iso(pub)
   if not recent(published): continue
