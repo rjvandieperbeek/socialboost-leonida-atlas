@@ -170,6 +170,30 @@ if "DISCORD_INVITE" in home or "Join the Discord" in home or "discord.gg/" in ho
     raise SystemExit("Discord invitation remains in ui/home.js after patch.")
 home_path.write_text(home, encoding="utf-8")
 
+# Reframe the primary hero as the complete SocialBoost Leonida discovery hub.
+hero_old = """        <span class="kicker">Unofficial fan encyclopedia</span>
+        <h1 class="hero-title">${esc(game.title)}</h1>
+        <p class="hero-tagline">${esc(game.tagline)}</p>"""
+hero_new = """        <span class="kicker">SOCIALBOOST LEONIDA · COMPLETE GTA VI HUB</span>
+        <h1 class="hero-title">Ontdek Leonida</h1>
+        <p class="hero-tagline">Jouw centrale plek voor de interactieve kaart, locaties, voertuigen, collectibles, gidsen, nieuws en jouw eigen voortgang.</p>"""
+if hero_old in home:
+    home = home.replace(hero_old, hero_new, 1)
+elif "SOCIALBOOST LEONIDA · COMPLETE GTA VI HUB" not in home:
+    raise SystemExit("Could not locate the expected Home hero copy.")
+home = home.replace('<a class="btn btn-primary" href="#/map">Explore the map</a>', '<a class="btn btn-primary" href="#/map">Ontdek de kaart</a>', 1)
+home = home.replace('<a class="btn" href="#/wiki">Open the encyclopedia</a>', '<a class="btn" href="#/wiki">Bekijk de database</a>', 1)
+home = home.replace('<a class="btn" href="${DISCORD_INVITE}" target="_blank" rel="noopener noreferrer">Join the Discord</a>', '<a class="btn" href="#players">Mijn Leonida</a>', 1)
+# Keep the cinematic background available, but do not download/decode it on initial page load.
+home = home.replace('preload="metadata" aria-hidden="true"></video>', 'preload="none" aria-hidden="true"></video>', 1)
+home = home.replace('aria-label="${STORE ? \'Pause the moving picture\' : \'Pause background video\'}">${icon(\'pause\')}</button>',
+                    'aria-label="${STORE ? \'Pause the moving picture\' : \'Play background video\'}">${icon(\'play\')}</button>', 1)
+home = home.replace("const begin = () => { if (!layers[0].isConnected) return; layers[front].play().catch(() => {}); upNext(); };",
+                    "const begin = () => { if (!layers[0].isConnected) return; /* Video starts only after an explicit visitor click. */ };", 1)
+home = home.replace("if (paused) video.pause(); else video.play().catch(() => {});",
+                    "if (paused) video.pause(); else { video.play().catch(() => {}); upNext(); }", 1)
+home_path.write_text(home, encoding="utf-8")
+
 # Add a real Outfits destination. Upstream has no #/outfits page in this pinned version.
 # Render clothing locations from the existing, sourced businesses database.
 more_path = ui / "more.js"
