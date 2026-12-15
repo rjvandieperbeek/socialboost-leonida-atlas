@@ -3,8 +3,8 @@
  'use strict';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const load=async name=>{const r=await fetch('/api/'+name+'?v=1',{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Feed unavailable');const d=await r.json();return Array.isArray(d)?d:(d.items||[]);};
- const safeHttps=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch{return '';}};
- const labels={'Glitches':'Glitches & Clips','Cheats':'Cheats','GTA Online':'GTA Online','Patches':'Patches'};
+ const safeHttps=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch{return '';};};
+ const labels={'Glitches':'Glitches & Clips','Cheats':'Cheats','GTA Online':'GTA Online','Patches':'Patches','GTA VI News':'GTA VI News'};
  let clips=[],news=[];
  const card=x=>{
   const source=x.sourceType==='Official'?'Official':(x.channelName||x.source||'Community');
@@ -20,7 +20,7 @@
   activeView=view; activeParams=new URLSearchParams(params);
   const filter=params.get('filter')||'Alles';
   const rows=all().filter(x=>filter==='Alles'||(filter==='Glitches & Clips'?(!!x.videoId||x.category==='Glitches'):x.category===filter));
-  view.innerHTML='<main class="sb-auto-page"><header><span class="sb-auto-kicker">SOCIALBOOST / INTEL & MEDIA</span><h1>Laatste Glitches, Cheats & Online Updates</h1><p>Een automatisch bijgewerkte selectie met zichtbare bronnen. Communitytips zijn niet officieel door Rockstar bevestigd.</p></header><nav class="sb-auto-filters" aria-label="Content filter">'+['Alles','Glitches & Clips','Cheats','GTA Online','Patches'].map(x=>'<a href="#/glitches?filter='+encodeURIComponent(x)+'" class="'+(filter===x?'active':'')+'">'+esc(x)+'</a>').join('')+'</nav><section class="sb-auto-grid">'+(rows.map(card).join('')||'<p class="sb-auto-empty">Nog geen updates gevonden. De feed wordt automatisch bijgewerkt.</p>')+'</section></main>';
+  view.innerHTML='<main class="sb-auto-page"><header><span class="sb-auto-kicker">SOCIALBOOST / INTEL & MEDIA</span><h1>Laatste Glitches, Cheats & Online Updates</h1><p>Een automatisch bijgewerkte selectie met zichtbare bronnen. Communitytips zijn niet officieel door Rockstar bevestigd.</p></header><nav class="sb-auto-filters" aria-label="Content filter">'+['Alles','Glitches & Clips','Cheats','GTA Online','Patches','GTA VI News'].map(x=>'<a href="#/glitches?filter='+encodeURIComponent(x)+'" class="'+(filter===x?'active':'')+'">'+esc(x)+'</a>').join('')+'</nav><section class="sb-auto-grid">'+(rows.map(card).join('')||'<p class="sb-auto-empty">Nog geen updates gevonden. De feed wordt automatisch bijgewerkt.</p>')+'</section></main>';
   view.querySelectorAll('.sb-auto-player').forEach(bindVideo);
  }
  function homeStrip(){return '<section class="sb-auto-home" id="sb-auto-content-home"><div><span class="sb-auto-kicker">INTEL / VERS VAN DE PERS</span><h2>Laatste Glitches, Cheats & Online Updates</h2><p>Nieuwe clips en updates, met duidelijke bronvermelding.</p></div><a href="#/glitches">Bekijk alle updates ↗</a></section>';}
