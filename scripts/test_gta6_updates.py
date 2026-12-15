@@ -14,6 +14,7 @@ assert m.category("GTA VI patch notes")=="Patches"
 assert m.game_mode("GTA VI Story Mode glitch")=="Story Mode"
 assert "niet beschikbaar" in m.game_mode("GTA Online weekly update")
 assert m.recent(datetime.now(timezone.utc).isoformat())
+assert m.recent("2026-12-14")
 assert not m.recent("2020-01-01T00:00:00+00:00")
 with tempfile.TemporaryDirectory() as d:
  f=Path(d)/"f.json";f.write_text(json.dumps({"items":[{"id":"a","title":"Curated"}]}))
