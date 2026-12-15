@@ -2418,6 +2418,7 @@
       '<div class="sb-premium-actions"><span class="sb-premium-status">LEONIDA+ WORDT VOORBEREID</span><span class="sb-premium-no-checkout" id="sb-plus-payment-note">Nog niet te koop · geen betalingen · prijs nog niet bepaald.</span><button type="button" class="sb-premium-cta" id="sb-plus-checkout" hidden>Start Leonida+</button><button type="button" class="sb-premium-cta" id="sb-plus-portal" hidden>Beheer abonnement</button><p class="sb-plus-message" id="sb-plus-payment-message" role="status" aria-live="polite"></p></div></div>',
       '<div class="sb-premium-orbit" aria-hidden="true"><div class="sb-premium-orbit-core">L<span>✦</span></div><i></i><b></b><small></small></div></div>',
       '<div class="sb-premium-principle"><strong>Één optioneel abonnement.</strong><span>Voor Story Mode én GTA Online, met aparte voortgang per modus.</span></div></section>',
+      '<section class="sb-plus-checkout-step" id="sb-plus-checkout-step" role="dialog" aria-modal="true" aria-labelledby="sb-plus-checkout-title" hidden><div class="sb-plus-checkout-card"><button type="button" class="sb-plus-checkout-close" id="sb-plus-checkout-close" aria-label="Sluiten">×</button><span class="sb-premium-kicker">SOCIALBOOST ✦ LEONIDA+</span><p class="sb-premium-eyebrow">EERST EVEN DUIDELIJK</p><h2 id="sb-plus-checkout-title">Start met jouw SocialBoost-account.</h2><p>Leonida+ wordt gekoppeld aan jouw persoonlijke SocialBoost-account. Zo blijft je abonnement bij jouw profiel horen en kun je je gegevens en abonnement later zelf beheren.</p><ol><li><strong>Account koppelen.</strong> Maak gratis een account aan of log in.</li><li><strong>Abonnement controleren.</strong> Je gaat daarna naar de beveiligde Stripe-omgeving om de prijs en abonnementsgegevens te bekijken.</li><li><strong>Zelf bevestigen.</strong> Je abonnement start pas nadat je de bestelling bij Stripe bevestigt.</li></ol><p class="sb-plus-checkout-account" id="sb-plus-checkout-account" role="status">Je accountstatus wordt gecontroleerd…</p><div class="sb-plus-checkout-actions"><a class="sb-premium-cta" id="sb-plus-checkout-account-link" href="#players?account=1" hidden>Account aanmaken / inloggen</a><button type="button" class="sb-premium-cta" id="sb-plus-checkout-continue" hidden>Verder naar Stripe</button><button type="button" class="sb-premium-secondary" id="sb-plus-checkout-cancel">Later verdergaan</button></div><p class="sb-premium-footnote">Je voortgang en de gratis basis blijven van jou. Je wordt niet automatisch ergens op geabonneerd door alleen deze stap te openen.</p></div></section>',
       '<section class="sb-premium-section"><div class="sb-premium-section-heading"><span>VOORLOPIGE VOORDELEN</span><h2>Jij bepaalt mee wat Leonida+ wordt.</h2><p>De aantallen hieronder zijn voorlopig; wij bepalen dit samen met spelers voordat er iets wordt aangeboden.</p></div>',
       '<div class="sb-premium-benefits">',
       '<article class="sb-premium-benefit"><span class="sb-premium-benefit-icon" aria-hidden="true">⌖</span><div><h3>Meer bewaren</h3><p>Gratis: 3 routes en 50 favorieten. Met Leonida+: onbeperkt bewaren.</p><small>VOORLOPIG · SAMEN MET SPELERS TE BEPALEN</small></div></article>',
@@ -2475,12 +2476,20 @@
     const portalButton=root.querySelector('#sb-plus-portal');
     const paymentMessage=root.querySelector('#sb-plus-payment-message');
     const paymentNote=root.querySelector('#sb-plus-payment-note');
+    let stripeAuthenticated=false;
+    const checkoutStep=root.querySelector("#sb-plus-checkout-step");
+    const openCheckoutStep=()=>{checkoutStep.hidden=false;root.querySelector("#sb-plus-checkout-account").textContent=stripeAuthenticated?"Je bent ingelogd. Je kunt veilig doorgaan naar de abonnementscontrole.":"Je hebt eerst een gratis SocialBoost-account nodig. Na het inloggen kun je hierna verder met Leonida+.";root.querySelector("#sb-plus-checkout-account-link").hidden=stripeAuthenticated;root.querySelector("#sb-plus-checkout-continue").hidden=!stripeAuthenticated;root.querySelector("#sb-plus-checkout-close").focus();};
+    const closeCheckoutStep=()=>{checkoutStep.hidden=true;checkoutButton.focus();};
+    root.querySelector("#sb-plus-checkout-close").addEventListener("click",closeCheckoutStep);
+    root.querySelector("#sb-plus-checkout-cancel").addEventListener("click",closeCheckoutStep);
+    checkoutStep.addEventListener("click",event=>{if(event.target===checkoutStep)closeCheckoutStep();});
+    root.querySelector("#sb-plus-checkout-continue").addEventListener("click",()=>{checkoutStep.hidden=true;paymentAction("checkout",checkoutButton);});
+    checkoutButton.addEventListener("click",openCheckoutStep);
     const paymentAction=async(path,button)=>{
       button.disabled=true;
       try{const data=await post('leonida-plus/stripe/'+path,{});if(!data.url)throw new Error('Stripe heeft geen veilige betaallink teruggegeven.');location.assign(data.url);}
       catch(err){paymentMessage.textContent=err.message;button.disabled=false;}
     };
-    checkoutButton.addEventListener('click',()=>paymentAction('checkout',checkoutButton));
     portalButton.addEventListener('click',()=>paymentAction('portal',portalButton));
     const getStatus=async()=>{
       try{const res=await api('leonida-plus/status');const json=await res.json();featureEnabled=!!json.data?.enabled;
@@ -2500,7 +2509,7 @@
           analytics.disabled=false;
           if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
         }
-        try{const payment=await api('leonida-plus/stripe/status');const pj=await payment.json();const pd=pj.data||{};checkoutButton.hidden=!pd.available||!pd.authenticated||!!pd.subscription;portalButton.hidden=!pd.available||!pd.authenticated||!pd.subscription;const active=pd.subscription&&['active','trialing'].includes(pd.subscription.status);if(pd.available&&pd.authenticated){paymentNote.textContent='Stripe Test Mode · er wordt geen echte betaling afgeschreven.';root.querySelector('.sb-premium-status').textContent='TESTOMGEVING';}if(pd.subscription){paymentMessage.textContent=active?'Je Leonida+ abonnement is actief.':('Abonnementsstatus: '+pd.subscription.status+'.');}}catch(_){checkoutButton.hidden=true;portalButton.hidden=true;}
+        try{const payment=await api('leonida-plus/stripe/status');const pj=await payment.json();const pd=pj.data||{};stripeAuthenticated=!!pd.authenticated;checkoutButton.hidden=!pd.available||!!pd.subscription;portalButton.hidden=!pd.available||!pd.authenticated||!pd.subscription;const active=pd.subscription&&['active','trialing'].includes(pd.subscription.status);if(pd.available&&pd.authenticated){paymentNote.textContent='Stripe Test Mode · er wordt geen echte betaling afgeschreven.';root.querySelector('.sb-premium-status').textContent='TESTOMGEVING';}if(pd.subscription){paymentMessage.textContent=active?'Je Leonida+ abonnement is actief.':('Abonnementsstatus: '+pd.subscription.status+'.');}}catch(_){checkoutButton.hidden=true;portalButton.hidden=true;}
       }catch(e){
         checkoutButton.hidden=true;portalButton.hidden=true;
         root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;});
