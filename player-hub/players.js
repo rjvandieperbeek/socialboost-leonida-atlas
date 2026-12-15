@@ -2454,7 +2454,7 @@
       '<details><summary>Wat gaat Leonida+ kosten?</summary><p>De prijs is nog niet bepaald. We vragen spelers eerst welke maandprijs zij eerlijk vinden.</p></details>',
       '<details><summary>Kan ik opzeggen?</summary><p>Ja. Zodra Leonida+ bestaat, kun je het abonnement opzeggen. Er is nu nog niets te kopen of op te zeggen.</p></details>',
       '<details><summary>Wordt XP verkocht?</summary><p>Nee. XP, levels, streaks en achievements blijven onderdeel van de gratis basis. XP is niet te koop.</p></details>',
-      '<details><summary>Wat gebeurt er met mijn gegevens?</summary><p>Je e-mailadres wordt alleen gebruikt voor de updates waarvoor je toestemming geeft. Stemmen en peiling worden gebruikt om voorkeuren te tellen en dubbele deelname te voorkomen. Je kunt je afmelden of een verwijderverzoek indienen. Metingen gebeuren alleen na aparte toestemming. Lees vóór deelname ook de privacyverklaring.</p></details>',
+      '<details><summary>Wat gebeurt er met mijn gegevens?</summary><p>Je e-mailadres en je toestemming worden bewaard voor de wachtlijst. Na bevestiging tellen we je stemmen en peiling onder een gepseudonimiseerde sleutel om dubbele deelname te voorkomen. Alleen de eigenaar kan de wachtlijst met e-mailadressen bekijken. Metingen van paginaweergaven en deelname worden alleen na aparte toestemming opgeslagen. Via de e-mail kun je je met één klik afmelden of een verwijderverzoek indienen; gekoppelde stemmen en peilingantwoorden worden dan ook verwijderd. De definitieve privacyverklaring en bewaartermijnen worden vóór openstelling gepubliceerd.</p></details>',
       '</div></section>',
       '<footer class="sb-premium-end"><span class="sb-premium-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA</span><p>Leonida+ wordt stap voor stap samen met spelers voorbereid.</p><a href="#players">Terug naar Mijn Leonida</a></footer></main>'
     ].join('');
@@ -2462,6 +2462,7 @@
     const root=view.querySelector('#sb-premium-page');
     const api=(path,options={})=>fetch('/api/v1/'+path,{credentials:'same-origin',...options});
     let session=null, featureEnabled=false;
+    api('session').then(r=>r.json()).then(j=>{session=j.data||null;if(session?.authenticated&&session.user?.email){const email=root.querySelector('#sb-plus-email');email.value=session.user.email;email.readOnly=true;root.querySelector('label[for="sb-plus-email"]').textContent='E-mailadres van je account';}}).catch(()=>{});
     const message=(id,text)=>{const el=root.querySelector('#'+id);if(el)el.textContent=text;};
     const post=async(path,payload)=>{
       if(!session){const sr=await api('session');const sj=await sr.json();session=sj.data||null;}
