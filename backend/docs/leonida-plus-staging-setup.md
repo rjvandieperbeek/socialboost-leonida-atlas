@@ -4,7 +4,7 @@
 
 - This feature is deployed only by the `feature/leonida-plus` branch to `player-test.socialboost.nl`.
 - The production branch and production database are not deployment targets.
-- No checkout, payment provider, subscription entitlement, XP, level, mission, streak, reward or game-mode logic is added.
+- No checkout, payment provider, subscription entitlement, account-table field, XP, level, mission, streak, reward or game-mode logic is added.
 - The API feature flag is deliberately **off by default**. It is read from the private file `~/private/playerhub/config.php`, never from browser input.
 
 ## Enable the research feature on staging
@@ -33,6 +33,7 @@ The existing SMTP sender is reused. Do not enable the flag for public participat
 - Migration: `backend/database/migrations/006_leonida_plus.sql`
 - Rollback: `backend/database/rollbacks/006_leonida_plus.sql`
 - The staging workflow invokes `apply_leonida_plus.php`. It refuses any database other than `sb_playerhub_test`, creates a private full SQL backup first, then applies and verifies the migration.
+- The migration leaves the existing `users` account table unchanged. It removes an unused `users.tier` column left by an earlier draft only after creating a full private database backup.
 - The rollback is destructive to Leonida+ research records. Export the owner dashboard/CSV and retain the SQL backup before running it. Do not run rollback as a routine deploy step.
 
 ## Privacy notice checklist — publish before inviting participants
