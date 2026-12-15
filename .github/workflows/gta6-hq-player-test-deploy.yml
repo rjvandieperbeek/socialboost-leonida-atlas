@@ -41,7 +41,7 @@ jobs:
           ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
           path: gta6-hq-source
           persist-credentials: false
-      - name: Prepare temporary web patch workspace without upstream git remotes
+      - name: Remove upstream git metadata before local-only web patching
         run: |
           rm -rf gta6-hq-source/.git
           test ! -e gta6-hq-source/.git
