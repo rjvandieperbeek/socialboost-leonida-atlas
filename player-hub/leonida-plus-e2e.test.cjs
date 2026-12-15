@@ -18,8 +18,20 @@ function jsonResponse(route, status, data, ok = true) {
 
 async function dismissSpoilerPrompt(page) {
   await page.keyboard.press('Escape').catch(() => {});
-  const prompt = page.locator('dialog.spoiler-ask[open]');
-  if (await prompt.count()) await prompt.evaluate(dialog => dialog.close());
+  await page.evaluate(() => {
+    const premium = document.querySelector('.sb-premium-page');
+    document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(element => {
+      if (premium && element.contains(premium)) return;
+      if (element instanceof HTMLDialogElement && element.open) element.close();
+      else element.remove();
+    });
+    document.querySelectorAll('body *').forEach(element => {
+      if (!premium || element.contains(premium) || premium.contains(element)) return;
+      const style = getComputedStyle(element);
+      const zIndex = Number.parseInt(style.zIndex, 10) || 0;
+      if ((style.position === 'fixed' || style.position === 'absolute') && zIndex >= 100) element.remove();
+    });
+  });
 }
 
 async function installApiMocks(page, enabled, calls) {
