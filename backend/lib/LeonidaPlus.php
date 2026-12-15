@@ -151,7 +151,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
     if($method==='POST' && $path==='/api/v1/leonida-plus/erase-request') {
         requireCsrf(); $data=requestJson(); $token=(string)($data['token']??'');
         if(!preg_match('/^[a-f0-9]{64}$/',$token)) fail(400,'INVALID_ERASURE','Deze link is ongeldig.');
-        $q=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='erasure_requested',email='verwijderverzoek+'||id||'@invalid.local',email_normalized=CONCAT('erasure-',id,'@invalid.local'),verification_hash=NULL,vote_hash=NULL WHERE unsubscribe_hash=?");
+        $q=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='erasure_requested',email=CONCAT('verwijderverzoek+',id,'@invalid.local'),email_normalized=CONCAT('erasure-',id,'@invalid.local'),verification_hash=NULL,vote_hash=NULL WHERE unsubscribe_hash=?");
         $q->execute([hash('sha256',$token)]);
         respond(202,['ok'=>true,'data'=>['requested'=>$q->rowCount()===1]]);
     }
