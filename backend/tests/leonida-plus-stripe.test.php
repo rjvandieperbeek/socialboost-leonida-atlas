@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../lib/LeonidaPlus.php';
 require_once __DIR__.'/../lib/LeonidaPlusStripe.php';
 $n=0;function stripeCheck(bool $ok,string $label):void{global $n;$n++;if(!$ok){fwrite(STDERR,"FAIL: ".$label."\n");exit(1);}}
 stripeCheck(!leonidaStripeBillingEnabled([]),'billing feature flag defaults off');
