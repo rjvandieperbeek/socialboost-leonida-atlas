@@ -8,7 +8,7 @@ on:
       - 'scripts/test_gta6_updates.py'
       - '.github/workflows/auto-content-sync.yml'
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
