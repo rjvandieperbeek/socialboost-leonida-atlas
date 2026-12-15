@@ -6,6 +6,10 @@ mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 assert mod.category("GTA VI glitch exploit")=="Glitches"
 assert mod.category("GTA Online weekly update")=="Patches"
 assert mod.category("GTA 6 cheat secret")=="Cheats"
+assert "T" in (mod.datetime.now(mod.timezone.utc)-mod.__import__("datetime").timedelta(days=120)).strftime("%Y-%m-%dT%H:%M:%SZ")
+atom=b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><entry><id>https://www.youtube.com/watch?v=abcdefghijk</id><yt:videoId>abcdefghijk</yt:videoId><title>Grand Theft Auto VI Trailer</title><published>2026-12-14T12:00:00Z</published><link rel="alternate" href="https://www.youtube.com/watch?v=abcdefghijk"/></entry></feed>"""
+parsed=mod.rss_parse(atom,"Rockstar Games YouTube",True)
+assert len(parsed)==1 and parsed[0]["videoId"]=="abcdefghijk" and parsed[0]["sourceType"]=="Official"
 with tempfile.TemporaryDirectory() as d:
  p=Path(d)/"auto_news.json"
  p.write_text(json.dumps({"items":[{"id":"manual","title":"Curated"}]}),encoding="utf-8")
