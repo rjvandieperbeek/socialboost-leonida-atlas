@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Metadata-only GTA VI news and YouTube embed catalogue generator."""
+from __future__ import annotations
+import argparse, html, json, os, re, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from typing import Any
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/"data"
+UA="SocialBoostLeonidaContentBot/1.0 (+https://socialboost.nl)"
+MAX_AGE_DAYS=int(os.getenv("CONTENT_MAX_AGE_DAYS","120"))
+MAX_ITEMS=int(os.getenv("CONTENT_MAX_ITEMS","80"))
+SEARCHES=[
+ ("Glitches & Clips", '"GTA 6 glitch" OR "GTA VI glitch"'),
+ ("Cheats", '"GTA 6 cheats" OR "GTA VI secrets" OR "GTA 6 secrets"'),
+ ("GTA Online", '"GTA Online" update OR money method OR weekly update'),
+]
+# Community feeds are untrusted and must be displayed with a Community label.
+# Rockstar Newswire HTML is intentionally not scraped. Add only a verified public RSS/Atom URL.
+FEEDS=[
+ {"url":"https://www.reddit.com/r/GTA6/.rss","source":"r/GTA6 community","official":False},
+ {"url":"https://www.reddit.com/r/gtaonline/.rss","source":"r/gtaonline community","official":False},
+]
+
+def get(url: str, accept: str="*/*") -> bytes:
+ req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":accept})
+ with urllib.request.urlopen(req,timeout=20) as res: return res.read(3_000_000)
+
+def date_iso(value: str|None) -> str:
+ if not value: return datetime.now(timezone.utc).isoformat()
+ try:
+  dt=datetime.fromisoformat(value.strip().replace("Z","+00:00"))
+  if dt.tzinfo is None: dt=dt.replace(tzinfo=timezone.utc)
+  return dt.astimezone(timezone.utc).isoformat()
+ except ValueError:
+  try: return parsedate_to_datetime(value).astimezone(timezone.utc).isoformat()
+  except Exception: return datetime.now(timezone.utc).isoformat()
+
+def recent(value: str) -> bool:
+ try: return (datetime.now(timezone.utc)-datetime.fromisoformat(value.replace("Z","+00:00"))).total_seconds() <= MAX_AGE_DAYS*86400
+ except Exception: return True
+
+def category(text: str, fallback: str|None=None) -> str|None:
+ s=text.casefold()
+ if any(k in s for k in ("patch notes","title update","hotfix","patch","update notes")): return "Patches"
+ if any(k in s for k in ("glitch","exploit","bug","dupe")): return "Glitches"
+ if any(k in s for k in ("cheat","secret","easter egg","unlock code")): return "Cheats"
+ if any(k in s for k in ("gta online","gtao","money method","weekly update","online update")): return "GTA Online"
+ if any(k in s for k in ("gta 6","gta vi","grand theft auto vi","grand theft auto 6")): return fallback
+ return None
+
+def load(path: Path) -> list[dict[str,Any]]:
+ if not path.exists(): return []
+ data=json.loads(path.read_text(encoding="utf-8"))
+ if isinstance(data,dict): data=data.get("items",[])
+ return data if isinstance(data,list) else []
+
+def write_merge(path: Path, incoming: list[dict[str,Any]], keys: tuple[str,...]) -> int:
+ # Existing entry wins on collisions, preserving hand-maintained content if later seeded.
+ existing=load(path)
+ merged={}
+ for item in existing+incoming:
+  key=next((str(item.get(k,"")).strip() for k in keys if item.get(k)),"")
+  if key: merged.setdefault(key,item)
+ values=sorted(merged.values(),key=lambda x:x.get("publishedAt",""),reverse=True)[:MAX_ITEMS]
+ tmp=path.with_suffix(path.suffix+".tmp")
+ tmp.write_text(json.dumps({"updatedAt":datetime.now(timezone.utc).isoformat(),"items":values},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+ tmp.replace(path)
+ return len(values)
+
+def youtube(api_key: str) -> list[dict[str,Any]]:
+ items=[]; seen=set()
+ for fallback,query in SEARCHES:
+  params=urllib.parse.urlencode({
+   "part":"snippet","q":query,"type":"video","order":"date","maxResults":15,
+   "videoEmbeddable":"true","safeSearch":"moderate",
+   "publishedAfter":str(int(datetime.now(timezone.utc).timestamp()-MAX_AGE_DAYS*86400)),
+   "key":api_key,
+  })
+  try: payload=json.loads(get("https://www.googleapis.com/youtube/v3/search?"+params,"application/json"))
+  except Exception as exc:
+   print(f"YouTube query {fallback} failed: {exc}",file=sys.stderr); continue
+  for row in payload.get("items",[]):
+   vid=(row.get("id") or {}).get("videoId"); sn=row.get("snippet") or {}
+   if not vid or vid in seen: continue
+   seen.add(vid)
+   title=html.unescape(sn.get("title","")).strip()
+   items.append({
+    "videoId":vid,"title":title,"channelName":html.unescape(sn.get("channelTitle","")).strip(),
+    "publishedAt":date_iso(sn.get("publishedAt")),"category":category(title+" "+query,fallback) or fallback,
+    "source":"Community","sourceType":"Community",
+    "sourceUrl":f"https://www.youtube.com/watch?v={vid}",
+    "embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}",
+   })
+ return items
+
+def rss_parse(raw: bytes, source: str, official: bool) -> list[dict[str,Any]]:
+ try: root=ET.fromstring(raw)
+ except ET.ParseError: return []
+ ns={"a":"http://www.w3.org/2005/Atom"}
+ entries=root.findall(".//item") or root.findall(".//a:entry",ns)
+ out=[]
+ for e in entries:
+  title=e.findtext("title") or e.findtext("a:title",namespaces=ns) or ""
+  link=e.find("link")
+  url=(link.text or "").strip() if link is not None and link.text else (link.get("href","") if link is not None else "")
+  if not url:
+   ident=e.findtext("guid") or e.findtext("id") or ""; url=ident if ident.startswith("http") else ""
+  description=e.findtext("description") or e.findtext("summary") or ""
+  pub=e.findtext("pubDate") or e.findtext("published") or e.findtext("updated") or ""
+  cat=category(title+" "+re.sub(r"<[^>]*>"," ",description))
+  if not url or not cat: continue
+  published=date_iso(pub)
+  if not recent(published): continue
+  out.append({
+   "id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),
+   "summary":html.unescape(re.sub(r"<[^>]*>"," ",description)).strip()[:320],
+   "publishedAt":published,"category":cat,"source":source,
+   "sourceType":"Official" if official else "Community","sourceUrl":url,
+  })
+ return out
+
+def news() -> list[dict[str,Any]]:
+ out=[]
+ for feed in FEEDS:
+  try: out.extend(rss_parse(get(feed["url"],"application/rss+xml, application/atom+xml, application/xml"),feed["source"],feed["official"]))
+  except Exception as exc: print(f"Feed {feed['source']} unavailable: {exc}",file=sys.stderr)
+ return out
+
+def main() -> int:
+ p=argparse.ArgumentParser()
+ p.add_argument("--offline",action="store_true")
+ args=p.parse_args()
+ DATA.mkdir(parents=True,exist_ok=True)
+ clips=[]; articles=[]
+ if not args.offline:
+  key=os.getenv("YOUTUBE_API_KEY","").strip()
+  if key: clips=youtube(key)
+  else: print("YOUTUBE_API_KEY missing; YouTube sync skipped.",file=sys.stderr)
+  articles=news()
+ a=write_merge(DATA/"auto_clips.json",clips,("videoId","sourceUrl"))
+ b=write_merge(DATA/"auto_news.json",articles,("id","sourceUrl"))
+ print(f"Saved {a} unique clips and {b} unique news records.")
+ return 0
+if __name__=="__main__": raise SystemExit(main())
