@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: player-hub-staging
+  group: player-hub-staging-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
