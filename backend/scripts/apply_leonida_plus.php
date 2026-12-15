@@ -57,4 +57,4 @@ try{
  foreach($required as $table){$pdo->query('SELECT * FROM '.$table.' LIMIT 0');}
  $q=$pdo->query("SHOW COLUMNS FROM users LIKE 'tier'");if(!$q->fetch())throw new RuntimeException('The users.tier field is missing after migration.');
  echo "Leonida+ migration applied and verified on sb_playerhub_test. Full backup: ".$backup."\n";
-}catch(Throwable $e){error_log('Leonida+ migration failed: '.get_class($e));fwrite(STDERR,"Leonida+ migration failed. A database backup is retained if it completed; inspect before retrying.\n");exit(4);}
+}catch(Throwable $e){error_log('Leonida+ migration failed: '.get_class($e).' '.$e->getCode().' '.$e->getMessage());fwrite(STDERR,"Leonida+ migration failed. A database backup is retained if it completed; inspect before retrying.\n");exit(4);}
