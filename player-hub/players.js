@@ -2413,7 +2413,7 @@
       '<a class="sb-premium-back" href="#players">← Terug naar Mijn Leonida</a>',
       '<section class="sb-premium-hero"><span class="sb-premium-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA+</span>',
       '<div class="sb-premium-hero-grid"><div><p class="sb-premium-eyebrow">JOUW REIS. JOUW LEONIDA.</p>',
-      '<h1>Meer ruimte voor<br><em>jouw reis.</em></h1>',
+      '<h1>Meer ruimte voor <em>jouw reis.</em></h1>',
       '<p class="sb-premium-intro">Leonida+ is een optioneel abonnement voor spelers die meer willen bewaren, meer inzicht willen en hun profiel een eigen stijl willen geven. De gratis basis blijft zoals hij is.</p>',
       '<div class="sb-premium-actions"><span class="sb-premium-status">LEONIDA+ WORDT VOORBEREID</span><span class="sb-premium-no-checkout">Nog niet te koop · geen betalingen · prijs nog niet bepaald.</span></div></div>',
       '<div class="sb-premium-orbit" aria-hidden="true"><div class="sb-premium-orbit-core">L<span>✦</span></div><i></i><b></b><small></small></div></div>',
