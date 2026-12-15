@@ -20,6 +20,7 @@ SEARCHES=[
 # Community feeds are untrusted and must be displayed with a Community label.
 # Rockstar Newswire HTML is intentionally not scraped. Add only a verified public RSS/Atom URL.
 FEEDS=[
+ {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC6VcWc1rAoWdBCM0JxrRQ3A","source":"Rockstar Games YouTube","official":True},
  {"url":"https://www.reddit.com/r/GTA6/.rss","source":"r/GTA6 community","official":False},
  {"url":"https://www.reddit.com/r/gtaonline/.rss","source":"r/gtaonline community","official":False},
 ]
@@ -76,7 +77,7 @@ def youtube(api_key: str) -> list[dict[str,Any]]:
   params=urllib.parse.urlencode({
    "part":"snippet","q":query,"type":"video","order":"date","maxResults":15,
    "videoEmbeddable":"true","safeSearch":"moderate",
-   "publishedAfter":str(int(datetime.now(timezone.utc).timestamp()-MAX_AGE_DAYS*86400)),
+   "publishedAfter":(datetime.now(timezone.utc)-__import__("datetime").timedelta(days=MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ"),
    "key":api_key,
   })
   try: payload=json.loads(get("https://www.googleapis.com/youtube/v3/search?"+params,"application/json"))
@@ -104,12 +105,12 @@ def rss_parse(raw: bytes, source: str, official: bool) -> list[dict[str,Any]]:
  out=[]
  for e in entries:
   title=e.findtext("title") or e.findtext("a:title",namespaces=ns) or ""
-  link=e.find("link")
+  link=e.find("link") or e.find("a:link",ns)
   url=(link.text or "").strip() if link is not None and link.text else (link.get("href","") if link is not None else "")
   if not url:
    ident=e.findtext("guid") or e.findtext("id") or ""; url=ident if ident.startswith("http") else ""
-  description=e.findtext("description") or e.findtext("summary") or ""
-  pub=e.findtext("pubDate") or e.findtext("published") or e.findtext("updated") or ""
+  description=e.findtext("description") or e.findtext("summary") or e.findtext("a:summary",namespaces=ns) or ""
+  pub=e.findtext("pubDate") or e.findtext("published") or e.findtext("updated") or e.findtext("a:published",namespaces=ns) or e.findtext("a:updated",namespaces=ns) or ""
   cat=category(title+" "+re.sub(r"<[^>]*>"," ",description))
   if not url or not cat: continue
   published=date_iso(pub)
