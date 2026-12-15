@@ -264,7 +264,8 @@ jobs:
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"\n          rsync -av --itemize-changes -e "$SSH_CMD" dist/rollbacks/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/rollbacks/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/rollbacks/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/rollbacks/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php dist/scripts/verify_phase4_api.php dist/scripts/apply_leonida_plus.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
