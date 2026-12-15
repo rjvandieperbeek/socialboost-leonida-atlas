@@ -50,6 +50,8 @@ jobs:
           node --check player-hub/community-e2e.test.cjs
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
+          grep -q 'href="#/premium"' player-hub/players.js
+          grep -q 'sb-ph-command-group-premium' player-hub/players.css
           grep -q "Ontdek SocialBoost Premium" player-hub/players.js
           grep -q "sb-premium-page" player-hub/players.css
           grep -q "XP, levels en streaks" player-hub/players.js
