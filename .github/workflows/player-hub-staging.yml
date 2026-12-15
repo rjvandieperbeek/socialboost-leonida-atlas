@@ -765,7 +765,7 @@ jobs:
             await page.waitForTimeout(300);
             const mobile=await page.evaluate(()=>{
               const end=document.querySelector('.sb-premium-end');
-              const controls=[...document.querySelectorAll('.sb-premium-page button')];
+              const controls=[...document.querySelectorAll('.sb-premium-page button')].filter(x=>!x.hidden&&x.getClientRects().length);
               return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth,smallestButton:controls.length?Math.min(...controls.map(x=>x.getBoundingClientRect().height)):null,endBottom:end?.getBoundingClientRect().bottom??null};
             });
             await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
