@@ -144,7 +144,9 @@ jobs:
           grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
           grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
           echo "Checking JavaScript and data"
-          node --check site/auto-content.js
+          for file in site/app.js site/shell.js site/more.js site/home.js site/auto-content.js; do
+            node --check "$file" || { echo "::error::JavaScript syntax check failed: $file"; exit 1; }
+          done
           python3 ../scripts/test_gta6_updates.py
           python3 -m json.tool site/api/auto_clips.json >/dev/null
           python3 -m json.tool site/api/auto_news.json >/dev/null
