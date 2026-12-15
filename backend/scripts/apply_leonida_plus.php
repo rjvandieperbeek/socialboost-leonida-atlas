@@ -33,6 +33,7 @@ try{
    if(!isset($create[1]))throw new RuntimeException('Unable to read a table definition for backup.');
    $write("\nDROP TABLE IF EXISTS ".$quoted.";\n".$create[1].";\n");
    $columns=$pdo->query('SHOW COLUMNS FROM '.$quoted)->fetchAll(PDO::FETCH_ASSOC);
+   $columns=array_values(array_filter($columns,static fn($column)=>stripos((string)$column['Extra'],'GENERATED')===false));
    $names=array_map(static fn($column)=>$quoteIdentifier((string)$column['Field']),$columns);
    $rows=$pdo->query('SELECT * FROM '.$quoted);
    while($row=$rows->fetch(PDO::FETCH_ASSOC)){
