@@ -10,6 +10,7 @@ CREATE TABLE leonida_plus_waitlist (
   email VARCHAR(254) NOT NULL,
   email_normalized VARCHAR(254) NOT NULL,
   account_user_id BIGINT UNSIGNED NULL,
+  identity_hash CHAR(64) NULL,
   consent_at DATETIME NOT NULL,
   consent_version VARCHAR(32) NOT NULL,
   verification_hash CHAR(64) NULL,
