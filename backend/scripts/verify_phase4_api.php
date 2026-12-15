@@ -50,6 +50,7 @@ $logPath = null;
 $userA = 0;
 $userB = 0;
 $exitCode = 0;
+$stage = 'initialisatie';
 try {
     $pdo = new PDO(
         'mysql:host=' . $db['host'] . ';port=' . $db['port'] . ';dbname=' . $db['database'] . ';charset=utf8mb4',
@@ -64,6 +65,7 @@ try {
     $passwordHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
     if (!is_string($passwordHash)) throw new RuntimeException('Unable to generate isolated test hash.');
 
+    $stage = 'testaccounts en sessie voorbereiden';
     $createUser = $pdo->prepare("INSERT INTO users (email, password_hash, status) VALUES (?, ?, 'active')");
     $createUser->execute([$emailA, $passwordHash]);
     $userA = (int)$pdo->lastInsertId();
@@ -91,6 +93,7 @@ try {
     $saveProgress = $pdo->prepare('INSERT INTO player_progress (user_id, schema_version, revision, payload) VALUES (?, 1, 1, ?)');
     $saveProgress->execute([$userA, $progressPayload]);
 
+    $stage = 'lokale testserver starten';
     if (!function_exists('proc_open')) throw new RuntimeException('PHP proc_open is unavailable on this staging host.');
     $socket = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
     if (!$socket) throw new RuntimeException('Unable to allocate a local API test port.');
@@ -118,33 +121,42 @@ try {
     }
     if (!$ready) throw new RuntimeException('Isolated local API server did not become ready.');
 
+    $stage = 'openbare spelers zoeken';
     $playerSearch = phase4ApiRequest($port, 'GET', '/api/v1/community/players?q=Phase4Check', $sessionToken, $csrf);
     $searchRows = $playerSearch['body']['data']['players'] ?? [];
     if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'public_slug'), true)) throw new RuntimeException('Real API public player search failed.');
 
+    $stage = 'profielprivacy opslaan';
     $privacy = phase4ApiRequest($port, 'PUT', '/api/v1/profile/privacy', $sessionToken, $csrf, ['visibility' => 'public', 'statsVisibility' => ['xp', 'discoveries']]);
     if ($privacy['status'] !== 200 || ($privacy['body']['data']['saved'] ?? false) !== true) throw new RuntimeException('Real API profile privacy update failed.');
 
+    $stage = 'speler volgen';
     $follow = phase4ApiRequest($port, 'POST', '/api/v1/community/follows', $sessionToken, $csrf, ['publicSlug' => $slug]);
     if ($follow['status'] !== 200 || ($follow['body']['data']['following'] ?? false) !== true) throw new RuntimeException('Real API follow creation failed.');
 
+    $stage = 'volglijst lezen';
     $following = phase4ApiRequest($port, 'GET', '/api/v1/community/follows', $sessionToken, $csrf);
     $followingRows = $following['body']['data']['players'] ?? [];
     if ($following['status'] !== 200 || !in_array($slug, array_column($followingRows, 'public_slug'), true)) throw new RuntimeException('Real API follow list did not return the saved profile.');
 
+    $stage = 'favoriet opslaan';
     $favorite = phase4ApiRequest($port, 'POST', '/api/v1/community/favorites', $sessionToken, $csrf, ['publicSlug' => $slug]);
     if ($favorite['status'] !== 200 || ($favorite['body']['data']['favorite'] ?? false) !== true) throw new RuntimeException('Real API favorite creation failed.');
 
+    $stage = 'favorietenlijst lezen';
     $favorites = phase4ApiRequest($port, 'GET', '/api/v1/community/favorites', $sessionToken, $csrf);
     $favoriteRows = $favorites['body']['data']['players'] ?? [];
     if ($favorites['status'] !== 200 || !in_array($slug, array_column($favoriteRows, 'public_slug'), true)) throw new RuntimeException('Real API favorite list did not return the saved profile.');
 
+    $stage = 'volgen ongedaan maken';
     $unfollow = phase4ApiRequest($port, 'DELETE', '/api/v1/community/follows/' . $slug, $sessionToken, $csrf);
     if ($unfollow['status'] !== 200 || ($unfollow['body']['data']['changed'] ?? false) !== true) throw new RuntimeException('Real API follow removal failed.');
 
+    $stage = 'favoriet verwijderen';
     $unfavorite = phase4ApiRequest($port, 'DELETE', '/api/v1/community/favorites/' . $slug, $sessionToken, $csrf);
     if ($unfavorite['status'] !== 200 || ($unfavorite['body']['data']['changed'] ?? false) !== true) throw new RuntimeException('Real API favorite removal failed.');
 
+    $stage = 'collectie indienen';
     $sharePayload = [
         'resourceType' => 'collection',
         'resourceId' => 'collection:phase4-test-' . $suffix,
@@ -157,6 +169,7 @@ try {
     $share = phase4ApiRequest($port, 'POST', '/api/v1/community/shares', $sessionToken, $csrf, $sharePayload);
     if ($share['status'] !== 202 || ($share['body']['data']['status'] ?? '') !== 'pending') throw new RuntimeException('Real API collection submission failed.');
 
+    $stage = 'eigen inzendingen lezen';
     $mine = phase4ApiRequest($port, 'GET', '/api/v1/community/shares/mine', $sessionToken, $csrf);
     $shareRows = $mine['body']['data']['shares'] ?? [];
     $savedShare = null;
@@ -165,9 +178,11 @@ try {
     }
     if ($mine['status'] !== 200 || !is_array($savedShare) || (int)($savedShare['id'] ?? 0) < 1) throw new RuntimeException('Real API share list did not return the saved collection.');
 
+    $stage = 'inzending intrekken';
     $revoke = phase4ApiRequest($port, 'DELETE', '/api/v1/community/shares/' . (int)$savedShare['id'], $sessionToken, $csrf);
     if ($revoke['status'] !== 200 || ($revoke['body']['data']['revoked'] ?? false) !== true) throw new RuntimeException('Real API share revocation failed.');
 
+    $stage = 'intrekking controleren';
     $mineAfterRevoke = phase4ApiRequest($port, 'GET', '/api/v1/community/shares/mine', $sessionToken, $csrf);
     $revokedRow = null;
     foreach (($mineAfterRevoke['body']['data']['shares'] ?? []) as $row) {
@@ -177,8 +192,8 @@ try {
 
     echo "Phase 4 staging API integration passed: player search, profile privacy, follow/favorite create-list-delete and collection submit-list-revoke verified against MySQL.\n";
 } catch (Throwable $error) {
-    error_log('Phase 4 staging API integration failed: ' . get_class($error));
-    fwrite(STDERR, "Phase 4 staging API integration failed. No credentials or SQL details were printed.\n");
+    error_log('Phase 4 staging API integration failed at ' . $stage . ': ' . get_class($error));
+    fwrite(STDERR, 'Phase 4 staging API integration failed at ' . $stage . ". No credentials or SQL details were printed.\\n");
     $exitCode = 4;
 } finally {
     if (is_resource($server)) {
