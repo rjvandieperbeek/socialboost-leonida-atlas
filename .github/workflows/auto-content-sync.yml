@@ -52,3 +52,10 @@ jobs:
             git commit -m "chore(content): refresh GTA VI clips and news"
             git push origin HEAD:feature/auto-gta6-content
           fi
+
+  deploy-player-test:
+    name: Build and deploy refreshed content to player-test
+    needs: sync
+    uses: ./.github/workflows/gta6-hq-player-test-deploy.yml
+    permissions:
+      contents: read
