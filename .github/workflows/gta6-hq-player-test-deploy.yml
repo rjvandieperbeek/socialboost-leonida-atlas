@@ -13,6 +13,10 @@ on:
       - 'data/auto_clips.json'
       - 'data/auto_news.json'
       - '.github/workflows/gta6-hq-player-test-deploy.yml'
+  workflow_run:
+    workflows: ["GTA VI automatic news and clips sync"]
+    types: [completed]
+    branches: [feature/auto-gta6-content]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +28,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     env:
