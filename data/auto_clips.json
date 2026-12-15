@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-15T13:44:40.372079+00:00",
+  "updatedAt": "2026-12-15T13:47:31.952286+00:00",
   "items": [
+    {
+      "videoId": "TwgoNYXNrbQ",
+      "title": "A Rockstar Escondeu o Bonnie e Clyde no GTA 6",
+      "channelName": "MajinPlay",
+      "publishedAt": "2026-12-15T13:14:05+00:00",
+      "category": "Cheats",
+      "gameMode": "Both / unverified",
+      "topic": "Discovery",
+      "source": "Community",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=TwgoNYXNrbQ",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/TwgoNYXNrbQ",
+      "verificationStatus": "Unverified community"
+    },
     {
       "videoId": "LGTfNkbP7-E",
       "title": "Street dealers & Gun Van Locations Daily & Ship Wreck & LS Tags Hidden caches December 15 GTA Online",
@@ -1105,20 +1119,6 @@
       "embedUrl": "https://www.youtube-nocookie.com/embed/QmaU4ELKYHc",
       "gameMode": "Online",
       "topic": "Discovery",
-      "verificationStatus": "Unverified community"
-    },
-    {
-      "videoId": "En5c5q4Yd0U",
-      "title": "GTA 6: The Ultimate Money Guide – Chapter 1 to 4",
-      "channelName": "GTA Game Guru",
-      "publishedAt": "2026-12-14T12:30:11+00:00",
-      "category": "Glitches",
-      "gameMode": "Both / unverified",
-      "topic": "Money & payouts",
-      "source": "Community",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=En5c5q4Yd0U",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/En5c5q4Yd0U",
       "verificationStatus": "Unverified community"
     }
   ]
