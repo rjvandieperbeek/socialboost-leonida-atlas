@@ -19,7 +19,7 @@ const { URL } = require('node:url');
     const path = url.pathname.replace('/api/v1', '');
     const method = request.method();
     let body = {};
-    try { body = request.postDataJSON() || {}; } catch { body = {}; }
+    try { body = request.postDataJSON() || {}; } catch { /* Requests without JSON bodies are expected. */ }
     calls.push({ method, path, search: url.search, body, csrf: request.headers()['x-csrf-token'] || '' });
 
     const ok = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data }) });
@@ -75,7 +75,7 @@ const { URL } = require('node:url');
         panelScrollWidth: panel.scrollWidth,
         badgeWidth: badgeRect.width,
         badgeHeight: badgeRect.height,
-        heroDecoration: getComputedStyle(hero, '::after').content
+        heroDecoration: hero.ownerDocument.defaultView.getComputedStyle(hero, '::after').content
       };
     });
     assert(dashboardVisuals.panelScrollWidth <= dashboardVisuals.panelWidth + 1, 'character progress panel must not overflow horizontally');
