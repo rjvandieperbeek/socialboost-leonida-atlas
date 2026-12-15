@@ -105,21 +105,25 @@ def rss_parse(raw: bytes, source: str, official: bool) -> list[dict[str,Any]]:
  out=[]
  for e in entries:
   title=e.findtext("title") or e.findtext("a:title",namespaces=ns) or ""
-  link=e.find("link") or e.find("a:link",ns)
+  link=e.find("link")
+  if link is None: link=e.find("a:link",ns)
   url=(link.text or "").strip() if link is not None and link.text else (link.get("href","") if link is not None else "")
   if not url:
    ident=e.findtext("guid") or e.findtext("id") or ""; url=ident if ident.startswith("http") else ""
   description=e.findtext("description") or e.findtext("summary") or e.findtext("a:summary",namespaces=ns) or ""
   pub=e.findtext("pubDate") or e.findtext("published") or e.findtext("updated") or e.findtext("a:published",namespaces=ns) or e.findtext("a:updated",namespaces=ns) or ""
-  cat=category(title+" "+re.sub(r"<[^>]*>"," ",description))
+  clean_description=re.sub(r"<[^>]*>"," ",description)
+  cat=category(title+" "+clean_description, "Glitches & Clips" if official and ("gta vi" in title.casefold() or "gta 6" in title.casefold()) else None)
   if not url or not cat: continue
   published=date_iso(pub)
   if not recent(published): continue
+  video_id=e.findtext("{http://www.youtube.com/xml/schemas/2015}videoId")
   out.append({
    "id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),
    "summary":html.unescape(re.sub(r"<[^>]*>"," ",description)).strip()[:320],
    "publishedAt":published,"category":cat,"source":source,
    "sourceType":"Official" if official else "Community","sourceUrl":url,
+   **({"videoId":video_id,"embedUrl":f"https://www.youtube-nocookie.com/embed/{video_id}"} if video_id else {}),
   })
  return out
 
