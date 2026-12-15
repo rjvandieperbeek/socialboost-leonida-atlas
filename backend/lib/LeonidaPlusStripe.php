@@ -6,6 +6,9 @@ declare(strict_types=1);
  * Uses Stripe-hosted Checkout and Billing Portal. Secrets are private server config only.
  * Test mode is enforced until an explicit, reviewed live-mode release.
  */
+function leonidaStripeBillingEnabled(array $config): bool {
+    return ($config['features']['leonida_plus_billing'] ?? false) === true;
+}
 function leonidaStripeConfig(array $config): array {
     $s=$config['stripe']??[];
     $secret=(string)($s['secret_key']??'');
@@ -88,13 +91,14 @@ function leonidaStripeHandle(PDO $pdo,array $config,string $method,string $path)
         respond(200,['received'=>true]);
     }
     if(!str_starts_with($path,$base.'/'))return;
-    if(!leonidaPlusEnabled($config))fail(404,'LEONIDA_PLUS_DISABLED','Leonida+ is nog niet ingeschakeld.');
+    $billingEnabled=leonidaStripeBillingEnabled($config);
     $stripe=leonidaStripeConfig($config);
     if($path===$base.'/status'&&$method==='GET'){
-        $user=currentUser($pdo);$data=['available'=>$stripe['enabled'],'authenticated'=>(bool)($user&&$user['status']==='active'&&$user['email_verified_at']),'subscription'=>null];
+        $user=currentUser($pdo);$data=['available'=>$billingEnabled&&$stripe['enabled'],'authenticated'=>(bool)($user&&$user['status']==='active'&&$user['email_verified_at']),'subscription'=>null];
         if($data['authenticated']){$q=$pdo->prepare('SELECT status,current_period_end,cancel_at_period_end FROM leonida_plus_subscriptions WHERE account_user_id=? LIMIT 1');$q->execute([(int)$user['id']]);$data['subscription']=$q->fetch(PDO::FETCH_ASSOC)?:null;}
         respond(200,['ok'=>true,'data'=>$data]);
     }
+    if(!$billingEnabled)fail(404,'LEONIDA_PLUS_BILLING_DISABLED','Leonida+ betalingen zijn nog niet ingeschakeld.');
     if(!$stripe['enabled'])fail(503,'STRIPE_NOT_CONFIGURED','Leonida+ betalingen zijn nog niet geconfigureerd.');
     if($method!=='POST')return;
     requireCsrf();$user=requireUser($pdo);
