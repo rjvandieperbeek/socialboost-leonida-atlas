@@ -73,9 +73,10 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $q=$pdo->prepare("INSERT INTO leonida_plus_waitlist (email,email_normalized,account_user_id,consent_at,consent_version,verification_hash,vote_hash,unsubscribe_hash,status) VALUES (?,?,?,?,?,?,?,?, 'pending') ON DUPLICATE KEY UPDATE email=VALUES(email),account_user_id=COALESCE(VALUES(account_user_id),account_user_id),consent_at=VALUES(consent_at),consent_version=VALUES(consent_version),verification_hash=VALUES(verification_hash),vote_hash=VALUES(vote_hash),unsubscribe_hash=VALUES(unsubscribe_hash),status='pending',confirmed_at=NULL,unsubscribed_at=NULL");
         $q->execute([$email,$email,$user?(int)$user['id']:null,gmdate('Y-m-d H:i:s'),'leonida-plus-v1',hash('sha256',$verification),hash('sha256',$voteProof),hash('sha256',$unsubscribe)]);
         $url=SB_ALLOWED_ORIGIN.'/#/premium?lp-confirm='.rawurlencode($verification);
-        $body="Bedankt voor je interesse in Leonida+. Bevestig je e-mailadres via deze link:\n".$url."\n\nJe ontvangt alleen updates over Leonida+. Je kunt je op ieder moment met één klik afmelden.";
+        $unsubscribeUrl=SB_ALLOWED_ORIGIN.'/api/v1/leonida-plus/unsubscribe?token='.rawurlencode($unsubscribe);
+        $eraseUrl=SB_ALLOWED_ORIGIN.'/api/v1/leonida-plus/erase?token='.rawurlencode($unsubscribe);
+        $body="Bedankt voor je interesse in Leonida+. Bevestig je e-mailadres via deze link:\n".$url."\n\nAfmelden met één klik:\n".$unsubscribeUrl."\n\nEen verwijderverzoek indienen:\n".$eraseUrl;
         if(!sendSmtpEmail($email,'Bevestig je Leonida+ aanmelding',$body,$config)) fail(503,'MAIL_UNAVAILABLE','De bevestigingsmail kon niet worden verzonden. Probeer het later opnieuw.');
-        leonidaPlusEvent($pdo,'waitlist_started',hash('sha256','email:'.$email));
         respond(202,['ok'=>true,'data'=>['message'=>'Controleer je e-mail om je aanmelding te bevestigen.']]);
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/confirm') {
@@ -86,7 +87,6 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         if(!$row) fail(410,'CONFIRMATION_EXPIRED','Deze link is al gebruikt of niet meer geldig.');
         $u=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='confirmed',confirmed_at=UTC_TIMESTAMP(),verification_hash=NULL WHERE id=? AND status='pending'");
         $u->execute([(int)$row['id']]);
-        leonidaPlusEvent($pdo,'waitlist_confirmed',hash('sha256','email:'.$row['email']));
         $proof=bin2hex(random_bytes(32));
         $v=$pdo->prepare('UPDATE leonida_plus_waitlist SET vote_hash=? WHERE id=?'); $v->execute([hash('sha256',$proof),(int)$row['id']]);
         respond(200,['ok'=>true,'data'=>['confirmed'=>true,'voteProof'=>$proof,'message'=>'Je e-mailadres is bevestigd. Bedankt!']]);
@@ -108,7 +108,6 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $pdo->beginTransaction();
         try { $i=$pdo->prepare('INSERT INTO leonida_plus_votes (identity_hash,feature_key) VALUES (?,?)'); foreach($choices as $choice)$i->execute([$identity,$choice]); $pdo->commit(); }
         catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
-        leonidaPlusEvent($pdo,'vote_cast',$identity);
         respond(201,['ok'=>true,'data'=>['saved'=>true]]);
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/poll') {
@@ -118,7 +117,6 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         leonidaPlusRate($pdo,$identity,'poll',2,3600);
         try{$q=$pdo->prepare('INSERT INTO leonida_plus_poll (identity_hash,price_band,founders_interest) VALUES (?,?,?)');$q->execute([$identity,$price,(int)(bool)$data['foundersInterest']]);}
         catch(PDOException $e){if((string)$e->getCode()==='23000')fail(409,'POLL_ALREADY_ANSWERED','Je hebt deze peiling al ingevuld.');throw $e;}
-        leonidaPlusEvent($pdo,'poll_answered',$identity);
         respond(201,['ok'=>true,'data'=>['saved'=>true]]);
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/analytics') {
@@ -137,22 +135,32 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $votes=$pdo->query('SELECT feature_key,COUNT(*) AS total FROM leonida_plus_votes GROUP BY feature_key')->fetchAll();
         $prices=$pdo->query('SELECT price_band,COUNT(*) AS total FROM leonida_plus_poll GROUP BY price_band')->fetchAll();
         $poll=$pdo->query('SELECT COUNT(*) AS responses,SUM(founders_interest=1) AS founders FROM leonida_plus_poll')->fetch();
+        $waitlist=$pdo->query("SELECT id,email,status,created_at FROM leonida_plus_waitlist WHERE status IN ('pending','confirmed') ORDER BY created_at DESC LIMIT 500")->fetchAll();
         if(($_GET['format']??'')==='csv') {
             header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="leonida-plus-overzicht.csv"');
             $out=fopen('php://output','w'); fputcsv($out,['week','aanmeldingen']); foreach($weekly as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['functie','stemmen']); foreach($votes as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['prijs','antwoorden']); foreach($prices as $row)fputcsv($out,$row); fclose($out); exit;
         }
-        respond(200,['ok'=>true,'data'=>['weekly'=>$weekly,'votes'=>$votes,'prices'=>$prices,'poll'=>$poll]]);
+        respond(200,['ok'=>true,'data'=>['weekly'=>$weekly,'votes'=>$votes,'prices'=>$prices,'poll'=>$poll,'waitlist'=>$waitlist]]);
     }
     if($method==='DELETE' && preg_match('#^/api/v1/leonida-plus/admin/waitlist/(\d+)$#',$path,$m)) {
         requireCsrf(); $user=requireUser($pdo); requireOwner($user,$config);
         $q=$pdo->prepare('DELETE FROM leonida_plus_waitlist WHERE id=?');$q->execute([(int)$m[1]]);
         respond(200,['ok'=>true,'data'=>['deleted'=>$q->rowCount()===1]]);
     }
-    if($method==='POST' && $path==='/api/v1/leonida-plus/erase-request') {
-        requireCsrf(); $data=requestJson(); $token=(string)($data['token']??'');
+    if($method==='GET' && $path==='/api/v1/leonida-plus/erase') {
+        $token=(string)($_GET['token']??'');
         if(!preg_match('/^[a-f0-9]{64}$/',$token)) fail(400,'INVALID_ERASURE','Deze link is ongeldig.');
-        $q=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='erasure_requested',email=CONCAT('verwijderverzoek+',id,'@invalid.local'),email_normalized=CONCAT('erasure-',id,'@invalid.local'),verification_hash=NULL,vote_hash=NULL WHERE unsubscribe_hash=?");
-        $q->execute([hash('sha256',$token)]);
-        respond(202,['ok'=>true,'data'=>['requested'=>$q->rowCount()===1]]);
+        $q=$pdo->prepare('SELECT id,account_user_id FROM leonida_plus_waitlist WHERE unsubscribe_hash=? LIMIT 1');
+        $q->execute([hash('sha256',$token)]); $row=$q->fetch();
+        if(!$row) fail(404,'ERASURE_NOT_FOUND','Er is geen aanmelding gevonden bij deze link.');
+        $identity=$row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
+        $pdo->beginTransaction();
+        try {
+            $d=$pdo->prepare('DELETE FROM leonida_plus_votes WHERE identity_hash=?'); $d->execute([$identity]);
+            $d=$pdo->prepare('DELETE FROM leonida_plus_poll WHERE identity_hash=?'); $d->execute([$identity]);
+            $d=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='erasure_requested',email=CONCAT('verwijderverzoek+',id,'@invalid.local'),email_normalized=CONCAT('erasure-',id,'@invalid.local'),verification_hash=NULL,vote_hash=NULL,unsubscribe_hash=SHA2(RANDOM_BYTES(32),256) WHERE id=?");
+            $d->execute([(int)$row['id']]); $pdo->commit();
+        } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
+        respond(200,['ok'=>true,'data'=>['requested'=>true,'message'=>'Je verwijderverzoek is verwerkt.']]);
     }
 }
