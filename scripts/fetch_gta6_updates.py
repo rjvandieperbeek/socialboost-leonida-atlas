@@ -92,6 +92,8 @@ def write_merge(path: Path, incoming: list[dict[str,Any]], keys: tuple[str,...])
     if field not in merged[key] or merged[key][field] in (None,""):
      merged[key][field]=value
  for item in merged.values():
+  # Keep legacy labels compatible with the visible category filters.
+  if item.get("category") == "Glitches & Clips": item["category"] = "Glitches"
   item.setdefault("gameMode","Both / unverified")
   item.setdefault("topic",content_topic(item.get("title","")+" "+item.get("summary","")))
   item.setdefault("verificationStatus","Official source" if item.get("sourceType")=="Official" else "Unverified community")
