@@ -3992,3 +3992,6 @@
 .sb-plus-owner-row button{min-height:44px;padding:8px 13px;border:1px solid #76536e;border-radius:8px;background:#25182f;color:#fff;font-weight:800;cursor:pointer}
 .sb-plus-owner-row button:focus-visible{outline:3px solid #ffbd55;outline-offset:3px}
 .sb-plus-owner-row button:disabled{opacity:.55}
+
+/* Native hidden state must win over premium button display rules. */
+.sb-premium-page [hidden]{display:none!important}
