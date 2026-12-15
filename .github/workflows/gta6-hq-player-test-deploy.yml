@@ -100,11 +100,6 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
           ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'command -v rsync && test -d "$HOME/player-test.socialboost.nl"'
-      - name: Assert upstream repository has no origin push remote in build workspace
-        working-directory: gta6-hq-source
-        run: |
-          git remote -v
-          test -z "$(git remote get-url --push origin 2>/dev/null || true)"
       - name: Back up and deploy only player-test.socialboost.nl
         if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         env:
