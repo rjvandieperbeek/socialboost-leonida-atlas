@@ -40,8 +40,8 @@ function leonidaPlusEvent(PDO $pdo, string $event, ?string $identity): void {
 function leonidaPlusIdentity(PDO $pdo, array $data): string {
     $user=currentUser($pdo);
     if($user && $user['status']==='active' && $user['email_verified_at']) {
-        $linked=$pdo->prepare("SELECT identity_hash FROM leonida_plus_waitlist WHERE account_user_id=? AND status='confirmed' LIMIT 1");
-        $linked->execute([(int)$user['id']]); $stored=(string)$linked->fetchColumn();
+        $linked=$pdo->prepare("SELECT identity_hash FROM leonida_plus_waitlist WHERE status='confirmed' AND (account_user_id=? OR email_normalized=?) LIMIT 1");
+        $linked->execute([(int)$user['id'],strtolower((string)$user['email'])]); $stored=(string)$linked->fetchColumn();
         if(preg_match('/^[a-f0-9]{64}$/',$stored)) return $stored;
         return hash('sha256','account:'.(string)$user['id']);
     }
@@ -72,13 +72,15 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         leonidaPlusRate($pdo,hash('sha256','ip:'.$ip),'waitlist',5,3600);
         $user=currentUser($pdo);
         if($user && (strtolower((string)$user['email'])!==$email || $user['status']!=='active' || !$user['email_verified_at'])) fail(400,'ACCOUNT_EMAIL_MISMATCH','Gebruik het bevestigde e-mailadres van je ingelogde account.');
+        $linkedUserId=$user?(int)$user['id']:null;
+        if(!$linkedUserId){$accountLookup=$pdo->prepare("SELECT id FROM users WHERE email=? AND status='active' AND email_verified_at IS NOT NULL LIMIT 1");$accountLookup->execute([$email]);$found=$accountLookup->fetchColumn();if($found)$linkedUserId=(int)$found;}
         $verification=bin2hex(random_bytes(32)); $voteProof=bin2hex(random_bytes(32)); $unsubscribe=bin2hex(random_bytes(32));
         $instant=(bool)$user;
         $status=$instant?'confirmed':'pending';
         $confirmedAt=$instant?gmdate('Y-m-d H:i:s'):null;
-        $accountIdentity=$user?hash('sha256','account:'.(string)$user['id']):null;
+        $accountIdentity=$linkedUserId?hash('sha256','account:'.(string)$linkedUserId):null;
         $q=$pdo->prepare("INSERT INTO leonida_plus_waitlist (email,email_normalized,account_user_id,identity_hash,consent_at,consent_version,verification_hash,vote_hash,unsubscribe_hash,status,confirmed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email),account_user_id=COALESCE(VALUES(account_user_id),account_user_id),identity_hash=identity_hash,consent_at=VALUES(consent_at),consent_version=VALUES(consent_version),verification_hash=VALUES(verification_hash),vote_hash=VALUES(vote_hash),unsubscribe_hash=VALUES(unsubscribe_hash),status=VALUES(status),confirmed_at=VALUES(confirmed_at),unsubscribed_at=NULL");
-        $q->execute([$email,$email,$user?(int)$user['id']:null,$accountIdentity,gmdate('Y-m-d H:i:s'),'leonida-plus-v1',$instant?null:hash('sha256',$verification),hash('sha256',$voteProof),hash('sha256',$unsubscribe),$status,$confirmedAt]);
+        $q->execute([$email,$email,$linkedUserId,$accountIdentity,gmdate('Y-m-d H:i:s'),'leonida-plus-v1',$instant?null:hash('sha256',$verification),hash('sha256',$voteProof),hash('sha256',$unsubscribe),$status,$confirmedAt]);
         if(!$accountIdentity){$lookup=$pdo->prepare('SELECT id FROM leonida_plus_waitlist WHERE email_normalized=?');$lookup->execute([$email]);$waitlistId=(int)$lookup->fetchColumn();$identity=hash('sha256','email:'.(string)$waitlistId);$saveIdentity=$pdo->prepare('UPDATE leonida_plus_waitlist SET identity_hash=? WHERE id=?');$saveIdentity->execute([$identity,$waitlistId]);}
         if($instant) respond(202,['ok'=>true,'data'=>['confirmed'=>true,'voteProof'=>$voteProof,'message'=>'Je bent aangemeld. Bedankt!']]);
         $url=SB_ALLOWED_ORIGIN.'/#/premium?lp-confirm='.rawurlencode($verification);
