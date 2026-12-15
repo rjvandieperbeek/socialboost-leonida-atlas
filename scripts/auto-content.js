@@ -50,9 +50,13 @@
   return '<section class="sb-auto-home" id="sb-auto-content-home"><div class="sb-auto-home-heading"><span class="sb-auto-kicker">INTEL / NIEUW BINNEN</span><h2>Glitches, Cheats & Online Live</h2><p>'+(ready?top.length+' recente community- en bronupdates. GTA Online is nog niet beschikbaar voor GTA VI.':'Nieuwe intel wordt opgehaald zodra de contentfeed beschikbaar is. GTA Online is nog niet beschikbaar voor GTA VI.')+'</p></div><div class="sb-auto-home-items">'+(top.length?top.map(x=>'<a href="#/glitches?filter='+encodeURIComponent(x.category==='Cheats'?'Cheats':x.category==='Patches'?'Patches':'Glitches')+'"><strong>'+esc(x.title)+'</strong><small>'+esc(labels[x.category]||x.category||'Update')+' · '+esc(x.channelName||x.source||'Community')+'</small></a>').join(''):'<p class="sb-auto-home-empty">De nieuwste ontdekkingen verschijnen hier automatisch.</p>')+'</div><a class="sb-auto-home-all" href="#/glitches">Bekijk alles →</a></section>';
  }
  function initHome(){
-  const run=()=>{const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');if(host){const html=homeStrip();if(host.innerHTML!==html)host.innerHTML=html;}};
-  run();document.addEventListener('sb-auto-content-ready',run);
-  if(!window.__sbAutoHomeObserver){window.__sbAutoHomeObserver=new MutationObserver(run);window.__sbAutoHomeObserver.observe(document.body,{childList:true,subtree:true});}
+  const run=(page)=>{if(page&&page!=='home')return;const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');if(host){const html=homeStrip();if(host.innerHTML!==html)host.innerHTML=html;}};
+  run();document.addEventListener('sb-auto-content-ready',()=>run('home'));
+  // Use the app route lifecycle rather than observing every DOM mutation.
+  if(typeof AFTER_RENDER!=='undefined'&&Array.isArray(AFTER_RENDER)&&!window.__sbAutoHomeHooked){
+    window.__sbAutoHomeHooked=true;
+    AFTER_RENDER.push((page)=>{if(page==='home')run('home');});
+  }
  }
  Promise.all([load('auto_clips.json'),load('auto_news.json')]).then(([c,n])=>{clips=c;news=n;ready=true;document.dispatchEvent(new CustomEvent('sb-auto-content-ready'));if(activeView&&location.hash.startsWith('#/glitches'))render(activeView,activeParams);initHome();}).catch(()=>{ready=true;initHome();});
  window.SocialBoostAutoContent={render,homeStrip};
