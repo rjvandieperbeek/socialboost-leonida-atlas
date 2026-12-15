@@ -124,7 +124,7 @@ try {
     $stage = 'openbare spelers zoeken';
     $playerSearch = phase4ApiRequest($port, 'GET', '/api/v1/community/players?q=Phase4Check', $sessionToken, $csrf);
     $searchRows = $playerSearch['body']['data']['players'] ?? [];
-    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'public_slug'), true)) throw new RuntimeException('Real API public player search failed.');
+    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'publicSlug'), true)) throw new RuntimeException('Real API public player search failed.');
 
     $stage = 'profielprivacy opslaan';
     $privacy = phase4ApiRequest($port, 'PUT', '/api/v1/profile/privacy', $sessionToken, $csrf, ['visibility' => 'public', 'statsVisibility' => ['xp', 'discoveries']]);
