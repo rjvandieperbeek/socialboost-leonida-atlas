@@ -58,7 +58,7 @@ jobs:
           grep -q "tier ENUM('free','plus')" backend/database/migrations/006_leonida_plus.sql
           grep -q "Ontdek SocialBoost Premium" player-hub/players.js
           grep -q "sb-premium-page" player-hub/players.css
-          grep -q "XP, levels en streaks" player-hub/players.js
+          grep -q "XP, levels, streaks en achievements" player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
