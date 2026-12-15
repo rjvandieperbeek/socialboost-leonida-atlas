@@ -48,6 +48,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate Python source syntax
+        run: python -m py_compile scripts/fetch_gta6_updates.py scripts/test_gta6_updates.py scripts/inject-gta6-auto-content.py scripts/patch-gta6-hq-socialboost.py
+
       - name: Refresh GTA VI content metadata
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
