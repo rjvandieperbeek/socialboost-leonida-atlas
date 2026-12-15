@@ -37,7 +37,9 @@ def date_iso(v:str|None)->str:
   except Exception:return ""
 def recent(v:str)->bool:
  try:
-  d=datetime.fromisoformat(v.replace("Z","+00:00")); age=(datetime.now(timezone.utc)-d).total_seconds()
+  d=datetime.fromisoformat(v.replace("Z","+00:00"))
+  if d.tzinfo is None:d=d.replace(tzinfo=timezone.utc)
+  age=(datetime.now(timezone.utc)-d.astimezone(timezone.utc)).total_seconds()
   return 0<=age<=MAX_AGE_DAYS*86400
  except Exception:return False
 def category(text:str,fallback:str|None=None)->str|None:
@@ -80,7 +82,7 @@ def write_merge(path:Path,incoming:list[dict[str,Any]],keys:tuple[str,...])->int
     if f not in merged[k] or merged[k][f] in (None,""):merged[k][f]=v
  for x in merged.values():
   x.setdefault("verificationStatus","Officiële bron" if x.get("sourceType")=="Official" else "Community • niet geverifieerd")
- values=sorted(merged.values(),key=lambda x:x.get("publishedAt",""),reverse=True)[:MAX_ITEMS]
+ values=sorted((x for x in merged.values() if recent(date_iso(x.get("publishedAt")))),key=lambda x:x.get("publishedAt",""),reverse=True)[:MAX_ITEMS]
  tmp=path.with_suffix(".tmp"); tmp.write_text(json.dumps({"updatedAt":datetime.now(timezone.utc).isoformat(),"items":values},ensure_ascii=False,indent=2)+"\n",encoding="utf-8"); tmp.replace(path)
  return len(values)
 def youtube(key:str)->list[dict[str,Any]]:
@@ -107,7 +109,12 @@ def youtube(key:str)->list[dict[str,Any]]:
    seen.add(vid)
    pub=date_iso(sn.get("publishedAt"))
    if not recent(pub):continue
-   out.append({"videoId":vid,"title":title,"summary":re.sub(r"\s+"," ",desc)[:240],"channelName":html.unescape(sn.get("channelTitle","")).strip(),"publishedAt":pub,"category":actual,"gameMode":game_mode(hay),"topic":topic(hay),"source":"YouTube community search","sourceType":"Community","sourceUrl":f"https://www.youtube.com/watch?v={vid}","embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}","verificationStatus":"Community • niet geverifieerd"})
+   channel_id=sn.get("channelId","")
+   official=channel_id=="UC6VcWc1rAoWdBCM0JxrRQ3A"
+   channel=html.unescape(sn.get("channelTitle","")).strip()
+   source="Rockstar Games YouTube" if official else "YouTube community search"
+   verification="Officiële bron" if official else "Community • niet geverifieerd"
+   out.append({"videoId":vid,"title":title,"summary":re.sub(r"\s+"," ",desc)[:240],"channelName":channel,"publishedAt":pub,"category":actual,"gameMode":game_mode(hay),"topic":topic(hay),"source":source,"sourceType":"Official" if official else "Community","sourceUrl":f"https://www.youtube.com/watch?v={vid}","embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}","verificationStatus":verification})
  return out
 def rss(raw:bytes,source:str,official:bool)->list[dict[str,Any]]:
  """Parse RSS 2.0 or Atom without relying on default namespace prefixes."""
