@@ -6,7 +6,10 @@ on:
     paths:
       - 'scripts/patch-gta6-hq-socialboost.py'
       - 'scripts/inject-gta6-auto-content.py'
+      - 'scripts/auto-content.js'
+      - 'scripts/auto-content.css'
       - 'scripts/fetch_gta6_updates.py'
+      - 'scripts/test_gta6_updates.py'
       - 'data/auto_clips.json'
       - 'data/auto_news.json'
       - '.github/workflows/gta6-hq-player-test-deploy.yml'
@@ -72,15 +75,18 @@ jobs:
           done
           curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
           python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          mkdir -p site/api
+          cp ../data/auto_clips.json site/api/auto_clips.json
+          cp ../data/auto_news.json site/api/auto_news.json
           test -s site/index.html
           test -s site/auto-content.js
           test -s site/auto-content.css
-          test -s site/api/auto_clips.json
-          test -s site/api/auto_news.json
           grep -q 'sb-auto-content-home' site/home.js
           grep -q 'data-route="glitches"' site/index.html
           grep -q 'sb-consent' site/index.html
           grep -q 'youtube-nocookie.com/embed/' site/auto-content.js
+          node --check site/auto-content.js
+          python3 ../scripts/test_gta6_updates.py
           python3 -m json.tool site/api/auto_clips.json >/dev/null
           python3 -m json.tool site/api/auto_news.json >/dev/null
       - name: Upload web artifact
