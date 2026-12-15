@@ -2477,6 +2477,12 @@
         if(!featureEnabled){
           root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;b.title='De onderzoeksfuncties worden voorbereid.';});
           analytics.disabled=true;
+          if(savedAnalyticsConsent){
+            const consentId=sessionStorage.getItem('sb-leonida-plus-consent-id');
+            if(consentId)post('leonida-plus/analytics',{consent:false,consentId}).catch(()=>{});
+            sessionStorage.setItem('sb-leonida-plus-analytics','no');
+            analytics.checked=false;
+          }
           message('sb-plus-confirm-message','De onderzoeksfuncties worden voorbereid en zijn nog niet actief.');
         }else{
           root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=false;b.removeAttribute('title');});
@@ -2493,7 +2499,7 @@
     if(confirmToken){(async()=>{try{const data=await post('leonida-plus/confirm',{token:confirmToken});sessionStorage.setItem('sb-leonida-plus-vote-proof',data.voteProof||'');message('sb-plus-confirm-message',data.message||'Je e-mailadres is bevestigd.');if(analytics.checked)await recordAnalytics('waitlist_confirmed');history.replaceState(null,'',location.pathname+'#/premium');}catch(e){message('sb-plus-confirm-message',e.message);}})();}
     const analytics=root.querySelector('#sb-plus-analytics-consent');
     const savedAnalyticsConsent=sessionStorage.getItem('sb-leonida-plus-analytics')==='yes';analytics.checked=savedAnalyticsConsent;
-    const recordAnalytics=async event=>{if(!analytics.checked)return;const id=sessionStorage.getItem('sb-leonida-plus-consent-id')||((crypto.randomUUID&&crypto.randomUUID())||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''));sessionStorage.setItem('sb-leonida-plus-consent-id',id);await post('leonida-plus/analytics',{consent:true,consentId:id,event});};
+    const recordAnalytics=async event=>{if(!featureEnabled||!analytics.checked)return;const id=sessionStorage.getItem('sb-leonida-plus-consent-id')||((crypto.randomUUID&&crypto.randomUUID())||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''));sessionStorage.setItem('sb-leonida-plus-consent-id',id);await post('leonida-plus/analytics',{consent:true,consentId:id,event});};
     analytics.addEventListener('change',async()=>{sessionStorage.setItem('sb-leonida-plus-analytics',analytics.checked?'yes':'no');if(!analytics.checked){const id=sessionStorage.getItem('sb-leonida-plus-consent-id');if(id)post('leonida-plus/analytics',{consent:false,consentId:id}).catch(()=>{});return;}try{await recordAnalytics('page_view');}catch(e){analytics.checked=false;sessionStorage.setItem('sb-leonida-plus-analytics','no');message('sb-plus-confirm-message',e.message);}});
     if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
     root.querySelector('#sb-plus-waitlist-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button');button.disabled=true;try{const data=await post('leonida-plus/waitlist',{email:form.email.value,consent:form.consent.checked,website:form.website.value});if(data.voteProof)sessionStorage.setItem('sb-leonida-plus-vote-proof',data.voteProof);message('sb-plus-waitlist-message',data.message||'Controleer je e-mail.');if(analytics.checked)await recordAnalytics('waitlist_started');}catch(err){message('sb-plus-waitlist-message',err.message);}finally{button.disabled=false;}});
