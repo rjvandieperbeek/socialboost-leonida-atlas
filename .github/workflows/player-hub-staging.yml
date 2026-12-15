@@ -165,7 +165,7 @@ jobs:
 
       - name: Prepare isolated staging artifact
         run: |
-          mkdir -p dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts
+          mkdir -p dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/rollbacks dist/scripts
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/players.js
           cp player-hub/players.css dist/players.css
@@ -173,11 +173,11 @@ jobs:
           cp backend/public/api/v1/index.php dist/api/v1/index.php
           cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php backend/lib/LeonidaPlus.php dist/lib/
           cp backend/database/migrations/005_phase4_social_graph.sql backend/database/migrations/006_leonida_plus.sql dist/migrations/
-          cp backend/database/rollbacks/006_leonida_plus.sql dist/migrations/
+          cp backend/database/rollbacks/006_leonida_plus.sql dist/rollbacks/
           cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php backend/scripts/apply_leonida_plus.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/LeonidaPlus.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql migrations/006_leonida_plus.sql scripts/apply_leonida_plus.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/LeonidaPlus.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql rollbacks/006_leonida_plus.sql scripts/apply_leonida_plus.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -216,7 +216,7 @@ jobs:
             printf "Remote home directory: %s\\n" "$HOME"
             if [ ! -d "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is missing: ~/player-test.socialboost.nl"; exit 31; fi
             if [ ! -w "$HOME/player-test.socialboost.nl" ]; then echo "ERROR: staging document root is not writable."; exit 32; fi
-            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/private/playerhub/lib" "$HOME/private/playerhub/migrations" "$HOME/private/playerhub/scripts"
+            mkdir -p "$HOME/player-test.socialboost.nl/api/v1" "$HOME/private/playerhub/lib" "$HOME/private/playerhub/migrations" "$HOME/private/playerhub/rollbacks" "$HOME/private/playerhub/scripts"
             if [ ! -w "$HOME/player-test.socialboost.nl/api/v1" ]; then echo "ERROR: staging API directory is not writable."; exit 33; fi
             if [ ! -w "$HOME/private/playerhub/lib" ]; then echo "ERROR: private Player Hub library directory is not writable."; exit 34; fi
             echo "Player Hub staging API and asset paths verified."'; then
@@ -255,14 +255,14 @@ jobs:
             for name in MapIdentityAdapter.php ProgressionClaims.php LeonidaPlus.php; do
               if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
             done
-            for name in apply_phase4_social_graph.php apply_leonida_plus.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done\n            for name in 005_phase4_social_graph.sql 006_leonida_plus.sql 006_leonida_plus.sql; do if [ -f "$HOME/private/playerhub/migrations/$name" ]; then cp -p "$HOME/private/playerhub/migrations/$name" "$backup/$name"; fi; done
+            for name in apply_phase4_social_graph.php apply_leonida_plus.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done\n            for name in 005_phase4_social_graph.sql 006_leonida_plus.sql; do if [ -f "$HOME/private/playerhub/migrations/$name" ]; then cp -p "$HOME/private/playerhub/migrations/$name" "$backup/$name"; fi; done\n            if [ -f "$HOME/private/playerhub/rollbacks/006_leonida_plus.sql" ]; then cp -p "$HOME/private/playerhub/rollbacks/006_leonida_plus.sql" "$backup/006_leonida_plus.rollback.sql"; fi
             echo "Full Player Hub file backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"\n          rsync -av --itemize-changes -e "$SSH_CMD" dist/rollbacks/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/rollbacks/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php dist/scripts/verify_phase4_api.php dist/scripts/apply_leonida_plus.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
