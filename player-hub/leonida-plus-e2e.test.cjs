@@ -100,7 +100,7 @@ async function installApiMocks(page, enabled, calls) {
         return button && !button.disabled;
       });
       assert.equal(await page.locator('#sb-plus-email').inputValue(), fakeEmail, 'verified account email should be prefilled');
-      assert.equal(await page.locator('#sb-plus-email').isReadOnly(), true, 'verified account email should not be editable');
+      assert.equal(await page.locator('#sb-plus-email').isEditable(), false, 'verified account email should not be editable');
 
       await page.locator('#sb-plus-waitlist-form input[name="consent"]').check();
       await page.locator('#sb-plus-waitlist-form button[type="submit"]').click();
