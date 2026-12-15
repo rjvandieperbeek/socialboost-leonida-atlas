@@ -20,7 +20,7 @@ try{
  if($tierPresent&&count(array_filter($present))===count($required)){echo "Leonida+ migration already applied and verified.\n";exit(0);}
  if($tierPresent||count(array_filter($present))>0)throw new RuntimeException('Partial migration detected; inspect the database and restore from backup before retrying.');
  $backupDir=$home.'/private/playerhub/backups';if(!is_dir($backupDir)&&!mkdir($backupDir,0700,true))throw new RuntimeException('Unable to create private backup directory.');
- $backup=$backupDir.'/sb_playerhub_test-before-leonida-plus-'.gmdate('Ymd-His').'.sql';
+ $backup=$backupDir.'/sb_playerhub_test-before-leonida-plus-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3)).'.sql';
  $handle=fopen($backup,'xb');if(!$handle)throw new RuntimeException('Unable to create private database backup.');
  chmod($backup,0600);
  $write=static function(string $chunk) use($handle):void { if(fwrite($handle,$chunk)===false)throw new RuntimeException('Database backup write failed.'); };
