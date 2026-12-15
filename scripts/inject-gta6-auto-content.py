@@ -20,6 +20,12 @@ for name in ("auto_clips.json","auto_news.json"):
         raise SystemExit("Invalid SocialBoost feed: "+name)
 shutil.copy2(repo/"scripts/auto-content.js",ui/"auto-content.js")
 shutil.copy2(repo/"scripts/auto-content.css",ui/"auto-content.css")
+
+# Restore the approved Player Hub source into the disposable static build.
+player_hub=repo/"player-hub"
+if not (player_hub/"players.js").is_file() or not (player_hub/"players.css").is_file():
+    raise SystemExit("Missing restored Player Hub source files.")
+shutil.copytree(player_hub,ui/"player-hub",dirs_exist_ok=True)
 index=ui/"index.html"
 page=index.read_text(encoding="utf-8")
 if 'id="sb-auto-content-css"' not in page:
@@ -30,5 +36,12 @@ if 'src="auto-content.js"' not in page:
     if "</body>" not in page:
         raise SystemExit("Cannot find </body> in upstream ui/index.html")
     page=page.replace("</body>",'  <script src="/auto-content.js" defer></script>\n</body>',1)
+if 'id="sb-playerhub-css"' not in page:
+    page=page.replace("</head>", '  <link id="sb-playerhub-css" rel="stylesheet" href="/player-hub/players.css">\\n</head>', 1)
+if 'src="/player-hub/players.js"' not in page:
+    anchor = '<script src="/more.js"></script>'
+    if anchor not in page:
+        raise SystemExit("Cannot locate more.js; Player Hub route must load after app registration.")
+    page=page.replace(anchor, anchor + '\\n  <script src="/player-hub/players.js"></script>', 1)
 index.write_text(page,encoding="utf-8")
 print("Copied SocialBoost auto-content assets into the temporary build.")
