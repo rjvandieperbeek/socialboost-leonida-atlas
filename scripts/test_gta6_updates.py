@@ -4,8 +4,11 @@ import importlib.util,json,tempfile
 p=Path(__file__).with_name("fetch_gta6_updates.py")
 spec=importlib.util.spec_from_file_location("feed",p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 assert m.relevant("GTA VI rare vehicle location")
+assert m.relevant("Grand Theft Auto VI update")
+assert not m.relevant("Grand Theft Auto V update")
 assert not m.relevant("GTA 5 Online weekly update")
 assert m.category("GTA VI rare car spawn")=="Rare Vehicles"
+assert m.category("GTA VI exclusive mod shop cars new glitch guide")=="Rare Vehicles"
 assert m.category("GTA VI patch notes")=="Patches"
 assert m.game_mode("GTA VI Story Mode glitch")=="Story Mode"
 assert "niet beschikbaar" in m.game_mode("GTA Online weekly update")
