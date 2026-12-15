@@ -46,10 +46,10 @@ def recent(value: str) -> bool:
 
 def category(text: str, fallback: str|None=None) -> str|None:
  s=text.casefold()
- if any(k in s for k in ("patch notes","title update","hotfix","patch","update notes")): return "Patches"
  if any(k in s for k in ("glitch","exploit","bug","dupe")): return "Glitches"
  if any(k in s for k in ("cheat","secret","easter egg","unlock code")): return "Cheats"
  if any(k in s for k in ("gta online","gtao","money method","weekly update","online update")): return "GTA Online"
+ if any(k in s for k in ("patch notes","title update","hotfix","patch","update notes")): return "Patches"
  if any(k in s for k in ("gta 6","gta vi","grand theft auto vi","grand theft auto 6")): return fallback
  return None
 
