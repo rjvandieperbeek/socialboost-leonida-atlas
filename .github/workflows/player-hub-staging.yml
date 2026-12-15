@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - player-hub/staging-foundation
+      - feature/leonida-plus
     paths:
       - 'player-hub/**'
       - 'backend/public/api/v1/**'
@@ -50,6 +51,11 @@ jobs:
           node --check player-hub/community-e2e.test.cjs
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
+          grep -q "Meer ruimte voor" player-hub/players.js
+          grep -q "sb-plus-waitlist-form" player-hub/players.js
+          grep -q "aria-hidden=\"true\"" player-hub/players.js
+          grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
+          grep -q "tier ENUM('free','plus')" backend/database/migrations/006_leonida_plus.sql
           grep -q "Ontdek SocialBoost Premium" player-hub/players.js
           grep -q "sb-premium-page" player-hub/players.css
           grep -q "XP, levels en streaks" player-hub/players.js
@@ -103,6 +109,7 @@ jobs:
           grep -q 'De mailserver heeft je verificatiemail aangenomen' player-hub/ux-demo.html
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
+          php -l backend/lib/LeonidaPlus.php
           # Mirror the deployed /api/v1 + /lib layout for source-tree PHP tests.
           mkdir -p backend/public/lib
           cp backend/lib/*.php backend/public/lib/
@@ -161,12 +168,13 @@ jobs:
           cp player-hub/players.css dist/players.css
           cp player-hub/ux-demo.html dist/ux-demo.html
           cp backend/public/api/v1/index.php dist/api/v1/index.php
-          cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php dist/lib/
-          cp backend/database/migrations/005_phase4_social_graph.sql dist/migrations/
+          cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php backend/lib/LeonidaPlus.php dist/lib/
+          cp backend/database/migrations/005_phase4_social_graph.sql backend/database/migrations/006_leonida_plus.sql dist/migrations/
+          cp backend/database/rollbacks/006_leonida_plus.sql dist/migrations/
           cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/LeonidaPlus.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql migrations/006_leonida_plus.sql scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -251,12 +259,12 @@ jobs:
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/005_phase4_social_graph.sql "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/005_phase4_social_graph.sql dist/migrations/006_leonida_plus.sql dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php dist/scripts/verify_phase4_api.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php dist/lib/LeonidaPlus.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
