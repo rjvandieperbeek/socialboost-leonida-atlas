@@ -19,7 +19,9 @@ SEARCHES=[
 ]
 FEEDS=[
  {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UC6VcWc1rAoWdBCM0JxrRQ3A","source":"Rockstar Games YouTube","official":True},
- {"url":"https://www.reddit.com/r/GTA6/.rss","source":"r/GTA6 community","official":False},
+ {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCqheS9rd4_nojHk3H-FR2XQ","source":"DPJ YouTube","official":False},
+ {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UClBnxUXbfpnwZjchDz52B7Q","source":"Caspahz YouTube","official":False},
+ {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCVN3n-YXSQtYu1x2mtZFWfg","source":"LaazrGaming YouTube","official":False},
 ]
 def get(url:str,accept:str="*/*")->bytes:
  req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":accept})
@@ -137,7 +139,7 @@ def rss(raw:bytes,source:str,official:bool)->list[dict[str,Any]]:
   plain=re.sub(r"<[^>]*>"," ",desc); text_value=title+" "+plain
   if not relevant(text_value):continue
   cat=category(text_value,"GTA VI News" if official else None)
-  if not cat:continue
+  if not cat or cat=="GTA Online":continue
   date=date_iso(pub)
   if not date or not recent(date):continue
   video=value(e,"videoId")
