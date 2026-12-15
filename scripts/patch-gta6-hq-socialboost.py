@@ -192,12 +192,11 @@ if "EXTRA_PAGES.outfits = function renderOutfits()" not in more:
     if anchor not in more:
         raise SystemExit("Could not find insertion point for Outfits page in ui/more.js.")
     more = more.replace(anchor, outfits_page + anchor, 1)
-    // Ensure More-menu links receive the active state after drawMenu rebuilds them.
-const moreActiveAnchor = "AFTER_RENDER.unshift(() => { if (drawnFor !== state.wiki) { drawMenu(); drawnFor = state.wiki; } });";
-if (more.includes(moreActiveAnchor) && !more.includes("SocialBoost active route marker")) {
-    const activeBlock = moreActiveAnchor + "\n  // SocialBoost active route marker\n  AFTER_RENDER.push((page) => {\n    document.querySelectorAll('#nav-more-menu a[data-route]').forEach((link) => {\n      const active = link.dataset.route === page;\n      link.classList.toggle('is-active', active);\n      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');\n    });\n  });";
-    more = more.replace(moreActiveAnchor, activeBlock, 1);
-}
+# Ensure More-menu links receive active state after drawMenu rebuilds them.
+more_active_anchor = "AFTER_RENDER.unshift(() => { if (drawnFor !== state.wiki) { drawMenu(); drawnFor = state.wiki; } });"
+if more_active_anchor in more and "SocialBoost active route marker" not in more:
+    active_block = more_active_anchor + "\\n  // SocialBoost active route marker\\n  AFTER_RENDER.push((page) => {\\n    document.querySelectorAll('#nav-more-menu a[data-route]').forEach((link) => {\\n      const active = link.dataset.route === page;\\n      link.classList.toggle('is-active', active);\\n      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');\\n    });\\n  });"
+    more = more.replace(more_active_anchor, active_block, 1)
 more_path.write_text(more, encoding="utf-8");
 
 
