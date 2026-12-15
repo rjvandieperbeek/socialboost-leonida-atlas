@@ -143,14 +143,14 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
     }
     if($method==='GET' && $path==='/api/v1/leonida-plus/admin') {
         $user=requireUser($pdo); requireOwner($user,$config);
-        $weekly=$pdo->query("SELECT DATE_FORMAT(created_at,'%x-W%v') AS week,COUNT(*) AS signups FROM leonida_plus_waitlist GROUP BY week ORDER BY week DESC LIMIT 26")->fetchAll();
+        $weekly=$pdo->query("SELECT DATE_FORMAT(created_at,'%x-W%v') AS week,COUNT(*) AS signups FROM leonida_plus_waitlist WHERE status='confirmed' GROUP BY week ORDER BY week DESC LIMIT 26")->fetchAll();
         $votes=$pdo->query('SELECT feature_key,COUNT(*) AS total FROM leonida_plus_votes GROUP BY feature_key')->fetchAll();
         $prices=$pdo->query('SELECT price_band,COUNT(*) AS total FROM leonida_plus_poll GROUP BY price_band')->fetchAll();
         $poll=$pdo->query('SELECT COUNT(*) AS responses,SUM(founders_interest=1) AS founders FROM leonida_plus_poll')->fetch();
         $waitlist=$pdo->query("SELECT id,email,status,created_at FROM leonida_plus_waitlist WHERE status IN ('pending','confirmed') ORDER BY created_at DESC LIMIT 500")->fetchAll();
         if(($_GET['format']??'')==='csv') {
             header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="leonida-plus-overzicht.csv"');
-            $out=fopen('php://output','w'); fputcsv($out,['week','aanmeldingen']); foreach($weekly as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['functie','stemmen']); foreach($votes as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['prijs','antwoorden']); foreach($prices as $row)fputcsv($out,$row); fclose($out); exit;
+            $out=fopen('php://output','w'); fputcsv($out,['week','bevestigde aanmeldingen']); foreach($weekly as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['functie','stemmen']); foreach($votes as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['prijs','antwoorden']); foreach($prices as $row)fputcsv($out,$row); fputcsv($out,[]); fputcsv($out,['aanmelding_id','e-mailadres','status','aangemaakt_op']); foreach($waitlist as $row)fputcsv($out,$row); fclose($out); exit;
         }
         respond(200,['ok'=>true,'data'=>['weekly'=>$weekly,'votes'=>$votes,'prices'=>$prices,'poll'=>$poll,'waitlist'=>$waitlist]]);
     }
