@@ -9,6 +9,11 @@ assert mod.category("GTA 6 money glitch after patch")=="Glitches"
 assert mod.category("GTA 6 cheat secret")=="Cheats"
 assert mod.category("GTA 6 rare car spawn location")=="Rare Vehicles"
 assert mod.category("GTA 6 hidden rare weapon")=="Rare Items"
+with tempfile.TemporaryDirectory() as d:
+ p=Path(d)/"legacy.json"
+ p.write_text(json.dumps({"items":[{"id":"legacy","title":"Old glitch","category":"Glitches & Clips"}]}),encoding="utf-8")
+ mod.write_merge(p,[],("id","sourceUrl"))
+ assert json.loads(p.read_text(encoding="utf-8"))["items"][0]["category"]=="Glitches"
 assert mod.game_mode("GTA 6 Story Mode money glitch")=="Story Mode"
 assert mod.game_mode("GTA Online solo money glitch")=="Online"
 assert mod.game_mode("GTA 6 rare car location")=="Both / unverified"
