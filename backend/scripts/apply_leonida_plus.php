@@ -28,12 +28,12 @@ try{
   $write("-- Full PDO backup of isolated sb_playerhub_test before Leonida+ migration.\nSET NAMES utf8mb4;\nSET time_zone = '+00:00';\nSET FOREIGN_KEY_CHECKS=0;\n");
   $tables=$pdo->query("SHOW FULL TABLES WHERE Table_type='BASE TABLE'")->fetchAll(PDO::FETCH_NUM);
   foreach($tables as $tableRow){
-   $table=(string)$tableRow[0];$quoted='\x60'.str_replace('\\x60','\\x60\\x60',$table).'\x60';
+   $table=(string)$tableRow[0];$quoteIdentifier=static fn(string $name):string=>chr(96).str_replace(chr(96),chr(96).chr(96),$name).chr(96);$quoted=$quoteIdentifier($table);
    $create=$pdo->query('SHOW CREATE TABLE '.$quoted)->fetch(PDO::FETCH_NUM);
    if(!isset($create[1]))throw new RuntimeException('Unable to read a table definition for backup.');
    $write("\nDROP TABLE IF EXISTS ".$quoted.";\n".$create[1].";\n");
    $columns=$pdo->query('SHOW COLUMNS FROM '.$quoted)->fetchAll(PDO::FETCH_ASSOC);
-   $names=array_map(static fn($column)=>'\x60'.str_replace('\\x60','\\x60\\x60',(string)$column['Field']).'\x60',$columns);
+   $names=array_map(static fn($column)=>$quoteIdentifier((string)$column['Field']),$columns);
    $rows=$pdo->query('SELECT * FROM '.$quoted);
    while($row=$rows->fetch(PDO::FETCH_ASSOC)){
     $values=[];
