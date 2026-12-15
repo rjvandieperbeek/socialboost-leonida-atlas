@@ -2307,7 +2307,66 @@
   function renderPlayers() { renderMyLeonida(); }
 
   EXTRA_PAGES.myLeonida = renderMyLeonida;
+  // SocialBoost Premium is a single subscription concept; checkout stays disabled until launch.
+  function renderPremium() {
+    document.title = 'SocialBoost Premium | Meer uit Leonida';
+    view.innerHTML = `
+      <main class="sb-premium-page">
+        <a class="sb-premium-back" href="#players">← Terug naar Mijn Leonida</a>
+        <section class="sb-premium-hero">
+          <span class="sb-premium-kicker">SOCIALBOOST <i>✦</i> PREMIUM</span>
+          <div class="sb-premium-hero-grid">
+            <div>
+              <p class="sb-premium-eyebrow">JOUW REIS. JOUW LEONIDA.</p>
+              <h1>Ontdek meer.<br><em>Mis niets.</em></h1>
+              <p class="sb-premium-intro">Voor spelers die alles uit Leonida willen halen. Meer overzicht, meer persoonlijke ruimte en meer inzicht in jouw ontdekkingen — in één helder abonnement.</p>
+              <div class="sb-premium-actions">
+                <span class="sb-premium-status">PREMIUM WORDT VOORBEREID</span>
+                <span class="sb-premium-no-checkout">Nog geen abonnementen of betalingen beschikbaar</span>
+              </div>
+            </div>
+            <div class="sb-premium-orbit" aria-hidden="true"><div class="sb-premium-orbit-core">L<span>✦</span></div><i></i><b></b><small></small></div>
+          </div>
+          <div class="sb-premium-principle"><strong>Één abonnement.</strong><span>Geen losse uitbreidingen of ingewikkelde pakketten.</span></div>
+        </section>
+
+        <section class="sb-premium-section">
+          <div class="sb-premium-section-heading"><span>WAT JE KUNT VERWACHTEN</span><h2>Meer ruimte voor jouw Leonida-reis.</h2><p>Premium bouwt voort op de gratis basis. De onderstaande onderdelen zijn de beoogde voordelen; ze worden pas als beschikbaar getoond wanneer ze daadwerkelijk zijn gebouwd en getest.</p></div>
+          <div class="sb-premium-benefits">
+            <article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">⌖</span><div><h3>Jouw persoonlijke atlas</h3><p>Meer mogelijkheden om favorieten, routes en ontdekkingen te bewaren en overzichtelijk te organiseren.</p><small>IN ONTWIKKELING</small></div></article>
+            <article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">▥</span><div><h3>Dieper inzicht in je voortgang</h3><p>Uitgebreidere statistieken en inzichten in jouw ontdekkingen, collecties en persoonlijke reis.</p><small>GEPLAND</small></div></article>
+            <article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">✧</span><div><h3>Jouw eigen spelersidentiteit</h3><p>Extra profielpersonalisatie en mogelijkheden om jouw Leonida-identiteit te laten zien.</p><small>GEPLAND</small></div></article>
+            <article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">◎</span><div><h3>Een rustigere ervaring</h3><p>Een advertentievrije ervaring zodra advertentieweergave onderdeel wordt van SocialBoost.</p><small>AFHANKELIJK VAN LANCERING</small></div></article>
+          </div>
+        </section>
+
+        <section class="sb-premium-compare">
+          <div class="sb-premium-section-heading"><span>GRATIS BLIJFT WAARDEVOL</span><h2>Jij kiest hoe je Leonida beleeft.</h2><p>De kern van SocialBoost blijft voor iedereen toegankelijk. Premium is een extra laag, geen toegangsbewijs.</p></div>
+          <div class="sb-premium-table-wrap"><table class="sb-premium-table">
+            <thead><tr><th>Onderdeel</th><th>Gratis</th><th>Premium</th></tr></thead>
+            <tbody>
+              <tr><th>Leonida-kaart en basislocaties</th><td>✓</td><td>✓</td></tr>
+              <tr><th>Account en basisvoortgang</th><td>✓</td><td>✓</td></tr>
+              <tr><th>XP, levels en streaks</th><td>✓</td><td>✓</td></tr>
+              <tr><th>Achievements en basiscommunity</th><td>✓</td><td>✓</td></tr>
+              <tr><th>Uitgebreide statistieken</th><td>—</td><td>Beoogd</td></tr>
+              <tr><th>Extra profielpersonalisatie</th><td>—</td><td>Beoogd</td></tr>
+              <tr><th>Uitgebreide routes en collecties</th><td>Basis</td><td>Beoogd</td></tr>
+              <tr><th>Advertentievrij</th><td>—</td><td>Beoogd*</td></tr>
+            </tbody>
+          </table></div>
+          <p class="sb-premium-footnote">* Advertentievrij wordt pas relevant als advertenties op SocialBoost worden geïntroduceerd. Premium-onderdelen kunnen wijzigen vóór de lancering.</p>
+        </section>
+
+        <section class="sb-premium-fairness">
+          <span class="sb-premium-fairness-mark">✦</span><div><h2>Jouw voortgang blijft van jou.</h2><p>XP, levels, streaks, achievements en je opgebouwde voortgang blijven behouden. Een eventueel abonnement verandert niets aan jouw bestaande spelersgeschiedenis.</p></div>
+        </section>
+        <footer class="sb-premium-end"><span class="sb-premium-kicker">SOCIALBOOST <i>✦</i> LEONIDA</span><p>Premium wordt stap voor stap ontwikkeld.</p><a href="#players">Terug naar Mijn Leonida</a></footer>
+      </main>`;
+  }
+
   EXTRA_PAGES.players = renderPlayers;
+  EXTRA_PAGES.premium = renderPremium;
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
