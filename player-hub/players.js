@@ -2474,6 +2474,7 @@
     const checkoutButton=root.querySelector('#sb-plus-checkout');
     const portalButton=root.querySelector('#sb-plus-portal');
     const paymentMessage=root.querySelector('#sb-plus-payment-message');
+    const paymentNote=root.querySelector('#sb-plus-payment-note');
     const paymentAction=async(path,button)=>{
       button.disabled=true;
       try{const data=await post('leonida-plus/stripe/'+path,{});if(!data.url)throw new Error('Stripe heeft geen veilige betaallink teruggegeven.');location.assign(data.url);}
@@ -2499,7 +2500,7 @@
           analytics.disabled=false;
           if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
         }
-        if(featureEnabled){try{const payment=await api('leonida-plus/stripe/status');const pj=await payment.json();const pd=pj.data||{};checkoutButton.hidden=!pd.available||!pd.authenticated||!!pd.subscription;portalButton.hidden=!pd.available||!pd.authenticated||!pd.subscription;const active=pd.subscription&&['active','trialing'].includes(pd.subscription.status);if(pd.subscription){paymentMessage.textContent=active?'Je Leonida+ abonnement is actief.':('Abonnementsstatus: '+pd.subscription.status+'.');}}catch(_){checkoutButton.hidden=true;portalButton.hidden=true;}}else{checkoutButton.hidden=true;portalButton.hidden=true;}
+        if(featureEnabled){try{const payment=await api('leonida-plus/stripe/status');const pj=await payment.json();const pd=pj.data||{};checkoutButton.hidden=!pd.available||!pd.authenticated||!!pd.subscription;portalButton.hidden=!pd.available||!pd.authenticated||!pd.subscription;const active=pd.subscription&&['active','trialing'].includes(pd.subscription.status);if(pd.available&&pd.authenticated){paymentNote.textContent='Stripe Test Mode · er wordt geen echte betaling afgeschreven.';root.querySelector('.sb-premium-status').textContent='TESTOMGEVING';}if(pd.subscription){paymentMessage.textContent=active?'Je Leonida+ abonnement is actief.':('Abonnementsstatus: '+pd.subscription.status+'.');}}catch(_){checkoutButton.hidden=true;portalButton.hidden=true;}}else{checkoutButton.hidden=true;portalButton.hidden=true;}
       }catch(e){
         checkoutButton.hidden=true;portalButton.hidden=true;
         root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;});
