@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T13:26:59.667360+00:00",
+  "updatedAt": "2026-12-15T13:36:37.386166+00:00",
   "items": [
     {
       "videoId": "LGTfNkbP7-E",
@@ -55,6 +55,20 @@
       "sourceType": "Community",
       "sourceUrl": "https://www.youtube.com/watch?v=YUZxs_Ruu70",
       "embedUrl": "https://www.youtube-nocookie.com/embed/YUZxs_Ruu70",
+      "verificationStatus": "Unverified community"
+    },
+    {
+      "videoId": "IBJWdYpzpCE",
+      "title": "Arthur Morgan's Hat Is in GTA 6 🤠 RDR2 Easter Egg",
+      "channelName": "Gaming Garage",
+      "publishedAt": "2026-12-15T12:00:01+00:00",
+      "category": "Cheats",
+      "gameMode": "Both / unverified",
+      "topic": "Discovery",
+      "source": "Community",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=IBJWdYpzpCE",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/IBJWdYpzpCE",
       "verificationStatus": "Unverified community"
     },
     {
@@ -510,7 +524,7 @@
       "title": "Super hero Vs Hulk 🔥 Epic Challenge #gta #gta5 #gtav #shorts",
       "channelName": "H4CKR 👑",
       "publishedAt": "2026-12-15T01:25:04+00:00",
-      "category": "Glitches & Clips",
+      "category": "Glitches",
       "source": "Community",
       "sourceType": "Community",
       "sourceUrl": "https://www.youtube.com/watch?v=TveW8oKtvJs",
@@ -1024,6 +1038,20 @@
       "verificationStatus": "Unverified community"
     },
     {
+      "videoId": "9906jXVvqC8",
+      "title": "GTA 6: Play as Kodak Black, Save ANY Car & Get Unlimited Money!",
+      "channelName": "OGxBELT",
+      "publishedAt": "2026-12-14T14:16:31+00:00",
+      "category": "Glitches",
+      "gameMode": "Both / unverified",
+      "topic": "Money & payouts",
+      "source": "Community",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=9906jXVvqC8",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/9906jXVvqC8",
+      "verificationStatus": "Unverified community"
+    },
+    {
       "videoId": "GK58dtzDFHc",
       "title": "GTA 6 Fake Cheat Codes Will Get You Scammed 😱",
       "channelName": "Clutch King Zone",
@@ -1091,34 +1119,6 @@
       "sourceType": "Community",
       "sourceUrl": "https://www.youtube.com/watch?v=En5c5q4Yd0U",
       "embedUrl": "https://www.youtube-nocookie.com/embed/En5c5q4Yd0U",
-      "verificationStatus": "Unverified community"
-    },
-    {
-      "videoId": "cZxnVnaLi3U",
-      "title": "GTA 6 HUGE CASH IN CHAPTER 1! DON'T MISS IT! #gta6 #gta #gtavi",
-      "channelName": "GTA VI Pro Studio",
-      "publishedAt": "2026-12-14T11:16:55+00:00",
-      "category": "Glitches",
-      "gameMode": "Both / unverified",
-      "topic": "Money & payouts",
-      "source": "Community",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=cZxnVnaLi3U",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/cZxnVnaLi3U",
-      "verificationStatus": "Unverified community"
-    },
-    {
-      "videoId": "faQow9xtNzE",
-      "title": "Fast and The Furious x GTA5 PC Online Enhanced - Custom Street Race \"Rush\" with @Unrivaled-GTA",
-      "channelName": "Thor_Q ⚡️",
-      "publishedAt": "2026-12-14T10:59:13+00:00",
-      "category": "GTA Online",
-      "source": "Community",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=faQow9xtNzE",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/faQow9xtNzE",
-      "gameMode": "Both / unverified",
-      "topic": "Discovery",
       "verificationStatus": "Unverified community"
     }
   ]
