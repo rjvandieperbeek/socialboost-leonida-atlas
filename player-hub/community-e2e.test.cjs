@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { URL } = require('node:url');
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -18,7 +19,7 @@ const { chromium } = require('playwright');
     const path = url.pathname.replace('/api/v1', '');
     const method = request.method();
     let body = {};
-    try { body = request.postDataJSON() || {}; } catch {}
+    try { body = request.postDataJSON() || {}; } catch { body = {}; }
     calls.push({ method, path, search: url.search, body, csrf: request.headers()['x-csrf-token'] || '' });
 
     const ok = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data }) });
