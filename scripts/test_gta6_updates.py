@@ -11,6 +11,9 @@ assert m.category("GTA VI rare car spawn")=="Rare Vehicles"
 assert m.category("GTA VI exclusive mod shop cars new glitch guide")=="Rare Vehicles"
 assert m.category("GTA 6 secret fastest car")=="Rare Vehicles"
 assert m.category("GTA VI patch notes")=="Patches"
+assert m.category("GTA 6 teddy bear van infinite money glitch after patch")=="Glitches"
+assert m.category("GTA 6 secret Thrax car location")=="Rare Vehicles"
+assert m.category("GTA 6 secret weapon location")=="Rare Items"
 assert m.game_mode("GTA VI Story Mode glitch")=="Story Mode"
 assert "niet beschikbaar" in m.game_mode("GTA Online weekly update")
 assert m.recent(datetime.now(timezone.utc).isoformat())
