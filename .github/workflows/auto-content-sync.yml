@@ -126,7 +126,7 @@ jobs:
             test -s "$file" || { echo "::error::Missing or empty generated file: $file"; exit 1; }
           done
           echo "Checking SocialBoost integration markers"
-          grep -q 'sb-auto-content-home' site/home.js || { echo "::error::Home strip marker missing from site/home.js"; exit 1; }
+          grep -q 'SocialBoostAutoContent.homeStrip' site/home.js || { echo "::error::Home strip integration call missing from site/home.js"; exit 1; }
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
           grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
           grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
