@@ -9,6 +9,10 @@ function leonidaPlusEnabled(array $config): bool {
     return ($config['features']['leonida_plus'] ?? false) === true;
 }
 function leonidaPlusRate(PDO $pdo, string $identity, string $action, int $limit, int $seconds): void {
+    // Seed the composite key before taking the row lock so concurrent first requests
+    // cannot race into duplicate inserts and bypass the rate counter.
+    $seed=$pdo->prepare('INSERT IGNORE INTO leonida_plus_rate_limits (identity_hash,action_key,window_started_at,action_count) VALUES (?,?,UTC_TIMESTAMP(),0)');
+    $seed->execute([$identity,$action]);
     $q=$pdo->prepare('SELECT window_started_at,action_count FROM leonida_plus_rate_limits WHERE identity_hash=? AND action_key=? FOR UPDATE');
     $pdo->beginTransaction();
     try {
