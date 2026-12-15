@@ -195,7 +195,7 @@ if "EXTRA_PAGES.outfits = function renderOutfits()" not in more:
 # Ensure More-menu links receive active state after drawMenu rebuilds them.
 more_active_anchor = "AFTER_RENDER.unshift(() => { if (drawnFor !== state.wiki) { drawMenu(); drawnFor = state.wiki; } });"
 if more_active_anchor in more and "SocialBoost active route marker" not in more:
-    active_block = more_active_anchor + "\\n  // SocialBoost active route marker\\n  AFTER_RENDER.push((page) => {\\n    document.querySelectorAll('#nav-more-menu a[data-route]').forEach((link) => {\\n      const active = link.dataset.route === page;\\n      link.classList.toggle('is-active', active);\\n      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');\\n    });\\n  });"
+    active_block = more_active_anchor + "\n  // SocialBoost active route marker\n  AFTER_RENDER.push((page) => {\n    document.querySelectorAll('#nav-more-menu a[data-route]').forEach((link) => {\n      const active = link.dataset.route === page;\n      link.classList.toggle('is-active', active);\n      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');\n    });\n  });"
     more = more.replace(more_active_anchor, active_block, 1)
 more_path.write_text(more, encoding="utf-8");
 
