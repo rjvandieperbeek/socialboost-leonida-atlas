@@ -5,6 +5,7 @@ on:
     branches:
       - player-hub/staging-foundation
       - feature/leonida-plus
+      - feature/leonida-plus-stripe
     paths:
       - 'player-hub/**'
       - 'backend/public/api/v1/**'
