@@ -1,54 +1,67 @@
 #!/usr/bin/env python3
-"""Inject SocialBoost auto-content into a temporary GTA 6 HQ web build."""
+"""Add the SocialBoost-owned content UI to a disposable, pinned GTA 6 HQ build tree."""
 from pathlib import Path
 import argparse, json, shutil
-p=argparse.ArgumentParser()
-p.add_argument("--source",required=True)
-args=p.parse_args()
-root=Path(args.source); ui=root/"ui"; repo=Path(__file__).resolve().parents[1]
-if not ui.is_dir(): raise SystemExit("Expected upstream ui directory.")
-data=repo/"data"; data.mkdir(exist_ok=True)
-for name in ("auto_clips.json","auto_news.json"):
-    f=data/name
-    if not f.exists(): f.write_text('{"updatedAt":null,"items":[]}\\n',encoding="utf-8")
-    json.loads(f.read_text(encoding="utf-8"))
-shutil.copy2(repo/"scripts/auto-content.js",ui/"auto-content.js")
-shutil.copy2(repo/"scripts/auto-content.css",ui/"auto-content.css")
-index=ui/"index.html"; s=index.read_text(encoding="utf-8")
-if 'id="sb-auto-content-css"' not in s:
-    if s.count("</head>")!=1: raise SystemExit("Unsafe head anchor")
-    s=s.replace("</head>",'  <link id="sb-auto-content-css" rel="stylesheet" href="/auto-content.css">\\n</head>',1)
-if 'src="auto-content.js"' not in s:
-    if s.count("</body>")!=1: raise SystemExit("Unsafe body anchor")
-    s=s.replace("</body>",'  <script src="auto-content.js" defer></script>\\n</body>',1)
-if 'data-route="glitches"' not in s:
-    marker='<a href="#/intel" data-route="intel"'
-    if marker not in s: raise SystemExit("Intel navigation anchor missing")
-    s=s.replace(marker,'<a href="#/glitches" data-route="glitches"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14 9l7 3-7 3-2 7-2-7-7-3 7-3z"/></svg><span>Glitches & Clips</span></a>\\n      '+marker,1)
-index.write_text(s,encoding="utf-8")
-home=ui/"home.js"; s=home.read_text(encoding="utf-8")
-if "sb-auto-content-home" not in s:
-    marker="function renderHome() {"
-    if marker not in s: raise SystemExit("renderHome anchor missing")
-    s=s.replace(marker,marker+"\\n  const autoContentHome = window.SocialBoostAutoContent?.homeStrip?.() || '';")
-    anchor="$\u007bwhatsNew()\u007d"
-    if anchor not in s: raise SystemExit("Home Intel strip anchor missing")
-    s=s.replace(anchor,anchor+"$\u007bautoContentHome\u007d",1)
-    home.write_text(s,encoding="utf-8")
-app=ui/"app.js"; s=app.read_text(encoding="utf-8")
-if "glitches: () => window.SocialBoostAutoContent" not in s:
-    marker="    intel: () => renderIntel(params),"
-    if marker not in s: raise SystemExit("Intel route anchor missing")
-    s=s.replace(marker,marker+"\\n    glitches: () => window.SocialBoostAutoContent?.render(view, params),",1)
-    app.write_text(s,encoding="utf-8")
-more=ui/"more.js"; s=more.read_text(encoding="utf-8")
-if "route: 'glitches'" not in s:
-    marker="{ title: 'Story and places', items: ["
-    if marker not in s: raise SystemExit("More menu anchor missing")
-    s=s.replace(marker,marker+"\\n      { route: 'glitches', label: 'Glitches & Clips', blurb: 'Latest community clips, cheats and Online updates.', art: '/images/artwork/vice-city-skyline-night.webp' },",1)
-    more.write_text(s,encoding="utf-8")
-out=root/"site"; api=out/"api"; api.mkdir(parents=True,exist_ok=True)
-for name in ("auto_clips.json","auto_news.json"): shutil.copy2(data/name,api/name)
-shutil.copy2(ui/"auto-content.js",out/"auto-content.js")
-shutil.copy2(ui/"auto-content.css",out/"auto-content.css")
-print("SocialBoost auto-content injected into temporary build workspace.")
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--source", required=True)
+args = parser.parse_args()
+root = Path(args.source)
+ui = root / "ui"
+repo = Path(__file__).resolve().parents[1]
+data = repo / "data"
+
+if not ui.is_dir():
+    raise SystemExit("Expected ui/ in the temporary upstream checkout.")
+
+# Validate generated datasets without changing or replacing upstream curated data.
+for filename in ("auto_clips.json", "auto_news.json"):
+    source = data / filename
+    if not source.is_file():
+        source.write_text(json.dumps({"updatedAt": None, "items": []}) + "\n", encoding="utf-8")
+    parsed = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("items", []), list):
+        raise SystemExit(f"Invalid SocialBoost feed format: {filename}")
+
+shutil.copy2(repo / "scripts" / "auto-content.js", ui / "auto-content.js")
+shutil.copy2(repo / "scripts" / "auto-content.css", ui / "auto-content.css")
+
+index = ui / "index.html"
+page = index.read_text(encoding="utf-8")
+if 'id="sb-auto-content-css"' not in page:
+    if page.count("</head>") != 1:
+        raise SystemExit("Cannot safely identify index.html head insertion point.")
+    page = page.replace("</head>", '  <link id="sb-auto-content-css" rel="stylesheet" href="/auto-content.css">\n</head>', 1)
+if 'src="auto-content.js"' not in page:
+    if page.count("</body>") != 1:
+        raise SystemExit("Cannot safely identify index.html body insertion point.")
+    page = page.replace("</body>", '  <script src="auto-content.js" defer></script>\n</body>', 1)
+if 'data-route="glitches"' not in page:
+    marker = '<a href="#/intel" data-route="intel">'
+    if marker not in page:
+        raise SystemExit("Cannot safely locate the existing Intel navigation item.")
+    link = '<a href="#/glitches" data-route="glitches"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14 9l7 3-7 3-2 7-2-7-7-3 7-3z"/></svg><span>Glitches & Clips</span></a>\n          '
+    page = page.replace(marker, link + marker, 1)
+index.write_text(page, encoding="utf-8")
+
+app = ui / "app.js"
+source = app.read_text(encoding="utf-8")
+route_marker = "    intel: () => renderIntel(params),"
+if "glitches: () => window.SocialBoostAutoContent" not in source:
+    if source.count(route_marker) != 1:
+        raise SystemExit("Cannot safely locate the existing Intel route.")
+    source = source.replace(route_marker, route_marker + "\n    glitches: () => window.SocialBoostAutoContent.render(view, params),", 1)
+    app.write_text(source, encoding="utf-8")
+
+home = ui / "home.js"
+source = home.read_text(encoding="utf-8")
+if "sb-auto-content-home" not in source:
+    function_marker = "function renderHome() {"
+    whats_new_marker = "${whatsNew()}"
+    if source.count(function_marker) != 1 or whats_new_marker not in source:
+        raise SystemExit("Cannot safely locate the Home page content insertion points.")
+    source = source.replace(function_marker, function_marker + "\n  const autoContentHome = window.SocialBoostAutoContent.homeStrip();", 1)
+    source = source.replace(whats_new_marker, whats_new_marker + "${autoContentHome}", 1)
+    home.write_text(source, encoding="utf-8")
+
+print("SocialBoost-only UI extension applied to disposable build workspace.")
