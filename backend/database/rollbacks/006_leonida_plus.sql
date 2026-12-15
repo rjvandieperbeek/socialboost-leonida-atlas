@@ -7,4 +7,3 @@ DROP TABLE IF EXISTS leonida_plus_poll;
 DROP TABLE IF EXISTS leonida_plus_votes;
 DROP TABLE IF EXISTS leonida_plus_waitlist;
 SET FOREIGN_KEY_CHECKS=1;
-ALTER TABLE users DROP COLUMN tier;
