@@ -261,7 +261,7 @@
       const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
       const frameMinHeight = mobileFrame ? '420px' : '520px';
       const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-gta-icon-pack-v2" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261215-progress-premium-polish" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
     }
     const { counts, xp, totalCollectibles } = getStats();
