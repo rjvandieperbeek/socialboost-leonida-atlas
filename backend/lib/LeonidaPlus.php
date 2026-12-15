@@ -148,8 +148,17 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
     }
     if($method==='DELETE' && preg_match('#^/api/v1/leonida-plus/admin/waitlist/(\d+)$#',$path,$m)) {
         requireCsrf(); $user=requireUser($pdo); requireOwner($user,$config);
-        $q=$pdo->prepare('DELETE FROM leonida_plus_waitlist WHERE id=?');$q->execute([(int)$m[1]]);
-        respond(200,['ok'=>true,'data'=>['deleted'=>$q->rowCount()===1]]);
+        $lookup=$pdo->prepare('SELECT id,account_user_id FROM leonida_plus_waitlist WHERE id=?');$lookup->execute([(int)$m[1]]);$row=$lookup->fetch();
+        if(!$row) fail(404,'WAITLIST_NOT_FOUND','Deze aanmelding bestaat niet meer.');
+        $identity=$row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
+        $pdo->beginTransaction();
+        try {
+            $d=$pdo->prepare('DELETE FROM leonida_plus_votes WHERE identity_hash=?');$d->execute([$identity]);
+            $d=$pdo->prepare('DELETE FROM leonida_plus_poll WHERE identity_hash=?');$d->execute([$identity]);
+            $d=$pdo->prepare('DELETE FROM leonida_plus_waitlist WHERE id=?');$d->execute([(int)$m[1]]);
+            $pdo->commit();
+        } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
+        respond(200,['ok'=>true,'data'=>['deleted'=>true]]);
     }
     if($method==='GET' && $path==='/api/v1/leonida-plus/erase') {
         $token=(string)($_GET['token']??'');
