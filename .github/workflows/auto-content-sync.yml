@@ -99,31 +99,43 @@ jobs:
 
       - name: Build and validate static website
         working-directory: gta6-hq-source
+        shell: bash
         run: |
+          set -Eeuo pipefail
           cargo build --release
+          echo "Starting upstream data server"
           ./target/release/gta6-hq --serve --port 4615 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          READY=0
           for i in $(seq 1 90); do
-            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then break; fi
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then READY=1; break; fi
             sleep 1
           done
-          curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
+          test "$READY" = 1 || { echo "::error::Upstream web server did not become ready"; exit 1; }
+          echo "Checking upstream health endpoint"
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:4615/api/health
+          echo "Exporting static site"
           python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          echo "Copying SocialBoost feeds"
           mkdir -p site/api
           cp ../data/auto_clips.json site/api/auto_clips.json
           cp ../data/auto_news.json site/api/auto_news.json
-          test -s site/index.html
-          test -s site/auto-content.js
-          test -s site/auto-content.css
-          grep -q 'sb-auto-content-home' site/home.js
-          grep -q 'data-route="glitches"' site/index.html
-          grep -q 'sb-consent' site/index.html
-          grep -q 'youtube-nocookie.com/embed/' site/auto-content.js
+          echo "Checking generated files"
+          for file in site/index.html site/auto-content.js site/auto-content.css site/home.js site/api/auto_clips.json site/api/auto_news.json; do
+            test -s "$file" || { echo "::error::Missing or empty generated file: $file"; exit 1; }
+          done
+          echo "Checking SocialBoost integration markers"
+          grep -q 'sb-auto-content-home' site/home.js || { echo "::error::Home strip marker missing from site/home.js"; exit 1; }
+          grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
+          grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
+          grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
+          echo "Checking JavaScript and data"
           node --check site/auto-content.js
           python3 ../scripts/test_gta6_updates.py
           python3 -m json.tool site/api/auto_clips.json >/dev/null
           python3 -m json.tool site/api/auto_news.json >/dev/null
+          echo "Static site validation completed successfully."
 
       - name: Upload staging build artifact
         uses: actions/upload-artifact@v4
