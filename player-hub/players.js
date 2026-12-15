@@ -2487,6 +2487,7 @@
         }else{
           root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=false;b.removeAttribute('title');});
           analytics.disabled=false;
+          if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
         }
       }catch(e){
         root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;});
