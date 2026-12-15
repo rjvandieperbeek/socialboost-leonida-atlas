@@ -52,5 +52,11 @@
  }
  Promise.all([load('auto_clips.json'),load('auto_news.json')]).then(([c,n])=>{clips=c;news=n;ready=true;document.dispatchEvent(new CustomEvent('sb-auto-content-ready'));if(activeView&&location.hash.startsWith('#/glitches'))render(activeView,activeParams);initHome();}).catch(()=>{ready=true;initHome();});
  window.SocialBoostAutoContent={render,homeStrip};
+ // app.js may finish its initial async boot before this deferred asset executes.
+ // Hydrate a directly opened #/glitches route once this module is available.
+ if(location.hash.startsWith('#/glitches')){
+  const host=document.querySelector('#view,[data-view],main#content')||document.querySelector('main');
+  if(host)render(host,new URLSearchParams(location.hash.split('?')[1]||''));
+ }
  initHome();
 })();
