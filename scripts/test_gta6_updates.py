@@ -14,6 +14,6 @@ with tempfile.TemporaryDirectory() as d:
  assert m.write_merge(f,[{"id":"a","title":"Replace"},{"id":"b","title":"New"}],("id",))==2
  assert next(x for x in json.loads(f.read_text())["items"] if x["id"]=="a")["title"]=="Curated"
 date=datetime.now(timezone.utc).isoformat()
-atom=f'''<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://x.test/a</id><title>Grand Theft Auto VI news</title><published>{date}</published><link rel="alternate" href="https://x.test/a"/></entry></feed>'''.encode()
+atom=f'''<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://x.test/a</id><title>Grand Theft Auto VI news</title><published>{date}</published><link rel="alternate" href="https://x.test/a"></link></entry></feed>'''.encode()
 assert len(m.rss(atom,"Rockstar",True))==1
 print("GTA VI content collector tests passed.")
