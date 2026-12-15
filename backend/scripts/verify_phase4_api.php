@@ -49,6 +49,7 @@ $routerPath = null;
 $logPath = null;
 $userA = 0;
 $userB = 0;
+$exitCode = 0;
 try {
     $pdo = new PDO(
         'mysql:host=' . $db['host'] . ';port=' . $db['port'] . ';dbname=' . $db['database'] . ';charset=utf8mb4',
@@ -137,21 +138,23 @@ try {
 } catch (Throwable $error) {
     error_log('Phase 4 staging API integration failed: ' . get_class($error));
     fwrite(STDERR, "Phase 4 staging API integration failed. No credentials or SQL details were printed.\n");
-    exit(4);
+    $exitCode = 4;
 } finally {
     if (is_resource($server)) {
         proc_terminate($server);
         proc_close($server);
     }
-    if ($pdo instanceof PDO && $userA > 0 && $userB > 0) {
+    if ($pdo instanceof PDO && ($userA > 0 || $userB > 0)) {
         try {
+            $ids = array_values(array_filter([$userA, $userB], static fn(int $id): bool => $id > 0));
+            $marks = implode(',', array_fill(0, count($ids), '?'));
             $pdo->beginTransaction();
             foreach ([
-                'DELETE FROM player_follows WHERE follower_user_id IN (?,?) OR followed_user_id IN (?,?)' => [$userA,$userB,$userA,$userB],
-                'DELETE FROM player_favorites WHERE user_id IN (?,?) OR favorite_user_id IN (?,?)' => [$userA,$userB,$userA,$userB],
-                'DELETE FROM sessions WHERE user_id IN (?,?)' => [$userA,$userB],
-                'DELETE FROM player_profiles WHERE user_id IN (?,?)' => [$userA,$userB],
-                'DELETE FROM users WHERE id IN (?,?)' => [$userA,$userB]
+                'DELETE FROM player_follows WHERE follower_user_id IN (' . $marks . ') OR followed_user_id IN (' . $marks . ')' => array_merge($ids,$ids),
+                'DELETE FROM player_favorites WHERE user_id IN (' . $marks . ') OR favorite_user_id IN (' . $marks . ')' => array_merge($ids,$ids),
+                'DELETE FROM sessions WHERE user_id IN (' . $marks . ')' => $ids,
+                'DELETE FROM player_profiles WHERE user_id IN (' . $marks . ')' => $ids,
+                'DELETE FROM users WHERE id IN (' . $marks . ')' => $ids
             ] as $sql => $params) {
                 $statement = $pdo->prepare($sql);
                 $statement->execute($params);
@@ -166,3 +169,4 @@ try {
     if (is_string($routerPath) && is_file($routerPath)) @unlink($routerPath);
     if (is_string($logPath) && is_file($logPath)) @unlink($logPath);
 }
+if ($exitCode !== 0) exit($exitCode);
