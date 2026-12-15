@@ -57,7 +57,10 @@ jobs:
           grep -q "sb-plus-waitlist-form" player-hub/players.js
           grep -q "aria-hidden=\"true\"" player-hub/players.js
           grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
-          grep -q "tier ENUM('free','plus')" backend/database/migrations/006_leonida_plus.sql
+          if grep -Eqi 'ALTER TABLE users|tier ENUM' backend/database/migrations/006_leonida_plus.sql; then
+            echo "Leonida+ must not change the existing users account schema."
+            exit 1
+          fi
           grep -q "Ontdek SocialBoost Premium" player-hub/players.js
           grep -q "sb-premium-page" player-hub/players.css
           grep -q "XP, levels, streaks en achievements" player-hub/players.js
