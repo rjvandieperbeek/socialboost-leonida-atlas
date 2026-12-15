@@ -725,6 +725,7 @@ jobs:
             }
             const title=await page.title();
             const body=await page.locator('body').innerText();
+            const featureStatus=await page.evaluate(async()=>{try{const r=await fetch('/api/v1/leonida-plus/status');const j=await r.json();return j.data?.enabled===true;}catch(e){return null;}});
             const desktop=await page.evaluate(()=>{
               const page=document.querySelector('.sb-premium-page');
               const end=document.querySelector('.sb-premium-end');
@@ -739,7 +740,7 @@ jobs:
               return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth,smallestButton:controls.length?Math.min(...controls.map(x=>x.getBoundingClientRect().height)):null,endBottom:end?.getBoundingClientRect().bottom??null};
             });
             await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title,desktop,mobile,errors,checks:{headline:body.includes('Meer ruimte voor'),noMissNothing:!body.includes('Mis niets.'),honestStatus:body.includes('Nog niet te koop'),freeProgress:body.includes('XP, levels, streaks en achievements'),waitlist:body.includes('Houd me op de hoogte'),poll:body.toLowerCase().includes('welke maandprijs voelt eerlijk')}};
+            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Meer ruimte voor'),noMissNothing:!body.includes('Mis niets.'),honestStatus:body.includes('Nog niet te koop'),freeProgress:body.includes('XP, levels, streaks en achievements'),waitlist:body.includes('Houd me op de hoogte'),poll:body.toLowerCase().includes('welke maandprijs voelt eerlijk')}};
             require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
