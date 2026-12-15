@@ -49,6 +49,8 @@ jobs:
           test -s player-hub/ux-demo.html
           test -s player-hub/community-e2e.test.cjs
           node --check player-hub/community-e2e.test.cjs
+          test -s player-hub/leonida-plus-e2e.test.cjs
+          node --check player-hub/leonida-plus-e2e.test.cjs
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q "Meer ruimte voor" player-hub/players.js
@@ -765,6 +767,11 @@ jobs:
             if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.noMissNothing||!report.checks.honestStatus||!report.checks.freeProgress||!report.checks.waitlist||!report.checks.poll||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||mobile.smallestButton<44)process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
+
+      - name: Exercise Leonida+ disabled and enabled research flows with mocked API
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/leonida-plus-e2e.test.cjs
 
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
