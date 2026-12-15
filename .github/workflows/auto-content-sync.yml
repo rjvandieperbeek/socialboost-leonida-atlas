@@ -59,3 +59,4 @@ jobs:
     uses: ./.github/workflows/gta6-hq-player-test-deploy.yml
     permissions:
       contents: read
+    secrets: inherit
