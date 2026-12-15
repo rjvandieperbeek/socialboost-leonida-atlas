@@ -2415,7 +2415,7 @@
       '<div class="sb-premium-hero-grid"><div><p class="sb-premium-eyebrow">JOUW REIS. JOUW LEONIDA.</p>',
       '<h1>Meer ruimte voor <em>jouw reis.</em></h1>',
       '<p class="sb-premium-intro">Leonida+ is een optioneel abonnement voor spelers die meer willen bewaren, meer inzicht willen en hun profiel een eigen stijl willen geven. De gratis basis blijft zoals hij is.</p>',
-      '<div class="sb-premium-actions"><span class="sb-premium-status">LEONIDA+ WORDT VOORBEREID</span><span class="sb-premium-no-checkout">Nog niet te koop · geen betalingen · prijs nog niet bepaald.</span></div></div>',
+      '<div class="sb-premium-actions"><span class="sb-premium-status">LEONIDA+ WORDT VOORBEREID</span><span class="sb-premium-no-checkout" id="sb-plus-payment-note">Nog niet te koop · geen betalingen · prijs nog niet bepaald.</span><button type="button" class="sb-premium-cta" id="sb-plus-checkout" hidden>Start Leonida+</button><button type="button" class="sb-premium-cta" id="sb-plus-portal" hidden>Beheer abonnement</button><p class="sb-plus-message" id="sb-plus-payment-message" role="status" aria-live="polite"></p></div></div>',
       '<div class="sb-premium-orbit" aria-hidden="true"><div class="sb-premium-orbit-core">L<span>✦</span></div><i></i><b></b><small></small></div></div>',
       '<div class="sb-premium-principle"><strong>Één optioneel abonnement.</strong><span>Voor Story Mode én GTA Online, met aparte voortgang per modus.</span></div></section>',
       '<section class="sb-premium-section"><div class="sb-premium-section-heading"><span>VOORLOPIGE VOORDELEN</span><h2>Jij bepaalt mee wat Leonida+ wordt.</h2><p>De aantallen hieronder zijn voorlopig; wij bepalen dit samen met spelers voordat er iets wordt aangeboden.</p></div>',
@@ -2471,6 +2471,16 @@
       const json=await res.json();if(!res.ok||!json.ok)throw new Error(json.error?.message||'Dit is niet gelukt. Probeer het later opnieuw.');
       return json.data||{};
     };
+    const checkoutButton=root.querySelector('#sb-plus-checkout');
+    const portalButton=root.querySelector('#sb-plus-portal');
+    const paymentMessage=root.querySelector('#sb-plus-payment-message');
+    const paymentAction=async(path,button)=>{
+      button.disabled=true;
+      try{const data=await post('leonida-plus/stripe/'+path,{});if(!data.url)throw new Error('Stripe heeft geen veilige betaallink teruggegeven.');location.assign(data.url);}
+      catch(err){paymentMessage.textContent=err.message;button.disabled=false;}
+    };
+    checkoutButton.addEventListener('click',()=>paymentAction('checkout',checkoutButton));
+    portalButton.addEventListener('click',()=>paymentAction('portal',portalButton));
     const getStatus=async()=>{
       try{const res=await api('leonida-plus/status');const json=await res.json();featureEnabled=!!json.data?.enabled;
         const counts=json.data?.votes||{};root.querySelector('#sb-plus-vote-results').innerHTML=['bewaren','inzicht','stijl','streak_freezes','rust'].map(k=>'<p>'+({bewaren:'Meer bewaren',inzicht:'Meer inzicht',stijl:'Meer stijl',streak_freezes:'Streak-freezes',rust:'Meer rust'}[k])+': <strong>'+Number(counts[k]||0)+'</strong></p>').join('');
@@ -2489,7 +2499,9 @@
           analytics.disabled=false;
           if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
         }
+        if(featureEnabled){try{const payment=await api('leonida-plus/stripe/status');const pj=await payment.json();const pd=pj.data||{};checkoutButton.hidden=!pd.available||!pd.authenticated||!!pd.subscription;portalButton.hidden=!pd.available||!pd.authenticated||!pd.subscription;const active=pd.subscription&&['active','trialing'].includes(pd.subscription.status);if(pd.subscription){paymentMessage.textContent=active?'Je Leonida+ abonnement is actief.':('Abonnementsstatus: '+pd.subscription.status+'.');}}catch(_){checkoutButton.hidden=true;portalButton.hidden=true;}}else{checkoutButton.hidden=true;portalButton.hidden=true;}
       }catch(e){
+        checkoutButton.hidden=true;portalButton.hidden=true;
         root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;});
         analytics.disabled=true;
         message('sb-plus-confirm-message','De onderzoeksfuncties zijn nog niet beschikbaar. Probeer het later opnieuw.');
