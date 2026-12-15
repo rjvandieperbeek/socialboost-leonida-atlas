@@ -55,7 +55,7 @@ function leonidaPlusIdentity(PDO $pdo, array $data): string {
 function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): void {
     if($path==='/api/v1/leonida-plus/status' && $method==='GET') {
         if(!leonidaPlusEnabled($config)) respond(200,['ok'=>true,'data'=>['enabled'=>false]]);
-        $rows=$pdo->query('SELECT feature_key,COUNT(*) AS total FROM leonida_plus_votes GROUP BY feature_key')->fetchAll();
+        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'status',120,3600);\n        $rows=$pdo->query('SELECT feature_key,COUNT(*) AS total FROM leonida_plus_votes GROUP BY feature_key')->fetchAll();
         $counts=['bewaren'=>0,'inzicht'=>0,'stijl'=>0,'streak_freezes'=>0,'rust'=>0];
         foreach($rows as $row) $counts[$row['feature_key']]=(int)$row['total'];
         respond(200,['ok'=>true,'data'=>['enabled'=>true,'votes'=>$counts]]);
