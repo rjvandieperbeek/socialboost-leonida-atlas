@@ -58,7 +58,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         respond(200,['ok'=>true,'data'=>['enabled'=>true,'votes'=>$counts]]);
     }
     if(!str_starts_with($path,'/api/v1/leonida-plus/')) return;
-    if(!leonidaPlusEnabled($config)) fail(404,'LEONIDA_PLUS_DISABLED','Leonida+ is nog niet ingeschakeld.');
+    if(!leonidaPlusEnabled($config) && !in_array($path,['/api/v1/leonida-plus/unsubscribe','/api/v1/leonida-plus/erase'],true)) fail(404,'LEONIDA_PLUS_DISABLED','Leonida+ is nog niet ingeschakeld.');
     if($method==='POST' && $path==='/api/v1/leonida-plus/waitlist') {
         requireCsrf(); $data=requestJson();
         if(trim((string)($data['website']??''))!=='') respond(202,['ok'=>true,'data'=>['message'=>'Als aanmelden mogelijk is, ontvang je bericht.']]);
