@@ -332,7 +332,7 @@ game_row_spacing = """
 }
 """
 if "Keep the Story Mode / GTA Online selector visually separated" not in online_css:
-    online_css += "\\n" + game_row_spacing
+    online_css += "\n" + game_row_spacing
 online_path.write_text(online_css, encoding="utf-8")
 
 # A compact divider and heading make the game switcher clear in the phone menu.
