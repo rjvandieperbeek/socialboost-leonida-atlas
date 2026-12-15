@@ -192,7 +192,14 @@ if "EXTRA_PAGES.outfits = function renderOutfits()" not in more:
     if anchor not in more:
         raise SystemExit("Could not find insertion point for Outfits page in ui/more.js.")
     more = more.replace(anchor, outfits_page + anchor, 1)
-    more_path.write_text(more, encoding="utf-8")
+    // Ensure More-menu links receive the active state after drawMenu rebuilds them.
+const moreActiveAnchor = "AFTER_RENDER.unshift(() => { if (drawnFor !== state.wiki) { drawMenu(); drawnFor = state.wiki; } });";
+if (more.includes(moreActiveAnchor) && !more.includes("SocialBoost active route marker")) {
+    const activeBlock = moreActiveAnchor + "\n  // SocialBoost active route marker\n  AFTER_RENDER.push((page) => {\n    document.querySelectorAll('#nav-more-menu a[data-route]').forEach((link) => {\n      const active = link.dataset.route === page;\n      link.classList.toggle('is-active', active);\n      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');\n    });\n  });";
+    more = more.replace(moreActiveAnchor, activeBlock, 1);
+}
+more_path.write_text(more, encoding="utf-8");
+
 
 # Remove the now-unused browser-only Discord invitation/promo helpers. Other app
 # functionality and the Rockstar fan-project/legal notice are intentionally preserved.
