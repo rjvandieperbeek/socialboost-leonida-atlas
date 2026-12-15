@@ -46,7 +46,7 @@
   return '<section class="sb-auto-home" id="sb-auto-content-home"><div class="sb-auto-home-heading"><span class="sb-auto-kicker">INTEL / NIEUW BINNEN</span><h2>Glitches, Cheats & Updates</h2><p>'+(ready?top.length+' recente community- en bronupdates.':'Nieuwe intel wordt opgehaald zodra de contentfeed beschikbaar is.')+'</p></div><div class="sb-auto-home-items">'+(top.length?top.map(x=>'<a href="#/glitches?filter='+encodeURIComponent(x.category==='Cheats'?'Cheats':x.category==='Patches'?'Patches':'Glitches')+'"><strong>'+esc(x.title)+'</strong><small>'+esc(labels[x.category]||x.category||'Update')+' · '+esc(x.channelName||x.source||'Community')+'</small></a>').join(''):'<p class="sb-auto-home-empty">De nieuwste ontdekkingen verschijnen hier automatisch.</p>')+'</div><a class="sb-auto-home-all" href="#/glitches">Bekijk alles →</a></section>';
  }
  function initHome(){
-  const run=()=>{const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');if(host)host.innerHTML=homeStrip();};
+  const run=()=>{const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');if(host){const html=homeStrip();if(host.innerHTML!==html)host.innerHTML=html;}};
   run();document.addEventListener('sb-auto-content-ready',run);
   if(!window.__sbAutoHomeObserver){window.__sbAutoHomeObserver=new MutationObserver(run);window.__sbAutoHomeObserver.observe(document.body,{childList:true,subtree:true});}
  }
