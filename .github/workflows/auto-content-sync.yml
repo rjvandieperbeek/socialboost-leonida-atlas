@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/auto-gta6-content
+      - fix/players-navigation-performance-ux
     paths:
       - scripts/fetch_gta6_updates.py
       - scripts/test_gta6_updates.py
@@ -11,6 +12,7 @@ on:
       - scripts/inject-gta6-auto-content.py
       - scripts/auto-content.js
       - scripts/auto-content.css
+      - player-hub/**
       - scripts/inject-gta6-auto-content.py
       - data/auto_clips.json
       - data/auto_news.json
@@ -40,7 +42,7 @@ jobs:
       - name: Checkout SocialBoost branch
         uses: actions/checkout@v4
         with:
-          ref: feature/auto-gta6-content
+          ref: ${{ github.event_name == 'schedule' && 'feature/auto-gta6-content' || github.ref_name }}
           persist-credentials: true
 
       - name: Set up Python
@@ -129,10 +131,13 @@ jobs:
           cp ../data/auto_clips.json site/data/auto_clips.json
           cp ../data/auto_news.json site/data/auto_news.json
           echo "Checking generated files"
-          for file in site/index.html site/auto-content.js site/auto-content.css site/app.js site/home.js site/more.js site/shell.js site/more.js site/shell.js site/api/auto_clips.json site/api/auto_news.json site/data/auto_clips.json site/data/auto_news.json; do
+          for file in site/index.html site/auto-content.js site/auto-content.css site/app.js site/home.js site/more.js site/shell.js site/more.js site/shell.js site/api/auto_clips.json site/api/auto_news.json site/data/auto_clips.json site/data/auto_news.json site/player-hub/players.js site/player-hub/players.css; do
             test -s "$file" || { echo "::error::Missing or empty generated file: $file"; exit 1; }
           done
           echo "Checking SocialBoost integration markers"
+          grep -q 'src="/player-hub/players.js"' site/index.html || { echo "::error::Player Hub script missing from index.html"; exit 1; }
+          grep -q 'EXTRA_PAGES.players = renderPlayers' site/player-hub/players.js || { echo "::error::Mijn Leonida route registration missing"; exit 1; }
+          grep -q 'data-route="players"' site/player-hub/players.js || { echo "::error::Mijn Leonida navigation link missing"; exit 1; }
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
           grep -q 'EXTRA_PAGES.glitches = function renderGlitches' site/more.js || { echo "::error::Native Glitches route registration missing"; exit 1; }
           grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
@@ -144,7 +149,7 @@ jobs:
           grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
           grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
           echo "Checking JavaScript and data"
-          for file in site/app.js site/shell.js site/more.js site/home.js site/auto-content.js; do
+          for file in site/app.js site/shell.js site/more.js site/home.js site/auto-content.js site/player-hub/players.js; do
             node --check "$file" || { echo "::error::JavaScript syntax check failed: $file"; exit 1; }
           done
           python3 ../scripts/test_gta6_updates.py
