@@ -37,11 +37,11 @@ if 'src="auto-content.js"' not in page:
         raise SystemExit("Cannot find </body> in upstream ui/index.html")
     page=page.replace("</body>",'  <script src="/auto-content.js" defer></script>\n</body>',1)
 if 'id="sb-playerhub-css"' not in page:
-    page=page.replace("</head>", '  <link id="sb-playerhub-css" rel="stylesheet" href="/player-hub/players.css">\\n</head>', 1)
+    page=page.replace("</head>", '  <link id="sb-playerhub-css" rel="stylesheet" href="/player-hub/players.css">\n</head>', 1)
 if 'src="/player-hub/players.js"' not in page:
     anchor = '<script src="/more.js"></script>'
     if anchor not in page:
         raise SystemExit("Cannot locate more.js; Player Hub route must load after app registration.")
-    page=page.replace(anchor, anchor + '\\n  <script src="/player-hub/players.js"></script>', 1)
+    page=page.replace(anchor, anchor + '\n  <script src="/player-hub/players.js"></script>', 1)
 index.write_text(page,encoding="utf-8")
 print("Copied SocialBoost auto-content assets into the temporary build.")
