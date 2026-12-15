@@ -18,7 +18,8 @@ function jsonResponse(route, status, data, ok = true) {
 
 async function dismissSpoilerPrompt(page) {
   await page.keyboard.press('Escape').catch(() => {});
-  await page.locator('dialog.spoiler-ask[open]').evaluate(dialog => dialog.close()).catch(() => {});
+  const prompt = page.locator('dialog.spoiler-ask[open]');
+  if (await prompt.count()) await prompt.evaluate(dialog => dialog.close());
 }
 
 async function installApiMocks(page, enabled, calls) {
