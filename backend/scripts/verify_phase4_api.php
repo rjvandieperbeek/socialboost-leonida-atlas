@@ -87,6 +87,10 @@ try {
     $session = $pdo->prepare('INSERT INTO sessions (user_id, token_hash, expires_at) VALUES (?, ?, UTC_TIMESTAMP() + INTERVAL 1 HOUR)');
     $session->execute([$userA, hash('sha256', $sessionToken)]);
 
+    $progressPayload = json_encode(['discovered' => ['locations/vice-city', 'locations/port-gellhorn']], JSON_THROW_ON_ERROR);
+    $saveProgress = $pdo->prepare('INSERT INTO player_progress (user_id, schema_version, revision, payload) VALUES (?, 1, 1, ?)');
+    $saveProgress->execute([$userA, $progressPayload]);
+
     if (!function_exists('proc_open')) throw new RuntimeException('PHP proc_open is unavailable on this staging host.');
     $socket = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
     if (!$socket) throw new RuntimeException('Unable to allocate a local API test port.');
@@ -114,6 +118,13 @@ try {
     }
     if (!$ready) throw new RuntimeException('Isolated local API server did not become ready.');
 
+    $playerSearch = phase4ApiRequest($port, 'GET', '/api/v1/community/players?q=Phase4Check', $sessionToken, $csrf);
+    $searchRows = $playerSearch['body']['data']['players'] ?? [];
+    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'public_slug'), true)) throw new RuntimeException('Real API public player search failed.');
+
+    $privacy = phase4ApiRequest($port, 'PUT', '/api/v1/profile/privacy', $sessionToken, $csrf, ['visibility' => 'public', 'statsVisibility' => ['xp', 'discoveries']]);
+    if ($privacy['status'] !== 200 || ($privacy['body']['data']['saved'] ?? false) !== true) throw new RuntimeException('Real API profile privacy update failed.');
+
     $follow = phase4ApiRequest($port, 'POST', '/api/v1/community/follows', $sessionToken, $csrf, ['publicSlug' => $slug]);
     if ($follow['status'] !== 200 || ($follow['body']['data']['following'] ?? false) !== true) throw new RuntimeException('Real API follow creation failed.');
 
@@ -134,7 +145,37 @@ try {
     $unfavorite = phase4ApiRequest($port, 'DELETE', '/api/v1/community/favorites/' . $slug, $sessionToken, $csrf);
     if ($unfavorite['status'] !== 200 || ($unfavorite['body']['data']['changed'] ?? false) !== true) throw new RuntimeException('Real API favorite removal failed.');
 
-    echo "Phase 4 staging API integration passed: authenticated follow/favorite create, list and delete routes verified against MySQL.\n";
+    $sharePayload = [
+        'resourceType' => 'collection',
+        'resourceId' => 'collection:phase4-test-' . $suffix,
+        'title' => 'Phase 4 database test collection',
+        'items' => [
+            ['id' => 'locations/vice-city', 'label' => 'Vice City', 'category' => 'Locatie'],
+            ['id' => 'locations/port-gellhorn', 'label' => 'Port Gellhorn', 'category' => 'Locatie']
+        ]
+    ];
+    $share = phase4ApiRequest($port, 'POST', '/api/v1/community/shares', $sessionToken, $csrf, $sharePayload);
+    if ($share['status'] !== 202 || ($share['body']['data']['status'] ?? '') !== 'pending') throw new RuntimeException('Real API collection submission failed.');
+
+    $mine = phase4ApiRequest($port, 'GET', '/api/v1/community/shares/mine', $sessionToken, $csrf);
+    $shareRows = $mine['body']['data']['shares'] ?? [];
+    $savedShare = null;
+    foreach ($shareRows as $row) {
+        if (($row['title'] ?? '') === $sharePayload['title']) { $savedShare = $row; break; }
+    }
+    if ($mine['status'] !== 200 || !is_array($savedShare) || (int)($savedShare['id'] ?? 0) < 1) throw new RuntimeException('Real API share list did not return the saved collection.');
+
+    $revoke = phase4ApiRequest($port, 'DELETE', '/api/v1/community/shares/' . (int)$savedShare['id'], $sessionToken, $csrf);
+    if ($revoke['status'] !== 200 || ($revoke['body']['data']['revoked'] ?? false) !== true) throw new RuntimeException('Real API share revocation failed.');
+
+    $mineAfterRevoke = phase4ApiRequest($port, 'GET', '/api/v1/community/shares/mine', $sessionToken, $csrf);
+    $revokedRow = null;
+    foreach (($mineAfterRevoke['body']['data']['shares'] ?? []) as $row) {
+        if ((int)($row['id'] ?? 0) === (int)$savedShare['id']) { $revokedRow = $row; break; }
+    }
+    if (($revokedRow['status'] ?? '') !== 'revoked') throw new RuntimeException('Real API revoked share status was not persisted.');
+
+    echo "Phase 4 staging API integration passed: player search, profile privacy, follow/favorite create-list-delete and collection submit-list-revoke verified against MySQL.\n";
 } catch (Throwable $error) {
     error_log('Phase 4 staging API integration failed: ' . get_class($error));
     fwrite(STDERR, "Phase 4 staging API integration failed. No credentials or SQL details were printed.\n");
@@ -152,6 +193,9 @@ try {
             foreach ([
                 'DELETE FROM player_follows WHERE follower_user_id IN (' . $marks . ') OR followed_user_id IN (' . $marks . ')' => array_merge($ids,$ids),
                 'DELETE FROM player_favorites WHERE user_id IN (' . $marks . ') OR favorite_user_id IN (' . $marks . ')' => array_merge($ids,$ids),
+                'DELETE FROM player_public_shares WHERE owner_user_id IN (' . $marks . ')' => $ids,
+                'DELETE FROM player_community_rate_limits WHERE user_id IN (' . $marks . ')' => $ids,
+                'DELETE FROM player_progress WHERE user_id IN (' . $marks . ')' => $ids,
                 'DELETE FROM sessions WHERE user_id IN (' . $marks . ')' => $ids,
                 'DELETE FROM player_profiles WHERE user_id IN (' . $marks . ')' => $ids,
                 'DELETE FROM users WHERE id IN (' . $marks . ')' => $ids
