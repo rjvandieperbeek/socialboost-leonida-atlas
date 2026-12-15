@@ -249,6 +249,15 @@ jobs:
             const page = await browser.newPage({viewport:{width:1440,height:1100},locale:'nl-NL'});
             const response = await page.goto('https://player-test.socialboost.nl/#/premium',{waitUntil:'networkidle',timeout:60000});
             await page.waitForTimeout(1000);
+            await page.evaluate(()=>{
+              const premium=document.querySelector('.sb-premium-page');
+              document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(el=>{if(!el.contains(premium))el.remove();});
+              document.querySelectorAll('body *').forEach(el=>{
+                if(!premium||el.contains(premium)||premium.contains(el))return;
+                const style=getComputedStyle(el),z=Number.parseInt(style.zIndex,10)||0;
+                if((style.position==='fixed'||style.position==='absolute')&&z>=100)el.remove();
+              });
+            });
             const title = await page.title();
             const body = await page.locator('body').innerText().catch(()=> '');
             await page.screenshot({path:'artifacts/leonida-plus-before-desktop.png',fullPage:true});
@@ -723,6 +732,15 @@ jobs:
                 await page.waitForTimeout(700);
               }
             }
+            await page.evaluate(()=>{
+              const premium=document.querySelector('.sb-premium-page');
+              document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(el=>{if(!el.contains(premium))el.remove();});
+              document.querySelectorAll('body *').forEach(el=>{
+                if(!premium||el.contains(premium)||premium.contains(el))return;
+                const style=getComputedStyle(el),z=Number.parseInt(style.zIndex,10)||0;
+                if((style.position==='fixed'||style.position==='absolute')&&z>=100)el.remove();
+              });
+            });
             const title=await page.title();
             const body=await page.locator('body').innerText();
             const featureStatus=await page.evaluate(async()=>{try{const r=await fetch('/api/v1/leonida-plus/status');const j=await r.json();return j.data?.enabled===true;}catch(e){return null;}});
