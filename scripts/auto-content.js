@@ -12,7 +12,11 @@
   catch(_){try{const r=await fetch('./api/'+name,{headers:{Accept:'application/json'}});if(!r.ok)throw Error();return rowsOf(await r.json());}catch{return [];}}
  }
  let clips=[],news=[],ready=false,activeView=null,activeParams=new URLSearchParams();
- const all=()=>[...clips,...news].filter(x=>x&&x.title).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')));
+ const all=()=>{
+  const rows=[...clips,...news].filter(x=>x&&x.title).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||''))||(a.sourceType==='Official'?-1:1));
+  const seen=new Set();
+  return rows.filter(x=>{const key=String(x.videoId||x.sourceUrl||x.id||x.title);if(seen.has(key))return false;seen.add(key);return true;});
+ };
  function card(x){
   const id=validVideo(x.videoId)?x.videoId:'', url=safeUrl(x.sourceUrl)|| (id?'https://www.youtube.com/watch?v='+id:'');
   const source=x.sourceType==='Official'?'Officiële Rockstar-bron':(x.channelName||x.source||'Community');
