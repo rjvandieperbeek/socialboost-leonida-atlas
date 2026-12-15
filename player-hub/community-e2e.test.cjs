@@ -68,18 +68,25 @@ const { URL } = require('node:url');
     const dashboardVisuals = await page.evaluate(() => {
       const panel = document.getElementById('characterPanel');
       const badge = panel.querySelector('.character-head > .pill');
-      const hero = document.querySelector('#dash .hero');
+      const progressionIcon = document.querySelector('#dash .dashboard-progression-icon svg');
+      const hero = document.querySelector('.hero');
       const badgeRect = badge.getBoundingClientRect();
+      const iconRect = progressionIcon.getBoundingClientRect();
       return {
         panelWidth: panel.clientWidth,
         panelScrollWidth: panel.scrollWidth,
         badgeWidth: badgeRect.width,
         badgeHeight: badgeRect.height,
+        progressionIconWidth: iconRect.width,
+        progressionIconHeight: iconRect.height,
+        progressionIconFill: hero.ownerDocument.defaultView.getComputedStyle(progressionIcon).fill,
         heroDecoration: hero.ownerDocument.defaultView.getComputedStyle(hero, '::after').content
       };
     });
     assert(dashboardVisuals.panelScrollWidth <= dashboardVisuals.panelWidth + 1, 'character progress panel must not overflow horizontally');
     assert(dashboardVisuals.badgeWidth <= 160 && dashboardVisuals.badgeHeight <= 42, 'Story Mode must render as a compact aligned badge, not an oversized circle');
+    assert(dashboardVisuals.progressionIconWidth <= 28 && dashboardVisuals.progressionIconHeight <= 28, 'XP, level and streak icons must remain compact on desktop and mobile');
+    assert.equal(dashboardVisuals.progressionIconFill, 'none', 'progression icons must use the Leonida outline style, not default black SVG fills');
     assert.equal(dashboardVisuals.heroDecoration, '""', 'dashboard hero must not render a fallback emoji silhouette');
 
     await page.waitForFunction(() => typeof window.__sbOpenLeonidaAccount === 'function');
