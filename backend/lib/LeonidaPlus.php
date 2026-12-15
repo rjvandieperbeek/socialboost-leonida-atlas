@@ -106,7 +106,8 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         requireCsrf(); $data=requestJson(); $identity=leonidaPlusIdentity($pdo,$data);
         $choices=$data['choices']??null; $allowed=['bewaren','inzicht','stijl','streak_freezes','rust'];
         if(!is_array($choices)||count($choices)!==3||count(array_unique($choices))!==3||array_diff($choices,$allowed)) fail(400,'INVALID_VOTES','Kies precies drie verschillende functies.');
-        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'vote_ip',8,3600);\n        leonidaPlusRate($pdo,$identity,'votes',4,3600);
+        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'vote_ip',8,3600);
+        leonidaPlusRate($pdo,$identity,'votes',4,3600);
         $existing=$pdo->prepare('SELECT COUNT(*) FROM leonida_plus_votes WHERE identity_hash=?'); $existing->execute([$identity]);
         if((int)$existing->fetchColumn()>0) fail(409,'VOTES_ALREADY_CAST','Je stemmen zijn al geregistreerd. Je kunt één keer stemmen.');
         $pdo->beginTransaction();
