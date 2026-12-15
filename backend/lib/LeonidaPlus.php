@@ -121,7 +121,8 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         requireCsrf(); $data=requestJson(); $identity=leonidaPlusIdentity($pdo,$data);
         $price=(string)($data['priceBand']??''); $allowed=['0-1','1-2','2-4','4-6','more'];
         if(!in_array($price,$allowed,true)||!in_array($data['foundersInterest']??null,[true,false,0,1],true)) fail(400,'INVALID_POLL','Vul beide peilingvragen in.');
-        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'poll_ip',12,3600);\n        leonidaPlusRate($pdo,$identity,'poll',2,3600);
+        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'poll_ip',12,3600);
+        leonidaPlusRate($pdo,$identity,'poll',2,3600);
         try{$q=$pdo->prepare('INSERT INTO leonida_plus_poll (identity_hash,price_band,founders_interest) VALUES (?,?,?)');$q->execute([$identity,$price,(int)(bool)$data['foundersInterest']]);}
         catch(PDOException $e){if((string)$e->getCode()==='23000')fail(409,'POLL_ALREADY_ANSWERED','Je hebt deze peiling al ingevuld.');throw $e;}
         respond(201,['ok'=>true,'data'=>['saved'=>true]]);
