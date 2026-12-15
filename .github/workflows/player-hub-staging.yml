@@ -48,6 +48,8 @@ jobs:
           test -s player-hub/players.js
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
+          grep -q 'href="/#/premium"' player-hub/ux-demo.html
+          grep -q 'Leonida+ Premium' player-hub/ux-demo.html
           test -s player-hub/community-e2e.test.cjs
           node --check player-hub/community-e2e.test.cjs
           test -s player-hub/leonida-plus-e2e.test.cjs
