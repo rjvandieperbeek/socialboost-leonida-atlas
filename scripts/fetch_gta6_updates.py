@@ -46,10 +46,11 @@ def category(text:str,fallback:str|None=None)->str|None:
  s=text.casefold()
  if any(k in s for k in ("gta online","gtao","weekly update","online update")):return "GTA Online"
  if any(k in s for k in ("patch notes","title update","hotfix","patch notes","game update")):return "Patches"
- if any(k in s for k in ("rare car","rare vehicle","unreleased car","hidden car","vehicle spawn","new car","mod shop car","exclusive mod shop","exclusive car","fastest car","secret car","hidden vehicle")):return "Rare Vehicles"
- if any(k in s for k in ("rare item","rare weapon","hidden item","unique item","collectible","collectible location")):return "Rare Items"
- if any(k in s for k in ("glitch","exploit","bug","dupe","money method","cash glitch","solo method")):return "Glitches"
- if any(k in s for k in ("cheat","secret","easter egg","unlock code")):return "Cheats"
+ if any(k in s for k in ("money glitch","infinite money","money bag dupe","cash glitch","money method")):return "Glitches"
+ if any(k in s for k in ("rare car","rare vehicle","unreleased car","hidden car","vehicle spawn","new car","mod shop car","exclusive mod shop","exclusive car","fastest car","secret car","hidden vehicle","secret thrax","unmarked police car","bugatti")):return "Rare Vehicles"
+ if any(k in s for k in ("rare item","rare weapon","hidden item","unique item","collectible","collectible location","secret weapon")):return "Rare Items"
+ if any(k in s for k in ("glitch","exploit","bug","dupe","solo method")) and "no glitches" not in s:return "Glitches"
+ if any(k in s for k in ("cheat code","cheat codes","easter egg","unlock code")):return "Cheats"
  if any(k in s for k in ("grand theft auto vi","gta vi","gta 6")):return fallback
  return None
 def relevant(text:str)->bool:
