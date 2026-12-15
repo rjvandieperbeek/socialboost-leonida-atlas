@@ -6,6 +6,12 @@ mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 assert mod.category("GTA VI glitch exploit")=="Glitches"
 assert mod.category("GTA Online weekly update")=="GTA Online"\nassert mod.category("GTA 6 money glitch after patch")=="Glitches"
 assert mod.category("GTA 6 cheat secret")=="Cheats"
+assert mod.category("GTA 6 rare car spawn location")=="Rare Vehicles"
+assert mod.category("GTA 6 hidden rare weapon")=="Rare Items"
+assert mod.game_mode("GTA 6 Story Mode money glitch")=="Story Mode"
+assert mod.game_mode("GTA Online solo money glitch")=="Online"
+assert mod.game_mode("GTA 6 rare car location")=="Both / unverified"
+assert mod.content_topic("GTA 6 repeatable cash glitch")=="Money & payouts"
 assert mod.date_iso("2026-12-14T12:00:00Z").endswith("+00:00")
 atom=b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><entry><id>https://www.youtube.com/watch?v=abcdefghijk</id><yt:videoId>abcdefghijk</yt:videoId><title>Grand Theft Auto VI Trailer</title><published>2026-12-14T12:00:00Z</published><link rel="alternate" href="https://www.youtube.com/watch?v=abcdefghijk"/></entry></feed>"""
 parsed=mod.rss_parse(atom,"Rockstar Games YouTube",True)
