@@ -108,26 +108,42 @@ def youtube(key:str)->list[dict[str,Any]]:
    out.append({"videoId":vid,"title":title,"summary":re.sub(r"\s+"," ",desc)[:240],"channelName":html.unescape(sn.get("channelTitle","")).strip(),"publishedAt":pub,"category":actual,"gameMode":game_mode(hay),"topic":topic(hay),"source":"YouTube community search","sourceType":"Community","sourceUrl":f"https://www.youtube.com/watch?v={vid}","embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}","verificationStatus":"Community • niet geverifieerd"})
  return out
 def rss(raw:bytes,source:str,official:bool)->list[dict[str,Any]]:
+ """Parse RSS 2.0 or Atom without relying on default namespace prefixes."""
  try:root=ET.fromstring(raw)
  except ET.ParseError:return []
- ns={"a":"http://www.w3.org/2005/Atom"}; entries=root.findall(".//item") or root.findall(".//a:entry",ns); out=[]
+ def children(node,name):
+  return [x for x in list(node) if x.tag.rsplit("}",1)[-1]==name]
+ def value(node,*names):
+  for name in names:
+   found=children(node,name)
+   if found:
+    text_value="".join(found[0].itertext()).strip()
+    if text_value:return text_value
+  return ""
+ entries=[x for x in root.iter() if x.tag.rsplit("}",1)[-1] in ("item","entry")]
+ out=[]
  for e in entries:
-  title=e.findtext("title") or e.findtext("a:title",namespaces=ns) or ""
-  link=e.find("link")
-  if link is None: link=e.find("a:link",ns)
-  url=(link.text or "").strip() if link is not None and link.text else (link.get("href","") if link is not None else "")
+  title=value(e,"title")
+  link_nodes=children(e,"link")
+  url=""
+  for link in link_nodes:
+   url=(link.attrib.get("href") or "".join(link.itertext())).strip()
+   if url:break
+  if not url:
+   url=value(e,"link","id","guid")
   if not url:continue
-  desc=e.findtext("description") or e.findtext("summary") or e.findtext("a:summary",namespaces=ns) or ""
-  pub=e.findtext("pubDate") or e.findtext("published") or e.findtext("updated") or e.findtext("a:published",namespaces=ns) or ""
-  plain=re.sub(r"<[^>]*>"," ",desc); text=title+" "+plain
-  if not relevant(text):continue
-  cat=category(text,"GTA VI News" if official else None)
+  desc=value(e,"description","summary","content")
+  pub=value(e,"pubDate","published","updated","date")
+  plain=re.sub(r"<[^>]*>"," ",desc); text_value=title+" "+plain
+  if not relevant(text_value):continue
+  cat=category(text_value,"GTA VI News" if official else None)
   if not cat:continue
   date=date_iso(pub)
-  if not recent(date):continue
-  video=e.findtext("{http://www.youtube.com/xml/schemas/2015}videoId")
-  out.append({"id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),"summary":html.unescape(re.sub(r"\s+"," ",plain)).strip()[:260],"publishedAt":date,"category":cat,"gameMode":game_mode(text),"topic":topic(text),"source":source,"sourceType":"Official" if official else "Community","sourceUrl":url,**({"videoId":video,"embedUrl":f"https://www.youtube-nocookie.com/embed/{video}"} if video else {})})
+  if not date or not recent(date):continue
+  video=value(e,"videoId")
+  out.append({"id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),"summary":html.unescape(re.sub(r"\\s+"," ",plain)).strip()[:260],"publishedAt":date,"category":cat,"gameMode":game_mode(text_value),"topic":topic(text_value),"source":source,"sourceType":"Official" if official else "Community","sourceUrl":url,**({"videoId":video,"embedUrl":f"https://www.youtube-nocookie.com/embed/{video}"} if video else {})})
  return out
+
 def main()->int:
  p=argparse.ArgumentParser();p.add_argument("--offline",action="store_true");a=p.parse_args();DATA.mkdir(parents=True,exist_ok=True)
  vids=[];articles=[]
