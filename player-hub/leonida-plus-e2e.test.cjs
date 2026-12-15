@@ -184,7 +184,7 @@ async function installApiMocks(page, enabled, calls) {
       const mobile = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
         viewport: window.innerWidth,
-        minButtonHeight: Math.min(...[...document.querySelectorAll('.sb-premium-page button')].map(button => button.getBoundingClientRect().height))
+        minButtonHeight: Math.min(...[...document.querySelectorAll('.sb-premium-page button')].filter(button => !button.hidden && button.getClientRects().length).map(button => button.getBoundingClientRect().height))
       }));
       assert(mobile.width <= mobile.viewport, 'Premium page must not overflow horizontally on mobile');
       assert(mobile.minButtonHeight >= 44, 'Premium page buttons must remain touch-friendly on mobile');
