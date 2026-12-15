@@ -42,6 +42,19 @@ async function dismissSpoilerPrompt(page) {
   }).catch(() => {});
 }
 
+async function waitForPremium(page) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await page.locator('#sb-premium-page').isVisible().catch(() => false)) return;
+    const title = await page.title().catch(() => '');
+    const body = await page.locator('body').innerText().catch(() => '');
+    const edgeChallenge = title.includes('Even geduld') || body.includes('Wacht terwijl de aanvraag wordt gecontroleerd');
+    if (!edgeChallenge) break;
+    await page.waitForTimeout(2500);
+    await page.reload({ waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+  }
+  await page.locator('#sb-premium-page').waitFor({ state: 'visible', timeout: 30000 });
+}
+
 async function installApiMocks(page, enabled, calls) {
   await page.route('**/api/v1/**', async route => {
     const request = route.request();
@@ -101,7 +114,7 @@ async function installApiMocks(page, enabled, calls) {
       await installApiMocks(page, false, calls);
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200, 'Premium page must load on staging');
-      await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await waitForPremium(page);
       await dismissSpoilerPrompt(page);
       await page.waitForFunction(() => document.querySelector('#sb-plus-confirm-message')?.textContent.includes('voorbereid'));
       const disabledButtons = await page.locator('#sb-premium-research form button').evaluateAll(buttons => buttons.length > 0 && buttons.every(button => button.disabled));
