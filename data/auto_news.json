@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T14:30:00+00:00",
+  "updatedAt": "2026-12-15T14:18:57.039550+00:00",
   "items": [
     {
       "id": "https://www.youtube.com/shorts/T95WGWkx7P0",
@@ -14,7 +14,8 @@
       "embedUrl": "https://www.youtube-nocookie.com/embed/T95WGWkx7P0",
       "gameMode": "Both / unverified",
       "topic": "Discovery",
-      "verificationStatus": "Official source"
+      "verificationStatus": "Official source",
+      "channelName": "Rockstar Games"
     },
     {
       "id": "https://www.youtube.com/shorts/TIPlpDAsfWo",
