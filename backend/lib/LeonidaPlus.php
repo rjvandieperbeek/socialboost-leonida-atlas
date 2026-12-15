@@ -66,7 +66,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         respond(200,['ok'=>true,'data'=>['enabled'=>true,'votes'=>$counts]]);
     }
     if(!str_starts_with($path,'/api/v1/leonida-plus/')) return;
-    if(!leonidaPlusEnabled($config) && !in_array($path,['/api/v1/leonida-plus/unsubscribe','/api/v1/leonida-plus/erase'],true)) fail(404,'LEONIDA_PLUS_DISABLED','Leonida+ is nog niet ingeschakeld.');
+    if(!leonidaPlusEnabled($config) && !in_array($path,['/api/v1/leonida-plus/unsubscribe','/api/v1/leonida-plus/erase','/api/v1/leonida-plus/analytics'],true)) fail(404,'LEONIDA_PLUS_DISABLED','Leonida+ is nog niet ingeschakeld.');
     if($method==='POST' && $path==='/api/v1/leonida-plus/waitlist') {
         requireCsrf(); $data=requestJson();
         if(trim((string)($data['website']??''))!=='') respond(202,['ok'=>true,'data'=>['message'=>'Als aanmelden mogelijk is, ontvang je bericht.']]);
@@ -139,6 +139,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/analytics') {
         requireCsrf(); $data=requestJson();
+        if(!leonidaPlusEnabled($config) && ($data['consent']??null)!==false) fail(404,'LEONIDA_PLUS_DISABLED','Leonida+ is nog niet ingeschakeld.');
         $rawId=(string)($data['consentId']??'');
         if(!preg_match('/^[A-Za-z0-9-]{20,64}$/',$rawId)) fail(400,'INVALID_ANALYTICS_CONSENT','Ververs de pagina en geef opnieuw toestemming.');
         $consentHash=hash('sha256',$rawId); $identity=hash('sha256','analytics:'.$rawId);
