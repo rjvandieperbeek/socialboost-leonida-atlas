@@ -161,7 +161,8 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         requireCsrf(); $user=requireUser($pdo); requireOwner($user,$config);
         $lookup=$pdo->prepare('SELECT id,account_user_id,identity_hash FROM leonida_plus_waitlist WHERE id=?');$lookup->execute([(int)$m[1]]);$row=$lookup->fetch();
         if(!$row) fail(404,'WAITLIST_NOT_FOUND','Deze aanmelding bestaat niet meer.');
-        $identity=(string)($row['identity_hash'] ?? '');\n        if(!preg_match('/^[a-f0-9]{64}$/',$identity)) $identity=(string)($row['identity_hash'] ?? '');\n        if(!preg_match('/^[a-f0-9]{64}$/',$identity)) $identity=$row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
+        $identity=(string)($row['identity_hash'] ?? '');
+        if(!preg_match('/^[a-f0-9]{64}$/',$identity)) $identity=$row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
         $pdo->beginTransaction();
         try {
             $d=$pdo->prepare('DELETE FROM leonida_plus_votes WHERE identity_hash=?');$d->execute([$identity]);
@@ -177,7 +178,8 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $q=$pdo->prepare('SELECT id,account_user_id,identity_hash FROM leonida_plus_waitlist WHERE unsubscribe_hash=? LIMIT 1');
         $q->execute([hash('sha256',$token)]); $row=$q->fetch();
         if(!$row) fail(404,'ERASURE_NOT_FOUND','Er is geen aanmelding gevonden bij deze link.');
-        $identity=$row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
+        $identity=(string)($row['identity_hash'] ?? '');
+        if(!preg_match('/^[a-f0-9]{64}$/',$identity)) $identity=$row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
         $pdo->beginTransaction();
         try {
             $d=$pdo->prepare('DELETE FROM leonida_plus_votes WHERE identity_hash=?'); $d->execute([$identity]);
