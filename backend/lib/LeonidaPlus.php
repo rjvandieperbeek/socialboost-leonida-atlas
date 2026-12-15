@@ -68,10 +68,14 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $ip=(string)($_SERVER['REMOTE_ADDR']??'unknown');
         leonidaPlusRate($pdo,hash('sha256','ip:'.$ip),'waitlist',5,3600);
         $user=currentUser($pdo);
-        if($user && strtolower((string)$user['email'])!==$email) fail(400,'ACCOUNT_EMAIL_MISMATCH','Gebruik het e-mailadres van je ingelogde account.');
+        if($user && (strtolower((string)$user['email'])!==$email || $user['status']!=='active' || !$user['email_verified_at'])) fail(400,'ACCOUNT_EMAIL_MISMATCH','Gebruik het bevestigde e-mailadres van je ingelogde account.');
         $verification=bin2hex(random_bytes(32)); $voteProof=bin2hex(random_bytes(32)); $unsubscribe=bin2hex(random_bytes(32));
-        $q=$pdo->prepare("INSERT INTO leonida_plus_waitlist (email,email_normalized,account_user_id,consent_at,consent_version,verification_hash,vote_hash,unsubscribe_hash,status) VALUES (?,?,?,?,?,?,?,?, 'pending') ON DUPLICATE KEY UPDATE email=VALUES(email),account_user_id=COALESCE(VALUES(account_user_id),account_user_id),consent_at=VALUES(consent_at),consent_version=VALUES(consent_version),verification_hash=VALUES(verification_hash),vote_hash=VALUES(vote_hash),unsubscribe_hash=VALUES(unsubscribe_hash),status='pending',confirmed_at=NULL,unsubscribed_at=NULL");
-        $q->execute([$email,$email,$user?(int)$user['id']:null,gmdate('Y-m-d H:i:s'),'leonida-plus-v1',hash('sha256',$verification),hash('sha256',$voteProof),hash('sha256',$unsubscribe)]);
+        $instant=(bool)$user;
+        $status=$instant?'confirmed':'pending';
+        $confirmedAt=$instant?gmdate('Y-m-d H:i:s'):null;
+        $q=$pdo->prepare("INSERT INTO leonida_plus_waitlist (email,email_normalized,account_user_id,consent_at,consent_version,verification_hash,vote_hash,unsubscribe_hash,status,confirmed_at) VALUES (?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email),account_user_id=COALESCE(VALUES(account_user_id),account_user_id),consent_at=VALUES(consent_at),consent_version=VALUES(consent_version),verification_hash=VALUES(verification_hash),vote_hash=VALUES(vote_hash),unsubscribe_hash=VALUES(unsubscribe_hash),status=VALUES(status),confirmed_at=VALUES(confirmed_at),unsubscribed_at=NULL");
+        $q->execute([$email,$email,$user?(int)$user['id']:null,gmdate('Y-m-d H:i:s'),'leonida-plus-v1',$instant?null:hash('sha256',$verification),hash('sha256',$voteProof),hash('sha256',$unsubscribe),$status,$confirmedAt]);
+        if($instant) respond(202,['ok'=>true,'data'=>['confirmed'=>true,'voteProof'=>$voteProof,'message'=>'Je bent aangemeld. Bedankt!']]);
         $url=SB_ALLOWED_ORIGIN.'/#/premium?lp-confirm='.rawurlencode($verification);
         $unsubscribeUrl=SB_ALLOWED_ORIGIN.'/api/v1/leonida-plus/unsubscribe?token='.rawurlencode($unsubscribe);
         $eraseUrl=SB_ALLOWED_ORIGIN.'/api/v1/leonida-plus/erase?token='.rawurlencode($unsubscribe);
@@ -102,7 +106,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         requireCsrf(); $data=requestJson(); $identity=leonidaPlusIdentity($pdo,$data);
         $choices=$data['choices']??null; $allowed=['bewaren','inzicht','stijl','streak_freezes','rust'];
         if(!is_array($choices)||count($choices)!==3||count(array_unique($choices))!==3||array_diff($choices,$allowed)) fail(400,'INVALID_VOTES','Kies precies drie verschillende functies.');
-        leonidaPlusRate($pdo,$identity,'votes',4,3600);
+        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'vote_ip',8,3600);\n        leonidaPlusRate($pdo,$identity,'votes',4,3600);
         $existing=$pdo->prepare('SELECT COUNT(*) FROM leonida_plus_votes WHERE identity_hash=?'); $existing->execute([$identity]);
         if((int)$existing->fetchColumn()>0) fail(409,'VOTES_ALREADY_CAST','Je stemmen zijn al geregistreerd. Je kunt één keer stemmen.');
         $pdo->beginTransaction();
@@ -114,7 +118,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         requireCsrf(); $data=requestJson(); $identity=leonidaPlusIdentity($pdo,$data);
         $price=(string)($data['priceBand']??''); $allowed=['0-1','1-2','2-4','4-6','more'];
         if(!in_array($price,$allowed,true)||!in_array($data['foundersInterest']??null,[true,false,0,1],true)) fail(400,'INVALID_POLL','Vul beide peilingvragen in.');
-        leonidaPlusRate($pdo,$identity,'poll',2,3600);
+        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'poll_ip',12,3600);\n        leonidaPlusRate($pdo,$identity,'poll',2,3600);
         try{$q=$pdo->prepare('INSERT INTO leonida_plus_poll (identity_hash,price_band,founders_interest) VALUES (?,?,?)');$q->execute([$identity,$price,(int)(bool)$data['foundersInterest']]);}
         catch(PDOException $e){if((string)$e->getCode()==='23000')fail(409,'POLL_ALREADY_ANSWERED','Je hebt deze peiling al ingevuld.');throw $e;}
         respond(201,['ok'=>true,'data'=>['saved'=>true]]);
