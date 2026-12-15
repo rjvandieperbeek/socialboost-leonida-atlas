@@ -44,7 +44,7 @@ def category(text:str,fallback:str|None=None)->str|None:
  s=text.casefold()
  if any(k in s for k in ("gta online","gtao","weekly update","online update")):return "GTA Online"
  if any(k in s for k in ("patch notes","title update","hotfix","patch notes","game update")):return "Patches"
- if any(k in s for k in ("rare car","rare vehicle","unreleased car","hidden car","vehicle spawn","new car","mod shop car","exclusive mod shop","exclusive car")):return "Rare Vehicles"
+ if any(k in s for k in ("rare car","rare vehicle","unreleased car","hidden car","vehicle spawn","new car","mod shop car","exclusive mod shop","exclusive car","fastest car","secret car","hidden vehicle")):return "Rare Vehicles"
  if any(k in s for k in ("rare item","rare weapon","hidden item","unique item","collectible","collectible location")):return "Rare Items"
  if any(k in s for k in ("glitch","exploit","bug","dupe","money method","cash glitch","solo method")):return "Glitches"
  if any(k in s for k in ("cheat","secret","easter egg","unlock code")):return "Cheats"
@@ -62,7 +62,7 @@ def game_mode(text:str)->str:
 def topic(text:str)->str:
  s=text.casefold()
  if any(k in s for k in ("money","cash","payout","earn","profit","dupe")):return "Money & payouts"
- if any(k in s for k in ("rare car","rare vehicle","vehicle spawn","hidden car","new car","mod shop car","exclusive car")):return "Rare vehicles"
+ if any(k in s for k in ("rare car","rare vehicle","vehicle spawn","hidden car","new car","mod shop car","exclusive car","fastest car","secret car","hidden vehicle")):return "Rare vehicles"
  if any(k in s for k in ("rare item","rare weapon","hidden item","unique item","collectible")):return "Rare items"
  return "Discovery"
 def load(path:Path)->list[dict[str,Any]]:
