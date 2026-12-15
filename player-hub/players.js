@@ -2474,8 +2474,19 @@
     const getStatus=async()=>{
       try{const res=await api('leonida-plus/status');const json=await res.json();featureEnabled=!!json.data?.enabled;
         const counts=json.data?.votes||{};root.querySelector('#sb-plus-vote-results').innerHTML=['bewaren','inzicht','stijl','streak_freezes','rust'].map(k=>'<p>'+({bewaren:'Meer bewaren',inzicht:'Meer inzicht',stijl:'Meer stijl',streak_freezes:'Streak-freezes',rust:'Meer rust'}[k])+': <strong>'+Number(counts[k]||0)+'</strong></p>').join('');
-        if(!featureEnabled){root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;b.title='De onderzoeksfuncties worden voorbereid.';});message('sb-plus-confirm-message','De onderzoeksfuncties worden voorbereid en zijn nog niet actief.');}
-      }catch(e){root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;});message('sb-plus-confirm-message','De onderzoeksfuncties zijn nog niet beschikbaar. Probeer het later opnieuw.');}
+        if(!featureEnabled){
+          root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;b.title='De onderzoeksfuncties worden voorbereid.';});
+          analytics.disabled=true;
+          message('sb-plus-confirm-message','De onderzoeksfuncties worden voorbereid en zijn nog niet actief.');
+        }else{
+          root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=false;b.removeAttribute('title');});
+          analytics.disabled=false;
+        }
+      }catch(e){
+        root.querySelectorAll('#sb-premium-research form button').forEach(b=>{b.disabled=true;});
+        analytics.disabled=true;
+        message('sb-plus-confirm-message','De onderzoeksfuncties zijn nog niet beschikbaar. Probeer het later opnieuw.');
+      }
     };
     const hashQuery=new URLSearchParams((location.hash.split('?')[1]||''));
     const confirmToken=hashQuery.get('lp-confirm');
