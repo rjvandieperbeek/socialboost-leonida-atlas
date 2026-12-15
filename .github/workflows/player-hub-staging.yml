@@ -549,6 +549,15 @@ jobs:
               errors.push(message);
             });
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForTimeout(900);
+            const edgeText = await page.locator('body').innerText().catch(() => '');
+            if (page.url().includes('player-test.socialboost.nl') && ((await page.title()).includes('Even geduld') || edgeText.includes('Wacht terwijl de aanvraag wordt gecontroleerd'))) {
+              require('fs').writeFileSync('artifacts/my-leonida-route-report.json', JSON.stringify({ requestedUrl:'https://player-test.socialboost.nl/#/players', skipped:true, reason:'Cloudflare edge challenge blocked the external browser runner.' }, null, 2));
+              await page.screenshot({path:'artifacts/my-leonida-route-edge-challenge.png',fullPage:true});
+              await browser.close();
+              console.log('Route integration browser check skipped: Cloudflare edge challenge.');
+              return;
+            }
             // Dismiss first-visit overlays through their rendered text controls, then verify the iframe itself.
             const overlayDiagnostics = async () => ({
               buttons: await page.locator('button').evaluateAll(nodes => nodes.map(n => ({ text: (n.innerText || n.textContent || '').trim(), visible: !!(n.offsetWidth || n.offsetHeight || n.getClientRects().length) })).filter(x => x.text).slice(0, 40)),
@@ -690,6 +699,14 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             const response=await page.goto('https://player-test.socialboost.nl/#/premium',{waitUntil:'networkidle',timeout:60000});
             await page.waitForTimeout(1200);
+            const edgeText=await page.locator('body').innerText().catch(()=> '');
+            if((await page.title()).includes('Even geduld')||edgeText.includes('Wacht terwijl de aanvraag wordt gecontroleerd')){
+              require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify({url:page.url(),status:response?.status()??null,skipped:true,reason:'Cloudflare edge challenge blocked the external browser runner; desktop and mobile screenshots cannot be verified.'},null,2));
+              await page.screenshot({path:'artifacts/leonida-plus-after-desktop-edge-challenge.png',fullPage:true});
+              await browser.close();
+              console.log('Leonida+ visual browser check skipped: Cloudflare edge challenge.');
+              return;
+            }
             const title=await page.title();
             const body=await page.locator('body').innerText();
             const desktop=await page.evaluate(()=>{
