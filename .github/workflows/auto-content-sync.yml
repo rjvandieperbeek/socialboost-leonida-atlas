@@ -1,6 +1,12 @@
 name: GTA VI automatic news and clips sync
 
 on:
+  push:
+    branches: [feature/auto-gta6-content]
+    paths:
+      - 'scripts/fetch_gta6_updates.py'
+      - 'scripts/test_gta6_updates.py'
+      - '.github/workflows/auto-content-sync.yml'
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
