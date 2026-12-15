@@ -26,6 +26,8 @@ player_hub=repo/"player-hub"
 if not (player_hub/"players.js").is_file() or not (player_hub/"players.css").is_file():
     raise SystemExit("Missing restored Player Hub source files.")
 shutil.copytree(player_hub,ui/"player-hub",dirs_exist_ok=True)
+# The approved Mijn Leonida shell loads this UX document from the site root.
+shutil.copy2(player_hub/"ux-demo.html",ui/"ux-demo.html")
 index=ui/"index.html"
 page=index.read_text(encoding="utf-8")
 if 'id="sb-auto-content-css"' not in page:
