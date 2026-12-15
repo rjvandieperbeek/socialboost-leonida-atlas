@@ -6,7 +6,7 @@ This integration is deliberately test-only. It uses Stripe-hosted Checkout for a
 
 - The integration accepts only a Stripe secret key beginning with `sk_test_`; Live keys are rejected.
 - The private config flag `stripe.enabled` defaults to false.
-- The existing `features.leonida_plus` flag must also be true before checkout, portal or subscription status is exposed.
+- Billing has its own private `features.leonida_plus_billing` flag. It is independent of the research flag, so enabling Stripe tests does not open the waitlist, votes, poll or analytics.
 - No Stripe key or webhook secret belongs in GitHub, browser JavaScript, or a public file.
 - No XP, levels, streaks, missions, rewards, accounts table, Story Mode or GTA Online progression is changed.
 - Subscription state is stored in two separate Leonida+ tables and updated only from verified, idempotent Stripe webhooks.
@@ -34,8 +34,9 @@ Only after a staging backup and review, merge these keys into the existing PHP a
 
 ```php
 'features' => [
-    // Keep other existing feature flags.
-    'leonida_plus' => true,
+    // Keep research closed while testing billing.
+    'leonida_plus' => false,
+    'leonida_plus_billing' => true,
 ],
 'stripe' => [
     'enabled' => true,
@@ -48,7 +49,7 @@ Only after a staging backup and review, merge these keys into the existing PHP a
 ],
 ```
 
-All keys must be merged into the existing returned array. The webhook endpoint requires the same enabled Test Mode config. Never add Live keys to this staging setup.
+All keys must be merged into the existing returned array. The webhook endpoint requires the same enabled Test Mode config. Keep `features.leonida_plus` false unless the separate privacy checklist has been completed and public research is intended. Never add Live keys to this staging setup.
 
 ## Test checklist
 
