@@ -1,9 +1,7 @@
 -- Leonida+ research and opt-in features. Apply only to sb_playerhub_test after a verified backup.
--- No progression, mission, streak, reward or game-mode tables are modified.
+-- No existing account, progression, mission, streak, reward or game-mode tables are modified.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
-
-ALTER TABLE users ADD COLUMN tier ENUM('free','plus') NOT NULL DEFAULT 'free';
 
 CREATE TABLE leonida_plus_waitlist (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
