@@ -322,6 +322,19 @@ elif "const mobileLinks = document.querySelectorAll('#nav-more-menu .mobile-game
     raise SystemExit("Could not find active-state hook for mobile game navigation.")
 online_path.write_text(online, encoding="utf-8")
 
+# Give the desktop game selector a clear gap below the top bar.
+online_path = ui / "online.css"
+online_css = online_path.read_text(encoding="utf-8")
+game_row_spacing = """
+/* Keep the Story Mode / GTA Online selector visually separated from the title bar. */
+@media (min-width: 761px) {
+  .sidebar .side-game { margin-top: 18px; }
+}
+"""
+if "Keep the Story Mode / GTA Online selector visually separated" not in online_css:
+    online_css += "\\n" + game_row_spacing
+online_path.write_text(online_css, encoding="utf-8")
+
 # A compact divider and heading make the game switcher clear in the phone menu.
 css_path = ui / "online.css"
 css = css_path.read_text(encoding="utf-8")
@@ -419,7 +432,7 @@ if "data-sb-auto-home-slot" not in home:
     anchor = "    ${whatsNew()}"
     if home.count(anchor) != 1:
         raise SystemExit("Cannot locate the Home What's New section.")
-    home = home.replace(anchor, anchor + '\\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
+    home = home.replace(anchor, anchor + '\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
     home_path.write_text(home, encoding="utf-8")
 
 print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, Ctrl+K and Home slot integrated.")
