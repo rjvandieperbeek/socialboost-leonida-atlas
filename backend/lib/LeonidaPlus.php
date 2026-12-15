@@ -147,6 +147,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
             $revoke->execute([$consentHash]);
             respond(200,['ok'=>true,'data'=>['revoked'=>true]]);
         }
+        leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'analytics_ip',120,3600);
         $grant=$pdo->prepare('INSERT INTO leonida_plus_analytics_consents (consent_hash,identity_hash,consent_at,revoked_at) VALUES (?,?,UTC_TIMESTAMP(),NULL) ON DUPLICATE KEY UPDATE revoked_at=NULL');
         $grant->execute([$consentHash,$identity]);
         $event=(string)($data['event']??'');
