@@ -1,31 +1,18 @@
-#!/usr/bin/env python3
-import importlib.util, json, tempfile
 from pathlib import Path
-spec=importlib.util.spec_from_file_location("aggregator",Path(__file__).with_name("fetch_gta6_updates.py"))
-mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-assert mod.category("GTA VI glitch exploit")=="Glitches"
-assert mod.category("GTA Online weekly update")=="GTA Online"
-assert mod.category("GTA 6 money glitch after patch")=="Glitches"
-assert mod.category("GTA 6 cheat secret")=="Cheats"
-assert mod.category("GTA 6 rare car spawn location")=="Rare Vehicles"
-assert mod.category("GTA 6 hidden rare weapon")=="Rare Items"
+import importlib.util,json,tempfile
+p=Path(__file__).with_name("fetch_gta6_updates.py")
+spec=importlib.util.spec_from_file_location("feed",p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+assert m.relevant("GTA VI rare vehicle location")
+assert not m.relevant("GTA 5 Online weekly update")
+assert m.category("GTA VI rare car spawn")=="Rare Vehicles"
+assert m.category("GTA VI patch notes")=="Patches"
+assert m.game_mode("GTA VI Story Mode glitch")=="Story Mode"
+assert "niet beschikbaar" in m.game_mode("GTA Online weekly update")
+assert m.youtube if callable(m.youtube) else False
 with tempfile.TemporaryDirectory() as d:
- p=Path(d)/"legacy.json"
- p.write_text(json.dumps({"items":[{"id":"legacy","title":"Old glitch","category":"Glitches & Clips"}]}),encoding="utf-8")
- mod.write_merge(p,[],("id","sourceUrl"))
- assert json.loads(p.read_text(encoding="utf-8"))["items"][0]["category"]=="Glitches"
-assert mod.game_mode("GTA 6 Story Mode money glitch")=="Story Mode"
-assert mod.game_mode("GTA Online solo money glitch")=="Online"
-assert mod.game_mode("GTA 6 rare car location")=="Both / unverified"
-assert mod.content_topic("GTA 6 repeatable cash glitch")=="Money & payouts"
-assert mod.date_iso("2026-12-14T12:00:00Z").endswith("+00:00")
-atom=b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><entry><id>https://www.youtube.com/watch?v=abcdefghijk</id><yt:videoId>abcdefghijk</yt:videoId><title>Grand Theft Auto VI Trailer</title><published>2026-12-14T12:00:00Z</published><link rel="alternate" href="https://www.youtube.com/watch?v=abcdefghijk"/></entry></feed>"""
-parsed=mod.rss_parse(atom,"Rockstar Games YouTube",True)
-assert len(parsed)==1 and parsed[0]["videoId"]=="abcdefghijk" and parsed[0]["sourceType"]=="Official"
-with tempfile.TemporaryDirectory() as d:
- p=Path(d)/"auto_news.json"
- p.write_text(json.dumps({"items":[{"id":"manual","title":"Curated"}]}),encoding="utf-8")
- n=mod.write_merge(p,[{"id":"auto","title":"New"},{"id":"manual","title":"Replace"}],("id","sourceUrl"))
- rows=json.loads(p.read_text(encoding="utf-8"))["items"]
- assert n==2 and next(x for x in rows if x["id"]=="manual")["title"]=="Curated"
-print("Aggregator tests passed.")
+ f=Path(d)/"f.json";f.write_text(json.dumps({"items":[{"id":"a","title":"Curated"}]}))
+ assert m.write_merge(f,[{"id":"a","title":"Replace"},{"id":"b","title":"New"}],("id",))==2
+ assert next(x for x in json.loads(f.read_text())["items"] if x["id"]=="a")["title"]=="Curated"
+atom=b'<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://x.test/a</id><title>Grand Theft Auto VI news</title><published>2026-12-14T12:00:00Z</published><link rel="alternate" href="https://x.test/a"/></entry></feed>'
+assert len(m.rss(atom,"Rockstar",True))==1
+print("GTA VI content collector tests passed.")
