@@ -15,7 +15,7 @@ if(($db['database']??'')!=='sb_playerhub_test'){fwrite(STDERR,"Leonida+ migratio
 try{
  $pdo=new PDO('mysql:host='.$db['host'].';port='.$db['port'].';dbname='.$db['database'].';charset=utf8mb4',$db['username'],$db['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);
  $required=['leonida_plus_waitlist','leonida_plus_votes','leonida_plus_poll','leonida_plus_events','leonida_plus_rate_limits','leonida_plus_analytics_consents'];
- $present=[];foreach($required as $table){$q=$pdo->prepare('SHOW TABLES LIKE ?');$q->execute([$table]);$present[$table]=(bool)$q->fetchColumn();}
+ $present=[];foreach($required as $table){$q=$pdo->query('SHOW TABLES LIKE '.$pdo->quote($table));$present[$table]=(bool)$q->fetchColumn();}
  $q=$pdo->query("SHOW COLUMNS FROM users LIKE 'tier'");$tierPresent=(bool)$q->fetch();
  if($tierPresent&&count(array_filter($present))===count($required)){echo "Leonida+ migration already applied and verified.\n";exit(0);}
  if($tierPresent||count(array_filter($present))>0)throw new RuntimeException('Partial migration detected; inspect the database and restore from backup before retrying.');
