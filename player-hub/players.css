@@ -3993,5 +3993,21 @@
 .sb-plus-owner-row button:focus-visible{outline:3px solid #ffbd55;outline-offset:3px}
 .sb-plus-owner-row button:disabled{opacity:.55}
 
+.sb-plus-checkout-step{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(7,5,13,.82);backdrop-filter:blur(10px)}
+.sb-plus-checkout-step[hidden]{display:none!important}
+.sb-plus-checkout-card{position:relative;width:min(620px,100%);max-height:min(88dvh,820px);overflow:auto;padding:clamp(22px,4vw,38px);border:1px solid rgba(243,160,188,.32);border-radius:20px;background:radial-gradient(ellipse at 100% 0%,rgba(110,48,139,.28),transparent 48%),linear-gradient(145deg,#241632,#100d19 78%);box-shadow:0 28px 90px rgba(0,0,0,.55);color:#f7f3f7}
+.sb-plus-checkout-card h2{margin:10px 38px 12px 0;color:#fff;font-size:clamp(25px,4vw,36px);line-height:1.12;letter-spacing:-.7px}
+.sb-plus-checkout-card>p{color:#cfc4d8;font-size:14px;line-height:1.7}
+.sb-plus-checkout-card ol{display:grid;gap:12px;margin:20px 0;padding-left:22px;color:#d9cfe3;font-size:13px;line-height:1.65}
+.sb-plus-checkout-card li::marker{color:#ffb347;font-weight:900}
+.sb-plus-checkout-card li strong{color:#fff}
+.sb-plus-checkout-close{position:absolute;top:15px;right:15px;width:42px;height:42px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:#21182c;color:#fff;font-size:25px;cursor:pointer}
+.sb-plus-checkout-account{padding:12px 14px;border:1px solid rgba(255,179,71,.28);border-radius:10px;background:rgba(255,179,71,.07);color:#ffe0a6!important;font-size:13px!important}
+.sb-plus-checkout-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.sb-plus-secondary,.sb-plus-checkout-actions .sb-premium-cta{min-height:48px}
+.sb-plus-secondary{padding:10px 15px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:#21182c;color:#f7f3f7;font-size:13px;font-weight:800;cursor:pointer}
+.sb-plus-checkout-card button:focus-visible,.sb-plus-checkout-card a:focus-visible{outline:3px solid #ffbd55;outline-offset:3px}
+@media(max-width:640px){.sb-plus-checkout-step{padding:12px;align-items:end}.sb-plus-checkout-card{max-height:92dvh;border-radius:17px;padding:24px 18px}.sb-plus-checkout-actions{display:grid}.sb-plus-checkout-actions>*{width:100%;min-height:48px}}
+
 /* Native hidden state must win over premium button display rules. */
 .sb-premium-page [hidden]{display:none!important}
