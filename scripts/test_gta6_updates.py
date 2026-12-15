@@ -15,9 +15,11 @@ with tempfile.TemporaryDirectory() as d:
  f=Path(d)/"f.json";f.write_text(json.dumps({"items":[{"id":"a","title":"Curated"}]}))
  assert m.write_merge(f,[{"id":"a","title":"Replace"},{"id":"b","title":"New"}],("id",))==2
  assert next(x for x in json.loads(f.read_text())["items"] if x["id"]=="a")["title"]=="Curated"
-# Atom metadata fixture: feed must preserve an official GTA VI entry and its canonical URL.
-atom=f'''<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://www.rockstargames.com/news/a</id><title>Grand Theft Auto VI update</title><published>{datetime.now(timezone.utc).isoformat()}</published><link rel="alternate" href="https://www.rockstargames.com/news/a" /></entry></feed>'''.encode()
-parsed=m.rss(atom,"Rockstar",True)
+# RSS 2.0 fixture: validate canonical URL, recent publication date and official classification.
+from email.utils import format_datetime
+published=format_datetime(datetime.now(timezone.utc),usegmt=True)
+rss=f'''<?xml version="1.0"?><rss version="2.0"><channel><item><title>Grand Theft Auto VI update</title><link>https://www.rockstargames.com/news/a</link><pubDate>{published}</pubDate></item></channel></rss>'''.encode()
+parsed=m.rss(rss,"Rockstar",True)
 assert len(parsed)==1, parsed
 assert parsed[0]["sourceType"]=="Official"
 assert parsed[0]["category"]=="GTA VI News"
