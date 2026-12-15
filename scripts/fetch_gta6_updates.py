@@ -83,7 +83,18 @@ def write_merge(path: Path, incoming: list[dict[str,Any]], keys: tuple[str,...])
  merged={}
  for item in existing+incoming:
   key=next((str(item.get(k,"")).strip() for k in keys if item.get(k)),"")
-  if key: merged.setdefault(key,item)
+  if not key: continue
+  if key not in merged:
+   merged[key]=dict(item)
+  else:
+   # Preserve editorial content while backfilling metadata from the current collector.
+   for field,value in item.items():
+    if field not in merged[key] or merged[key][field] in (None,""):
+     merged[key][field]=value
+ for item in merged.values():
+  item.setdefault("gameMode","Both / unverified")
+  item.setdefault("topic",content_topic(item.get("title","")+" "+item.get("summary","")))
+  item.setdefault("verificationStatus","Official source" if item.get("sourceType")=="Official" else "Unverified community")
  values=sorted(merged.values(),key=lambda x:x.get("publishedAt",""),reverse=True)[:MAX_ITEMS]
  tmp=path.with_suffix(path.suffix+".tmp")
  tmp.write_text(json.dumps({"updatedAt":datetime.now(timezone.utc).isoformat(),"items":values},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
