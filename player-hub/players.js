@@ -2479,11 +2479,45 @@
     const confirmToken=hashQuery.get('lp-confirm');
     if(confirmToken){(async()=>{try{const data=await post('leonida-plus/confirm',{token:confirmToken});sessionStorage.setItem('sb-leonida-plus-vote-proof',data.voteProof||'');message('sb-plus-confirm-message',data.message||'Je e-mailadres is bevestigd.');if(analytics.checked)await recordAnalytics('waitlist_confirmed');history.replaceState(null,'',location.pathname+'#/premium');}catch(e){message('sb-plus-confirm-message',e.message);}})();}
     const analytics=root.querySelector('#sb-plus-analytics-consent');
-    const savedAnalyticsConsent=sessionStorage.getItem('sb-leonida-plus-analytics')==='yes';analytics.checked=savedAnalyticsConsent;\n    const recordAnalytics=async event=>{if(!analytics.checked)return;const id=sessionStorage.getItem('sb-leonida-plus-consent-id')||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()));sessionStorage.setItem('sb-leonida-plus-consent-id',id);await post('leonida-plus/analytics',{consent:true,consentId:id,event});};\n    analytics.addEventListener('change',async()=>{sessionStorage.setItem('sb-leonida-plus-analytics',analytics.checked?'yes':'no');if(!analytics.checked)return;try{await recordAnalytics('page_view');}catch(e){analytics.checked=false;sessionStorage.setItem('sb-leonida-plus-analytics','no');message('sb-plus-confirm-message',e.message);}});\n    if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
+    const savedAnalyticsConsent=sessionStorage.getItem('sb-leonida-plus-analytics')==='yes';analytics.checked=savedAnalyticsConsent;
+    const recordAnalytics=async event=>{if(!analytics.checked)return;const id=sessionStorage.getItem('sb-leonida-plus-consent-id')||((crypto.randomUUID&&crypto.randomUUID())||String(Date.now()));sessionStorage.setItem('sb-leonida-plus-consent-id',id);await post('leonida-plus/analytics',{consent:true,consentId:id,event});};
+    analytics.addEventListener('change',async()=>{sessionStorage.setItem('sb-leonida-plus-analytics',analytics.checked?'yes':'no');if(!analytics.checked)return;try{await recordAnalytics('page_view');}catch(e){analytics.checked=false;sessionStorage.setItem('sb-leonida-plus-analytics','no');message('sb-plus-confirm-message',e.message);}});
+    if(savedAnalyticsConsent)recordAnalytics('page_view').catch(()=>{});
     root.querySelector('#sb-plus-waitlist-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button');button.disabled=true;try{const data=await post('leonida-plus/waitlist',{email:form.email.value,consent:form.consent.checked,website:form.website.value});if(data.voteProof)sessionStorage.setItem('sb-leonida-plus-vote-proof',data.voteProof);message('sb-plus-waitlist-message',data.message||'Controleer je e-mail.');if(analytics.checked)await recordAnalytics('waitlist_started');}catch(err){message('sb-plus-waitlist-message',err.message);}finally{button.disabled=false;}});
     root.querySelector('#sb-plus-vote-form').addEventListener('submit',async e=>{e.preventDefault();const choices=[...root.querySelectorAll('input[name="vote"]:checked')].map(x=>x.value);if(choices.length!==3){message('sb-plus-vote-message','Kies precies drie functies.');return;}const button=e.currentTarget.querySelector('button');button.disabled=true;try{const voteProof=sessionStorage.getItem('sb-leonida-plus-vote-proof')||'';await post('leonida-plus/votes',{choices,voteProof});message('sb-plus-vote-message','Bedankt! Je drie stemmen zijn geregistreerd.');await getStatus();if(analytics.checked)await recordAnalytics('vote_cast');}catch(err){message('sb-plus-vote-message',err.message);}finally{button.disabled=false;}});
     root.querySelector('#sb-plus-poll-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button');button.disabled=true;try{const voteProof=sessionStorage.getItem('sb-leonida-plus-vote-proof')||'';await post('leonida-plus/poll',{priceBand:form.querySelector('input[name="price"]:checked')?.value,foundersInterest:form.querySelector('input[name="founders"]:checked')?.value==='yes',voteProof});message('sb-plus-poll-message','Bedankt voor je antwoorden.');if(analytics.checked)await recordAnalytics('poll_answered');}catch(err){message('sb-plus-poll-message',err.message);}finally{button.disabled=false;}});
-    getStatus();
+    const loadOwnerDashboard=async()=>{
+      try{
+        if(!session){const sr=await api('session');const sj=await sr.json();session=sj.data||null;}
+        if(!session?.authenticated)return;
+        const response=await api('leonida-plus/admin');if(!response.ok)return;
+        const json=await response.json();if(!json.ok)return;
+        const panel=root.querySelector('#sb-plus-owner-panel');panel.hidden=false;
+        const data=json.data||{},summary=root.querySelector('#sb-plus-owner-summary');
+        const lines=[];
+        lines.push('Aanmeldingen per week: '+(data.weekly||[]).map(x=>x.week+': '+x.signups).join(' · '));
+        lines.push('Peiling: '+Number(data.poll?.responses||0)+' antwoorden · Founders-interesse: '+Number(data.poll?.founders||0));
+        lines.push('Prijsverdeling: '+(data.prices||[]).map(x=>x.price_band+': '+x.total).join(' · '));
+        lines.push('Stemmen: '+(data.votes||[]).map(x=>x.feature_key+': '+x.total).join(' · '));
+        summary.replaceChildren(...lines.map(line=>{const p=document.createElement('p');p.textContent=line;return p;}));
+        const list=root.querySelector('#sb-plus-owner-list');
+        const rows=(data.waitlist||[]).map(item=>{
+          const row=document.createElement('div');row.className='sb-plus-owner-row';
+          const label=document.createElement('span');label.textContent=item.email+' · '+item.status;
+          const button=document.createElement('button');button.type='button';button.textContent='Verwijder';button.dataset.deleteWaitlist=String(item.id);
+          row.append(label,button);return row;
+        });
+        if(rows.length)list.replaceChildren(...rows);else list.textContent='Geen aanmeldingen.';
+        list.addEventListener('click',async ev=>{
+          const btn=ev.target.closest('[data-delete-waitlist]');if(!btn)return;
+          if(!confirm('Deze aanmelding en gekoppelde onderzoeksantwoorden verwijderen?'))return;
+          btn.disabled=true;
+          try{const res=await api('leonida-plus/admin/waitlist/'+btn.dataset.deleteWaitlist,{method:'DELETE',headers:{'X-CSRF-Token':session.csrfToken}});const result=await res.json();if(!res.ok||!result.ok)throw new Error(result.error?.message||'Verwijderen is niet gelukt.');btn.closest('.sb-plus-owner-row').remove();}
+          catch(err){btn.disabled=false;message('sb-plus-confirm-message',err.message);}
+        });
+      }catch(e){}
+    };
+    getStatus().then(loadOwnerDashboard);
   }
 
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
