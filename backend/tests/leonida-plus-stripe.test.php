@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../lib/LeonidaPlusStripe.php';
+$n=0;function stripeCheck(bool $ok,string $label):void{global $n;$n++;if(!$ok){fwrite(STDERR,"FAIL: ".$label."\n");exit(1);}}
+stripeCheck(!leonidaStripeConfig([])['enabled'],'Stripe defaults off');
+stripeCheck(!leonidaStripeConfig(['stripe'=>['enabled'=>true,'secret_key'=>'sk_live_x','price_id'=>'price_123','webhook_secret'=>'whsec_x']])['enabled'],'live keys blocked during test phase');
+$stripe=leonidaStripeConfig(['stripe'=>['enabled'=>true,'secret_key'=>'sk_test_abc','price_id'=>'price_123','webhook_secret'=>'whsec_abc']]);
+stripeCheck($stripe['enabled'],'valid test configuration enabled');
+$payload='{"id":"evt_test","type":"customer.subscription.updated","data":{"object":{"id":"sub_123","customer":"cus_123","status":"active","metadata":{"playerhub_user_id":"42"}}}}';
+$timestamp=time();$sig=hash_hmac('sha256',$timestamp.'.'.$payload,'whsec_abc');
+stripeCheck(leonidaStripeVerifySignature($payload,'t='.$timestamp.',v1='.$sig,'whsec_abc'),'valid webhook signature accepted');
+stripeCheck(!leonidaStripeVerifySignature($payload,'t='.$timestamp.',v1='.str_repeat('a',64),'whsec_abc'),'invalid signature rejected');
+stripeCheck(!leonidaStripeVerifySignature($payload,'t='.(time()-1000).',v1='.$sig,'whsec_abc'),'stale webhook rejected');
+echo "Leonida+ Stripe tests passed: ".$n." assertions.\n";
