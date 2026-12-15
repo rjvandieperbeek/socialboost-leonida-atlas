@@ -50,7 +50,7 @@ def category(text:str,fallback:str|None=None)->str|None:
  return None
 def relevant(text:str)->bool:
  s=text.casefold()
- if re.search(r"\bgta\s*5\b|\bgta\s*v\b|grand theft auto v",s):return False
+ if re.search(r"\bgta\s*5\b|\bgta\s*v\b|grand theft auto v\b",s):return False
  return any(k in s for k in ("gta vi","gta 6","grand theft auto vi","grand theft auto 6"))
 def game_mode(text:str)->str:
  s=text.casefold()
