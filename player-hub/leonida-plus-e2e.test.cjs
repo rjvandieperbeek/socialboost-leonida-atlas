@@ -19,19 +19,27 @@ function jsonResponse(route, status, data, ok = true) {
 async function dismissSpoilerPrompt(page) {
   await page.keyboard.press('Escape').catch(() => {});
   await page.evaluate(() => {
-    const premium = document.querySelector('.sb-premium-page');
-    document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(element => {
-      if (premium && element.contains(premium)) return;
-      if (element instanceof HTMLDialogElement && element.open) element.close();
-      else element.remove();
-    });
-    document.querySelectorAll('body *').forEach(element => {
-      if (!premium || element.contains(premium) || premium.contains(element)) return;
-      const style = getComputedStyle(element);
-      const zIndex = Number.parseInt(style.zIndex, 10) || 0;
-      if ((style.position === 'fixed' || style.position === 'absolute') && zIndex >= 100) element.remove();
-    });
+    const dismiss = () => {
+      document.querySelectorAll('dialog[open]').forEach(dialog => {
+        try { dialog.close(); } catch { dialog.remove(); }
+      });
+      document.querySelectorAll('[role="dialog"],[aria-modal="true"]').forEach(element => element.remove());
+    };
+    dismiss();
+    if (!window.__leonidaPlusTestDialogObserver) {
+      const observer = new MutationObserver(dismiss);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['open', 'aria-modal'],
+        childList: true,
+        subtree: true
+      });
+      window.__leonidaPlusTestDialogObserver = observer;
+    }
   });
+  await page.addStyleTag({
+    content: 'dialog[open]{display:none!important;pointer-events:none!important}[role="dialog"],[aria-modal="true"]{pointer-events:none!important}'
+  }).catch(() => {});
 }
 
 async function installApiMocks(page, enabled, calls) {
