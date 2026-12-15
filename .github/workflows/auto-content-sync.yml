@@ -30,6 +30,11 @@ jobs:
     name: Sync content, build and deploy staging
     runs-on: ubuntu-22.04
     timeout-minutes: 120
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
     steps:
       - name: Checkout SocialBoost branch
         uses: actions/checkout@v4
@@ -129,7 +134,7 @@ jobs:
           retention-days: 7
 
       - name: Configure Cloud86 SSH
-        if: ${{ secrets.CLOUD86_SSH_HOST != '' && secrets.CLOUD86_SSH_USER != '' && secrets.CLOUD86_SSH_KEY != '' && secrets.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         env:
           SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
@@ -144,7 +149,7 @@ jobs:
           ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'command -v rsync && test -d "$HOME/player-test.socialboost.nl"'
 
       - name: Back up and deploy player-test only
-        if: ${{ secrets.CLOUD86_SSH_HOST != '' && secrets.CLOUD86_SSH_USER != '' && secrets.CLOUD86_SSH_KEY != '' && secrets.CLOUD86_SSH_KNOWN_HOSTS != '' }}
+        if: ${{ env.CLOUD86_SSH_HOST != '' && env.CLOUD86_SSH_USER != '' && env.CLOUD86_SSH_KEY != '' && env.CLOUD86_SSH_KNOWN_HOSTS != '' }}
         env:
           SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
@@ -156,5 +161,5 @@ jobs:
           curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
 
       - name: Explain skipped server deployment
-        if: ${{ secrets.CLOUD86_SSH_HOST == '' || secrets.CLOUD86_SSH_USER == '' || secrets.CLOUD86_SSH_KEY == '' || secrets.CLOUD86_SSH_KNOWN_HOSTS == '' }}
+        if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
         run: echo "Build passed, but Cloud86 SSH secrets are incomplete; no server files were changed."
