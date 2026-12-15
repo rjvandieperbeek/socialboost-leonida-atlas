@@ -123,21 +123,24 @@ jobs:
           echo "Exporting static site"
           python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
           echo "Copying SocialBoost feeds"
-          mkdir -p site/api
+          mkdir -p site/api site/data
           cp ../data/auto_clips.json site/api/auto_clips.json
           cp ../data/auto_news.json site/api/auto_news.json
+          cp ../data/auto_clips.json site/data/auto_clips.json
+          cp ../data/auto_news.json site/data/auto_news.json
           echo "Checking generated files"
-          for file in site/index.html site/auto-content.js site/auto-content.css site/app.js site/home.js site/api/auto_clips.json site/api/auto_news.json; do
+          for file in site/index.html site/auto-content.js site/auto-content.css site/app.js site/home.js site/more.js site/shell.js site/more.js site/shell.js site/api/auto_clips.json site/api/auto_news.json site/data/auto_clips.json site/data/auto_news.json; do
             test -s "$file" || { echo "::error::Missing or empty generated file: $file"; exit 1; }
           done
           echo "Checking SocialBoost integration markers"
-          grep -q 'SocialBoostAutoContent.homeStrip' site/home.js || { echo "::error::Home strip integration call missing from site/home.js"; exit 1; }
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
-          grep -q 'glitches: () => window.SocialBoostAutoContent.render' site/app.js || { echo "::error::Glitches route handler missing"; exit 1; }
+          grep -q 'EXTRA_PAGES.glitches = function renderGlitches' site/more.js || { echo "::error::Native Glitches route registration missing"; exit 1; }
+          grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
+          grep -q 'SocialBoost quick route search' site/shell.js || { echo "::error::Ctrl+K quick search integration missing"; exit 1; }
           grep -q 'data-sb-auto-home-slot' site/home.js || { echo "::error::Home feed slot missing"; exit 1; }
           grep -q 'home-auto-content-slot' site/home.js || { echo "::error::Home feed host missing"; exit 1; }
-          grep -q 'SOCIALBOOST_ROUTE_ALIASES' site/app.js || { echo "::error::Quick-search aliases missing"; exit 1; }
           grep -q "fetch('./data/" site/auto-content.js || { echo "::error::Relative data feed loading missing"; exit 1; }
+          test -s site/data/auto_clips.json && test -s site/data/auto_news.json || { echo "::error::Relative data feeds missing"; exit 1; }
           grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
           grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
           echo "Checking JavaScript and data"
@@ -176,11 +179,13 @@ jobs:
           SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'set -eu; root="$HOME/player-test.socialboost.nl"; backup="$HOME/private/socialboost-backups/player-test-auto-content-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup"; for f in index.html styles.css app.js home.js intel.js media.js shell.js auto-content.js api/auto_clips.json api/auto_news.json; do if [ -f "$root/$f" ]; then mkdir -p "$backup/$(dirname "$f")"; cp -p "$root/$f" "$backup/$f"; fi; done; echo "Backup: $backup"'
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'set -eu; root="$HOME/player-test.socialboost.nl"; backup="$HOME/private/socialboost-backups/player-test-auto-content-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup"; for f in index.html styles.css app.js home.js intel.js media.js shell.js auto-content.js api/auto_clips.json api/auto_news.json data/auto_clips.json data/auto_news.json more.js; do if [ -f "$root/$f" ]; then mkdir -p "$backup/$(dirname "$f")"; cp -p "$root/$f" "$backup/$f"; fi; done; echo "Backup: $backup"'
           rsync -az --partial --itemize-changes -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" gta6-hq-source/site/ "$SSH_USER@$SSH_HOST:~/player-test.socialboost.nl/"
           curl --fail --silent --show-error "https://player-test.socialboost.nl/auto-content.js?deploy-check=$GITHUB_SHA" | grep -q 'youtube-nocookie.com/embed/'
           curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
           curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/data/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/data/auto_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
 
       - name: Explain skipped server deployment
         if: ${{ env.CLOUD86_SSH_HOST == '' || env.CLOUD86_SSH_USER == '' || env.CLOUD86_SSH_KEY == '' || env.CLOUD86_SSH_KNOWN_HOSTS == '' }}
