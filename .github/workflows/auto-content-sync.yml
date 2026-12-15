@@ -143,6 +143,10 @@ jobs:
           grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
           grep -q 'SocialBoost quick route search' site/shell.js || { echo "::error::Ctrl+K quick search integration missing"; exit 1; }
           grep -q 'data-sb-auto-home-slot' site/home.js || { echo "::error::Home feed slot missing"; exit 1; }
+          grep -q 'SOCIALBOOST LEONIDA · COMPLETE GTA VI HUB' site/home.js || { echo "::error::Leonida-wide Home hero missing"; exit 1; }
+          grep -q 'Ontdek de kaart' site/home.js || { echo "::error::Home hero map CTA missing"; exit 1; }
+          ! grep -q 'new MutationObserver(run)' site/auto-content.js || { echo "::error::Global Home feed DOM observer remains"; exit 1; }
+          grep -q 'preload="none"' site/home.js || { echo "::error::Hero video is not deferred"; exit 1; }
           grep -q 'home-auto-content-slot' site/home.js || { echo "::error::Home feed host missing"; exit 1; }
           grep -q "fetch('./data/" site/auto-content.js || { echo "::error::Relative data feed loading missing"; exit 1; }
           test -s site/data/auto_clips.json && test -s site/data/auto_news.json || { echo "::error::Relative data feeds missing"; exit 1; }
