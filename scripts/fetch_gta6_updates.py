@@ -13,8 +13,11 @@ UA="SocialBoostLeonidaContentBot/1.0 (+https://socialboost.nl)"
 MAX_AGE_DAYS=int(os.getenv("CONTENT_MAX_AGE_DAYS","120"))
 MAX_ITEMS=int(os.getenv("CONTENT_MAX_ITEMS","80"))
 SEARCHES=[
- ("Glitches & Clips", "GTA 6 glitch | GTA VI glitch"),
- ("Glitches & Clips", "GTA 6 exploit | GTA VI exploit"),
+ ("Glitches", "GTA 6 story mode money glitch | GTA VI story mode money exploit"),
+ ("Glitches", "GTA 6 online money glitch | GTA Online money exploit"),
+ ("Glitches", "GTA 6 solo money method glitch | GTA VI repeatable money method"),
+ ("Rare Vehicles", "GTA 6 rare cars locations | GTA VI rare vehicle spawn"),
+ ("Rare Items", "GTA 6 rare items weapons collectibles locations | GTA VI hidden items"),
  ("Cheats", "GTA 6 cheats | GTA VI secrets | GTA 6 easter egg"),
  ("GTA Online", "GTA Online weekly update | GTA Online money method"),
 ]
@@ -46,12 +49,27 @@ def recent(value: str) -> bool:
 
 def category(text: str, fallback: str|None=None) -> str|None:
  s=text.casefold()
- if any(k in s for k in ("glitch","exploit","bug","dupe")): return "Glitches"
+ if any(k in s for k in ("rare car","rare vehicle","unreleased car","hidden car","vehicle spawn")): return "Rare Vehicles"
+ if any(k in s for k in ("rare item","rare weapon","hidden item","unique item","collectible location")): return "Rare Items"
+ if any(k in s for k in ("glitch","exploit","bug","dupe","money method","money glitch","cash glitch","solo method")): return "Glitches"
  if any(k in s for k in ("cheat","secret","easter egg","unlock code")): return "Cheats"
- if any(k in s for k in ("gta online","gtao","money method","weekly update","online update")): return "GTA Online"
+ if any(k in s for k in ("gta online","gtao","weekly update","online update")): return "GTA Online"
  if any(k in s for k in ("patch notes","title update","hotfix","patch","update notes")): return "Patches"
  if any(k in s for k in ("gta 6","gta vi","grand theft auto vi","grand theft auto 6")): return fallback
  return None
+
+def game_mode(text: str) -> str:
+ s=text.casefold()
+ if any(k in s for k in ("gta online","gtao","online money","online glitch","online exploit","online mode")): return "Online"
+ if any(k in s for k in ("story mode","single player","single-player","offline mode","story money")): return "Story Mode"
+ return "Both / unverified"
+
+def content_topic(text: str) -> str:
+ s=text.casefold()
+ if any(k in s for k in ("money","cash","payout","earn","profit","dupe","sell glitch")): return "Money & payouts"
+ if any(k in s for k in ("rare car","rare vehicle","vehicle spawn","hidden car","unreleased car")): return "Rare vehicles"
+ if any(k in s for k in ("rare item","rare weapon","hidden item","unique item","collectible")): return "Rare items"
+ return "Discovery"
 
 def load(path: Path) -> list[dict[str,Any]]:
  if not path.exists(): return []
@@ -92,6 +110,7 @@ def youtube(api_key: str) -> list[dict[str,Any]]:
    items.append({
     "videoId":vid,"title":title,"channelName":html.unescape(sn.get("channelTitle","")).strip(),
     "publishedAt":date_iso(sn.get("publishedAt")),"category":category(title,fallback) or fallback,
+    "gameMode":game_mode(title),"topic":content_topic(title),
     "source":"Community","sourceType":"Community",
     "sourceUrl":f"https://www.youtube.com/watch?v={vid}",
     "embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}",
@@ -124,8 +143,9 @@ def rss_parse(raw: bytes, source: str, official: bool) -> list[dict[str,Any]]:
   out.append({
    "id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),
    "summary":html.unescape(re.sub(r"<[^>]*>"," ",description)).strip()[:320],
-   "publishedAt":published,"category":cat,"source":source,
-   "sourceType":"Official" if official else "Community","sourceUrl":url,
+   "publishedAt":published,"category":cat,
+   "gameMode":game_mode(title+" "+clean_description),"topic":content_topic(title+" "+clean_description),
+   "source":source,"sourceType":"Official" if official else "Community","sourceUrl":url,
    **({"videoId":video_id,"embedUrl":f"https://www.youtube-nocookie.com/embed/{video_id}"} if video_id else {}),
   })
  return out
