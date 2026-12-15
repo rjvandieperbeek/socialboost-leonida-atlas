@@ -2517,7 +2517,8 @@
         });
       }catch(e){}
     };
-    root.querySelector('#sb-plus-refresh-votes').addEventListener('click',getStatus);\n    getStatus().then(loadOwnerDashboard);
+    root.querySelector('#sb-plus-refresh-votes').addEventListener('click',getStatus);
+    getStatus().then(loadOwnerDashboard);
   }
 
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
