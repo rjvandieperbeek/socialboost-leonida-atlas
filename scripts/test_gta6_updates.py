@@ -9,6 +9,7 @@ assert not m.relevant("Grand Theft Auto V update")
 assert not m.relevant("GTA 5 Online weekly update")
 assert m.category("GTA VI rare car spawn")=="Rare Vehicles"
 assert m.category("GTA VI exclusive mod shop cars new glitch guide")=="Rare Vehicles"
+assert m.category("GTA 6 secret fastest car")=="Rare Vehicles"
 assert m.category("GTA VI patch notes")=="Patches"
 assert m.game_mode("GTA VI Story Mode glitch")=="Story Mode"
 assert "niet beschikbaar" in m.game_mode("GTA Online weekly update")
