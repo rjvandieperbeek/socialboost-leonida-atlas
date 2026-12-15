@@ -4,7 +4,8 @@ from pathlib import Path
 spec=importlib.util.spec_from_file_location("aggregator",Path(__file__).with_name("fetch_gta6_updates.py"))
 mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
 assert mod.category("GTA VI glitch exploit")=="Glitches"
-assert mod.category("GTA Online weekly update")=="GTA Online"\nassert mod.category("GTA 6 money glitch after patch")=="Glitches"
+assert mod.category("GTA Online weekly update")=="GTA Online"
+assert mod.category("GTA 6 money glitch after patch")=="Glitches"
 assert mod.category("GTA 6 cheat secret")=="Cheats"
 assert mod.category("GTA 6 rare car spawn location")=="Rare Vehicles"
 assert mod.category("GTA 6 hidden rare weapon")=="Rare Items"
