@@ -1,19 +1,6 @@
 name: Build and deploy GTA 6 HQ web edition to player-test
 
 on:
-  push:
-    branches: [feature/auto-gta6-content]
-    paths:
-      - 'scripts/patch-gta6-hq-socialboost.py'
-      - 'scripts/inject-gta6-auto-content.py'
-      - 'scripts/auto-content.js'
-      - 'scripts/auto-content.css'
-      - 'scripts/fetch_gta6_updates.py'
-      - 'scripts/test_gta6_updates.py'
-      - 'data/auto_clips.json'
-      - 'data/auto_news.json'
-      - '.github/workflows/gta6-hq-player-test-deploy.yml'
-  workflow_call:
   workflow_dispatch:
 
 permissions:
