@@ -136,6 +136,10 @@ jobs:
           done
           echo "Checking SocialBoost integration markers"
           grep -q 'src="/player-hub/players.js"' site/index.html || { echo "::error::Player Hub script missing from index.html"; exit 1; }
+          test -s site/ux-demo.html || { echo "::error::Mijn Leonida UX document missing"; exit 1; }
+          grep -q 'target="_top" data-search-terms="leonida+ premium' site/ux-demo.html || { echo "::error::Leonida+ Premium menu link must navigate the parent app"; exit 1; }
+          grep -q 'EXTRA_PAGES.premium = renderPremium' site/player-hub/players.js || { echo "::error::Premium route registration missing"; exit 1; }
+          grep -q '.sb-premium-page' site/player-hub/players.css || { echo "::error::Premium styles missing"; exit 1; }
           grep -q 'EXTRA_PAGES.players = renderPlayers' site/player-hub/players.js || { echo "::error::Mijn Leonida route registration missing"; exit 1; }
           grep -q 'data-route="players"' site/player-hub/players.js || { echo "::error::Mijn Leonida navigation link missing"; exit 1; }
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
