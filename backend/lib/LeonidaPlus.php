@@ -8,6 +8,23 @@ declare(strict_types=1);
 function leonidaPlusEnabled(array $config): bool {
     return ($config['features']['leonida_plus'] ?? false) === true;
 }
+function leonidaPlusValidVotes(mixed $choices): bool {
+    if (!is_array($choices) || count($choices) !== 3) return false;
+    $allowed = ['bewaren','inzicht','stijl','streak_freezes','rust'];
+    foreach ($choices as $choice) {
+        if (!is_string($choice) || !in_array($choice, $allowed, true)) return false;
+    }
+    return count(array_unique($choices, SORT_STRING)) === 3;
+}
+function leonidaPlusValidPoll(mixed $priceBand, mixed $foundersInterest): bool {
+    return is_string($priceBand)
+        && in_array($priceBand, ['0-1','1-2','2-4','4-6','more'], true)
+        && in_array($foundersInterest, [true,false,0,1], true);
+}
+function leonidaPlusAllowedEvent(mixed $event): bool {
+    return is_string($event)
+        && in_array($event, ['page_view','waitlist_started','waitlist_confirmed','vote_cast','poll_answered'], true);
+}
 function leonidaPlusRate(PDO $pdo, string $identity, string $action, int $limit, int $seconds): void {
     // Seed the composite key before taking the row lock so concurrent first requests
     // cannot race into duplicate inserts and bypass the rate counter.
@@ -36,8 +53,7 @@ function leonidaPlusRate(PDO $pdo, string $identity, string $action, int $limit,
     } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
 }
 function leonidaPlusEvent(PDO $pdo, string $event, ?string $identity): void {
-    $allowed=['page_view','waitlist_started','waitlist_confirmed','vote_cast','poll_answered'];
-    if(!in_array($event,$allowed,true)) return;
+    if(!leonidaPlusAllowedEvent($event)) return;
     $q=$pdo->prepare('INSERT INTO leonida_plus_events (event_key,identity_hash,consent_at) VALUES (?,?,UTC_TIMESTAMP())');
     $q->execute([$event,$identity]);
 }
@@ -116,21 +132,31 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/votes') {
         requireCsrf(); $data=requestJson(); $identity=leonidaPlusIdentity($pdo,$data);
-        $choices=$data['choices']??null; $allowed=['bewaren','inzicht','stijl','streak_freezes','rust'];
-        if(!is_array($choices)||count($choices)!==3||count(array_unique($choices))!==3||array_diff($choices,$allowed)) fail(400,'INVALID_VOTES','Kies precies drie verschillende functies.');
+        $choices=$data['choices']??null;
+        if(!leonidaPlusValidVotes($choices)) fail(400,'INVALID_VOTES','Kies precies drie verschillende functies.');
         leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'vote_ip',8,3600);
         leonidaPlusRate($pdo,$identity,'votes',4,3600);
         $existing=$pdo->prepare('SELECT COUNT(*) FROM leonida_plus_votes WHERE identity_hash=?'); $existing->execute([$identity]);
         if((int)$existing->fetchColumn()>0) fail(409,'VOTES_ALREADY_CAST','Je stemmen zijn al geregistreerd. Je kunt één keer stemmen.');
         $pdo->beginTransaction();
-        try { $i=$pdo->prepare('INSERT INTO leonida_plus_votes (identity_hash,feature_key) VALUES (?,?)'); foreach($choices as $choice)$i->execute([$identity,$choice]); $pdo->commit(); }
-        catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+        try {
+            $i=$pdo->prepare('INSERT INTO leonida_plus_votes (identity_hash,feature_key) VALUES (?,?)');
+            foreach($choices as $choice) $i->execute([$identity,$choice]);
+            $pdo->commit();
+        } catch(PDOException $e) {
+            if($pdo->inTransaction()) $pdo->rollBack();
+            if((string)$e->getCode()==='23000') fail(409,'VOTES_ALREADY_CAST','Je stemmen zijn al geregistreerd. Je kunt één keer stemmen.');
+            throw $e;
+        } catch(Throwable $e) {
+            if($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
         respond(201,['ok'=>true,'data'=>['saved'=>true]]);
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/poll') {
         requireCsrf(); $data=requestJson(); $identity=leonidaPlusIdentity($pdo,$data);
-        $price=(string)($data['priceBand']??''); $allowed=['0-1','1-2','2-4','4-6','more'];
-        if(!in_array($price,$allowed,true)||!in_array($data['foundersInterest']??null,[true,false,0,1],true)) fail(400,'INVALID_POLL','Vul beide peilingvragen in.');
+        $price=$data['priceBand']??null;
+        if(!leonidaPlusValidPoll($price,$data['foundersInterest']??null)) fail(400,'INVALID_POLL','Vul beide peilingvragen in.');
         leonidaPlusRate($pdo,hash('sha256','ip:'.(string)($_SERVER['REMOTE_ADDR']??'unknown')),'poll_ip',12,3600);
         leonidaPlusRate($pdo,$identity,'poll',2,3600);
         try{$q=$pdo->prepare('INSERT INTO leonida_plus_poll (identity_hash,price_band,founders_interest) VALUES (?,?,?)');$q->execute([$identity,$price,(int)(bool)$data['foundersInterest']]);}
@@ -152,7 +178,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $grant=$pdo->prepare('INSERT INTO leonida_plus_analytics_consents (consent_hash,identity_hash,consent_at,revoked_at) VALUES (?,?,UTC_TIMESTAMP(),NULL) ON DUPLICATE KEY UPDATE revoked_at=NULL');
         $grant->execute([$consentHash,$identity]);
         $event=(string)($data['event']??'');
-        if(!in_array($event,['page_view','waitlist_started','waitlist_confirmed','vote_cast','poll_answered'],true)) fail(400,'INVALID_ANALYTICS_EVENT','Deze meting is niet toegestaan.');
+        if(!leonidaPlusAllowedEvent($event)) fail(400,'INVALID_ANALYTICS_EVENT','Deze meting is niet toegestaan.');
         leonidaPlusRate($pdo,$identity,'analytics',60,3600);
         leonidaPlusEvent($pdo,$event,$identity);
         respond(202,['ok'=>true,'data'=>['recorded'=>true]]);
