@@ -255,7 +255,9 @@ jobs:
             for name in MapIdentityAdapter.php ProgressionClaims.php LeonidaPlus.php; do
               if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
             done
-            for name in apply_phase4_social_graph.php apply_leonida_plus.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done\n            for name in 005_phase4_social_graph.sql 006_leonida_plus.sql; do if [ -f "$HOME/private/playerhub/migrations/$name" ]; then cp -p "$HOME/private/playerhub/migrations/$name" "$backup/$name"; fi; done\n            if [ -f "$HOME/private/playerhub/rollbacks/006_leonida_plus.sql" ]; then cp -p "$HOME/private/playerhub/rollbacks/006_leonida_plus.sql" "$backup/006_leonida_plus.rollback.sql"; fi
+            for name in apply_phase4_social_graph.php apply_leonida_plus.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done
+            for name in 005_phase4_social_graph.sql 006_leonida_plus.sql; do if [ -f "$HOME/private/playerhub/migrations/$name" ]; then cp -p "$HOME/private/playerhub/migrations/$name" "$backup/$name"; fi; done
+            if [ -f "$HOME/private/playerhub/rollbacks/006_leonida_plus.sql" ]; then cp -p "$HOME/private/playerhub/rollbacks/006_leonida_plus.sql" "$backup/006_leonida_plus.rollback.sql"; fi
             echo "Full Player Hub file backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
