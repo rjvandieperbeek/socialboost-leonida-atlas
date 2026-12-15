@@ -66,6 +66,7 @@ jobs:
           python -m py_compile scripts/fetch_gta6_updates.py scripts/inject-gta6-auto-content.py scripts/patch-gta6-hq-socialboost.py
 
       - name: Commit refreshed JSON when changed
+        if: github.ref_name != 'fix/players-navigation-performance-ux'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
