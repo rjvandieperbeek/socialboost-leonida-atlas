@@ -16,6 +16,11 @@ function jsonResponse(route, status, data, ok = true) {
   });
 }
 
+async function dismissSpoilerPrompt(page) {
+  await page.keyboard.press('Escape').catch(() => {});
+  await page.locator('dialog.spoiler-ask[open]').evaluate(dialog => dialog.close()).catch(() => {});
+}
+
 async function installApiMocks(page, enabled, calls) {
   await page.route('**/api/v1/**', async route => {
     const request = route.request();
@@ -76,6 +81,7 @@ async function installApiMocks(page, enabled, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200, 'Premium page must load on staging');
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await dismissSpoilerPrompt(page);
       await page.waitForFunction(() => document.querySelector('#sb-plus-confirm-message')?.textContent.includes('voorbereid'));
       const disabledButtons = await page.locator('#sb-premium-research form button').evaluateAll(buttons => buttons.length > 0 && buttons.every(button => button.disabled));
       assert.equal(disabledButtons, true, 'all research submission buttons must stay disabled while the feature flag is off');
@@ -95,6 +101,7 @@ async function installApiMocks(page, enabled, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200, 'Premium page must load for enabled-flow checks');
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await dismissSpoilerPrompt(page);
       await page.waitForFunction(() => {
         const button = document.querySelector('#sb-plus-waitlist-form button[type="submit"]');
         return button && !button.disabled;
