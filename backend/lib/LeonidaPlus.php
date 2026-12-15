@@ -196,8 +196,9 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         try {
             $d=$pdo->prepare('DELETE FROM leonida_plus_votes WHERE identity_hash=?'); $d->execute([$identity]);
             $d=$pdo->prepare('DELETE FROM leonida_plus_poll WHERE identity_hash=?'); $d->execute([$identity]);
-            $d=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='erasure_requested',email=CONCAT('verwijderverzoek+',id,'@invalid.local'),email_normalized=CONCAT('erasure-',id,'@invalid.local'),verification_hash=NULL,vote_hash=NULL,identity_hash=NULL,account_user_id=NULL,unsubscribe_hash=SHA2(RANDOM_BYTES(32),256) WHERE id=?");
-            $d->execute([(int)$row['id']]); $pdo->commit();
+            $newUnsubscribe=hash('sha256',random_bytes(32));
+            $d=$pdo->prepare("UPDATE leonida_plus_waitlist SET status='erasure_requested',email=CONCAT('verwijderverzoek+',id,'@invalid.local'),email_normalized=CONCAT('erasure-',id,'@invalid.local'),verification_hash=NULL,vote_hash=NULL,identity_hash=NULL,account_user_id=NULL,unsubscribe_hash=? WHERE id=?");
+            $d->execute([$newUnsubscribe,(int)$row['id']]); $pdo->commit();
         } catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
         respond(200,['ok'=>true,'data'=>['requested'=>true,'message'=>'Je verwijderverzoek is verwerkt.']]);
     }
