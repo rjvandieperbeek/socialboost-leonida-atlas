@@ -384,7 +384,7 @@ if 'data-route="glitches"' not in index:
     if pos < 0:
         raise SystemExit("Cannot locate Media anchor in initial More menu.")
     end = index.find('</a>', pos) + 4
-    link = '\\n          <a href="#/glitches" data-route="glitches"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14 9l7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>Glitches &amp; Updates</a>'
+    link = '\n          <a href="#/glitches" data-route="glitches"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14 9l7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>Glitches &amp; Updates</a>'
     index = index[:end] + link + index[end:]
 index_path.write_text(index, encoding="utf-8")
 
