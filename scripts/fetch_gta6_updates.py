@@ -13,10 +13,10 @@ UA="SocialBoostLeonidaContentBot/1.0 (+https://socialboost.nl)"
 MAX_AGE_DAYS=int(os.getenv("CONTENT_MAX_AGE_DAYS","120"))
 MAX_ITEMS=int(os.getenv("CONTENT_MAX_ITEMS","80"))
 SEARCHES=[
- ("Glitches & Clips", "GTA 6 glitch | GTA VI glitch"),
- ("Glitches & Clips", "GTA 6 exploit | GTA VI exploit"),
- ("Cheats", "GTA 6 cheats | GTA VI secrets | GTA 6 easter egg"),
- ("GTA Online", "GTA Online weekly update | GTA Online money method"),
+ ("Glitches & Clips", "GTA 6 glitch OR GTA VI glitch"),
+ ("Glitches & Clips", "GTA 6 exploit OR GTA VI exploit"),
+ ("Cheats", "GTA 6 cheats OR GTA VI secrets OR GTA 6 easter egg"),
+ ("GTA Online", "GTA Online weekly update OR GTA Online money method"),
 ]
 # Community feeds are untrusted and must be displayed with a Community label.
 # Rockstar Newswire HTML is intentionally not scraped. Add only a verified public RSS/Atom URL.
