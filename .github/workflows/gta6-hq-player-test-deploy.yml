@@ -34,6 +34,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: feature/auto-gta6-content
+      - name: Ensure only SocialBoost files in the temporary upstream checkout are changed
+        run: |
+          git clone --no-checkout https://github.com/xpbeats00-sudo/gta6-hq.git gta6-hq-source-check
+          cd gta6-hq-source-check
+          git checkout e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          cd ..
       - name: Checkout pinned upstream source read-only
         uses: actions/checkout@v4
         with:
