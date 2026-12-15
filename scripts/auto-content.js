@@ -1,34 +1,55 @@
-/* SocialBoost GTA VI Auto Content — metadata only. */
+/* SocialBoost Leonida — curated automatic GTA VI intel. */
 (() => {
  'use strict';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const load=async name=>{const r=await fetch('/api/'+name+'?v=1',{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Feed unavailable');const d=await r.json();return Array.isArray(d)?d:(d.items||[]);};
- const safeHttps=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'?u.href:'';}catch{return '';};};
- const labels={'Glitches':'Money glitches & exploits','Rare Vehicles':'Rare vehicles','Rare Items':'Rare items','Cheats':'Cheats & secrets','GTA Online':'GTA Online','Patches':'Patches','GTA VI News':'GTA VI News'};
- let clips=[],news=[];
- const card=x=>{
-  const source=x.sourceType==='Official'?'Rockstar / Official':(x.channelName||x.source||'Community');
-  const date=x.publishedAt?new Date(x.publishedAt).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}):'';
-  const sourceUrl=safeHttps(x.sourceUrl);
-  const thumb=x.videoId&&/^[A-Za-z0-9_-]{11}$/.test(x.videoId)?'<div class="sb-auto-thumb"><img src="https://i.ytimg.com/vi/'+encodeURIComponent(x.videoId)+'/hqdefault.jpg" alt="" loading="lazy"><span>VIDEO</span></div>':'';
-  const video=x.videoId?'<div class="sb-auto-player" data-video="'+esc(x.videoId)+'"><button type="button" class="sb-auto-load-video">▶ Video bekijken</button><small>Wordt via YouTube geladen na je klik</small></div>':(sourceUrl?'<a class="sb-auto-source" href="'+esc(sourceUrl)+'" target="_blank" rel="noopener noreferrer">Bekijk oorspronkelijke bron ↗</a>':'');
-  const verification=x.sourceType==='Official'?'Officiële bron':'Community • niet geverifieerd';
-  return '<article class="sb-auto-card">'+thumb+'<div class="sb-auto-card-body"><div class="sb-auto-meta"><span class="sb-auto-category">'+esc(labels[x.category]||x.category||'Update')+'</span><time>'+esc(date)+'</time></div><div class="sb-auto-tags">'+(x.gameMode?'<span>'+esc(x.gameMode)+'</span>':'')+(x.topic?'<span>'+esc(x.topic)+'</span>':'')+'<span class="sb-auto-verification">'+esc(verification)+'</span></div><h3>'+esc(x.title)+'</h3><p class="sb-auto-byline">'+esc(source)+'</p>'+(x.summary?'<p class="sb-auto-summary">'+esc(x.summary)+'</p>':'')+video+'</div></article>';
- };
- function bindVideo(el){const b=el.querySelector('button');if(!b)return;b.addEventListener('click',()=>{const id=el.dataset.video;if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);f.title='YouTube video';f.loading='lazy';f.referrerPolicy='strict-origin-when-cross-origin';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;el.replaceChildren(f);},{once:true});}
- const all=()=>[...clips,...news].sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')));
- let activeView=null, activeParams=new URLSearchParams();
- function render(view,params=new URLSearchParams()){
-  activeView=view; activeParams=new URLSearchParams(params);
-  const filter=params.get('filter')||'Alles';
-  const mode=params.get('mode')||'Alles';
-  const rows=all().filter(x=>(filter==='Alles'||x.category===filter)&&(mode==='Alles'||x.gameMode===mode));
-  const featured=news.filter(x=>x.sourceType==='Official'&&x.videoId).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')))[0];
-  const featuredMarkup=featured?'<section class="sb-auto-featured"><div class="sb-auto-featured-heading"><span class="sb-auto-kicker">ROCKSTAR GAMES / OFFICIEEL</span><h2>Officiële GTA VI-video</h2><p>Rechtstreeks van het geverifieerde Rockstar Games-kanaal.</p></div>'+card(featured)+'</section>':'';
-  view.innerHTML='<main class="sb-auto-page"><header class="sb-auto-hero"><div><span class="sb-auto-kicker">LEONIDA ATLAS / INTEL & MEDIA</span><h1>De nieuwste GTA VI ontdekkingen.</h1><p>Geldverdienmethodes, Story Mode- en Online-glitches, zeldzame voertuigen en verborgen voorwerpen — automatisch verzameld met bronvermelding.</p><div class="sb-auto-hero-note"><span class="sb-auto-live-dot"></span> Communitytips en officiële bronnen duidelijk gescheiden</div></div><div class="sb-auto-hero-mark" aria-hidden="true">VI</div></header>'+featuredMarkup+'<nav class="sb-auto-filters" aria-label="Content filter">'+['Alles','Glitches','Rare Vehicles','Rare Items','Cheats','GTA Online','Patches','GTA VI News'].map(x=>'<a href="#/glitches?filter='+encodeURIComponent(x)+'&mode='+encodeURIComponent(mode)+'" class="'+(filter===x?'active':'')+'">'+esc(labels[x]||x)+'</a>').join('')+'</nav><nav class="sb-auto-filters sb-auto-modes" aria-label="Game mode filter">'+['Alles','Story Mode','Online','Both / unverified'].map(x=>'<a href="#/glitches?filter='+encodeURIComponent(filter)+'&mode='+encodeURIComponent(x)+'" class="'+(mode===x?'active':'')+'">'+esc(x==='Alles'?'Alle spelmodi':x)+'</a>').join('')+'</nav><div class="sb-auto-results"><strong>'+rows.length+' updates</strong><span>Nieuwste eerst</span></div><section class="sb-auto-grid">'+(rows.map(card).join('')||'<div class="sb-auto-empty"><strong>De intel-feed wordt opgebouwd.</strong><p>Zodra de eerste automatische verzameling is afgerond, verschijnen hier nieuwe clips en updates.</p></div>')+'</section><p class="sb-auto-disclaimer">Community-informatie is niet automatisch door Rockstar Games bevestigd. Video’s worden pas na jouw klik bij YouTube geladen.</p></main>';
-  view.querySelectorAll('.sb-auto-player').forEach(bindVideo);
+ const labels={Glitches:'Glitches & Clips',Cheats:'Cheats & secrets','GTA Online':'GTA Online',Patches:'Patches','Rare Vehicles':'Rare vehicles','Rare Items':'Rare items','GTA VI News':'GTA VI News'};
+ const filters=['Alles','Glitches','Cheats','GTA Online','Patches'];
+ const validVideo=id=>/^[A-Za-z0-9_-]{11}$/.test(String(id||''));
+ const safeUrl=v=>{try{const u=new URL(String(v||''));return u.protocol==='https:'&&/(^|\.)youtube\.com$|(^|\.)youtu\.be$/.test(u.hostname)?u.href:'';}catch{return '';}};
+ const rowsOf=d=>Array.isArray(d)?d:(Array.isArray(d?.items)?d.items:[]);
+ async function load(name){
+  try{const r=await fetch('./data/'+name,{headers:{Accept:'application/json'},cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return rowsOf(await r.json());}
+  catch(_){try{const r=await fetch('./api/'+name,{headers:{Accept:'application/json'}});if(!r.ok)throw Error();return rowsOf(await r.json());}catch{return [];}}
  }
- function homeStrip(){return '<section class="sb-auto-home" id="sb-auto-content-home"><div><span class="sb-auto-kicker">INTEL / NIEUW BINNEN</span><h2>Nieuwe ontdekkingen in Leonida</h2><p>Glitches, video’s en updates uit de GTA-community.</p></div><a href="#/glitches">Bekijk alle intel <span aria-hidden="true">↗</span></a></section>';}
- Promise.all([load('auto_clips.json'),load('auto_news.json')]).then(([c,n])=>{clips=c;news=n;document.dispatchEvent(new CustomEvent('sb-auto-content-ready'));if(activeView&&location.hash.startsWith('#/glitches'))render(activeView,activeParams);}).catch(()=>{});
+ let clips=[],news=[],ready=false,activeView=null,activeParams=new URLSearchParams();
+ const all=()=>[...clips,...news].filter(x=>x&&x.title).sort((a,b)=>String(b.publishedAt||'').localeCompare(String(a.publishedAt||'')));
+ function card(x){
+  const id=validVideo(x.videoId)?x.videoId:'', url=safeUrl(x.sourceUrl)|| (id?'https://www.youtube.com/watch?v='+id:'');
+  const source=x.sourceType==='Official'?'Officiële Rockstar-bron':(x.channelName||x.source||'Community');
+  const date=x.publishedAt?new Date(x.publishedAt).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}):'';
+  const thumb=id?'<div class="sb-auto-thumb"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="" loading="lazy"><span>YOUTUBE</span></div>':'';
+  const embed=id?'<div class="sb-auto-player" data-video="'+id+'" data-title="'+esc(x.title)+'" data-source="'+esc(source)+'"><div class="sb-auto-placeholder"><strong>'+esc(x.title)+'</strong><small>'+esc(source)+' · externe video</small><button type="button" class="sb-auto-load-video">▶ Video laden via privacyvriendelijke YouTube-player</button><a href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener noreferrer">Openen op YouTube ↗</a></div></div>':(url?'<a class="sb-auto-source" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Bekijk oorspronkelijke bron ↗</a>':'');
+  const status=x.sourceType==='Official'?'Officiële bron':'Community • niet geverifieerd';
+  const mode=x.gameMode==='Online'?'GTA Online (nog niet beschikbaar voor GTA VI)':(x.gameMode==='Story Mode'?'Story Mode':'Modus niet bevestigd');
+  const summary=x.summary||'Bekijk de oorspronkelijke video en controleer de methode zelf. Community-informatie is niet door Rockstar bevestigd.';
+  return '<article class="sb-auto-card">'+thumb+'<div class="sb-auto-card-body"><div class="sb-auto-meta"><span class="sb-auto-category">'+esc(labels[x.category]||x.category||'Update')+'</span><time>'+esc(date)+'</time></div><div class="sb-auto-tags"><span>'+esc(mode)+'</span><span>'+esc(x.topic||'Ontdekking')+'</span><span class="sb-auto-verification">'+status+'</span></div><h3>'+esc(x.title)+'</h3><p class="sb-auto-byline">'+esc(source)+'</p><p class="sb-auto-summary">'+esc(summary)+'</p>'+embed+'</div></article>';
+ }
+ function bindVideos(root){root.querySelectorAll('.sb-auto-player').forEach(el=>{const b=el.querySelector('button');if(!b)return;b.addEventListener('click',()=>{const id=el.dataset.video;if(!validVideo(id))return;const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id;f.title=el.dataset.title||'YouTube video';f.loading='lazy';f.referrerPolicy='strict-origin-when-cross-origin';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;el.replaceChildren(f);},{once:true});});}
+ function selectedItems(filter){
+  const items=all();
+  if(filter==='Alles')return items;
+  if(filter==='Glitches')return items.filter(x=>['Glitches','Glitches & Clips','Rare Vehicles','Rare Items'].includes(x.category));
+  if(filter==='GTA Online')return []; // GTA Online is not released for GTA VI.
+  return items.filter(x=>x.category===filter);
+ }
+ function render(view,params=new URLSearchParams()){
+  activeView=view;activeParams=new URLSearchParams(params);
+  const filter=params.get('filter')||'Alles', rows=selectedItems(filter);
+  const onlineNotice=filter==='GTA Online'?'<section class="sb-auto-notice"><strong>GTA Online voor GTA VI is nog niet beschikbaar.</strong><p>Daarom tonen we hier geen GTA V- of onbevestigde GTA VI-Online-methodes als speelbare content.</p></section>':'';
+  const cards=rows.map(card).join('')||'<div class="sb-auto-empty"><strong>'+(ready?'Nog geen passende updates gevonden.':'De intel-feed wordt geladen.')+'</strong><p>'+(ready?'De automatische verzameling heeft nog geen items voor deze categorie opgeleverd.':'De pagina blijft beschikbaar; probeer het filter later opnieuw.')+'</p></div>';
+  const pills=filters.map(f=>'<a href="#/glitches?filter='+encodeURIComponent(f)+'" class="'+(filter===f?'active':'')+'"'+(filter===f?' aria-current="page"':'')+'>'+f+'</a>').join('');
+  view.innerHTML='<main class="sb-auto-page"><nav class="sb-auto-breadcrumb"><a href="#/">← Terug naar Home</a><span>/</span><strong>Glitches & Updates</strong></nav><header class="sb-auto-hero"><div><span class="sb-auto-kicker">SOCIALBOOST LEONIDA / INTEL & MEDIA</span><h1>Glitches & Updates</h1><p>Recente GTA VI-glitches, zeldzame voertuigen, geheimen en officiële updates. Elke communitytip blijft herkenbaar als onbevestigd.</p><div class="sb-auto-hero-note"><span class="sb-auto-live-dot"></span> Automatisch bijgewerkt · bronnen zichtbaar · geen video-tracking vóór jouw klik</div></div><div class="sb-auto-hero-mark" aria-hidden="true">VI</div></header><nav class="sb-auto-filters" aria-label="Content filter">'+pills+'</nav>'+onlineNotice+'<div class="sb-auto-results"><strong>'+rows.length+' items</strong><span>Nieuwste eerst</span></div><section class="sb-auto-grid">'+cards+'</section><p class="sb-auto-disclaimer">Alle communityvideo’s zijn niet geverifieerd. Een YouTube-player wordt uitsluitend na jouw klik geladen via youtube-nocookie.com. GTA Online is nog niet beschikbaar voor GTA VI.</p></main>';
+  bindVideos(view);
+ }
+ function homeStrip(){
+  const top=all().filter(x=>x.category!=='GTA Online').slice(0,4);
+  return '<section class="sb-auto-home" id="sb-auto-content-home"><div class="sb-auto-home-heading"><span class="sb-auto-kicker">INTEL / NIEUW BINNEN</span><h2>Glitches, Cheats & Updates</h2><p>'+(ready?top.length+' recente community- en bronupdates.':'Nieuwe intel wordt opgehaald zodra de contentfeed beschikbaar is.')+'</p></div><div class="sb-auto-home-items">'+(top.length?top.map(x=>'<a href="#/glitches?filter='+encodeURIComponent(x.category==='Cheats'?'Cheats':x.category==='Patches'?'Patches':'Glitches')+'"><strong>'+esc(x.title)+'</strong><small>'+esc(labels[x.category]||x.category||'Update')+' · '+esc(x.channelName||x.source||'Community')+'</small></a>').join(''):'<p class="sb-auto-home-empty">De nieuwste ontdekkingen verschijnen hier automatisch.</p>')+'</div><a class="sb-auto-home-all" href="#/glitches">Bekijk alles →</a></section>';
+ }
+ function initHome(){
+  const run=()=>{const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');if(host)host.innerHTML=homeStrip();};
+  run();document.addEventListener('sb-auto-content-ready',run);
+ }
+ Promise.all([load('auto_clips.json'),load('auto_news.json')]).then(([c,n])=>{clips=c;news=n;ready=true;document.dispatchEvent(new CustomEvent('sb-auto-content-ready'));if(activeView&&location.hash.startsWith('#/glitches'))render(activeView,activeParams);initHome();}).catch(()=>{ready=true;initHome();});
  window.SocialBoostAutoContent={render,homeStrip};
+ initHome();
 })();
