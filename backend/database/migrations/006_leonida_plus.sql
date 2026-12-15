@@ -63,3 +63,11 @@ CREATE TABLE leonida_plus_rate_limits (
   action_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (identity_hash,action_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE leonida_plus_analytics_consents (
+  consent_hash CHAR(64) NOT NULL PRIMARY KEY,
+  identity_hash CHAR(64) NOT NULL,
+  consent_at DATETIME NOT NULL,
+  revoked_at DATETIME NULL,
+  KEY idx_leonida_plus_analytics_active (revoked_at,consent_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
