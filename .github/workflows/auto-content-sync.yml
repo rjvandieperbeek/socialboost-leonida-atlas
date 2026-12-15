@@ -11,6 +11,7 @@ on:
       - scripts/inject-gta6-auto-content.py
       - scripts/auto-content.js
       - scripts/auto-content.css
+      - scripts/inject-gta6-auto-content.py
       - data/auto_clips.json
       - data/auto_news.json
       - .github/workflows/auto-content-sync.yml
@@ -57,6 +58,7 @@ jobs:
           python -m json.tool data/auto_clips.json >/dev/null
           python -m json.tool data/auto_news.json >/dev/null
           python scripts/test_gta6_updates.py
+          python -m py_compile scripts/fetch_gta6_updates.py scripts/inject-gta6-auto-content.py scripts/patch-gta6-hq-socialboost.py
 
       - name: Commit refreshed JSON when changed
         run: |
@@ -122,12 +124,17 @@ jobs:
           cp ../data/auto_clips.json site/api/auto_clips.json
           cp ../data/auto_news.json site/api/auto_news.json
           echo "Checking generated files"
-          for file in site/index.html site/auto-content.js site/auto-content.css site/home.js site/api/auto_clips.json site/api/auto_news.json; do
+          for file in site/index.html site/auto-content.js site/auto-content.css site/app.js site/home.js site/api/auto_clips.json site/api/auto_news.json; do
             test -s "$file" || { echo "::error::Missing or empty generated file: $file"; exit 1; }
           done
           echo "Checking SocialBoost integration markers"
           grep -q 'SocialBoostAutoContent.homeStrip' site/home.js || { echo "::error::Home strip integration call missing from site/home.js"; exit 1; }
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
+          grep -q 'glitches: () => window.SocialBoostAutoContent.render' site/app.js || { echo "::error::Glitches route handler missing"; exit 1; }
+          grep -q 'data-sb-auto-home-slot' site/home.js || { echo "::error::Home feed slot missing"; exit 1; }
+          grep -q 'home-auto-content-slot' site/home.js || { echo "::error::Home feed host missing"; exit 1; }
+          grep -q 'SOCIALBOOST_ROUTE_ALIASES' site/app.js || { echo "::error::Quick-search aliases missing"; exit 1; }
+          grep -q "fetch('./data/" site/auto-content.js || { echo "::error::Relative data feed loading missing"; exit 1; }
           grep -q 'sb-consent' site/index.html || { echo "::error::Consent banner missing from site/index.html"; exit 1; }
           grep -q 'youtube-nocookie.com/embed/' site/auto-content.js || { echo "::error::Privacy-enhanced YouTube embed missing"; exit 1; }
           echo "Checking JavaScript and data"
