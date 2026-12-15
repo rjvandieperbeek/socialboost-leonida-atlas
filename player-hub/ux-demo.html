@@ -283,6 +283,50 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .community-social-tabs button:focus-visible,.community-player>button:focus-visible{outline:2px solid #ff8fb2;outline-offset:2px}
 @media(max-width:650px){.community-player{align-items:flex-start;flex-wrap:wrap}.community-player>button{margin-left:48px}.community-feed-header{flex-wrap:wrap}}
 
+
+/* Desktop baseline for the three account progression tiles. Previously the SVG
+   sizing/stroke rules existed only in the mobile media query, leaving desktop
+   inline SVGs at their 300x150 default size with a black fill. */
+.dashboard-progression{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:14px 0 18px;
+}
+.dashboard-progression-card{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  padding:15px 16px;
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:14px;
+  background:linear-gradient(145deg,#211d30,#171421);
+}
+.dashboard-progression-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 38px;
+  width:38px;
+  height:38px;
+  border:1px solid rgba(255,159,189,.16);
+  border-radius:11px;
+  background:rgba(255,92,147,.09);
+  color:#ff9fbd;
+}
+.dashboard-progression-icon svg{
+  display:block;
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.dashboard-progression-card>span:last-child{min-width:0}
+.dashboard-progression-card strong{display:block;color:#f7f4fb;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.dashboard-progression-card small{display:block;margin-top:3px;color:#aaa3b8;font-size:10px}
 /* December 2026 visual repair: keep the dashboard artwork decorative and never render
    the fallback palm emoji as an oversized black glyph. */
 .hero:after{
@@ -389,7 +433,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .menu-premium em{margin-left:auto;font-style:normal;white-space:nowrap}
 @media(max-width:700px){
  .hero:after{width:170px;right:-46px;top:auto;bottom:-52px;transform:none;opacity:.5}
- .character-panel{padding:16px;gap:13px}
+ .dashboard-progression{gap:8px;margin:12px 0 16px}\n .dashboard-progression-card{gap:8px;padding:11px 9px}\n .dashboard-progression-icon{flex-basis:25px;width:25px;height:25px}\n .dashboard-progression-icon svg{width:20px;height:20px}\n .dashboard-progression-card strong{font-size:16px}\n .character-panel{padding:16px;gap:13px}
  .character-head{display:flex;align-items:flex-start;gap:10px}
  .character-head h2{font-size:20px}
  .character-head p{font-size:11px}
