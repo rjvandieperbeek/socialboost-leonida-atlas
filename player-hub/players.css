@@ -3957,3 +3957,75 @@
 .sb-ph-premium-link{display:inline-flex;align-items:center;gap:9px;margin:4px 0 9px;color:#f2c44e;font-size:12px;font-weight:850;text-decoration:none}
 .sb-ph-premium-link:hover{color:#fff}
 @media(max-width:640px){.sb-premium-page{padding:12px 0 42px}.sb-premium-hero{padding:22px 18px;border-radius:15px}.sb-premium-hero-grid{grid-template-columns:1fr;padding:27px 0 23px}.sb-premium-orbit{width:142px;grid-row:1;justify-self:end;margin:0 8px -12px 0}.sb-premium-orbit-core{width:60px;height:60px;border-radius:17px;font-size:33px}.sb-premium-orbit-core span{top:3px;right:5px;font-size:12px}.sb-premium-hero h1{font-size:43px}.sb-premium-intro{font-size:13px}.sb-premium-benefits{grid-template-columns:1fr;gap:10px}.sb-premium-benefit{padding:16px}.sb-premium-principle{align-items:flex-start;flex-direction:column;gap:4px}.sb-premium-table th,.sb-premium-table td{padding:12px 10px;font-size:11px}.sb-premium-fairness{padding:18px}.sb-premium-end{gap:9px}}
+
+
+/* Progress & Story Mode polish — scoped to Mijn Leonida; no progression logic changes. */
+.sb-playerhub .sb-ph-character-choice{
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  gap:16px;
+  padding:clamp(18px,2.4vw,26px);
+  border-color:rgba(255,92,147,.24);
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(255,92,147,.10),transparent 38%),
+    linear-gradient(145deg,#211d30,#171421 82%);
+}
+.sb-playerhub .sb-ph-character-choice>div:first-child{
+  display:grid;
+  gap:6px;
+  max-width:760px;
+}
+.sb-playerhub .sb-ph-character-choice .sb-ph-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  padding:6px 9px;
+  border:1px solid rgba(255,92,147,.28);
+  border-radius:999px;
+  background:rgba(255,92,147,.09);
+  color:#ff9cbd;
+  font-size:9px;
+  letter-spacing:.14em;
+}
+.sb-playerhub .sb-ph-character-choice h2{margin:2px 0 0;font-size:clamp(20px,2.4vw,26px)}
+.sb-playerhub .sb-ph-character-choice>div:first-child p{max-width:680px;line-height:1.65}
+.sb-playerhub .sb-ph-character-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sb-playerhub .sb-ph-character-tabs button{
+  min-height:76px;
+  grid-template-columns:38px minmax(0,1fr);
+  grid-template-rows:auto auto;
+  padding:13px 15px;
+  border-color:rgba(255,255,255,.10);
+  background:rgba(10,9,18,.58);
+}
+.sb-playerhub .sb-ph-character-tabs button>span{
+  display:grid;
+  place-items:center;
+  width:34px;height:34px;
+  border-radius:10px;
+  background:rgba(255,92,147,.10);
+  color:#ff91b6;
+  font-size:18px;
+}
+.sb-playerhub .sb-ph-character-tabs button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sb-playerhub .sb-ph-character-tabs button strong{font-size:13px}
+.sb-playerhub .sb-ph-character-tabs button small{font-size:10px}
+.sb-playerhub .sb-ph-character-note,
+.sb-playerhub .sb-ph-character-active-count{grid-column:1;margin:0;color:#a9a2b7;font-size:11px}
+.sb-playerhub .sb-ph-character-rule{grid-column:1;margin:0;padding:13px 15px;border:1px solid rgba(118,217,220,.12);background:rgba(118,217,220,.055);line-height:1.65}
+.sb-playerhub .sb-ph-journey-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sb-playerhub .sb-ph-journey-modes article{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:18px;border:1px solid rgba(255,255,255,.10);border-radius:15px;background:linear-gradient(145deg,#211d30,#171421)}
+.sb-playerhub .sb-ph-journey-modes article>span{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:rgba(255,92,147,.10);color:#ff91b6;font-size:20px}
+.sb-playerhub .sb-ph-journey-modes article svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sb-playerhub .sb-ph-journey-modes article>div{min-width:0}
+.sb-playerhub .sb-ph-journey-modes article strong{display:block;color:#f7f4fb;font-size:14px}
+.sb-playerhub .sb-ph-journey-modes article p{margin:6px 0 10px;color:#aaa3b8;font-size:11px;line-height:1.6}
+.sb-playerhub .sb-ph-journey-modes article em{display:inline-flex;padding:5px 8px;border:1px solid rgba(255,92,147,.22);border-radius:999px;color:#ff9cbd;font-size:8px;font-style:normal;font-weight:850;letter-spacing:.1em}
+.sb-playerhub .sb-ph-journey-modes article.is-soon em{border-color:rgba(242,196,78,.25);color:#f2c44e}
+.sb-ph-command-group-premium a{border:1px solid rgba(242,196,78,.16);background:linear-gradient(90deg,rgba(242,196,78,.07),rgba(255,92,147,.04))}
+.sb-ph-command-group-premium a>span{color:#f2c44e!important}
+@media(max-width:760px){
+  .sb-playerhub .sb-ph-character-tabs{grid-template-columns:1fr}
+  .sb-playerhub .sb-ph-character-tabs button{min-height:62px}
+  .sb-playerhub .sb-ph-journey-modes{grid-template-columns:1fr}
+}
