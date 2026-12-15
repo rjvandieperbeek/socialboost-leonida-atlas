@@ -15,10 +15,8 @@ with tempfile.TemporaryDirectory() as d:
  f=Path(d)/"f.json";f.write_text(json.dumps({"items":[{"id":"a","title":"Curated"}]}))
  assert m.write_merge(f,[{"id":"a","title":"Replace"},{"id":"b","title":"New"}],("id",))==2
  assert next(x for x in json.loads(f.read_text())["items"] if x["id"]=="a")["title"]=="Curated"
-# RSS 2.0 fixture: validate canonical URL, recent publication date and official classification.
-from email.utils import format_datetime
-published=format_datetime(datetime.now(timezone.utc),usegmt=True)
-rss=f'''<?xml version="1.0"?><rss version="2.0"><channel><item><title>Grand Theft Auto VI update</title><link>https://www.rockstargames.com/news/a</link><pubDate>{published}</pubDate></item></channel></rss>'''.encode()
+# RSS 2.0 fixture: validate parsing and source attribution using a fixed recent UTC date.
+rss=b'''<?xml version="1.0"?><rss version="2.0"><channel><item><title>Grand Theft Auto VI update</title><link>https://www.rockstargames.com/news/a</link><pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>'''
 parsed=m.rss(rss,"Rockstar",True)
 assert len(parsed)==1, parsed
 assert parsed[0]["sourceType"]=="Official"
