@@ -86,7 +86,11 @@ def youtube(key:str)->list[dict[str,Any]]:
  for cat,q in SEARCHES:
   p=urllib.parse.urlencode({"part":"snippet","q":q,"type":"video","order":"date","maxResults":25,"videoEmbeddable":"true","safeSearch":"strict","publishedAfter":(datetime.now(timezone.utc)-timedelta(days=MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ"),"key":key})
   try:d=json.loads(get("https://www.googleapis.com/youtube/v3/search?"+p,"application/json"))
-  except urllib.error.HTTPError as e:\n   print(f"YouTube {cat} search failed: HTTP {e.code}; keeping existing validated items.",file=sys.stderr)\n   if e.code==429:break\n   continue\n  except Exception as e:print(f"YouTube {cat} search failed: {e}; keeping existing validated items.",file=sys.stderr);continue
+  except urllib.error.HTTPError as e:
+   print(f"YouTube {cat} search failed: HTTP {e.code}; keeping existing validated items.",file=sys.stderr)
+   if e.code==429:break
+   continue
+  except Exception as e:print(f"YouTube {cat} search failed: {e}; keeping existing validated items.",file=sys.stderr);continue
   for row in d.get("items",[]):
    vid=(row.get("id") or {}).get("videoId"); sn=row.get("snippet") or {}
    title=html.unescape(sn.get("title","")).strip(); desc=html.unescape(sn.get("description","")).strip()
