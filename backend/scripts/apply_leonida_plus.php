@@ -21,15 +21,36 @@ try{
  if($tierPresent||count(array_filter($present))>0)throw new RuntimeException('Partial migration detected; inspect the database and restore from backup before retrying.');
  $backupDir=$home.'/private/playerhub/backups';if(!is_dir($backupDir)&&!mkdir($backupDir,0700,true))throw new RuntimeException('Unable to create private backup directory.');
  $backup=$backupDir.'/sb_playerhub_test-before-leonida-plus-'.gmdate('Ymd-His').'.sql';
- $defaults=$home.'/private/playerhub/.mysqldump-'.bin2hex(random_bytes(6)).'.cnf';
- $contents="[client]\nhost=".(string)$db['host']."\nport=".(int)$db['port']."\nuser=".(string)$db['username']."\npassword=".(string)$db['password']."\n";
- if(file_put_contents($defaults,$contents,LOCK_EX)===false)throw new RuntimeException('Unable to write temporary dump credentials.');
- chmod($defaults,0600);
- try{
-  $cmd='mysqldump --defaults-extra-file='.escapeshellarg($defaults).' --single-transaction --routines --triggers --databases sb_playerhub_test > '.escapeshellarg($backup).' 2>/dev/null';
-  exec($cmd,$output,$code);
-  if($code!==0||!is_file($backup)||filesize($backup)<1024)throw new RuntimeException('Full staging database backup failed.');
- }finally{if(is_file($defaults))unlink($defaults);}
+ $handle=fopen($backup,'xb');if(!$handle)throw new RuntimeException('Unable to create private database backup.');
+ chmod($backup,0600);
+ $write=static function(string $chunk) use($handle):void { if(fwrite($handle,$chunk)===false)throw new RuntimeException('Database backup write failed.'); };
+ try {
+  $write("-- Full PDO backup of isolated sb_playerhub_test before Leonida+ migration.\nSET NAMES utf8mb4;\nSET time_zone = '+00:00';\nSET FOREIGN_KEY_CHECKS=0;\n");
+  $tables=$pdo->query("SHOW FULL TABLES WHERE Table_type='BASE TABLE'")->fetchAll(PDO::FETCH_NUM);
+  foreach($tables as $tableRow){
+   $table=(string)$tableRow[0];$quoted='\x60'.str_replace('\\x60','\\x60\\x60',$table).'\x60';
+   $create=$pdo->query('SHOW CREATE TABLE '.$quoted)->fetch(PDO::FETCH_NUM);
+   if(!isset($create[1]))throw new RuntimeException('Unable to read a table definition for backup.');
+   $write("\nDROP TABLE IF EXISTS ".$quoted.";\n".$create[1].";\n");
+   $columns=$pdo->query('SHOW COLUMNS FROM '.$quoted)->fetchAll(PDO::FETCH_ASSOC);
+   $names=array_map(static fn($column)=>'\x60'.str_replace('\\x60','\\x60\\x60',(string)$column['Field']).'\x60',$columns);
+   $rows=$pdo->query('SELECT * FROM '.$quoted);
+   while($row=$rows->fetch(PDO::FETCH_ASSOC)){
+    $values=[];
+    foreach($columns as $column){
+     $name=(string)$column['Field'];$value=$row[$name]??null;
+     if($value===null){$values[]='NULL';continue;}
+     $type=strtolower((string)$column['Type']);
+     if(preg_match('/^(binary|varbinary|tinyblob|blob|mediumblob|longblob|bit)/',$type))$values[]='0x'.bin2hex((string)$value);
+     else $values[]=$pdo->quote((string)$value);
+    }
+    $write('INSERT INTO '.$quoted.' ('.implode(',',$names).') VALUES ('.implode(',',$values).");\n");
+   }
+  }
+  $write("\nSET FOREIGN_KEY_CHECKS=1;\n");
+  fclose($handle);
+ } catch(Throwable $e){if(is_resource($handle))fclose($handle);throw $e;}
+ if(!is_file($backup)||filesize($backup)<1024)throw new RuntimeException('Full staging database backup did not pass its size check.');
  $sql=file_get_contents($migrationPath);if(!is_string($sql)||trim($sql)==='')throw new RuntimeException('Migration file is empty.');
  $sql=preg_replace('~^--.*$~m','',$sql);
  foreach(explode(';',$sql) as $statement){$statement=trim($statement);if($statement!=='')$pdo->exec($statement);}
