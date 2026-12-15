@@ -40,14 +40,17 @@ function leonidaPlusEvent(PDO $pdo, string $event, ?string $identity): void {
 function leonidaPlusIdentity(PDO $pdo, array $data): string {
     $user=currentUser($pdo);
     if($user && $user['status']==='active' && $user['email_verified_at']) {
+        $linked=$pdo->prepare("SELECT identity_hash FROM leonida_plus_waitlist WHERE account_user_id=? AND status='confirmed' LIMIT 1");
+        $linked->execute([(int)$user['id']]); $stored=(string)$linked->fetchColumn();
+        if(preg_match('/^[a-f0-9]{64}$/',$stored)) return $stored;
         return hash('sha256','account:'.(string)$user['id']);
     }
     $proof=(string)($data['voteProof'] ?? '');
     if(!preg_match('/^[a-f0-9]{64}$/',$proof)) fail(401,'LEONIDA_PLUS_CONFIRM_EMAIL','Bevestig eerst je e-mailadres via de wachtlijst.');
-    $q=$pdo->prepare("SELECT id,account_user_id FROM leonida_plus_waitlist WHERE vote_hash=? AND status='confirmed' LIMIT 1");
+    $q=$pdo->prepare("SELECT id,account_user_id,identity_hash FROM leonida_plus_waitlist WHERE vote_hash=? AND status='confirmed' LIMIT 1");
     $q->execute([hash('sha256',$proof)]); $row=$q->fetch();
     if(!$row) fail(401,'LEONIDA_PLUS_CONFIRM_EMAIL','De bevestiging is ongeldig. Meld je opnieuw aan.');
-    return $row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']);
+    return preg_match('/^[a-f0-9]{64}$/',(string)$row['identity_hash']) ? (string)$row['identity_hash'] : ($row['account_user_id'] ? hash('sha256','account:'.(string)$row['account_user_id']) : hash('sha256','email:'.(string)$row['id']));
 }
 function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): void {
     if($path==='/api/v1/leonida-plus/status' && $method==='GET') {
@@ -74,7 +77,7 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
         $status=$instant?'confirmed':'pending';
         $confirmedAt=$instant?gmdate('Y-m-d H:i:s'):null;
         $accountIdentity=$user?hash('sha256','account:'.(string)$user['id']):null;
-        $q=$pdo->prepare("INSERT INTO leonida_plus_waitlist (email,email_normalized,account_user_id,identity_hash,consent_at,consent_version,verification_hash,vote_hash,unsubscribe_hash,status,confirmed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email),account_user_id=COALESCE(VALUES(account_user_id),account_user_id),identity_hash=COALESCE(VALUES(identity_hash),identity_hash),consent_at=VALUES(consent_at),consent_version=VALUES(consent_version),verification_hash=VALUES(verification_hash),vote_hash=VALUES(vote_hash),unsubscribe_hash=VALUES(unsubscribe_hash),status=VALUES(status),confirmed_at=VALUES(confirmed_at),unsubscribed_at=NULL");
+        $q=$pdo->prepare("INSERT INTO leonida_plus_waitlist (email,email_normalized,account_user_id,identity_hash,consent_at,consent_version,verification_hash,vote_hash,unsubscribe_hash,status,confirmed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE email=VALUES(email),account_user_id=COALESCE(VALUES(account_user_id),account_user_id),identity_hash=identity_hash,consent_at=VALUES(consent_at),consent_version=VALUES(consent_version),verification_hash=VALUES(verification_hash),vote_hash=VALUES(vote_hash),unsubscribe_hash=VALUES(unsubscribe_hash),status=VALUES(status),confirmed_at=VALUES(confirmed_at),unsubscribed_at=NULL");
         $q->execute([$email,$email,$user?(int)$user['id']:null,$accountIdentity,gmdate('Y-m-d H:i:s'),'leonida-plus-v1',$instant?null:hash('sha256',$verification),hash('sha256',$voteProof),hash('sha256',$unsubscribe),$status,$confirmedAt]);
         if(!$accountIdentity){$lookup=$pdo->prepare('SELECT id FROM leonida_plus_waitlist WHERE email_normalized=?');$lookup->execute([$email]);$waitlistId=(int)$lookup->fetchColumn();$identity=hash('sha256','email:'.(string)$waitlistId);$saveIdentity=$pdo->prepare('UPDATE leonida_plus_waitlist SET identity_hash=? WHERE id=?');$saveIdentity->execute([$identity,$waitlistId]);}
         if($instant) respond(202,['ok'=>true,'data'=>['confirmed'=>true,'voteProof'=>$voteProof,'message'=>'Je bent aangemeld. Bedankt!']]);
