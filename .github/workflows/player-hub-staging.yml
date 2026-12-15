@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - player-hub/staging-foundation
+      - player-hub/progress-premium-polish
     paths:
       - 'player-hub/**'
       - 'backend/public/api/v1/**'
