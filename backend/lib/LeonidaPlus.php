@@ -125,10 +125,18 @@ function leonidaPlusHandle(PDO $pdo,array $config,string $method,string $path): 
     }
     if($method==='POST' && $path==='/api/v1/leonida-plus/analytics') {
         requireCsrf(); $data=requestJson();
-        if(($data['consent']??false)!==true) fail(400,'ANALYTICS_CONSENT_REQUIRED','Analytics vereist je toestemming.');
+        $rawId=(string)($data['consentId']??'');
+        if(!preg_match('/^[A-Za-z0-9-]{20,64}$/',$rawId)) fail(400,'INVALID_ANALYTICS_CONSENT','Ververs de pagina en geef opnieuw toestemming.');
+        $consentHash=hash('sha256',$rawId); $identity=hash('sha256','analytics:'.$rawId);
+        if(($data['consent']??false)!==true) {
+            $revoke=$pdo->prepare('UPDATE leonida_plus_analytics_consents SET revoked_at=UTC_TIMESTAMP() WHERE consent_hash=?');
+            $revoke->execute([$consentHash]);
+            respond(200,['ok'=>true,'data'=>['revoked'=>true]]);
+        }
+        $grant=$pdo->prepare('INSERT INTO leonida_plus_analytics_consents (consent_hash,identity_hash,consent_at,revoked_at) VALUES (?,?,UTC_TIMESTAMP(),NULL) ON DUPLICATE KEY UPDATE revoked_at=NULL');
+        $grant->execute([$consentHash,$identity]);
         $event=(string)($data['event']??'');
         if(!in_array($event,['page_view','waitlist_started','waitlist_confirmed','vote_cast','poll_answered'],true)) fail(400,'INVALID_ANALYTICS_EVENT','Deze meting is niet toegestaan.');
-        $identity=hash('sha256','analytics:'.(string)($data['consentId']??''));
         leonidaPlusRate($pdo,$identity,'analytics',60,3600);
         leonidaPlusEvent($pdo,$event,$identity);
         respond(202,['ok'=>true,'data'=>['recorded'=>true]]);
