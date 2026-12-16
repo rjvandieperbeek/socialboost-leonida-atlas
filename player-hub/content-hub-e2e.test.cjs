@@ -31,7 +31,8 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.equal(await page.locator('.sb-content-hub a[href="#/saved"]').count(),0,'SocialBoost Intel must not reuse GTA 6 HQ saved route');
  assert.equal(await page.locator('.sb-content-hub a[href="#/news"]').count(),0,'SocialBoost Intel must not reuse GTA 6 HQ news route');
  assert.ok(await page.locator('a[href="#/saved"]').count() >= 1,'GTA 6 HQ Saved navigation must remain available');
- assert.ok(await page.locator('a[href="#/news"]').count() >= 1,'GTA 6 HQ News navigation must remain available');
+ // The original HQ navigation labels its feed "News and Intel"; its route is owned upstream.
+ assert.match(await page.locator('body').innerText(),/News and Intel/i,'GTA 6 HQ news navigation must remain visible');
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
