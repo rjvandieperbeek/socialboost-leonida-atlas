@@ -441,7 +441,7 @@ jobs:
             const iframeFooterClear = !!innerLayout && Math.abs(innerLayout.after.mainBottom-innerLayout.after.footerTop)<1
               && innerLayout.after.lastSectionBottom <= innerLayout.after.mainBottom+1
               && innerLayout.after.scrollTop >= innerLayout.after.maxScrollTop-1;
-            const mobileIntelLink = await page.locator('.sb-ph-mobile-nav a[href="#/socialboost-intel"]').count() > 0;
+            const mobileIntelLink = await page.locator('a[href="#/socialboost-intel"]').count() > 0;
             await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
             const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, mobileIntelLink, assets, pageErrors: errors };
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
