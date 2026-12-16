@@ -64,7 +64,7 @@ async function installApiMocks(page, options, calls) {
       assert.match(await page.locator('body').innerText(), /€7,99/);
       assert.match(await page.locator('body').innerText(), /inclusief btw/i);
       assert.match(await page.locator('body').innerText(), /Je hoeft nooit te betalen om vooruit te komen/i);
-      assert.match(await page.locator('body').innerText(), /Je betaalt voor extra SocialBoost-tools\. Niet voor GTA\./);
+      assert.match(await page.locator('body').innerText(), /Je betaalt voor SocialBoost\. Niet voor GTA-content/i);
       assert.equal(await page.locator('.sb-premium-faq details').count(), 6);
       assert.equal(await page.locator('.sb-plus-compare-grid').count(), 1);
       await page.locator('#sb-plus-checkout').click();
