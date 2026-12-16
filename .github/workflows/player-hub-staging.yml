@@ -71,7 +71,7 @@ jobs:
           grep -q 'Verder naar Stripe' player-hub/players.js
           grep -q 'sb-plus-checkout-step' player-hub/players.css
           grep -q "sb-premium-page" player-hub/players.css
-          grep -q "XP, levels, streaks en achievements" player-hub/players.js
+          grep -q "XP blijft gratis" player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
