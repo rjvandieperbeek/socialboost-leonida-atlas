@@ -4226,3 +4226,38 @@
 .sb-plus-insights-head{display:flex;align-items:center;justify-content:space-between;gap:20px}.sb-plus-insights-head>div{display:grid;gap:7px}.sb-plus-insights-head strong{color:#fff;font-size:30px}.sb-plus-insights-head small,.sb-plus-insights-note{color:#bdb2c8;font-size:11px}.sb-plus-insights-meter{height:10px;margin:22px 0;border-radius:20px;background:rgba(255,255,255,.1);overflow:hidden}.sb-plus-insights-meter span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9b60df,#f3a0bc)}
 .sb-plus-insights-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.sb-plus-insights-grid article{padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.035)}.sb-plus-insights-grid article span{display:block;color:#c5b9d0;font-size:10px}.sb-plus-insights-grid article strong{display:block;margin-top:8px;color:#fff;font-size:24px}.sb-plus-insights-note{margin:18px 0 0;line-height:1.65}
 @media(max-width:760px){.sb-plus-insights-head{align-items:stretch;flex-direction:column}.sb-plus-insights-head button{width:100%}.sb-plus-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Leonida+ practical tools: category insights and Story/Online session planner. */
+.sb-plus-breakdown-title{margin:26px 0 12px;color:#fff;font-size:16px}
+.sb-plus-breakdown-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sb-plus-breakdown-grid article{position:relative;overflow:hidden;display:grid;gap:7px;padding:14px 14px 18px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.035)}
+.sb-plus-breakdown-grid article span{color:#c5b9d0;font-size:11px}
+.sb-plus-breakdown-grid article strong{color:#fff;font-size:21px}
+.sb-plus-breakdown-grid article small{color:#bdb2c8;font-size:10px}
+.sb-plus-breakdown-grid article i{position:absolute;bottom:0;left:0;height:3px;max-width:100%;background:linear-gradient(90deg,#9b60df,#f3a0bc)}
+.sb-plus-online-panel{padding:clamp(20px,3vw,30px);border:1px solid rgba(243,160,188,.25);border-radius:16px;background:linear-gradient(145deg,#211630,#100c1b)}
+.sb-plus-online-locked strong{display:block;color:#fff;font-size:19px}
+.sb-plus-online-locked p{color:#c7bbd0;font-size:13px;line-height:1.75}
+.sb-plus-online-locked span{color:#f2c46e;font-size:10px;font-weight:900;letter-spacing:.13em}
+.sb-plus-online-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:center}
+.sb-plus-online-form label{color:#d6cbdc;font-size:11px;font-weight:750}
+.sb-plus-online-form label[for="sb-plus-session-goal"],.sb-plus-online-form label[for="sb-plus-session-note"]{grid-column:1/-1}
+.sb-plus-online-form input,.sb-plus-online-form select,.sb-plus-online-form textarea{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid rgba(243,160,188,.2);border-radius:9px;background:#0d0916;color:#fff;font:inherit;font-size:12px}
+.sb-plus-online-form label[for="sb-plus-session-mode"]{align-self:center}
+.sb-plus-online-form select{grid-column:2}
+.sb-plus-online-form input,.sb-plus-online-form textarea,.sb-plus-online-form button{grid-column:1/-1}
+.sb-plus-online-form textarea{resize:vertical}
+.sb-plus-session-list{display:grid;gap:9px;margin-top:18px}
+.sb-plus-session-list>article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.035)}
+.sb-plus-session-list>article label{display:flex;align-items:flex-start;gap:11px;min-width:0;cursor:pointer}
+.sb-plus-session-list>article label>input{margin-top:4px;accent-color:#f3a0bc}
+.sb-plus-session-list>article label span{display:grid;gap:4px;min-width:0}
+.sb-plus-session-list>article label b{color:#f2c46e;font-size:9px;text-transform:uppercase;letter-spacing:.1em}
+.sb-plus-session-list>article label strong{color:#fff;font-size:13px;overflow-wrap:anywhere}
+.sb-plus-session-list>article label small{color:#bdb2c8;font-size:11px;overflow-wrap:anywhere}
+.sb-plus-session-list>article.is-done label strong{text-decoration:line-through;opacity:.65}
+.sb-plus-session-list>article>button{flex:0 0 auto;border:0;background:transparent;color:#e8a4bd;font:inherit;font-size:10px;cursor:pointer}
+.sb-plus-session-empty{color:#bdb2c8;font-size:12px}
+@media(max-width:760px){.sb-plus-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.sb-plus-breakdown-grid{grid-template-columns:1fr 1fr}.sb-plus-online-form{grid-template-columns:1fr}.sb-plus-online-form label,.sb-plus-online-form input,.sb-plus-online-form select,.sb-plus-online-form textarea,.sb-plus-online-form button{grid-column:1}.sb-plus-session-list>article{align-items:flex-start}}
