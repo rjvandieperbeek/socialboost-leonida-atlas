@@ -3958,6 +3958,11 @@
 .sb-ph-premium-link:hover{color:#fff}
 @media(max-width:640px){.sb-premium-page{padding:12px 0 42px}.sb-premium-hero{padding:22px 18px;border-radius:15px}.sb-premium-hero-grid{grid-template-columns:1fr;padding:27px 0 23px}.sb-premium-orbit{width:142px;grid-row:1;justify-self:end;margin:0 8px -12px 0}.sb-premium-orbit-core{width:60px;height:60px;border-radius:17px;font-size:33px}.sb-premium-orbit-core span{top:3px;right:5px;font-size:12px}.sb-premium-hero h1{font-size:43px}.sb-premium-intro{font-size:13px}.sb-premium-benefits{grid-template-columns:1fr;gap:10px}.sb-premium-benefit{padding:16px}.sb-premium-principle{align-items:flex-start;flex-direction:column;gap:4px}.sb-premium-table th,.sb-premium-table td{padding:12px 10px;font-size:11px}.sb-premium-fairness{padding:18px}.sb-premium-end{gap:9px}}
 
+/* Keep the Premium page and every nested control within the mobile viewport. */
+.sb-premium-page,.sb-premium-page *,.sb-premium-page *::before,.sb-premium-page *::after{box-sizing:border-box;min-width:0}
+.sb-premium-page{width:100%;max-width:100%;overflow-x:clip}
+.sb-premium-page img,.sb-premium-page iframe,.sb-premium-page table{max-width:100%}
+
 /* Leonida+ research controls — isolated page styles, mobile-first and accessible. */
 .sb-premium-research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .sb-premium-research-card{min-width:0;padding:20px;border:1px solid rgba(243,160,188,.18);border-radius:14px;background:linear-gradient(145deg,rgba(35,23,53,.96),rgba(14,11,24,.96))}
