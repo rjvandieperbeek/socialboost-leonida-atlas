@@ -61,6 +61,7 @@ async function installApiMocks(page, options, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await page.locator('#sb-plus-checkout').waitFor({ state: 'visible', timeout: 10000 });
       assert.match(await page.locator('body').innerText(), /€7,99/);
       assert.match(await page.locator('body').innerText(), /inclusief btw/i);
       assert.match(await page.locator('body').innerText(), /Je hoeft nooit te betalen om vooruit te komen/i);
@@ -86,6 +87,7 @@ async function installApiMocks(page, options, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await page.locator('#sb-plus-checkout').waitFor({ state: 'visible', timeout: 10000 });
       await page.locator('#sb-plus-checkout').click();
       await page.locator('#sb-plus-checkout-continue').click();
       await page.waitForURL(/checkout\.stripe\.com/);
