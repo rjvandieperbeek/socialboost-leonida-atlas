@@ -2568,6 +2568,7 @@
   EXTRA_PAGES.glitches = () => renderSocialBoostContent('glitches');
   EXTRA_PAGES.cheats = () => renderSocialBoostContent('cheats');
   EXTRA_PAGES.videos = () => renderSocialBoostContent('videos');
+  EXTRA_PAGES.saved = () => renderSocialBoostContent('saved');
 
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
