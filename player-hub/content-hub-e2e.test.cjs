@@ -35,7 +35,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.locator('[data-filter="all"]').click();
  await page.locator('.sb-ch-save').first().click();
  await page.locator('.sb-ch-tabs a[href="#/saved"]').click();
- await page.locator('.sb-ch-card').waitFor({state:'visible'});
+ await page.locator('.sb-ch-grid > .sb-ch-card').first().waitFor({state:'visible'});
  assert.equal(await page.locator('.sb-ch-grid > .sb-ch-card').count(),1,'saved list should contain the selected item');
  await page.goto('https://player-test.socialboost.nl/#/videos',{waitUntil:'networkidle'});
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
