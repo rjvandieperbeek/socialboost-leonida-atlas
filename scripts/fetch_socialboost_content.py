@@ -82,10 +82,12 @@ def category(text: str, fallback: str | None = None) -> str | None:
         return "Rare Vehicles"
     if any(term in value for term in ("rare item", "rare weapon", "rare gun", "hidden item", "collectible", "secret weapon", "nike gun")):
         return "Rare Items"
-    if any(term in value for term in ("cheat", "cheats", "easter egg", "unlock code")):
+    if any(term in value for term in ("cheat", "cheats", "unlock code")):
         return "Cheats"
     if any(term in value for term in ("glitch", "exploit", "bug")) and "no glitches" not in value:
         return "Glitches"
+    if any(term in value for term in ("easter egg", "hidden location", "secret location", "hidden loot", "walkthrough")):
+        return "Discoveries"
     if any(term in value for term in ("grand theft auto vi", "gta vi", "gta 6")):
         return fallback or "GTA VI News"
     return None
@@ -167,7 +169,7 @@ def parse_feed(raw: bytes, source: str, source_type: str) -> list[dict]:
         text = title + " " + re.sub(r"<[^>]*>", " ", html.unescape(description))
         fallback = "GTA VI News" if source_type == "Official" else None
         cat = category(text, fallback)
-        if not link or not relevant(text) or not recent(published) or not cat:
+        if not link or not relevant(title) or not recent(published) or not cat:
             continue
         vid = value("videoId") or video_id(link)
         output.append({
