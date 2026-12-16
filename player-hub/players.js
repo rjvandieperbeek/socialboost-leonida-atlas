@@ -343,7 +343,7 @@
       <section class="sb-playerhub" data-hub-view="sales">
         <div class="sb-ph-journey-topbar">
           <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">${icon('sparkle')}</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
-          <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
+          <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a><a href="#/socialboost-intel">${icon('clapperboard')}<span>SocialBoost Intel</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
         <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
@@ -379,7 +379,8 @@
           <div class="sb-ph-reference-nav-grid"><aside class="sb-ph-reference-nav-groups">
             <section><h2>Voortgang</h2><a href="#players" data-scroll-target="player-overview">Overzicht</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#players" data-scroll-target="player-plan">Mijn plan</a><a href="#players" data-scroll-target="player-profile">Profiel & account</a></section>
             <section><h2>Database</h2><a href="#/map">Leonida-kaart</a><a href="#/wiki">Locaties & database</a><a href="#/tracker">Collectibles</a><a href="#/intel">Gidsen</a></section>
-            <section><h2>Over de game</h2><a href="#/news">GTA-nieuws</a><a href="#/progress">Voortgang</a></section>
+            <section><h2>Over de game</h2><a href="#/progress">Voortgang & logboek</a></section>
+            <section class="sb-ph-reference-intel"><h2>SocialBoost Intel · aparte omgeving</h2><p>Onafhankelijk nieuws, video’s en communitytips. Lezen en bewaren levert geen XP op.</p><a href="#/socialboost-intel">Open SocialBoost Intel</a></section>
             <section><h2>GTA Online</h2><a class="is-soon" href="#players" data-hub-view="dash" data-hub-mode="online">Online overzicht <em>Binnenkort</em></a></section>
           </aside><div class="sb-ph-reference-nav-content">
             <article><span>01</span><div><h2>Ontdek Leonida</h2><p>Open de kaart en verken locaties. Je ontdekkingen worden bijgehouden in je SocialBoost-profiel.</p><a href="#/map">Open de kaart →</a></div></article>
@@ -437,8 +438,15 @@
                 <a href="#/intel" data-search-terms="gidsen intel tips walkthrough"> <span>${icon('compass')}</span> Gidsen & tips</a>
               </section>
               <section class="sb-ph-command-group"><h3>OVER DE GAME</h3>
-                <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies"> <span>${icon('activity')}</span> Voortgang & statistieken</a>
+                <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies journal logboek"> <span>${icon('activity')}</span> Voortgang & logboek</a>
                 <a href="#/saved" data-search-terms="opgeslagen favorieten collecties plan"> <span>${icon('heart')}</span> Opgeslagen & plan</a>
+              </section>
+              <section class="sb-ph-command-group sb-ph-command-group-intel"><h3>SOCIALBOOST INTEL · APARTE OMGEVING</h3>
+                <p class="sb-ph-command-group-note">Onafhankelijk GTA VI-nieuws, video’s en communityontdekkingen. Content bekijken of bewaren geeft geen XP.</p>
+                <a href="#/socialboost-intel" data-search-terms="socialboost intel content hub onafhankelijk nieuws overzicht"> <span>${icon('clapperboard')}</span> SocialBoost Intel openen</a>
+                <a href="#/socialboost-glitches" data-search-terms="glitches community ontdekkingen"> <span>${icon('sparkle')}</span> Glitches & ontdekkingen</a>
+                <a href="#/socialboost-videos" data-search-terms="video clips youtube"> <span>${icon('globe')}</span> Video’s & clips</a>
+                <a href="#/socialboost-saved" data-search-terms="socialboost intel leeslijst bewaarde artikelen videos"> <span>${icon('heart')}</span> Mijn Intel-leeslijst</a>
               </section>
               <section class="sb-ph-command-group"><h3>GTA ONLINE</h3>
                 <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>${icon('globe')}</span> Online <em>BINNENKORT</em></a>
@@ -2563,12 +2571,14 @@
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.premium = renderPremium;
-  EXTRA_PAGES.content = () => renderSocialBoostContent('content');
-  EXTRA_PAGES.news = () => renderSocialBoostContent('news');
-  EXTRA_PAGES.glitches = () => renderSocialBoostContent('glitches');
-  EXTRA_PAGES.cheats = () => renderSocialBoostContent('cheats');
-  EXTRA_PAGES.videos = () => renderSocialBoostContent('videos');
-  EXTRA_PAGES.saved = () => renderSocialBoostContent('saved');
+  // SocialBoost Intel owns an explicit route namespace. Never shadow GTA 6 HQ's
+  // existing #/news or #/saved routes (or any other upstream route).
+  EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
+  EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
+  EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
+  EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');
+  EXTRA_PAGES['socialboost-videos'] = () => renderSocialBoostContent('videos');
+  EXTRA_PAGES['socialboost-saved'] = () => renderSocialBoostContent('saved');
 
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
@@ -2579,8 +2589,8 @@
     link.title = label;
     link.setAttribute('aria-label', label);
     if (route === 'premium') link.dataset.searchTerms = 'leonida plus premium abonnement voordelen gratis voorbereiden';
-    if (route === 'content') link.dataset.searchTerms = 'gta vi nieuws glitches cheats video ontdekkingen content hub';
-    const icon = route === 'content'
+    if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
+    const icon = route === 'socialboost-intel'
       ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
       : route === 'premium'
         ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
@@ -2605,14 +2615,14 @@
   const primarySideGroup = sideNav?.querySelector('#side-links-0');
   if (primarySideGroup) {
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'premium', 'Leonida+ Premium');
-    addPlayerHubLink(primarySideGroup, 'i side-ico', 'content', 'Content Hub');
+    addPlayerHubLink(primarySideGroup, 'i side-ico', 'socialboost-intel', 'SocialBoost Intel');
   }
 
   const menu = document.getElementById('nav-more-menu');
   if (menu) {
     if (!menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
     addPlayerHubLink(menu, 'mega-icon', 'premium', 'Leonida+ Premium');
-    addPlayerHubLink(menu, 'mega-icon', 'content', 'Content Hub');
+    addPlayerHubLink(menu, 'mega-icon', 'socialboost-intel', 'SocialBoost Intel');
   }
 })();
 

@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const URL = 'https://player-test.socialboost.nl/#/content';
+const URL = 'https://player-test.socialboost.nl/#/socialboost-intel';
 const news = {updatedAt:'2026-12-16T08:00:00Z',items:[
  {id:'https://www.rockstargames.com/newswire/article/test',title:'Rockstar announces a new GTA VI update',summary:'Official Rockstar update details.',publishedAt:'2026-12-16T07:00:00Z',category:'Patches',source:'Rockstar Games Newswire',channelName:'Rockstar Games Newswire',sourceType:'Official',sourceUrl:'https://www.rockstargames.com/newswire/article/test',verificationStatus:'Officiële bron',gameMode:'Niet bevestigd'},
  {id:'https://www.ign.com/articles/test-gta-6',title:'GTA 6 preview: new details explained',summary:'Independent editorial coverage.',publishedAt:'2026-12-15T07:00:00Z',category:'GTA VI News',source:'IGN',channelName:'IGN',sourceType:'Publisher',sourceUrl:'https://www.ign.com/articles/test-gta-6',verificationStatus:'Redactionele berichtgeving',gameMode:'Niet bevestigd'}
@@ -25,7 +25,10 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.locator('.sb-ch-featured-video').waitFor({state:'visible',timeout:15000});
  assert.equal(await page.locator('.sb-content-hub').count(),1,'Content Hub must have exactly one root; nested duplicate roots break interactions');
  assert.equal(await page.locator('.sb-ch-featured').count(),1);
- assert.equal(await page.locator('.sb-ch-tabs a[href="#/saved"]').count(),1,'saved reading list tab must exist');
+ assert.equal(await page.locator('.sb-ch-tabs a[href="#/socialboost-saved"]').count(),1,'SocialBoost Intel saved list must use its own route namespace');
+ assert.equal(await page.locator('.sb-ch-separation').count(),1,'users must see the explicit separation from GTA 6 HQ');
+ assert.match(await page.locator('.sb-ch-separation').innerText(),/niet in GTA 6 HQ/i);
+ assert.equal(await page.locator('a[href="#/saved"]').count(),0,'SocialBoost Intel must not reuse GTA 6 HQ saved route');
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
@@ -59,7 +62,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  if (cheatSnapshot.length !== 1 || cheatSnapshot[0]?.category !== 'Cheats' || !/cheat codes/i.test(cheatSnapshot[0]?.title || '')) {
    throw new Error('Cheats filter returned unexpected cards: ' + JSON.stringify({resultLabel:await page.locator('.sb-ch-results').innerText(),cards:cheatSnapshot}));
  }
- await page.goto('https://player-test.socialboost.nl/#/videos',{waitUntil:'networkidle'});
+ await page.goto('https://player-test.socialboost.nl/#/socialboost-videos',{waitUntil:'networkidle'});
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  await page.locator('.sb-ch-card').first().waitFor({state:'visible'});
  await page.locator('.sb-ch-load-video').first().click();
