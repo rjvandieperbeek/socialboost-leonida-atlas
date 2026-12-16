@@ -352,8 +352,8 @@ jobs:
           PY
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -av -e "$SSH_CMD" integrate-player-hub.py "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
-          "$SSH_CMD" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "python3 \\$HOME/private/playerhub/scripts/integrate-player-hub.py \\$HOME/player-test.socialboost.nl/index.html $GITHUB_SHA"
-          "$SSH_CMD" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "grep -q '/player-hub/players.js?v=$GITHUB_SHA' \\$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$GITHUB_SHA' \\$HOME/player-test.socialboost.nl/index.html"
+          "$SSH_CMD" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "python3 \$HOME/private/playerhub/scripts/integrate-player-hub.py \$HOME/player-test.socialboost.nl/index.html $GITHUB_SHA"
+          "$SSH_CMD" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "grep -q '/player-hub/players.js?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
