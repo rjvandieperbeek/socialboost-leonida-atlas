@@ -2588,14 +2588,14 @@
 
   const sideNav = document.querySelector('.side-scroll');
   const primarySideGroup = sideNav?.querySelector('#side-links-0');
-  if (primarySideGroup && !primarySideGroup.querySelector('[data-route="my-leonida"]')) {
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-route="players"]')) {
     primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
   }
   if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="premium"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'premium', 'Leonida+ Premium'));
   if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="socialboost-intel"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'socialboost-intel', 'SocialBoost Intel'));
 
   const menu = document.getElementById('nav-more-menu');
-  if (menu && !menu.querySelector('[data-route="my-leonida"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
+  if (menu && !menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
   if (menu && !menu.querySelector('[data-route="premium"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'premium', 'Leonida+'));
   if (menu && !menu.querySelector('[data-socialboost-link="socialboost-intel"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'socialboost-intel', 'SocialBoost Intel'));
 
