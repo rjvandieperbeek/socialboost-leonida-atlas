@@ -1,6 +1,13 @@
 /* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL, requestAnimationFrame */
 (() => {
   'use strict';
+  // Keep Stripe return parameters out of the hash route so #/premium remains a canonical route.
+  if (/^#\/premium\?/.test(location.hash)) {
+    const hashQuery = new URLSearchParams(location.hash.split('?')[1] || '');
+    const mergedQuery = new URLSearchParams(location.search || '');
+    hashQuery.forEach((value,key) => { if (!mergedQuery.has(key)) mergedQuery.set(key,value); });
+    history.replaceState(null,'',location.pathname+(mergedQuery.toString()?'?'+mergedQuery.toString():'')+'#/premium');
+  }
   if (window.__sbPlayersLoaded) return;
   window.__sbPlayersLoaded = true;
 
@@ -2411,8 +2418,9 @@
     const returnHashParams = new URLSearchParams(location.hash.split('?')[1] || '');
     const returnUrlParams = new URLSearchParams(location.search || '');
     returnHashParams.forEach((value,key) => { if (!returnUrlParams.has(key)) returnUrlParams.set(key,value); });
-    const returnedFromCheckout = returnUrlParams.has('session_id') || returnUrlParams.has('success') || returnUrlParams.has('canceled');
-    const canceledCheckout = returnUrlParams.has('canceled');
+    const checkoutResult = returnUrlParams.get('checkout') || '';
+    const returnedFromCheckout = returnUrlParams.has('session_id') || returnUrlParams.has('success') || returnUrlParams.has('canceled') || ['success','cancelled','canceled'].includes(checkoutResult);
+    const canceledCheckout = returnUrlParams.has('canceled') || checkoutResult === 'cancelled' || checkoutResult === 'canceled';
     view.innerHTML = [
       '<main class="sb-premium-page sb-premium-v2" id="sb-premium-page">',
       '<a class="sb-premium-back" href="#players">← Terug naar Mijn Leonida</a>',
