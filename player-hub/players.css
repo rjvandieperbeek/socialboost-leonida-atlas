@@ -4013,3 +4013,24 @@
 @media(max-width:700px){.sb-content-hub{padding:8px 0 36px}.sb-ch-hero{min-height:0;padding:22px}.sb-ch-hero-art{right:-35px;opacity:.5}.sb-ch-hero h1{max-width:85%;font-size:32px}.sb-ch-hero-meta{gap:7px 10px}.sb-ch-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.sb-ch-tabs a{justify-content:center;min-height:40px;padding:7px 5px;text-align:center;font-size:9px}.sb-ch-toolbar{align-items:stretch;flex-direction:column}.sb-ch-saved-shortcut{justify-content:center}.sb-ch-grid{grid-template-columns:1fr}.sb-ch-card{padding:14px}.sb-ch-results{font-size:9px}.content-entry-card{grid-template-columns:1fr;padding:16px}.content-entry-card>a{width:100%}}
 @media(max-width:390px){.sb-ch-hero h1{font-size:28px}.sb-ch-tabs a{font-size:8px;padding:6px 3px}}
 @media(prefers-reduced-motion:reduce){.sb-ch-card,.sb-ch-tabs a{transition:none!important}}
+
+
+/* Editorial spotlight: the latest Rockstar update and newest community clip. */
+.sb-ch-featured{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:13px;margin:16px 0 18px}
+.sb-ch-featured-news,.sb-ch-featured-video{position:relative;display:flex;flex-direction:column;min-width:0;min-height:240px;padding:clamp(17px,2.4vw,25px);overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:radial-gradient(ellipse at 92% 8%,rgba(255,92,147,.14),transparent 42%),linear-gradient(145deg,#241a30,#15121e 76%);box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.sb-ch-featured-video{background:radial-gradient(ellipse at 88% 10%,rgba(255,189,117,.15),transparent 45%),linear-gradient(145deg,#201b2b,#12111b 78%)}
+.sb-ch-feature-label{display:inline-flex;align-self:flex-start;margin-bottom:12px;padding:5px 8px;border:1px solid rgba(255,189,117,.24);border-radius:99px;background:rgba(255,189,117,.08);color:#ffd39b;font-size:8px;font-weight:950;letter-spacing:.14em}
+.sb-ch-feature-category{color:#ff9fbd;font-size:9px;font-weight:850;letter-spacing:.04em}
+.sb-ch-featured h2{margin:10px 0 7px;color:#fff;font-size:clamp(17px,2vw,22px);line-height:1.24;letter-spacing:-.025em}
+.sb-ch-featured p{margin:0;color:#c5bbce;font-size:11px;line-height:1.65}
+.sb-ch-feature-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:17px;color:#9e94a8;font-size:9px}
+.sb-ch-feature-footer a{color:#ffadc7;font-size:10px;font-weight:900;text-decoration:none}
+.sb-ch-featured-video .sb-ch-player{margin-top:auto}
+.sb-ch-featured-video .sb-ch-player-placeholder{min-height:108px;grid-template-columns:36px 1fr;align-content:center;align-items:center;column-gap:10px;padding:12px;background:linear-gradient(110deg,rgba(255,92,147,.08),rgba(255,189,117,.07))}
+.sb-ch-featured-video .sb-ch-play-mark{grid-row:span 2;width:36px;height:36px}
+.sb-ch-featured-video .sb-ch-player-placeholder strong{align-self:end}
+.sb-ch-featured-video .sb-ch-player-placeholder small{align-self:start}
+.sb-ch-featured-video .sb-ch-player-placeholder button,.sb-ch-featured-video .sb-ch-player-placeholder a{grid-column:2}
+.sb-ch-updated{margin-top:9px;color:#a89daf;font-size:9px;letter-spacing:.01em}
+.sb-ch-card-tags .is-publisher{border-color:rgba(139,174,255,.24);background:rgba(139,174,255,.08);color:#c1d3ff}
+@media(max-width:700px){.sb-ch-featured{grid-template-columns:1fr;gap:10px;margin:12px 0 15px}.sb-ch-featured-news,.sb-ch-featured-video{min-height:0;padding:17px}.sb-ch-featured h2{font-size:18px}.sb-ch-updated{font-size:8px}}
