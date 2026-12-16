@@ -131,7 +131,7 @@ async function installApiMocks(page, options, calls) {
     }
 
     assert.deepEqual(errors, [], 'Leonida+ must not produce browser errors');
-    console.log('Leonida+ conversion tests passed: route, price, guest gate, Stripe checkout, return validation, active subscription and mobile layout.');
+    console.log('Leonida+ tests passed: conversion page, price, free progression, guest gate, Stripe checkout, return validation, active subscription and mobile layout.');
   } finally {
     await browser.close();
   }
