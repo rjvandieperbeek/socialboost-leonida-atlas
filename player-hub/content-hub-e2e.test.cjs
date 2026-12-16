@@ -27,14 +27,16 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.equal(await page.locator('.sb-ch-tabs a[href="#/saved"]').count(),1,'saved reading list tab must exist');
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
- await page.locator('[data-filter="cheats"]').click({force:true});
- assert.equal(await page.locator('.sb-ch-card').count(),1,'Cheats filter should show only matching clips');
+ await page.locator('.sb-ch-filters [data-filter="cheats"]').evaluate(button=>button.click());
+ await page.waitForFunction(()=>document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active'));
+ await page.waitForFunction(()=>document.querySelector('.sb-ch-results strong')?.textContent.trim()==='1 items');
+ assert.equal(await page.locator('.sb-ch-grid > .sb-ch-card').count(),1,'Cheats filter should show only matching clips');
  assert.match(await page.locator('.sb-ch-card h3').first().innerText(),/cheat codes/i);
  await page.locator('[data-filter="all"]').click();
  await page.locator('.sb-ch-save').first().click();
  await page.locator('.sb-ch-tabs a[href="#/saved"]').click();
  await page.locator('.sb-ch-card').waitFor({state:'visible'});
- assert.equal(await page.locator('.sb-ch-card').count(),1,'saved list should contain the selected item');
+ assert.equal(await page.locator('.sb-ch-grid > .sb-ch-card').count(),1,'saved list should contain the selected item');
  await page.goto('https://player-test.socialboost.nl/#/videos',{waitUntil:'networkidle'});
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  await page.locator('.sb-ch-card').first().waitFor({state:'visible'});
