@@ -74,7 +74,7 @@ jobs:
           test -s site/api/wiki.json
           test -s site/static-host.js
           grep -q '<main id="view"' site/index.html
-          grep -q '<script src="/more.js"></script>' site/index.html
+          grep -q '<script src="more.js"></script>' site/index.html
           grep -q 'SocialBoost Leonida' site/index.html
           echo "Verified the actual GTA 6 HQ shell and static web export."
 
@@ -373,14 +373,14 @@ jobs:
           html = path.read_text(encoding="utf-8")
           css = '<link rel="stylesheet" href="/player-hub/players.css?v=$GITHUB_SHA">'
           js = '<script src="/player-hub/players.js?v=$GITHUB_SHA"></script>'
-          if '<main id="view"' not in html or html.count('<script src="/more.js"></script>') != 1:
+          if '<main id="view"' not in html or html.count('<script src="more.js"></script>') != 1:
               raise SystemExit("Built GTA 6 HQ shell is missing its expected router anchors; refusing deployment.")
           if '</head>' not in html:
               raise SystemExit("Built GTA 6 HQ shell has no closing head tag.")
           if css not in html:
               html = html.replace('</head>', '  ' + css + '\n</head>', 1)
           if js not in html:
-              html = html.replace('<script src="/more.js"></script>', '<script src="/more.js"></script>\n  ' + js, 1)
+              html = html.replace('<script src="more.js"></script>', '<script src="more.js"></script>\n  ' + js, 1)
           if html.count(css) != 1 or html.count(js) != 1:
               raise SystemExit("Player Hub CSS/JS integration is not unique.")
           path.write_text(html, encoding="utf-8")
