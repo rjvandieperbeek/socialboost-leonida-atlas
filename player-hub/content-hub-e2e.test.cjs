@@ -29,11 +29,30 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
  await cheatsFilter.click({force:true});
- await page.waitForFunction(() => {
-   const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
-   const count = document.querySelector('.sb-ch-results strong')?.textContent.trim();
-   return active && count === '1 items';
- }, null, {timeout:10000});
+ try {
+   await page.waitForFunction(() => {
+     const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
+     const count = document.querySelector('.sb-ch-results strong')?.textContent.trim();
+     return active && count === '1 items';
+   }, null, {timeout:10000});
+ } catch (error) {
+   const diagnostic = await page.evaluate(() => {
+     const root = document.querySelector('.sb-content-hub');
+     const button = document.querySelector('.sb-ch-filters [data-filter="cheats"]');
+     return {
+       url: location.href,
+       title: document.title,
+       hubApi: !!window.SocialBoostContentHub,
+       scriptUrls: [...document.scripts].map(script => script.src).filter(src => src.includes('socialboost-content')),
+       roots: [...document.querySelectorAll('.sb-content-hub')].map(node => ({className:node.className, bound:node.dataset.sbHubEventsBound, connected:node.isConnected})),
+       filter: button ? {className:button.className, disabled:button.disabled, html:button.outerHTML, rect:(()=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()} : null,
+       resultLabel: document.querySelector('.sb-ch-results')?.innerText || null,
+       cards: [...document.querySelectorAll('.sb-ch-grid > .sb-ch-card')].map(card => ({title:card.querySelector('h3')?.textContent.trim(),category:card.querySelector('.sb-ch-category')?.textContent.trim()})),
+       feedState: document.querySelector('.sb-ch-empty')?.innerText || null
+     };
+   });
+   throw new Error('Cheats filter diagnostic: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
+ }
  const cheatCards = page.locator('.sb-ch-grid > .sb-ch-card');
  const cheatSnapshot = await cheatCards.evaluateAll(cards => cards.map(card => ({title:card.querySelector('h3')?.textContent.trim(),category:card.querySelector('.sb-ch-category')?.textContent.trim()})));
  if (cheatSnapshot.length !== 1 || cheatSnapshot[0]?.category !== 'Cheats' || !/cheat codes/i.test(cheatSnapshot[0]?.title || '')) {
