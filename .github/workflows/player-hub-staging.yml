@@ -24,8 +24,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: player-hub-staging-${{ github.ref }}
-  cancel-in-progress: true
+  group: socialboost-staging-publish
+  cancel-in-progress: false
 
 jobs:
   build:
