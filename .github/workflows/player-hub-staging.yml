@@ -366,13 +366,17 @@ jobs:
 
 
       - name: Integrate Mijn Leonida into the built GTA 6 HQ shell
+        env:
+          PLAYER_HUB_VERSION: ${{ github.sha }}
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import os
           path = Path("gta6-hq-source/site/index.html")
           html = path.read_text(encoding="utf-8")
-          css = '<link rel="stylesheet" href="/player-hub/players.css?v=$GITHUB_SHA">'
-          js = '<script src="/player-hub/players.js?v=$GITHUB_SHA"></script>'
+          version = os.environ["PLAYER_HUB_VERSION"]
+          css = f'<link rel="stylesheet" href="/player-hub/players.css?v={version}">'
+          js = f'<script src="/player-hub/players.js?v={version}"></script>'
           if '<main id="view"' not in html or html.count('<script src="more.js"></script>') != 1:
               raise SystemExit("Built GTA 6 HQ shell is missing its expected router anchors; refusing deployment.")
           if '</head>' not in html:
@@ -386,9 +390,8 @@ jobs:
           path.write_text(html, encoding="utf-8")
           print("Integrated Player Hub assets into the built GTA 6 HQ app shell.")
           PY
-          sed -i "s/$GITHUB_SHA/$$GITHUB_SHA/g" gta6-hq-source/site/index.html
-          grep -q "/player-hub/players.js?v=$$GITHUB_SHA" gta6-hq-source/site/index.html
-          grep -q "/player-hub/players.css?v=$$GITHUB_SHA" gta6-hq-source/site/index.html
+          grep -q "/player-hub/players.js?v=$GITHUB_SHA" gta6-hq-source/site/index.html
+          grep -q "/player-hub/players.css?v=$GITHUB_SHA" gta6-hq-source/site/index.html
           mkdir -p artifacts
           cp gta6-hq-source/site/index.html artifacts/player-hub-integrated-index.html
           echo "GTA 6 HQ shell and Player Hub integration verified before deployment."
@@ -397,10 +400,11 @@ jobs:
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/basemap.webp' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --delete --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets/gta6-leonida-atlas/basemap.webp "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "test -s \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.js?v=$$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && test -s \$HOME/player-test.socialboost.nl/api/v1/index.php"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/assets/gta6-leonida-atlas/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/assets/gta6-leonida-atlas/"
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "test -s \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.js?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && test -s \$HOME/player-test.socialboost.nl/api/v1/index.php"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
