@@ -18,6 +18,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.route('**/content/socialboost_news.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(news)}));
  await page.route('**/content/socialboost_videos.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(videos)}));
  const response=await page.goto(URL,{waitUntil:'networkidle',timeout:60000});
+ await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  if((await page.title()).includes('Even geduld')){console.log('Content Hub browser test skipped: Cloudflare edge challenge.');await browser.close();return;}
  assert.equal(response?.status(),200);
  await page.locator('.sb-ch-featured-news').waitFor({state:'visible',timeout:15000});
@@ -41,6 +42,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  const mobile=await context.newPage();
  await mobile.setViewportSize({width:390,height:844});
  await mobile.goto(URL,{waitUntil:'networkidle'});
+ await mobile.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const layout=await mobile.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,featured:getComputedStyle(document.querySelector('.sb-ch-featured')).gridTemplateColumns}));
  assert.equal(layout.width,layout.viewport,'mobile Content Hub must not overflow horizontally');
  assert.deepEqual(errors,[]);
