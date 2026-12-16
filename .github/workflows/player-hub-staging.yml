@@ -46,12 +46,18 @@ jobs:
           path: gta6-hq-source
           persist-credentials: false
 
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache GTA 6 HQ Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gta6-hq-source -> target
+
       - name: Build the real GTA 6 HQ shell for Player Hub staging
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
-          rustup toolchain install stable --profile minimal
-          rustup default stable
           python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
           cd gta6-hq-source
           cargo build --release
