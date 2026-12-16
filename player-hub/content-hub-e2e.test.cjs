@@ -1,0 +1,49 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const URL = 'https://player-test.socialboost.nl/#/content';
+const news = {updatedAt:'2026-12-16T08:00:00Z',items:[
+ {id:'https://www.rockstargames.com/newswire/article/test',title:'Rockstar announces a new GTA VI update',summary:'Official Rockstar update details.',publishedAt:'2026-12-16T07:00:00Z',category:'Patches',source:'Rockstar Games Newswire',channelName:'Rockstar Games Newswire',sourceType:'Official',sourceUrl:'https://www.rockstargames.com/newswire/article/test',verificationStatus:'Officiële bron',gameMode:'Niet bevestigd'},
+ {id:'https://www.ign.com/articles/test-gta-6',title:'GTA 6 preview: new details explained',summary:'Independent editorial coverage.',publishedAt:'2026-12-15T07:00:00Z',category:'GTA VI News',source:'IGN',channelName:'IGN',sourceType:'Publisher',sourceUrl:'https://www.ign.com/articles/test-gta-6',verificationStatus:'Redactionele berichtgeving',gameMode:'Niet bevestigd'}
+]};
+const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
+ {id:'https://www.youtube.com/watch?v=abcdefghijk',videoId:'abcdefghijk',title:'GTA VI new vehicle discovery',summary:'Community discovery, not independently tested.',publishedAt:'2026-12-16T07:30:00Z',category:'Rare Vehicles',source:'Test channel',channelName:'Test channel',sourceType:'Community',sourceUrl:'https://www.youtube.com/watch?v=abcdefghijk',verificationStatus:'Community · niet geverifieerd',gameMode:'Niet bevestigd'},
+ {id:'https://www.youtube.com/watch?v=lmnopqrstuv',videoId:'lmnopqrstuv',title:'GTA VI cheat codes discussion',summary:'Community discussion; codes are not verified.',publishedAt:'2026-12-15T07:30:00Z',category:'Cheats',source:'Test channel',channelName:'Test channel',sourceType:'Community',sourceUrl:'https://www.youtube.com/watch?v=lmnopqrstuv',verificationStatus:'Community · niet geverifieerd',gameMode:'Niet bevestigd'}
+]};
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({viewport:{width:1365,height:1000},locale:'nl-NL',serviceWorkers:'block'});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.route('**/content/socialboost_news.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(news)}));
+ await page.route('**/content/socialboost_videos.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(videos)}));
+ const response=await page.goto(URL,{waitUntil:'networkidle',timeout:60000});
+ if((await page.title()).includes('Even geduld')){console.log('Content Hub browser test skipped: Cloudflare edge challenge.');await browser.close();return;}
+ assert.equal(response?.status(),200);
+ await page.locator('.sb-ch-featured-news').waitFor({state:'visible',timeout:15000});
+ await page.locator('.sb-ch-featured-video').waitFor({state:'visible',timeout:15000});
+ assert.equal(await page.locator('.sb-ch-featured').count(),1);
+ assert.equal(await page.locator('.sb-ch-tabs a[href="#/saved"]').count(),1,'saved reading list tab must exist');
+ await page.locator('[data-filter="cheats"]').click();
+ assert.equal(await page.locator('.sb-ch-card').count(),1,'Cheats filter should show only matching clips');
+ assert.match(await page.locator('.sb-ch-card h3').first().innerText(),/cheat codes/i);
+ await page.locator('[data-filter="all"]').click();
+ await page.locator('.sb-ch-save').first().click();
+ await page.locator('.sb-ch-tabs a[href="#/saved"]').click();
+ await page.locator('.sb-ch-card').waitFor({state:'visible'});
+ assert.equal(await page.locator('.sb-ch-card').count(),1,'saved list should contain the selected item');
+ await page.goto('https://player-test.socialboost.nl/#/videos',{waitUntil:'networkidle'});
+ await page.locator('.sb-ch-card').first().waitFor({state:'visible'});
+ await page.locator('.sb-ch-load-video').first().click();
+ await page.locator('.sb-ch-player iframe').waitFor({state:'visible'});
+ const embed=await page.locator('.sb-ch-player iframe').first().getAttribute('src');
+ assert.match(embed,/youtube-nocookie\.com\/embed\//,'YouTube embed should load only after explicit click');
+ const mobile=await context.newPage();
+ await mobile.setViewportSize({width:390,height:844});
+ await mobile.goto(URL,{waitUntil:'networkidle'});
+ const layout=await mobile.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,featured:getComputedStyle(document.querySelector('.sb-ch-featured')).gridTemplateColumns}));
+ assert.equal(layout.width,layout.viewport,'mobile Content Hub must not overflow horizontally');
+ assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({httpStatus:response?.status(),featured:true,cheatsFilter:true,savedReadingList:true,clickToLoadEmbed:embed,mobile,errors},null,2));
+ await browser.close();
+})().catch(error=>{console.error(error);process.exit(1);});
