@@ -57,21 +57,21 @@ jobs:
           node --check player-hub/leonida-plus-e2e.test.cjs
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
-          grep -q "Meer ruimte voor" player-hub/players.js
+          grep -q "Jouw wereld." player-hub/players.js
           grep -q "€7,99" player-hub/players.js
-          grep -q "Start met Leonida+" player-hub/players.js
+          grep -q "Ontdek Leonida+" player-hub/players.js
           grep -q "aria-hidden=\"true\"" player-hub/players.js
           grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
           if grep -Eqi 'ALTER TABLE users|tier ENUM' backend/database/migrations/006_leonida_plus.sql; then
             echo "Leonida+ must not change the existing users account schema."
             exit 1
           fi
-          grep -q "Jouw extra Leonida begint hier" player-hub/players.js
+          grep -q "Bijna klaar voor Leonida+" player-hub/players.js
           grep -q 'sb-plus-checkout-step' player-hub/players.js
           grep -q 'Verder naar Stripe' player-hub/players.js
           grep -q 'sb-plus-checkout-step' player-hub/players.css
           grep -q "sb-premium-page" player-hub/players.css
-          grep -q "XP blijft gratis" player-hub/players.js
+          grep -q "Je hoeft nooit te betalen om vooruit te komen." player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
@@ -776,7 +776,7 @@ jobs:
               return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth,smallestButton:controls.length?Math.min(...controls.map(x=>x.getBoundingClientRect().height)):null,endBottom:end?.getBoundingClientRect().bottom??null};
             });
             await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Speel jouw reis'),price:body.includes('€7,99'),freeProgress:body.includes('XP blijft gratis'),fairPayment:body.includes('Je betaalt voor extra SocialBoost-tools. Niet voor GTA.'),faq:body.includes('Kan ik mijn voortgang herstellen op een ander apparaat?')}};
+            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Jouw wereld.'),price:body.includes('€7,99'),freeProgress:body.includes('Je hoeft nooit te betalen om vooruit te komen.'),fairPayment:body.includes('Je betaalt voor SocialBoost. Niet voor GTA-content'),faq:body.includes('Kan ik mijn voortgang op een ander apparaat herstellen?')}};
             require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
@@ -784,7 +784,7 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
-      - name: Exercise Leonida+ disabled and enabled research flows with mocked API
+      - name: Exercise Leonida+ checkout and subscription flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/leonida-plus-e2e.test.cjs
