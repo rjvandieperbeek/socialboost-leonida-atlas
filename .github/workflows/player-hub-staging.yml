@@ -435,15 +435,15 @@ jobs:
                 before,
                 after: { mainBottom: afterMain.bottom, footerTop: afterFooter?.top ?? null, lastSectionBottom: lastSection?.getBoundingClientRect().bottom ?? null, scrollTop: main.scrollTop, maxScrollTop: main.scrollHeight-main.clientHeight },
                 dashboardProgressCards: ['dashXp','dashLevel','dashStreak'].every(id => !!document.getElementById(id)),
-                characterSvgIcons: document.querySelectorAll('.character-avatar svg').length,
-                socialBoostIntelLink: !!document.querySelector('.sb-ph-mobile-nav a[href="#/socialboost-intel"]')
+                characterSvgIcons: document.querySelectorAll('.character-avatar svg').length
               };
             }) : null;
             const iframeFooterClear = !!innerLayout && Math.abs(innerLayout.after.mainBottom-innerLayout.after.footerTop)<1
               && innerLayout.after.lastSectionBottom <= innerLayout.after.mainBottom+1
               && innerLayout.after.scrollTop >= innerLayout.after.maxScrollTop-1;
+            const mobileIntelLink = await page.locator('.sb-ph-mobile-nav a[href="#/socialboost-intel"]').count() > 0;
             await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, assets, pageErrors: errors };
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, mobileIntelLink, assets, pageErrors: errors };
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
@@ -451,7 +451,7 @@ jobs:
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (errors.length || layout.horizontalOverflow || !hubFrameVisible || !hubFrameBox || !innerLayout || !iframeFooterClear || !innerLayout.dashboardProgressCards || innerLayout.characterSvgIcons < 3 || !innerLayout.socialBoostIntelLink) process.exit(1);
+            if (errors.length || layout.horizontalOverflow || !hubFrameVisible || !hubFrameBox || !innerLayout || !iframeFooterClear || !innerLayout.dashboardProgressCards || innerLayout.characterSvgIcons < 3 || !mobileIntelLink) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
