@@ -53,7 +53,7 @@ async function installApiMocks(page, options, calls) {
   try {
     // The price, fairness promise and core route must render without a logged-in player.
     {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
+      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -61,7 +61,12 @@ async function installApiMocks(page, options, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
-      await page.locator('#sb-plus-checkout').waitFor({ state: 'visible', timeout: 10000 });
+      await page.waitForFunction(() => {
+        const button = document.querySelector('#sb-plus-checkout');
+        return !!button && !button.hidden && !button.disabled;
+      }, { timeout: 10000 }).catch(async () => {
+        throw new Error('Leonida+ checkout remained unavailable. API calls: ' + JSON.stringify(calls));
+      });
       assert.match(await page.locator('body').innerText(), /€7,99/);
       assert.match(await page.locator('body').innerText(), /inclusief btw/i);
       assert.match(await page.locator('body').innerText(), /Je hoeft nooit te betalen om vooruit te komen/i);
@@ -78,7 +83,7 @@ async function installApiMocks(page, options, calls) {
 
     // An authenticated player can request a Stripe-hosted checkout; the browser never grants access itself.
     {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'nl-NL' });
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -106,7 +111,7 @@ async function installApiMocks(page, options, calls) {
 
     // A success/cancel URL is informational only: server subscription status remains the source of truth.
     {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'nl-NL' });
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
       await installApiMocks(page, { authenticated: true, active: false }, calls);
