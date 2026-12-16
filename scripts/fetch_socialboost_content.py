@@ -255,6 +255,9 @@ def normalize(item: dict) -> dict:
     item["videoId"] = item.get("videoId") or video_id(item.get("sourceUrl") or item.get("id") or "")
     item["summary"] = clean_summary(item.get("summary", ""), item.get("sourceType", "Community"))
     item["gameMode"] = game_mode(item.get("title", "") + " " + item["summary"])
+    detected = category(item.get("title", "") + " " + item["summary"])
+    if detected:
+        item["category"] = detected
     return item
 
 
@@ -306,7 +309,7 @@ def main() -> None:
         print("YOUTUBE_API_KEY not configured; subscribed YouTube channel feeds still refresh clips.", file=sys.stderr)
 
     new_videos = merge(load("socialboost_videos.json"), videos, MAX_ITEMS)
-    new_news = merge(load("socialboost_news.json"), news, MAX_ITEMS)
+    existing_news = [item for item in load("socialboost_news.json") if item.get("source") != "Google News search"]\n    new_news = merge(existing_news, news, MAX_ITEMS)
     write("socialboost_videos.json", new_videos)
     write("socialboost_news.json", new_news)
     print("SocialBoost content refresh completed: " + str(len(new_news)) + " news and " + str(len(new_videos)) + " videos.")
