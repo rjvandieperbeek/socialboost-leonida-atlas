@@ -37,7 +37,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    timeout-minutes: 30
     env:
       CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
       CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
@@ -66,12 +66,12 @@ jobs:
 
       - name: Build the real GTA 6 HQ shell for Player Hub staging
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+          timeout 8m sudo apt-get update
+          timeout 8m sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
           python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
           python3 scripts/inject-gta6-auto-content.py --source gta6-hq-source
           cd gta6-hq-source
-          cargo build --release
+          timeout 15m cargo build --release
           ./target/release/gta6-hq --serve --port 4615 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
@@ -80,7 +80,7 @@ jobs:
             sleep 1
           done
           curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
-          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          timeout 3m python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
           mkdir -p site/data site/api site/content
           cp ../data/auto_clips.json ../data/auto_news.json site/data/
           cp ../data/auto_clips.json ../data/auto_news.json site/api/
