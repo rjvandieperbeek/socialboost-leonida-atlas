@@ -212,7 +212,9 @@ jobs:
           grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
           grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
           grep -q 'sb-ph-how-it-works' player-hub/players.js
-          grep -q 'Kies Story Mode' player-hub/players.js
+          grep -q 'Kies je spelmodus' player-hub/players.js
+          grep -q 'PLANNER BESCHIKBAAR IN LEONIDA+' player-hub/players.js
+          grep -q 'GTA Online-overzicht' player-hub/players.js
           grep -q 'Begin met één ontdekking' player-hub/players.js
           grep -q 'id="player-modes"' player-hub/players.js
           grep -q 'id="player-missions"' player-hub/players.js
