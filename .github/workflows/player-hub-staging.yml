@@ -428,11 +428,23 @@ jobs:
           cp gta6-hq-source/site/index.html artifacts/player-hub-integrated-index.html
           echo "GTA 6 HQ shell and Player Hub integration verified before deployment."
 
+      - name: Back up existing GTA 6 HQ shell and content feeds on staging
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu
+            root="$HOME/player-test.socialboost.nl"
+            backup="$HOME/player-hub-deploy-backups/root-shell-$(date -u +%Y%m%dT%H%M%SZ)"
+            mkdir -p "$backup"
+            for rel in index.html styles.css app.js home.js more.js shell.js auto-content.js auto-content.css socialboost-content.js data/auto_clips.json data/auto_news.json api/auto_clips.json api/auto_news.json content/socialboost_news.json content/socialboost_videos.json; do
+              if [ -f "$root/$rel" ]; then mkdir -p "$backup/$(dirname "$rel")"; cp -p "$root/$rel" "$backup/$rel"; fi
+            done
+            echo "Staging root backup saved at $backup"'
+
       - name: Deploy GTA 6 HQ shell to Player Hub staging root
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --delete --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/assets/gta6-leonida-atlas/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/assets/gta6-leonida-atlas/"
