@@ -4219,3 +4219,10 @@
 .sb-plus-compare .sb-plus-section-title p{max-width:760px}
 .sb-plus-plan-plus .sb-plus-plan-foot{margin-top:16px}
 @media(max-width:640px){.sb-plus-feature-status{padding:14px;font-size:11px}}
+
+/* Leonida+ paid insight report: a concrete, non-gameplay premium utility. */
+.sb-plus-insights-panel{padding:clamp(20px,3vw,30px);border:1px solid rgba(243,160,188,.25);border-radius:16px;background:linear-gradient(145deg,#211630,#100c1b)}
+.sb-plus-insights-locked{max-width:760px}.sb-plus-insights-locked strong{display:block;color:#fff;font-size:19px}.sb-plus-insights-locked p{color:#c7bbd0;font-size:13px;line-height:1.75}.sb-plus-insights-locked span,.sb-plus-insights-head>div>span{color:#f2c46e;font-size:10px;font-weight:900;letter-spacing:.13em}
+.sb-plus-insights-head{display:flex;align-items:center;justify-content:space-between;gap:20px}.sb-plus-insights-head>div{display:grid;gap:7px}.sb-plus-insights-head strong{color:#fff;font-size:30px}.sb-plus-insights-head small,.sb-plus-insights-note{color:#bdb2c8;font-size:11px}.sb-plus-insights-meter{height:10px;margin:22px 0;border-radius:20px;background:rgba(255,255,255,.1);overflow:hidden}.sb-plus-insights-meter span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9b60df,#f3a0bc)}
+.sb-plus-insights-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.sb-plus-insights-grid article{padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.035)}.sb-plus-insights-grid article span{display:block;color:#c5b9d0;font-size:10px}.sb-plus-insights-grid article strong{display:block;margin-top:8px;color:#fff;font-size:24px}.sb-plus-insights-note{margin:18px 0 0;line-height:1.65}
+@media(max-width:760px){.sb-plus-insights-head{align-items:stretch;flex-direction:column}.sb-plus-insights-head button{width:100%}.sb-plus-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
