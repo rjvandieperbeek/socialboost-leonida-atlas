@@ -38,4 +38,33 @@ if 'src="/auto-content.js' not in page:
 else:
     page=re.sub(r'<script src="/auto-content.js[^"]*" defer></script>',js_tag,page,count=1)
 index.write_text(page,encoding="utf-8")
-print("Copied SocialBoost auto-content assets into the temporary build.")
+
+# Add the content block directly after GTA 6 HQ's existing What's New section.
+home=ui/"home.js"
+home_text=home.read_text(encoding="utf-8")
+home_slot='<div id="home-auto-content-slot" data-sb-auto-home-slot></div>'
+home_anchor='    ${whatsNew()}'
+if home_slot not in home_text:
+    if home_text.count(home_anchor) != 1:
+        raise SystemExit("Cannot safely locate the unique What's New insertion point in ui/home.js")
+    home_text=home_text.replace(home_anchor,home_anchor+"\n\n    "+home_slot,1)
+home.write_text(home_text,encoding="utf-8")
+
+# More.js rebuilds the menu from MORE at runtime, so the link belongs in that source list.
+more=ui/"more.js"
+more_text=more.read_text(encoding="utf-8")
+more_marker="  // SocialBoost staging extension: keep the GTA VI content hub in GTA 6 HQ's own More menu.\n"
+if more_marker not in more_text:
+    more_anchor="  window.MORE_GROUPS = MORE;"
+    if more_text.count(more_anchor) != 1:
+        raise SystemExit("Cannot safely locate the More menu registry in ui/more.js")
+    more_extension=(
+        more_marker
+        +"  MORE.push({ title: 'GTA VI content', items: [{ route: 'glitches', label: 'Glitches & Updates', "
+        +"blurb: 'Recent GTA VI updates, community discoveries, rare vehicles and video guides.', "
+        +"art: '/images/artwork/vice-city-skyline-night.webp' }] });\n"
+    )
+    more_text=more_text.replace(more_anchor,more_extension+more_anchor,1)
+more.write_text(more_text,encoding="utf-8")
+
+print("Injected GTA VI content assets, the What's New homepage slot and the runtime More navigation link.")
