@@ -94,7 +94,7 @@ async function installApiMocks(page, enabled, calls) {
   try {
     // The disabled state must never accept research submissions or optional analytics consent.
     {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
+      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -103,7 +103,7 @@ async function installApiMocks(page, enabled, calls) {
       assert.equal(response?.status(), 200, 'Premium page must load on staging');
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       await dismissSpoilerPrompt(page);
-      await page.waitForFunction(() => document.querySelector('#sb-plus-confirm-message')?.textContent.includes('voorbereid'));
+      await page.waitForFunction(() => document.querySelector('#sb-plus-confirm-message')?.textContent.toLocaleLowerCase('nl').includes('onderzoeksfuncties'), { timeout: 10000 }).catch(async error => { const debug = await page.evaluate(() => ({ message: document.querySelector('#sb-plus-confirm-message')?.textContent || null, pageTitle: document.title, apiScripts: [...document.scripts].map(script => script.src).filter(Boolean) })); throw new Error('Disabled Leonida+ status did not render: ' + JSON.stringify({ debug, calls }) + ' | ' + error.message); });
       const disabledButtons = await page.locator('#sb-premium-research form button').evaluateAll(buttons => buttons.length > 0 && buttons.every(button => button.disabled));
       assert.equal(disabledButtons, true, 'all research submission buttons must stay disabled while the feature flag is off');
       assert.equal(await page.locator('#sb-plus-analytics-consent').isDisabled(), true, 'optional analytics consent must be disabled while the feature flag is off');
@@ -114,7 +114,7 @@ async function installApiMocks(page, enabled, calls) {
 
     // Exercise the enabled research experience entirely against mocked API responses.
     {
-      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
+      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
