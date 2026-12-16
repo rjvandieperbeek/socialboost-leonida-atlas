@@ -117,6 +117,8 @@ jobs:
           node --check player-hub/socialboost-content.js
           test -s player-hub/content-hub-e2e.test.cjs
           node --check player-hub/content-hub-e2e.test.cjs
+          test -s player-hub/auto-content-e2e.test.cjs
+          node --check player-hub/auto-content-e2e.test.cjs
           grep -q 'SocialBoost Intel · aparte omgeving' player-hub/players.js
           grep -q 'renderSocialBoostContent' player-hub/players.js
           test -s player-hub/players.css
@@ -931,6 +933,16 @@ jobs:
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
+
+      - name: Verify GTA VI homepage feed, filters and privacy-first video playback
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/auto-content-e2e.test.cjs
+
+      - name: Verify SocialBoost Intel feed, filters and privacy-first video embeds
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/content-hub-e2e.test.cjs
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}
