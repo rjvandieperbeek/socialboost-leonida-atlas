@@ -2414,7 +2414,7 @@
 
   // Leonida+ conversion page. XP, levels, streaks and rewards remain outside the paid entitlement.
   function renderPremium() {
-    document.title = 'Leonida+ | Extra ruimte voor jouw Leonida-reis';
+    document.title = 'Leonida+ | Haal meer uit jouw Leonida';
     const returnHashParams = new URLSearchParams(location.hash.split('?')[1] || '');
     const returnUrlParams = new URLSearchParams(location.search || '');
     returnHashParams.forEach((value,key) => { if (!returnUrlParams.has(key)) returnUrlParams.set(key,value); });
@@ -2422,68 +2422,54 @@
     const returnedFromCheckout = returnUrlParams.has('session_id') || returnUrlParams.has('success') || returnUrlParams.has('canceled') || ['success','cancelled','canceled'].includes(checkoutResult);
     const canceledCheckout = returnUrlParams.has('canceled') || checkoutResult === 'cancelled' || checkoutResult === 'canceled';
     view.innerHTML = [
-      '<main class="sb-premium-page sb-premium-v2" id="sb-premium-page">',
+      '<main class="sb-premium-page sb-premium-v3" id="sb-premium-page">',
       '<a class="sb-premium-back" href="#players">← Terug naar Mijn Leonida</a>',
-      '<section class="sb-premium-hero sb-premium-hero-v2">',
-      '<span class="sb-premium-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA+</span>',
-      '<div class="sb-premium-hero-grid"><div class="sb-premium-hero-copy">',
-      '<p class="sb-premium-eyebrow">JOUW REIS. MEER MOGELIJKHEDEN.</p>',
-      '<h1>Speel jouw reis<br><em>groter.</em></h1>',
-      '<p class="sb-premium-intro">Meer ruimte voor je eigen Leonida, meer overzicht in je voortgang en extra tools om jouw ontdekkingstocht helemaal eigen te maken. Jij kiest. De gratis basis blijft waardevol.</p>',
-      '<div class="sb-premium-price-line"><span class="sb-premium-price">€7,99</span><span class="sb-premium-price-period">/ maand<br><small>Inclusief btw</small></span></div>',
-      '<div class="sb-premium-actions"><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout">Start met Leonida+</button><button type="button" class="sb-premium-cta sb-premium-cta-portal" id="sb-plus-portal" hidden>Beheer abonnement</button><span class="sb-premium-secure-note">Veilig afrekenen via Stripe · maandelijks abonnement</span><p class="sb-plus-message" id="sb-plus-payment-message" role="status" aria-live="polite"></p></div>',
-      '<div class="sb-premium-trust-row"><span>✓ Geen betaalde XP</span><span>✓ Voortgang blijft van jou</span><span>✓ Zelf beheren</span></div>',
-      '</div><div class="sb-premium-orbit sb-premium-orbit-v2" aria-hidden="true"><div class="sb-premium-orbit-core">L<span>✦</span></div><i></i><b></b><small></small><div class="sb-premium-orbit-caption">YOUR LEONIDA<br><strong>YOUR RULES</strong></div></div></div>',
-      '<div class="sb-premium-principle"><strong>Één abonnement. Eén heldere prijs.</strong><span>Voor SocialBoost-tools rond Story Mode en GTA Online. Je voortgang blijft per modus gescheiden.</span></div>',
-      '</section>',
-      '<section class="sb-premium-checkout-return" id="sb-plus-return-message" role="status" aria-live="polite" hidden></section>',
-      '<section class="sb-premium-section sb-premium-value-section"><div class="sb-premium-section-heading"><span>MEER UIT JOUW REIS HALEN</span><h2>Niet méér moeten spelen.<br><em>Meer uit je ontdekking halen.</em></h2><p>Leonida+ draait om extra SocialBoost-functies en tools die jouw eigen reis overzichtelijker, persoonlijker en ruimer maken.</p></div>',
-      '<div class="sb-premium-benefits sb-premium-benefits-v2">',
-      '<article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">⌖</span><div><h3>Meer ruimte voor jouw wereld</h3><p>Bewaar meer routes, favorieten en persoonlijke ontdekkingen op één plek. Je eigen verzameling groeit met je mee.</p><small>JOUW KAART · JOUW COLLECTIE</small></div></article>',
-      '<article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">▥</span><div><h3>Meer inzicht in je voortgang</h3><p>Bekijk uitgebreider hoe je reis zich ontwikkelt, waar je staat en welke doelen je hierna kunt oppakken.</p><small>JOUW DATA · HELDER OVERZICHT</small></div></article>',
-      '<article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">✧</span><div><h3>Maak je profiel eigen</h3><p>Geef je spelersprofiel meer persoonlijkheid met extra stijl- en personalisatieopties.</p><small>JOUW PROFIEL · JOUW STIJL</small></div></article>',
-      '<article class="sb-premium-benefit"><span class="sb-premium-benefit-icon">◎</span><div><h3>Extra tools voor jouw routine</h3><p>Handige extra mogelijkheden om je doelen, routes en terugkerende activiteiten beter te organiseren.</p><small>MEER GEMAK · MEER OVERZICHT</small></div></article>',
+      '<section class="sb-plus-hero">',
+      '<div class="sb-plus-hero-art" aria-hidden="true"><div class="sb-plus-sun"></div><div class="sb-plus-skyline"></div><div class="sb-plus-road"></div><span class="sb-plus-art-label">LEONIDA · YOUR WORLD</span></div>',
+      '<div class="sb-plus-hero-content"><span class="sb-plus-kicker">SOCIALBOOST PRESENTS <b>LEONIDA+</b></span>',
+      '<p class="sb-plus-eyebrow">VOOR SPELERS DIE ELKE HOEK WILLEN ONTDEKKEN</p>',
+      '<h1>Jouw wereld.<br><em>Jouw ontdekking.</em><br>Meer uit Leonida.</h1>',
+      '<p class="sb-plus-lead">Maak van Mijn Leonida jouw persoonlijke commandocentrum. Houd je ontdekkingen bij, organiseer je verzamelingen en haal meer uit alles wat je in Leonida ontdekt.</p>',
+      '<div class="sb-plus-hero-bottom"><div class="sb-plus-price"><strong>€7,99</strong><span>per maand <i>·</i> inclusief btw</span></div><div class="sb-plus-hero-action"><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout">Ontdek Leonida+</button><small>Optioneel abonnement · veilig via Stripe</small></div></div>',
+      '<div class="sb-plus-proof"><span>✓ De gratis basis blijft waardevol</span><span>✓ XP en beloningen blijven gratis</span><span>✓ Opzegbaar via je account</span></div>',
       '</div></section>',
-      '<section class="sb-premium-compare sb-premium-compare-v2"><div class="sb-premium-section-heading"><span>GRATIS BLIJFT GOED. LEONIDA+ GAAT VERDER.</span><h2>Kies wat bij jouw speelstijl past.</h2><p>Je hoeft niet te betalen om mee te doen, te ontdekken of vooruitgang te boeken. Leonida+ is er voor spelers die extra SocialBoost-ruimte en tools willen.</p></div>',
-      '<div class="sb-premium-table-wrap"><table class="sb-premium-table"><thead><tr><th scope="col">Onderdeel</th><th scope="col">Gratis</th><th scope="col">Leonida+</th></tr></thead><tbody>',
-      '<tr><th scope="row">Leonida-kaart en basisdatabase</th><td><span class="sb-premium-included">✓ Inbegrepen</span></td><td><span class="sb-premium-included">✓ Inbegrepen</span></td></tr>',
-      '<tr><th scope="row">XP, levels en achievements</th><td><span class="sb-premium-included">✓ Inbegrepen</span></td><td><span class="sb-premium-included">✓ Inbegrepen</span></td></tr>',
-      '<tr><th scope="row">Missies, streaks en levelbeloningen</th><td><span class="sb-premium-included">✓ Inbegrepen</span></td><td><span class="sb-premium-included">✓ Inbegrepen</span></td></tr>',
-      '<tr><th scope="row">Basisfavorieten en routes</th><td><span class="sb-premium-included">✓ Inbegrepen</span></td><td><span class="sb-premium-included">✓ Inbegrepen</span></td></tr>',
-      '<tr><th scope="row">Extra ruimte voor bewaren</th><td>Basisruimte</td><td><strong>Uitgebreid</strong></td></tr>',
-      '<tr><th scope="row">Uitgebreide voortgangsinzichten</th><td>Basisoverzicht</td><td><strong>Extra inzichten</strong></td></tr>',
-      '<tr><th scope="row">Extra profielstijl en personalisatie</th><td>Basisprofiel</td><td><strong>Meer keuze</strong></td></tr>',
-      '<tr><th scope="row">Extra SocialBoost-tools</th><td>Essentiële tools</td><td><strong>Uitgebreide tools</strong></td></tr>',
-      '</tbody></table></div>',
-      '<div class="sb-premium-fairness sb-premium-fairness-v2"><span class="sb-premium-fairness-mark">✦</span><div><h2>Je betaalt voor extra SocialBoost-tools. Niet voor GTA.</h2><p>Leonida+ is een onafhankelijk SocialBoost-abonnement voor extra functies, hulpmiddelen en personalisatie. Het verkoopt geen Rockstar-assets, GTA-content, in-game valuta of officiële gamevoordelen. SocialBoost is niet verbonden aan Rockstar Games of Take-Two Interactive.</p></div></div></section>',
-      '<section class="sb-premium-section sb-premium-safety"><div class="sb-premium-section-heading"><span>JOUW REIS BLIJFT VAN JOU</span><h2>Je voortgang is nooit gegijzeld.</h2><p>Leonida+ verandert niets aan de manier waarop je XP verdient of beloningen vrijspeelt.</p></div><div class="sb-premium-safety-grid"><article><strong>01</strong><h3>XP blijft gratis</h3><p>Ontdekkingen, afgevinkte missies, streaks, levels en de bestaande 15 levelbeloningen blijven beschikbaar voor iedereen.</p></article><article><strong>02</strong><h3>Opzeggen zonder straf</h3><p>Als je abonnement stopt, behoud je je account en opgebouwde voortgang. Alleen de extra abonnementsfuncties vervallen.</p></article><article><strong>03</strong><h3>Herstel via je account</h3><p>Log op een ander apparaat in met hetzelfde SocialBoost-account. Gesynchroniseerde voortgang hoort bij je account, niet bij één browser.</p></article></div></section>',
-      '<section class="sb-premium-section sb-premium-payment"><div class="sb-premium-payment-card"><div><span class="sb-premium-eyebrow">KLAAR VOOR MEER?</span><h2>Jouw Leonida.<br><em>Op jouw manier.</em></h2><p>Alle extra ruimte en tools in één optioneel abonnement.</p></div><div class="sb-premium-payment-price"><strong>€7,99</strong><span>per maand<br>inclusief btw</span><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout-bottom">Start met Leonida+</button><small>Veilig via Stripe · zelf beheren</small></div></div></section>',
-      '<section class="sb-premium-section"><div class="sb-premium-section-heading"><span>VEELGESTELDE VRAGEN</span><h2>Goed om te weten.</h2></div><div class="sb-premium-faq">',
-      '<details><summary>Kan ik mijn voortgang herstellen op een ander apparaat?</summary><p>Ja, wanneer je voortgang aan je SocialBoost-account is gesynchroniseerd. Log in met hetzelfde account. Gastgegevens die alleen lokaal in je browser staan, worden niet automatisch op een ander apparaat beschikbaar; koppel of synchroniseer je account voordat je van apparaat wisselt.</p></details>',
-      '<details><summary>Hoe beheer of zeg ik mijn abonnement op?</summary><p>Je kunt je abonnement beheren via de beveiligde Stripe-klantomgeving. Daar kun je je betaalmethode en abonnementsgegevens bekijken en opzeggen. Opzeggen verwijdert je account of je verdiende voortgang niet.</p></details>',
-      '<details><summary>Welke betaalmethoden kan ik gebruiken?</summary><p>Stripe toont bij het afrekenen de betaalmethoden die voor jouw apparaat, land en abonnementsinstelling beschikbaar zijn, zoals iDEAL, Apple Pay of kaart. Niet iedere methode is op ieder apparaat beschikbaar.</p></details>',
-      '<details><summary>Betaal ik voor Rockstar- of GTA-content?</summary><p>Nee. Je betaalt uitsluitend voor aanvullende SocialBoost-functies en tools. GTA VI, Rockstar-assets, in-game items en officiële gamevoordelen zijn geen onderdeel van dit abonnement.</p></details>',
-      '<details><summary>Kan ik gratis blijven spelen?</summary><p>Absoluut. De gratis basis blijft bruikbaar. XP, levels, missies, streaks en de bestaande levelbeloningen worden niet achter een betaalmuur geplaatst.</p></details>',
+      '<section class="sb-premium-checkout-return" id="sb-plus-return-message" role="status" aria-live="polite" hidden></section>',
+      '<section class="sb-plus-section sb-plus-intro-section"><div class="sb-plus-section-title"><span>MEER DAN EEN KAART</span><h2>Leonida ontdek je.<br><em>Mijn Leonida houdt het voor je bij.</em></h2><p>Je avontuur bestaat uit honderden kleine ontdekkingen. Mijn Leonida brengt ze samen op één plek — van locaties en collectibles tot je persoonlijke voortgang.</p></div><div class="sb-plus-feature-showcase"><article class="sb-plus-feature-main"><div class="sb-plus-feature-visual sb-plus-visual-map"><span class="sb-plus-visual-pin">⌖</span><span class="sb-plus-visual-route"></span><span class="sb-plus-visual-tag">YOUR DISCOVERY LOG</span></div><div><span class="sb-plus-feature-label">01 / ONTDEKKEN</span><h3>Maak Leonida jouw eigen atlas</h3><p>Bewaar plekken die je wilt bezoeken, verzamel interessante locaties en bouw aan een overzicht van jouw eigen ontdekkingen.</p></div></article><article class="sb-plus-feature"><div class="sb-plus-feature-visual sb-plus-visual-collection"><span>▤</span><b>COLLECTIONS</b><i>Organiseer je vondsten</i></div><span class="sb-plus-feature-label">02 / VERZAMELEN</span><h3>Alles wat je vindt, op zijn plek</h3><p>Houd favorieten, verzamelingen en persoonlijke notities overzichtelijk bij.</p></article><article class="sb-plus-feature"><div class="sb-plus-feature-visual sb-plus-visual-progress"><span class="sb-plus-progress-ring">↗</span><b>PLAYER JOURNEY</b><i>Jouw voortgang in beeld</i></div><span class="sb-plus-feature-label">03 / VOORTGANG</span><h3>Zie hoe ver je bent gekomen</h3><p>Volg je ontdekkingen, statistieken en prestaties in Mijn Leonida.</p></article></div></section>',
+      '<section class="sb-plus-mode-band"><div><span>STORY MODE</span><strong>Jouw verhaal, jouw ontdekkingen.</strong></div><div><span>GTA ONLINE</span><strong>Jouw online wereld, jouw overzicht.</strong></div><p>Houd je ervaringen overzichtelijk. De voortgang van beide spelmodi blijft gescheiden.</p></section>',
+      '<section class="sb-plus-section"><div class="sb-plus-section-title"><span>WAAROM LEONIDA+</span><h2>Meer overzicht.<br><em>Meer ruimte voor jouw manier van spelen.</em></h2><p>Leonida+ is het optionele lidmaatschap voor spelers die hun SocialBoost-ervaring verder willen uitbreiden.</p></div><div class="sb-plus-value-grid"><article><span>⌖</span><h3>Jouw eigen ontdekkingsoverzicht</h3><p>Breng locaties, favorieten en persoonlijke vondsten samen in één omgeving.</p></article><article><span>▤</span><h3>Jouw verzamelingen</h3><p>Houd bij wat je hebt gevonden en wat nog op jouw lijst staat.</p></article><article><span>◈</span><h3>Jouw spelersprofiel</h3><p>Een centrale plek voor jouw identiteit, statistieken en voortgang binnen Mijn Leonida.</p></article><article><span>✦</span><h3>Extra SocialBoost-ervaring</h3><p>Leonida+ is gericht op aanvullende SocialBoost-tools en mogelijkheden — niet op betaalde voordelen in GTA.</p></article></div></section>',
+      '<section class="sb-plus-free"><div><span class="sb-plus-kicker">ALTIJD GRATIS</span><h2>Je hoeft nooit te betalen om vooruit te komen.</h2><p>De kern van Mijn Leonida blijft voor iedereen toegankelijk. Je betaalt niet om XP te verdienen, levels te halen of beloningen vrij te spelen.</p></div><div class="sb-plus-free-list"><span>✓ Leonida-kaart en basisdatabase</span><span>✓ XP, levels en achievements</span><span>✓ Missies en streaks</span><span>✓ Alle 15 levelbeloningen</span><span>✓ Story Mode en GTA Online</span><span>✓ Je account en opgebouwde voortgang</span></div></section>',
+      '<section class="sb-plus-section sb-plus-compare"><div class="sb-plus-section-title"><span>GRATIS + LEONIDA+</span><h2>Wat past bij jouw avontuur?</h2><p>De gratis versie blijft een complete start. Leonida+ is er als je meer uit de SocialBoost-ervaring wilt halen.</p></div><div class="sb-plus-compare-grid"><article><span class="sb-plus-plan-label">VOOR IEDEREEN</span><h3>Gratis</h3><p class="sb-plus-plan-price">€0 <small>altijd</small></p><ul><li>De Leonida Atlas en basisdatabase</li><li>Ontdekken en je voortgang bijhouden</li><li>XP, levels, missies en streaks</li><li>Alle 15 levelbeloningen</li><li>Story Mode en GTA Online</li></ul><span class="sb-plus-plan-foot">Een waardevolle ervaring, zonder betaalmuur op voortgang.</span></article><article class="sb-plus-plan-plus"><span class="sb-plus-plan-label">VOOR DE FANATIEKE ONTDEKKER</span><h3>Leonida+</h3><p class="sb-plus-plan-price">€7,99 <small>/ maand · incl. btw</small></p><ul><li>Alles uit de gratis versie</li><li>Een uitgebreidere SocialBoost-ervaring</li><li>Extra tools voor jouw ontdekkingstocht</li><li>Meer mogelijkheden om jouw reis te organiseren</li><li>Optioneel en zelf te beheren</li></ul><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout-bottom">Kies Leonida+</button><span class="sb-plus-plan-foot">Je betaalt voor SocialBoost. Niet voor GTA-content of in-game voordelen.</span></article></div></section>',
+      '<section class="sb-plus-trust"><div><span>JOUW ACCOUNT. JOUW VOORTGANG.</span><h2>Wat jij hebt opgebouwd, blijft van jou.</h2><p>Stop je abonnement? Dan behoud je je account en je verdiende voortgang. XP, levels, streaks en vrijgespeelde beloningen worden nooit afgenomen.</p></div><div class="sb-plus-trust-points"><article><b>01</b><strong>Geen pay-to-win</strong><span>Geen betaalde XP, levels of gamevoordelen.</span></article><article><b>02</b><strong>Zelf beheren</strong><span>Beheer of zeg je abonnement op via de beveiligde Stripe-omgeving.</span></article><article><b>03</b><strong>Veilig afrekenen</strong><span>Je betaalgegevens worden door Stripe verwerkt.</span></article></div></section>',
+      '<section class="sb-plus-final"><div><span class="sb-plus-kicker">SOCIALBOOST · LEONIDA+</span><h2>Klaar om meer uit<br><em>jouw Leonida te halen?</em></h2><p>Één optioneel abonnement. Een wereld aan ontdekkingen.</p></div><div class="sb-plus-final-price"><strong>€7,99</strong><span>per maand · inclusief btw</span><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout-final">Start met Leonida+</button><small>Je bevestigt je abonnement altijd eerst bij Stripe.</small></div></section>',
+      '<section class="sb-plus-section sb-plus-faq-section"><div class="sb-plus-section-title"><span>GOED OM TE WETEN</span><h2>Veelgestelde vragen</h2></div><div class="sb-premium-faq">',
+      '<details><summary>Wat krijg ik met Leonida+?</summary><p>Leonida+ is het optionele SocialBoost-lidmaatschap voor aanvullende tools en mogelijkheden rond jouw ontdekkingstocht. De gratis basis blijft beschikbaar voor iedere speler.</p></details>',
+      '<details><summary>Blijven XP, levels en beloningen gratis?</summary><p>Ja. XP, levels, missies, streaks en alle 15 levelbeloningen blijven gratis beschikbaar. Leonida+ geeft geen betaalde XP of gameplayvoordeel.</p></details>',
+      '<details><summary>Kan ik mijn voortgang op een ander apparaat herstellen?</summary><p>Voortgang die met je SocialBoost-account is gesynchroniseerd, kun je na inloggen op een ander apparaat terugvinden. Gastgegevens die alleen lokaal in je browser staan, worden niet automatisch overgezet.</p></details>',
+      '<details><summary>Hoe zeg ik mijn abonnement op?</summary><p>Je beheert je abonnement via de beveiligde Stripe-klantomgeving. Opzeggen verwijdert je account of opgebouwde voortgang niet.</p></details>',
+      '<details><summary>Welke betaalmethoden zijn beschikbaar?</summary><p>Stripe toont de betaalmethoden die voor jouw land, apparaat en abonnementsinstelling beschikbaar zijn, zoals iDEAL, Apple Pay of kaart.</p></details>',
+      '<details><summary>Koop ik hiermee GTA-content of Rockstar-assets?</summary><p>Nee. Leonida+ is een onafhankelijk SocialBoost-abonnement voor aanvullende SocialBoost-tools. Het bevat geen GTA-content, Rockstar-assets, in-game valuta of officiële gamevoordelen. SocialBoost is niet verbonden aan Rockstar Games of Take-Two Interactive.</p></details>',
       '</div></section>',
       '<footer class="sb-premium-end"><span class="sb-premium-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA+</span><p>Meer mogelijkheden voor jouw reis. Zonder jouw voortgang ooit af te nemen.</p><a href="#players">Terug naar Mijn Leonida</a></footer>',
-      '<section class="sb-plus-checkout-step" id="sb-plus-checkout-step" role="dialog" aria-modal="true" aria-labelledby="sb-plus-checkout-title" hidden><div class="sb-plus-checkout-card"><button type="button" class="sb-plus-checkout-close" id="sb-plus-checkout-close" aria-label="Sluiten">×</button><span class="sb-premium-kicker">SOCIALBOOST ✦ LEONIDA+</span><p class="sb-premium-eyebrow">VEILIG AFREKENEN</p><h2 id="sb-plus-checkout-title">Jouw extra Leonida begint hier.</h2><p>Leonida+ kost €7,99 per maand inclusief btw. Je wordt doorgestuurd naar Stripe om je betaalmethode en abonnementsgegevens te controleren. Je abonnement start pas na je bevestiging bij Stripe.</p><p class="sb-plus-checkout-account" id="sb-plus-checkout-account" role="status">Je accountstatus wordt gecontroleerd…</p><div class="sb-plus-checkout-actions"><a class="sb-premium-cta" id="sb-plus-checkout-account-link" href="#players?account=1" hidden>Gratis account aanmaken / inloggen</a><button type="button" class="sb-premium-cta" id="sb-plus-checkout-continue" hidden>Verder naar Stripe</button><button type="button" class="sb-premium-secondary" id="sb-plus-checkout-cancel">Later verdergaan</button></div><p class="sb-premium-footnote">Je voortgang en de gratis basis blijven van jou. Alleen extra abonnementsfuncties zijn gekoppeld aan Leonida+.</p></div></section>',
+      '<section class="sb-plus-checkout-step" id="sb-plus-checkout-step" role="dialog" aria-modal="true" aria-labelledby="sb-plus-checkout-title" hidden><div class="sb-plus-checkout-card"><button type="button" class="sb-plus-checkout-close" id="sb-plus-checkout-close" aria-label="Sluiten">×</button><span class="sb-premium-kicker">SOCIALBOOST ✦ LEONIDA+</span><p class="sb-premium-eyebrow">JE ABONNEMENT</p><h2 id="sb-plus-checkout-title">Bijna klaar voor Leonida+.</h2><p>Je kiest voor Leonida+ voor €7,99 per maand inclusief btw. Controleer je abonnement en betaalmethode veilig bij Stripe. Je abonnement start pas nadat je daar bevestigt.</p><p class="sb-plus-checkout-account" id="sb-plus-checkout-account" role="status">Je accountstatus wordt gecontroleerd…</p><div class="sb-plus-checkout-actions"><a class="sb-premium-cta" id="sb-plus-checkout-account-link" href="#players?account=1" hidden>Gratis account aanmaken / inloggen</a><button type="button" class="sb-premium-cta" id="sb-plus-checkout-continue" hidden>Verder naar Stripe</button><button type="button" class="sb-premium-secondary" id="sb-plus-checkout-cancel">Nu niet</button></div><p class="sb-premium-footnote">Je gratis voortgang blijft van jou. Geen betaalde XP of levels.</p></div></section>',
       '</main>'
     ].join('');
 
     const root=view.querySelector('#sb-premium-page');
     const api=(path,options={})=>fetch('/api/v1/'+path,{credentials:'same-origin',...options});
-    const message=(id,text)=>{const el=root.querySelector('#'+id);if(el)el.textContent=text;};
     let session=null, stripeAuthenticated=false, subscriptionActive=false;
     const checkoutButton=root.querySelector('#sb-plus-checkout');
     const bottomCheckoutButton=root.querySelector('#sb-plus-checkout-bottom');
-    const portalButton=root.querySelector('#sb-plus-portal');
-    const paymentMessage=root.querySelector('#sb-plus-payment-message');
+    const finalCheckoutButton=root.querySelector('#sb-plus-checkout-final');
+    const portalButton=document.createElement('button');
+    portalButton.type='button';portalButton.id='sb-plus-portal';portalButton.className='sb-premium-cta sb-premium-cta-portal';portalButton.textContent='Beheer abonnement';portalButton.hidden=true;
+    root.querySelector('.sb-plus-hero-action').appendChild(portalButton);
+    const paymentMessage=document.createElement('p');paymentMessage.id='sb-plus-payment-message';paymentMessage.className='sb-plus-message';paymentMessage.setAttribute('role','status');paymentMessage.setAttribute('aria-live','polite');root.querySelector('.sb-plus-hero-action').appendChild(paymentMessage);
     const checkoutStep=root.querySelector('#sb-plus-checkout-step');
     const checkoutAccount=root.querySelector('#sb-plus-checkout-account');
     const accountLink=root.querySelector('#sb-plus-checkout-account-link');
     const continueButton=root.querySelector('#sb-plus-checkout-continue');
     const returnMessage=root.querySelector('#sb-plus-return-message');
-    const checkoutButtons=[checkoutButton,bottomCheckoutButton];
+    const checkoutButtons=[checkoutButton,bottomCheckoutButton,finalCheckoutButton];
     const openCheckoutStep=()=>{
       checkoutStep.hidden=false;
       checkoutAccount.textContent=stripeAuthenticated?'Je bent ingelogd. We controleren je abonnementsstatus voordat je naar Stripe gaat.':'Maak eerst gratis een SocialBoost-account aan of log in. Daarna kun je direct verder met Leonida+.';
@@ -2505,16 +2491,10 @@
     };
     const paymentAction=async(path,button)=>{
       button.disabled=true;
-      try{
-        const data=await post('leonida-plus/stripe/'+path,{});
-        if(!data.url)throw new Error('Stripe heeft geen veilige betaallink teruggegeven.');
-        location.assign(data.url);
-      }catch(err){paymentMessage.textContent=err.message;button.disabled=false;}
+      try{const data=await post('leonida-plus/stripe/'+path,{});if(!data.url)throw new Error('Stripe heeft geen veilige betaallink teruggegeven.');location.assign(data.url);}
+      catch(err){paymentMessage.textContent=err.message;button.disabled=false;}
     };
-    continueButton.addEventListener('click',async()=>{
-      checkoutStep.hidden=true;
-      await paymentAction('checkout',continueButton);
-    });
+    continueButton.addEventListener('click',async()=>{checkoutStep.hidden=true;await paymentAction('checkout',continueButton);});
     portalButton.addEventListener('click',()=>paymentAction('portal',portalButton));
     const setCheckoutState=(available)=>{
       checkoutButtons.forEach(button=>{button.hidden=!available||subscriptionActive;button.disabled=!available||subscriptionActive;});
@@ -2523,41 +2503,23 @@
     const refreshStatus=async()=>{
       try{
         const [sessionResponse,paymentResponse]=await Promise.all([api('session'),api('leonida-plus/stripe/status')]);
-        const sessionJson=await sessionResponse.json().catch(()=>({}));
-        const paymentJson=await paymentResponse.json().catch(()=>({}));
-        session=sessionJson.data||null;
-        const pd=paymentJson.data||{};
-        stripeAuthenticated=!!pd.authenticated;
-        const status=String(pd.subscription?.status||'').toLowerCase();
-        subscriptionActive=!!pd.subscription&&['active','trialing'].includes(status);
-        setCheckoutState(!!pd.available);
-        if(subscriptionActive){
-          paymentMessage.textContent='Je Leonida+ abonnement is actief. Fijn dat je erbij bent.';
-        }else if(pd.subscription){
-          paymentMessage.textContent='Je abonnementsstatus wordt bijgewerkt: '+status+'. Je voortgang blijft gewoon beschikbaar.';
-        }else if(!pd.available){
-          paymentMessage.textContent='Afrekenen is op dit moment niet beschikbaar. Probeer het later opnieuw.';
-        }
+        const sessionJson=await sessionResponse.json().catch(()=>({}));const paymentJson=await paymentResponse.json().catch(()=>({}));
+        session=sessionJson.data||null;const pd=paymentJson.data||{};
+        stripeAuthenticated=!!pd.authenticated;const status=String(pd.subscription?.status||'').toLowerCase();
+        subscriptionActive=!!pd.subscription&&['active','trialing'].includes(status);setCheckoutState(!!pd.available);
+        if(subscriptionActive)paymentMessage.textContent='Je Leonida+ abonnement is actief. Fijn dat je erbij bent.';
+        else if(pd.subscription)paymentMessage.textContent='Je abonnementsstatus wordt bijgewerkt: '+status+'. Je voortgang blijft beschikbaar.';
+        else if(!pd.available)paymentMessage.textContent='Afrekenen is tijdelijk niet beschikbaar. Probeer het later opnieuw.';
         if(returnedFromCheckout){
           returnMessage.hidden=false;
-          if(canceledCheckout){
-            returnMessage.textContent='Je hebt het afrekenen geannuleerd. Er is geen abonnement geactiveerd; je kunt altijd later verdergaan.';
-          }else if(subscriptionActive){
-            returnMessage.textContent='Welkom bij Leonida+! Je abonnement is door SocialBoost bevestigd.';
-          }else{
-            returnMessage.textContent='Bedankt voor je terugkeer. We wachten nog op de bevestiging van Stripe. Toegang wordt pas geactiveerd nadat de betaling server-side is bevestigd.';
-          }
+          if(canceledCheckout)returnMessage.textContent='Je hebt het afrekenen geannuleerd. Er is geen abonnement geactiveerd.';
+          else if(subscriptionActive)returnMessage.textContent='Welkom bij Leonida+! Je abonnement is door SocialBoost bevestigd.';
+          else returnMessage.textContent='Bedankt voor je terugkeer. We wachten op de bevestiging van Stripe. Toegang wordt pas geactiveerd na server-side bevestiging.';
           history.replaceState(null,'',location.pathname+'#/premium');
         }
-      }catch(_){
-        setCheckoutState(false);
-        if(returnedFromCheckout){returnMessage.hidden=false;returnMessage.textContent='We konden je betaling nog niet controleren. Er wordt geen toegang verleend op basis van deze terugkeerlink. Vernieuw deze pagina over een moment.';}
-      }
+      }catch(_){setCheckoutState(false);if(returnedFromCheckout){returnMessage.hidden=false;returnMessage.textContent='We konden je betaling nog niet controleren. Er wordt geen toegang verleend op basis van deze terugkeerlink.';}}
     };
-    if(returnedFromCheckout) {
-      returnMessage.hidden=false;
-      returnMessage.textContent='We controleren je betaling veilig bij SocialBoost…';
-    }
+    if(returnedFromCheckout){returnMessage.hidden=false;returnMessage.textContent='We controleren je betaling veilig bij SocialBoost…';}
     refreshStatus();
   }
 
