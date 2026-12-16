@@ -290,7 +290,7 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in players.js players.css ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
+            for rel in index.html players.js players.css ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
@@ -321,6 +321,39 @@ jobs:
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php dist/lib/LeonidaPlus.php dist/lib/LeonidaPlusStripe.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_leonida_plus.php" "$HOME/private/playerhub/migrations/006_leonida_plus.sql" && php "$HOME/private/playerhub/scripts/apply_leonida_plus_stripe.php" "$HOME/private/playerhub/migrations/007_leonida_plus_stripe.sql"'
+
+
+      - name: Integrate Mijn Leonida into the existing GTA 6 HQ staging app
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          cat > integrate-player-hub.py <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          version = sys.argv[2]
+          html = path.read_text(encoding="utf-8")
+          css = f'<link rel="stylesheet" href="/player-hub/players.css?v={version}">'
+          js = f'<script src="/player-hub/players.js?v={version}"></script>'
+          if '<main id="view"' not in html or '<script src="/more.js"></script>' not in html:
+              raise SystemExit("Unexpected staging app shell: GTA 6 HQ view/router anchors are missing; refusing to patch.")
+          if css not in html:
+              if '</head>' not in html:
+                  raise SystemExit("Staging app has no closing head tag.")
+              html = html.replace('</head>', '  ' + css + '\\n</head>', 1)
+          if js not in html:
+              anchor = '<script src="/more.js"></script>'
+              if html.count(anchor) != 1:
+                  raise SystemExit("Expected exactly one GTA 6 HQ more.js script anchor.")
+              html = html.replace(anchor, anchor + '\\n  ' + js, 1)
+          if html.count(css) != 1 or html.count(js) != 1:
+              raise SystemExit("Player Hub CSS/JS integration is not unique.")
+          path.write_text(html, encoding="utf-8")
+          print("Integrated Player Hub CSS and JS into the existing GTA 6 HQ app shell.")
+          PY
+          SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          rsync -av -e "$SSH_CMD" integrate-player-hub.py "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
+          "$SSH_CMD" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "python3 \\\"\$HOME/private/playerhub/scripts/integrate-player-hub.py\\\" \\\"\$HOME/player-test.socialboost.nl/index.html\\\" \\\"$GITHUB_SHA\\\""
+          "$SSH_CMD" "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "grep -q '/player-hub/players.js?v=$GITHUB_SHA' \\\"\$HOME/player-test.socialboost.nl/index.html\\\" && grep -q '/player-hub/players.css?v=$GITHUB_SHA' \\\"\$HOME/player-test.socialboost.nl/index.html\\\""
 
       - name: Inspect the live staging page in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
@@ -360,6 +393,9 @@ jobs:
               await page.waitForTimeout(1000);
             }
             await page.screenshot({ path: 'artifacts/player-hub-players-desktop.png', fullPage: true });
+            const hubFrame = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            const hubFrameVisible = await hubFrame.isVisible().catch(() => false);
+            if (!hubFrameVisible) throw new Error('Mijn Leonida route did not render its integrated Player Hub iframe.');
             const report = {
               requestedUrl: 'https://player-test.socialboost.nl/#players',
               finalUrl: page.url(),
