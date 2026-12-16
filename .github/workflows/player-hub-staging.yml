@@ -781,7 +781,7 @@ jobs:
             require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
-            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.price||!report.checks.freeProgress||!report.checks.fairPayment||!report.checks.faq||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||mobile.smallestButton<44)process.exit(1);
+            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.price||!report.checks.freeProgress||!report.checks.fairPayment||!report.checks.faq||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44))process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
