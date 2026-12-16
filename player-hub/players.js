@@ -2551,7 +2551,7 @@
 
 
   function renderSocialBoostContent(route='content') {
-    document.title='SocialBoost Content Hub | GTA VI nieuws & ontdekkingen';
+    document.title='SocialBoost Intel | GTA VI nieuws & ontdekkingen';
     const description=document.querySelector('meta[name="description"]');
     if(description) description.content='Onafhankelijke SocialBoost GTA VI-content: nieuws, glitches, cheats, video’s en ontdekkingen.';
     view.innerHTML='<div class="sb-content-hub-root"><div class="sb-ch-empty"><strong>Content Hub wordt geopend…</strong><p>SocialBoost haalt de nieuwste intel op.</p></div></div>';

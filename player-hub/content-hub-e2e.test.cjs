@@ -28,7 +28,10 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.equal(await page.locator('.sb-ch-tabs a[href="#/socialboost-saved"]').count(),1,'SocialBoost Intel saved list must use its own route namespace');
  assert.equal(await page.locator('.sb-ch-separation').count(),1,'users must see the explicit separation from GTA 6 HQ');
  assert.match(await page.locator('.sb-ch-separation').innerText(),/niet in GTA 6 HQ/i);
- assert.equal(await page.locator('a[href="#/saved"]').count(),0,'SocialBoost Intel must not reuse GTA 6 HQ saved route');
+ assert.equal(await page.locator('.sb-content-hub a[href="#/saved"]').count(),0,'SocialBoost Intel must not reuse GTA 6 HQ saved route');
+ assert.equal(await page.locator('.sb-content-hub a[href="#/news"]').count(),0,'SocialBoost Intel must not reuse GTA 6 HQ news route');
+ assert.ok(await page.locator('a[href="#/saved"]').count() >= 1,'GTA 6 HQ Saved navigation must remain available');
+ assert.ok(await page.locator('a[href="#/news"]').count() >= 1,'GTA 6 HQ News navigation must remain available');
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
