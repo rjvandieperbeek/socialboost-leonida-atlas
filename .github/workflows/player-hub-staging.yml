@@ -330,6 +330,8 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
+            cp -al "$docroot" "$backup/document-root"
+            echo "Full staging document-root snapshot created at $backup/document-root"
             for rel in index.html players.js players.css ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
@@ -395,7 +397,7 @@ jobs:
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av --delete --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/basemap.webp' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/basemap.webp' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets/gta6-leonida-atlas/basemap.webp "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "test -s \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.js?v=$$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && test -s \$HOME/player-test.socialboost.nl/api/v1/index.php"
