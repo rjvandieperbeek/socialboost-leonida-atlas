@@ -27,8 +27,13 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.equal(await page.locator('.sb-ch-tabs a[href="#/saved"]').count(),1,'saved reading list tab must exist');
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
- await page.locator('.sb-ch-filters [data-filter="cheats"]').evaluate(button=>button.click());
- await page.waitForFunction(()=>document.querySelector('.sb-ch-grid') !== null);
+ const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
+ await cheatsFilter.click({force:true});
+ await page.waitForFunction(() => {
+   const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
+   const count = document.querySelector('.sb-ch-results strong')?.textContent.trim();
+   return active && count === '1 items';
+ }, {timeout:10000});
  const cheatCards = page.locator('.sb-ch-grid > .sb-ch-card');
  const cheatSnapshot = await cheatCards.evaluateAll(cards => cards.map(card => ({title:card.querySelector('h3')?.textContent.trim(),category:card.querySelector('.sb-ch-category')?.textContent.trim()})));
  if (cheatSnapshot.length !== 1 || cheatSnapshot[0]?.category !== 'Cheats' || !/cheat codes/i.test(cheatSnapshot[0]?.title || '')) {
