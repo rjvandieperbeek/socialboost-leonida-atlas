@@ -4277,3 +4277,24 @@
 .sb-plus-demo-session b{color:#f2c46e;font-size:10px;letter-spacing:.1em}
 .sb-plus-demo-session span{color:#e5dbe9;font-size:12px}
 @media(max-width:420px){.sb-plus-demo-stats{grid-template-columns:1fr 1fr}.sb-plus-demo-stats article:last-child{grid-column:1/-1}}
+
+
+/* Clear product boundary: GTA 6 HQ game tools vs SocialBoost Intel editorial feed */
+.sb-ph-command-group-note{margin:0 0 8px;color:#aab5cb;font-size:10px;line-height:1.55}
+.sb-ph-command-group-intel{padding:12px;border:1px solid rgba(255,189,117,.2);border-radius:12px;background:linear-gradient(135deg,rgba(255,189,117,.055),rgba(255,92,147,.045))}
+.sb-ph-command-group-intel h3{color:#ffd39b!important}
+.sb-ph-reference-intel{padding:12px;border:1px solid rgba(255,189,117,.2);border-radius:12px;background:rgba(255,189,117,.045)}
+.sb-ph-reference-intel p{margin:6px 0;color:#aab5cb;font-size:10px;line-height:1.55}
+.sb-ph-reference-intel a{color:#ffd39b;font-weight:800}
+.sb-ph-journey-topbar nav a[href="#/socialboost-intel"]{color:#ffd39b}
+@media(max-width:720px){
+  .sb-ph-journey-topbar nav{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+  .sb-ph-journey-topbar nav a{flex:0 0 auto;white-space:nowrap}
+  .sb-ph-command-group-intel{padding:10px}
+}
+
+/* Mobile quick access to the separately branded SocialBoost Intel area */
+@media(max-width:680px){
+  .sb-playerhub .sb-ph-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sb-playerhub .sb-ph-mobile-nav a[href="#/socialboost-intel"]{color:#ffd39b}
+}
