@@ -82,7 +82,7 @@ def category(text: str, fallback: str | None = None) -> str | None:
         return "Rare Vehicles"
     if any(term in value for term in ("rare item", "rare weapon", "rare gun", "hidden item", "collectible", "secret weapon", "nike gun")):
         return "Rare Items"
-    if any(term in value for term in ("cheat code", "cheat codes", "cheatcode", "easter egg", "unlock code")):
+    if any(term in value for term in ("cheat", "cheats", "easter egg", "unlock code")):
         return "Cheats"
     if any(term in value for term in ("glitch", "exploit", "bug")) and "no glitches" not in value:
         return "Glitches"
