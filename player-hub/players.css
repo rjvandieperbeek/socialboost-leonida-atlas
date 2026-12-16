@@ -3995,6 +3995,9 @@
 
 
 /* SocialBoost Content Hub — native Player Hub visual language. */
+/* Keep every Content Hub component inside its mobile viewport, including padded controls. */
+.sb-content-hub,.sb-content-hub *,.sb-content-hub *::before,.sb-content-hub *::after{box-sizing:border-box}
+
 .sb-content-hub{width:min(1240px,100%);margin:0 auto;padding:10px 0 56px;color:var(--text-primary,#f7f4fb)}
 .sb-ch-breadcrumb{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:#a89daf;font-size:11px}.sb-ch-breadcrumb a{color:#ff9fbd;text-decoration:none}.sb-ch-breadcrumb strong{color:#f7f4fb}
 .sb-ch-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:188px;padding:clamp(22px,4vw,36px);overflow:hidden;border:1px solid rgba(255,92,147,.24);border-radius:20px;background:radial-gradient(ellipse at 87% 45%,rgba(255,92,147,.2),transparent 40%),linear-gradient(135deg,#281d34,#15121f 80%)}
