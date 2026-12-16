@@ -3997,6 +3997,9 @@
 /* SocialBoost Content Hub — native Player Hub visual language. */
 /* Keep every Content Hub component inside its mobile viewport, including padded controls. */
 .sb-content-hub,.sb-content-hub *,.sb-content-hub *::before,.sb-content-hub *::after{box-sizing:border-box}
+/* A third-party social ticker is injected outside the Content Hub and can widen the document on phones.
+   Clip horizontal overflow only while the Content Hub is mounted; keep the ticker itself untouched. */
+html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 
 .sb-content-hub{width:min(1240px,100%);margin:0 auto;padding:10px 0 56px;color:var(--text-primary,#f7f4fb)}
 .sb-ch-breadcrumb{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:#a89daf;font-size:11px}.sb-ch-breadcrumb a{color:#ff9fbd;text-decoration:none}.sb-ch-breadcrumb strong{color:#f7f4fb}
