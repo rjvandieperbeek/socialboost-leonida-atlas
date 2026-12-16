@@ -33,7 +33,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
    const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
    const count = document.querySelector('.sb-ch-results strong')?.textContent.trim();
    return active && count === '1 items';
- }, {timeout:10000});
+ }, null, {timeout:10000});
  const cheatCards = page.locator('.sb-ch-grid > .sb-ch-card');
  const cheatSnapshot = await cheatCards.evaluateAll(cards => cards.map(card => ({title:card.querySelector('h3')?.textContent.trim(),category:card.querySelector('.sb-ch-category')?.textContent.trim()})));
  if (cheatSnapshot.length !== 1 || cheatSnapshot[0]?.category !== 'Cheats' || !/cheat codes/i.test(cheatSnapshot[0]?.title || '')) {
