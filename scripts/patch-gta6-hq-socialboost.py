@@ -315,3 +315,82 @@ css_path.write_text(css, encoding="utf-8")
 print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
 
 # Trigger production verification of the canonical www.socialboost.nl virtual host.
+
+
+# SocialBoost Glitches & Updates: use the app's native route registry and navigation data.
+more_path = ui / "more.js"
+more = more_path.read_text(encoding="utf-8")
+route_code = """  EXTRA_PAGES.glitches = function renderGlitches(a, b, params) {
+    if (!window.SocialBoostAutoContent) {
+      view.innerHTML = '<section class="block"><h1>Glitches &amp; Updates</h1><p>De contentfeed wordt geladen. Vernieuw de pagina als dit bericht blijft staan.</p></section>';
+      return;
+    }
+    window.SocialBoostAutoContent.render(view, params || new URLSearchParams());
+  };
+
+"""
+if "EXTRA_PAGES.glitches = function renderGlitches" not in more:
+    anchor = "  // ---------- #/more: the hub ----------"
+    if more.count(anchor) != 1:
+        raise SystemExit("Cannot locate native EXTRA_PAGES registration point in ui/more.js.")
+    more = more.replace(anchor, route_code + anchor, 1)
+# The top More menu is generated from MORE_GROUPS, so add the route to that source list.
+if "{ route: 'glitches', label: 'Glitches & Updates'" not in more:
+    anchor = "      { route: 'media', label: 'Media', blurb: 'Trailers, screenshots and wallpapers.', art: '/images/artwork/club-vip.webp' },"
+    if more.count(anchor) != 1:
+        raise SystemExit("Cannot locate Story and places Media item in ui/more.js.")
+    more = more.replace(anchor, anchor + "\n      { route: 'glitches', label: 'Glitches & Updates', blurb: 'Recent GTA VI glitches, rare vehicles, cheats and updates, with clear source labels.', art: '/images/artwork/car-meet-selfie.webp' },", 1)
+more_path.write_text(more, encoding="utf-8")
+
+# The left sidebar is built from GROUPS in shell.js, not from static index markup alone.
+shell_path = ui / "shell.js"
+shell = shell_path.read_text(encoding="utf-8")
+browse_old = "['Browse', ['characters', 'locations', 'vehicles', 'wiki/businesses', 'wiki/activities', 'intel', 'media']]"
+browse_new = "['Browse', ['characters', 'locations', 'vehicles', 'wiki/businesses', 'wiki/activities', 'intel', 'media', 'glitches']]"
+if browse_old in shell:
+    shell = shell.replace(browse_old, browse_new, 1)
+elif browse_new not in shell:
+    raise SystemExit("Cannot locate Browse group in ui/shell.js.")
+# Ctrl+K already focuses this field. Route known intent words on Enter without hijacking normal searches.
+if "SocialBoost quick route search" not in shell:
+    anchor = "    search.after(hint);"
+    quick = """    search.after(hint);
+    // SocialBoost quick route search: Ctrl+K opens this same field; normal searches remain unchanged.
+    search.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const q = search.value.trim().toLowerCase();
+      const target = /\\b(glitch|glitches)\\b/.test(q) ? '#/glitches?filter=Glitches'
+        : /\\b(cheat|cheats)\\b/.test(q) ? '#/glitches?filter=Cheats'
+        : /\\b(clip|clips)\\b/.test(q) ? '#/glitches?filter=Glitches'
+        : /\\bonline\\b/.test(q) ? '#/glitches?filter=GTA%20Online' : '';
+      if (target) { e.preventDefault(); location.hash = target; }
+    });"""
+    if shell.count(anchor) != 1:
+        raise SystemExit("Cannot locate Ctrl+K search field in ui/shell.js.")
+    shell = shell.replace(anchor, quick, 1)
+shell_path.write_text(shell, encoding="utf-8")
+
+# Seed the initial nav DOM so shell.js can build the Browse sidebar before More redraws its menu.
+index_path = ui / "index.html"
+index = index_path.read_text(encoding="utf-8")
+if 'data-route="glitches"' not in index:
+    media_anchor = '<a href="#/media" data-route="media">'
+    pos = index.find(media_anchor)
+    if pos < 0:
+        raise SystemExit("Cannot locate Media anchor in initial More menu.")
+    end = index.find('</a>', pos) + 4
+    link = '\n          <a href="#/glitches" data-route="glitches"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14 9l7 3-7 3-2 7-2-7-7-3 7-3z"/></svg>Glitches &amp; Updates</a>'
+    index = index[:end] + link + index[end:]
+index_path.write_text(index, encoding="utf-8")
+
+# Insert the Home feed slot immediately after the existing What's New / Intel strip.
+home_path = ui / "home.js"
+home = home_path.read_text(encoding="utf-8")
+if "data-sb-auto-home-slot" not in home:
+    anchor = "    ${whatsNew()}"
+    if home.count(anchor) != 1:
+        raise SystemExit("Cannot locate the Home What's New section.")
+    home = home.replace(anchor, anchor + '\\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
+    home_path.write_text(home, encoding="utf-8")
+
+print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, Ctrl+K and Home slot integrated.")
