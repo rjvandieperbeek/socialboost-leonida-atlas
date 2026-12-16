@@ -2565,9 +2565,17 @@
     const link = document.createElement('a');
     link.href = route === 'players' ? '#players' : '#/' + route;
     link.dataset.route = route;
+    link.dataset.socialboostLink = route;
     link.title = label;
     link.setAttribute('aria-label', label);
-    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>' + label + '</span>';
+    if (route === 'premium') link.dataset.searchTerms = 'leonida plus premium abonnement voordelen gratis voorbereiden';
+    if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
+    const icon = route === 'socialboost-intel'
+      ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
+      : route === 'premium'
+        ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
+        : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
+    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg><span>' + label + '</span>';
     return link;
   };
 
@@ -2583,10 +2591,13 @@
   if (primarySideGroup && !primarySideGroup.querySelector('[data-route="my-leonida"]')) {
     primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
   }
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="premium"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'premium', 'Leonida+ Premium'));
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="socialboost-intel"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'socialboost-intel', 'SocialBoost Intel'));
 
   const menu = document.getElementById('nav-more-menu');
   if (menu && !menu.querySelector('[data-route="my-leonida"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
   if (menu && !menu.querySelector('[data-route="premium"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'premium', 'Leonida+'));
+  if (menu && !menu.querySelector('[data-socialboost-link="socialboost-intel"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'socialboost-intel', 'SocialBoost Intel'));
 
   function renderSocialBoostContent(route='content') {
     document.title='SocialBoost Intel | GTA VI nieuws & ontdekkingen';
@@ -2614,49 +2625,7 @@
 
 
 
-  const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
-    const link = document.createElement('a');
-    link.href = route === 'players' ? '#players' : '#/' + route;
-    link.dataset.route = route;
-    link.dataset.socialboostLink = route;
-    link.title = label;
-    link.setAttribute('aria-label', label);
-    if (route === 'premium') link.dataset.searchTerms = 'leonida plus premium abonnement voordelen gratis voorbereiden';
-    if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
-    const icon = route === 'socialboost-intel'
-      ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
-      : route === 'premium'
-        ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
-        : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
-    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg><span>' + label + '</span>';
-    return link;
-  };
 
-  const addPlayerHubLink = (container, iconClass, route, label) => {
-    if (!container || container.querySelector('[data-socialboost-link="' + route + '"]')) return;
-    container.appendChild(makePlayerHubLink(iconClass, route, label));
-  };
-
-  // Keep Mijn Leonida, Leonida+ and the independent Content Hub reachable in the persistent navigation.
-  const primaryNav = document.getElementById('nav');
-  if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
-    const more = document.getElementById('nav-more');
-    primaryNav.insertBefore(makePlayerHubLink('nav-icon'), more || null);
-  }
-
-  const sideNav = document.querySelector('.side-scroll');
-  const primarySideGroup = sideNav?.querySelector('#side-links-0');
-  if (primarySideGroup) {
-    addPlayerHubLink(primarySideGroup, 'i side-ico', 'premium', 'Leonida+ Premium');
-    addPlayerHubLink(primarySideGroup, 'i side-ico', 'socialboost-intel', 'SocialBoost Intel');
-  }
-
-  const menu = document.getElementById('nav-more-menu');
-  if (menu) {
-    if (!menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
-    addPlayerHubLink(menu, 'mega-icon', 'premium', 'Leonida+ Premium');
-    addPlayerHubLink(menu, 'mega-icon', 'socialboost-intel', 'SocialBoost Intel');
-  }
 })();
 
 /* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
