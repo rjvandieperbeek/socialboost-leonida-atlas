@@ -245,6 +245,9 @@ jobs:
           grep -q "href=\"#/tracker\"" player-hub/players.js
           grep -q "prefers-reduced-motion" player-hub/players.css
           grep -q ":focus-visible" player-hub/players.css
+          grep -q 'sb-ch-hero' player-hub/players.css
+          grep -q 'sb-ch-featured' player-hub/players.css
+          grep -q 'sb-ph-command-group-intel' player-hub/players.css
           grep -q 'Your journey through Leonida' player-hub/players.js
           grep -q '.sb-playerhub' player-hub/players.css
           grep -q 'var(--accent-pink' player-hub/players.css
