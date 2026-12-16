@@ -2585,6 +2585,7 @@
 
   const menu = document.getElementById('nav-more-menu');
   if (menu && !menu.querySelector('[data-route="my-leonida"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
+  if (menu && !menu.querySelector('[data-route="premium"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'premium', 'Leonida+'));
 })();
 
 /* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
