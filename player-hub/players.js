@@ -1059,6 +1059,7 @@
         <button type="button" data-mobile-search><span>${icon('search')}</span><small>Zoeken</small></button>
         <a href="#player-missions" data-scroll-target="player-missions"><span>${icon('calendar')}</span><small>Plan</small></a>
         <a href="#player-profile" data-scroll-target="player-profile"><span>${icon('user-round')}</span><small>Profiel</small></a>
+        <a href="#/socialboost-intel" aria-label="SocialBoost Intel — aparte omgeving"><span>${icon('clapperboard')}</span><small>Intel</small></a>
       </nav>
       <button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Start rondleiding</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>

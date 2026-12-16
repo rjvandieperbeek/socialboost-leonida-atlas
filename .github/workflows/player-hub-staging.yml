@@ -435,7 +435,8 @@ jobs:
                 before,
                 after: { mainBottom: afterMain.bottom, footerTop: afterFooter?.top ?? null, lastSectionBottom: lastSection?.getBoundingClientRect().bottom ?? null, scrollTop: main.scrollTop, maxScrollTop: main.scrollHeight-main.clientHeight },
                 dashboardProgressCards: ['dashXp','dashLevel','dashStreak'].every(id => !!document.getElementById(id)),
-                characterSvgIcons: document.querySelectorAll('.character-avatar svg').length
+                characterSvgIcons: document.querySelectorAll('.character-avatar svg').length,
+                socialBoostIntelLink: !!document.querySelector('.sb-ph-mobile-nav a[href="#/socialboost-intel"]')
               };
             }) : null;
             const iframeFooterClear = !!innerLayout && Math.abs(innerLayout.after.mainBottom-innerLayout.after.footerTop)<1
@@ -450,7 +451,7 @@ jobs:
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (errors.length || layout.horizontalOverflow || !hubFrameVisible || !hubFrameBox || !innerLayout || !iframeFooterClear || !innerLayout.dashboardProgressCards || innerLayout.characterSvgIcons < 3) process.exit(1);
+            if (errors.length || layout.horizontalOverflow || !hubFrameVisible || !hubFrameBox || !innerLayout || !iframeFooterClear || !innerLayout.dashboardProgressCards || innerLayout.characterSvgIcons < 3 || !innerLayout.socialBoostIntelLink) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
