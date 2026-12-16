@@ -10,7 +10,7 @@ PUBLISHERS = {
     "ign.com", "gamespot.com", "eurogamer.net", "videogameschronicle.com",
     "pcgamer.com", "polygon.com", "kotaku.com", "gamesradar.com",
 }
-CATEGORIES = {"GTA VI News", "Patches", "Glitches", "Rare Vehicles", "Rare Items", "Cheats"}
+CATEGORIES = {"GTA VI News", "Patches", "Glitches", "Rare Vehicles", "Rare Items", "Cheats", "Discoveries"}
 
 def ensure(ok, message):
     if not ok:
