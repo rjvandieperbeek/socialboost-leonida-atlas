@@ -351,7 +351,7 @@
       <section class="sb-playerhub" data-hub-view="sales">
         <div class="sb-ph-journey-topbar">
           <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">${icon('sparkle')}</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
-          <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a><a href="#/socialboost-intel">${icon('clapperboard')}<span>SocialBoost Intel</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
+          <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a><a href="#/socialboost-intel">${icon('clapperboard')}<span>SocialBoost Intel</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online</button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
         <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
@@ -380,7 +380,7 @@
         </section>
         <section class="sb-ph-journey-modes" aria-label="Story Mode en GTA Online">
           <article class="is-live"><span>${icon('clapperboard')}</span><div><strong>GTA VI Story Mode</strong><p>Jason, Lucia en Shared met eigen ontdekkingsstatus. Je account-XP wordt binnen Story Mode maar één keer per kaartitem beloond.</p><em>VOORBEREIDING BESCHIKBAAR</em></div></article>
-          <article class="is-soon"><span>${icon('globe')}</span><div><strong>GTA Online</strong><p>Een afzonderlijke modus met een eigen voortgangsscope. De Online-ervaring wordt later geactiveerd.</p><em>BINNENKORT</em></div></article>
+          <article class="is-live"><span>${icon('globe')}</span><div><strong>GTA Online</strong><p>Houd je eigen Online-doelen, crew-afspraken en sessienotities bij in de SocialBoost-planner. Je Online-voortgang blijft gescheiden van Story Mode; er is geen live Rockstar-koppeling.</p><em>PLANNER BESCHIKBAAR IN LEONIDA+</em></div></article>
         </section>
         <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n        <section class="sb-ph-reference-nav" id="sb-ph-reference-nav" hidden>
           <div class="sb-ph-reference-nav-head"><div><span class="sb-ph-journey-eyebrow">MIJN LEONIDA / DATABASE</span><h1>Vind precies wat je zoekt.</h1><p>Je voortgang, de Leonida-database en alle onderdelen van jouw avontuur op één plek.</p></div><button type="button" class="sb-ph-reference-back" data-hub-view="dash">Terug naar mijn overzicht</button></div>
@@ -388,7 +388,7 @@
             <section><h2>Voortgang</h2><a href="#players" data-scroll-target="player-overview">Overzicht</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#players" data-scroll-target="player-plan">Mijn plan</a><a href="#players" data-scroll-target="player-profile">Profiel & account</a></section>
             <section><h2>Database</h2><a href="#/map">Leonida-kaart</a><a href="#/wiki">Locaties & database</a><a href="#/tracker">Collectibles</a><a href="#/intel">Gidsen</a></section>
             <section><h2>Over de game</h2><a href="#/news">GTA-nieuws</a><a href="#/progress">Voortgang</a></section>
-            <section><h2>GTA Online</h2><a class="is-soon" href="#players" data-hub-view="dash" data-hub-mode="online">Online overzicht <em>Binnenkort</em></a></section>
+            <section><h2>GTA Online</h2><a href="#players" data-hub-view="dash" data-hub-mode="online">Online overzicht</a></section>
           <section class="sb-ph-reference-intel"><h2>SocialBoost Intel · aparte omgeving</h2><p>Onafhankelijk nieuws, video’s en communitytips. Lezen en bewaren levert geen XP op.</p><a href="#/socialboost-intel">Open SocialBoost Intel</a></section></aside><div class="sb-ph-reference-nav-content">
             <article><span>01</span><div><h2>Ontdek Leonida</h2><p>Open de kaart en verken locaties. Je ontdekkingen worden bijgehouden in je SocialBoost-profiel.</p><a href="#/map">Open de kaart →</a></div></article>
             <article><span>02</span><div><h2>Doorzoek de database</h2><p>Bekijk de beschikbare informatie over locaties, voertuigen, personages, bedrijven en activiteiten.</p><a href="#/wiki">Open de database →</a></div></article>
@@ -456,7 +456,7 @@
                 <a href="#/socialboost-saved" data-search-terms="socialboost intel leeslijst bewaarde artikelen videos"> <span>${icon('heart')}</span> Mijn Intel-leeslijst</a>
               </section>
               <section class="sb-ph-command-group"><h3>GTA ONLINE</h3>
-                <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>${icon('globe')}</span> Online <em>BINNENKORT</em></a>
+                <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online planner doelen crew afspraken sessienotities"> <span>${icon('globe')}</span> Online-planner</a>
               </section>
             </nav>
           </div>
@@ -499,20 +499,20 @@
         </section>
 <section class="sb-ph-modes" id="player-modes" aria-labelledby="sb-ph-modes-title">
           <div class="sb-ph-modes-heading">
-            <div><span class="sb-ph-eyebrow">JOUW GTA VI-ERVARING</span><h2 id="sb-ph-modes-title">Kies jouw spelmodus</h2><p>Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles straks netjes gescheiden.</p></div>
+            <div><span class="sb-ph-eyebrow">JOUW GTA VI-ERVARING</span><h2 id="sb-ph-modes-title">Kies jouw spelmodus</h2><p>Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles netjes gescheiden.</p></div>
             <span class="sb-ph-modes-note">APARTE VOORTGANG PER MODUS</span>
           </div>
           <div class="sb-ph-mode-tabs" role="tablist" aria-label="Kies een GTA VI-spelmodus">
             <button type="button" class="sb-ph-mode-tab is-active" id="sb-ph-mode-story-tab" role="tab" aria-selected="true" aria-controls="sb-ph-mode-story" data-mode="story"> <span aria-hidden="true">${icon('clapperboard')}</span><span><strong>Story Mode</strong><small>Verhaal & ontdekkingen</small></span></button>
-            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">${icon('globe')}</span><span><strong>GTA Online</strong><small>Online-personage & activiteiten</small></span><em>Binnenkort</em></button>
+            <button type="button" class="sb-ph-mode-tab" id="sb-ph-mode-online-tab" role="tab" aria-selected="false" aria-controls="sb-ph-mode-online" data-mode="online"><span aria-hidden="true">${icon('globe')}</span><span><strong>GTA Online</strong><small>Eigen doelen & crew-afspraken</small></span></button>
           </div>
           <div class="sb-ph-mode-panel" id="sb-ph-mode-story" role="tabpanel" aria-labelledby="sb-ph-mode-story-tab">
             <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> VOORBEREIDING BESCHIKBAAR</span><h3>Jouw verhaal in Leonida</h3><p>Hier houd je bij wat jij in Leonida ontdekt. Open de kaart, zoek iets op in de database of volg een gids. Vink zelf af wat je hebt gevonden. SocialBoost leest je GTA-savegame niet uit.</p><div class="sb-ph-mode-links"><a href="#/map">Open de Leonida-kaart <span aria-hidden="true">↗</span></a><a href="#/wiki">Bekijk de database <span aria-hidden="true">↗</span></a><a href="#/tracker">Volg collectibles <span aria-hidden="true">↗</span></a></div></div>
             <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('map')}</span><strong>Jouw eigen Story Mode-lijst</strong><p>Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.</p></div>
           </div>
           <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
-            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status is-upcoming"><i></i> NOG NIET BESCHIKBAAR</span><h3>Jouw GTA Online-personage</h3><p>GTA Online is nog niet klaar op SocialBoost. Je kunt hier nu nog geen Online-voortgang bijhouden. Zodra dit onderdeel klaar is, krijgt het een eigen plek. Je Story Mode-voortgang blijft apart.</p><div class="sb-ph-mode-links"><span class="is-muted">Online-profiel · komt later</span><span class="is-muted">Online-activiteiten · komt later</span><span class="is-muted">Online-statistieken · komt later</span></div></div>
-            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('lock')}</span><strong>Gereserveerd voor Online</strong><p>Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.</p></div>
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> PLANNER BESCHIKBAAR IN LEONIDA+</span><h3>Jouw GTA Online-overzicht</h3><p>Gebruik de SocialBoost-planner om je eigen Online-doelen, crew-afspraken en sessienotities vast te leggen. Je voert zelf in wat je hebt afgerond; SocialBoost leest geen live Rockstar-data uit. Je Story Mode-voortgang blijft volledig apart.</p><div class="sb-ph-mode-links"><a href="#/premium">Open de Leonida+ sessieplanner <span aria-hidden="true">↗</span></a><span class="is-muted">Eigen doelen & notities</span><span class="is-muted">Gescheiden van Story Mode</span></div></div>
+            <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('globe')}</span><strong>Jouw eigen Online-planner</strong><p>Leg doelen en crew-afspraken vast zonder een niet-bestaande live koppeling met Rockstar te suggereren.</p></div>
           </div>
           <p class="sb-ph-mode-footnote">Let op: SocialBoost-XP is jouw voortgang op deze website. Het is geen GTA VI-level en wordt niet automatisch uit de game gelezen.</p>
         </section>
@@ -999,7 +999,7 @@
       <button type="button" class="sb-ph-reference-menu" id="sb-ph-reference-menu" aria-expanded="false" aria-controls="sb-ph-navigation-drawer"><span aria-hidden="true">${icon('menu')}</span> Navigatie</button>
       <div class="sb-ph-reference-modes" role="group" aria-label="Spelmodus">
         <button type="button" class="is-active" data-command-mode="story" aria-pressed="true">Story</button>
-        <button type="button" data-command-mode="online" aria-pressed="false">Online <em>BINNENKORT</em></button>
+        <button type="button" data-command-mode="online" aria-pressed="false">Online</button>
       </div>
       <label class="sb-ph-reference-search"><span aria-hidden="true">${icon('compass')}</span><input id="sb-ph-global-search" type="search" placeholder="Zoek locaties, voertuigen…" autocomplete="off" aria-label="Zoek locaties, voertuigen en pagina's"><kbd>/</kbd></label>
       <span class="sb-ph-reference-user" id="sb-ph-reference-user">Gastmodus</span>
@@ -1055,7 +1055,7 @@
       if(mode==='story'){try{localStorage.setItem('sb-ph-game-mode','story_mode');}catch{/* optional preference */}}
       const note=document.getElementById('sb-ph-command-mode-status');
       if(mode==='online'){
-        if(!note)button.insertAdjacentHTML('afterend','<span class="sb-ph-command-mode-status" id="sb-ph-command-mode-status" role="status">GTA Online komt binnenkort. Je Story Mode-voortgang blijft bewaard.</span>');
+        if(!note)button.insertAdjacentHTML('afterend','<span class="sb-ph-command-mode-status" id="sb-ph-command-mode-status" role="status">Je Online-doelen en crew-afspraken worden apart bijgehouden. Je Story Mode-voortgang blijft bewaard.</span>');
       }else note?.remove();
     }));
 
@@ -1144,7 +1144,7 @@
     setCharacterScope(activeCharacterScope);
 
     const tourCards = [
-      {title:'1. Kies Story Mode',copy:'Begin met Story Mode. GTA Online krijgt een eigen voortgangsscope en blijft zichtbaar als binnenkort, zodat je voortgang nooit door elkaar loopt.',target:'.sb-ph-reference-header'},
+      {title:'1. Kies je spelmodus',copy:'Begin met Story Mode of open je GTA Online-planner. Je kunt je eigen Online-doelen en crew-afspraken direct bijhouden; beide spelmodi blijven gescheiden.',target:'.sb-ph-reference-header'},
       {title:'2. Kies Jason, Lucia of Shared',copy:'Je ontdekkingen per personage blijven apart zichtbaar. Hetzelfde kaartitem levert binnen één account en spelmodus maar één keer XP op.',target:'[data-character-scope]'},
       {title:'3. Verken de kaart',copy:'Open de kaart, kies een locatie en registreer een nieuwe ontdekking. Je ziet daarna je bijgewerkte ontdekkingen en voortgang.',target:'.sb-ph-map-feature'},
       {title:'4. Volg missies en beloningen',copy:'Dagelijkse en wekelijkse missies, levels en beloningen helpen je om stap voor stap verder te komen. Alleen echte serverbevestigde voortgang telt mee.',target:'#player-missions'},
