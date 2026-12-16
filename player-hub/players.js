@@ -2546,12 +2546,12 @@
     document.title='SocialBoost Content Hub | GTA VI nieuws & ontdekkingen';
     const description=document.querySelector('meta[name="description"]');
     if(description) description.content='Onafhankelijke SocialBoost GTA VI-content: nieuws, glitches, cheats, video’s en ontdekkingen.';
-    view.innerHTML='<div class="sb-content-hub"><div class="sb-ch-empty"><strong>Content Hub wordt geopend…</strong><p>SocialBoost haalt de nieuwste intel op.</p></div></div>';
-    const root=view.querySelector('.sb-content-hub');
+    view.innerHTML='<div class="sb-content-hub-root"><div class="sb-ch-empty"><strong>Content Hub wordt geopend…</strong><p>SocialBoost haalt de nieuwste intel op.</p></div></div>';
+    const root=view.querySelector('.sb-content-hub-root');
     if(window.SocialBoostContentHub) window.SocialBoostContentHub.render(root,route);
     else {
       let script=document.querySelector('script[data-socialboost-content]');
-      if(!script){script=document.createElement('script');script.dataset.socialboostContent='true';script.src='/socialboost-content.js?v=20261216-2';document.head.appendChild(script);}
+      if(!script){script=document.createElement('script');script.dataset.socialboostContent='true';script.src='/socialboost-content.js?v=20261216-4';document.head.appendChild(script);}
       script.addEventListener('load',()=>window.SocialBoostContentHub?.render(root,route),{once:true});
       script.addEventListener('error',()=>{root.innerHTML='<div class="sb-ch-empty is-error"><strong>Content Hub kon niet worden geladen.</strong><p>Ververs de pagina om opnieuw te proberen.</p></div>';},{once:true});
     }
