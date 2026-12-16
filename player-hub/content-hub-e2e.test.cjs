@@ -23,6 +23,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.equal(response?.status(),200);
  await page.locator('.sb-ch-featured-news').waitFor({state:'visible',timeout:15000});
  await page.locator('.sb-ch-featured-video').waitFor({state:'visible',timeout:15000});
+ assert.equal(await page.locator('.sb-content-hub').count(),1,'Content Hub must have exactly one root; nested duplicate roots break interactions');
  assert.equal(await page.locator('.sb-ch-featured').count(),1);
  assert.equal(await page.locator('.sb-ch-tabs a[href="#/saved"]').count(),1,'saved reading list tab must exist');
  // Existing upstream notices may appear asynchronously after the route has rendered.
