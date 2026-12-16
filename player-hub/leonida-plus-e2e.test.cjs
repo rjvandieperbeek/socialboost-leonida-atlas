@@ -2,8 +2,33 @@
 
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
 
-const STAGING_URL = 'https://player-test.socialboost.nl/#/premium';
+async function startLocalHarness() {
+  const server = http.createServer((request, response) => {
+    const pathname = new URL(request.url, 'http://127.0.0.1').pathname;
+    if (pathname === '/') {
+      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      response.end(`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leonida+ test harness</title><link rel="stylesheet" href="/players.css"><style>html,body{margin:0;min-height:100%;background:#080713;color:#f7f3f7}</style></head><body><main id="app"></main><script>window.view=document.getElementById('app');window.state={wiki:{categories:[],achievements:[]}};window.EXTRA_PAGES={};window.UserStore={get:(_key,fallback)=>fallback};</script><script src="/players.js"></script></body></html>`);
+      return;
+    }
+    if (pathname === '/players.js' || pathname === '/players.css') {
+      const file = path.join(__dirname, pathname.slice(1));
+      response.writeHead(200, { 'content-type': pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/css; charset=utf-8' });
+      response.end(fs.readFileSync(file));
+      return;
+    }
+    response.writeHead(404);
+    response.end('Not found');
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return { server, url: `http://127.0.0.1:${server.address().port}` };
+}
 const csrfToken = 'c'.repeat(64);
 const voteProof = 'b'.repeat(64);
 const fakeEmail = 'leonida-plus-qa@example.test';
@@ -88,6 +113,7 @@ async function installApiMocks(page, enabled, calls) {
 }
 
 (async () => {
+  const harness = await startLocalHarness();
   const browser = await chromium.launch({ headless: true });
   const errors = [];
 
@@ -99,8 +125,9 @@ async function installApiMocks(page, enabled, calls) {
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
       await installApiMocks(page, false, calls);
-      const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
-      assert.equal(response?.status(), 200, 'Premium page must load on staging');
+      const response = await page.goto(harness.url + '/#/premium', { waitUntil: 'networkidle', timeout: 15000 });
+      assert.equal(response?.status(), 200, 'Local Premium test harness must load');
+      await page.evaluate(() => { if (typeof window.EXTRA_PAGES?.premium !== 'function') throw new Error('Premium renderer was not registered from players.js'); window.EXTRA_PAGES.premium(); });
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       await dismissSpoilerPrompt(page);
       await page.waitForFunction(() => document.querySelector('#sb-plus-confirm-message')?.textContent.toLocaleLowerCase('nl').includes('onderzoeksfuncties'), { timeout: 10000 }).catch(async error => { const debug = await page.evaluate(() => ({ message: document.querySelector('#sb-plus-confirm-message')?.textContent || null, pageTitle: document.title, apiScripts: [...document.scripts].map(script => script.src).filter(Boolean) })); throw new Error('Disabled Leonida+ status did not render: ' + JSON.stringify({ debug, calls }) + ' | ' + error.message); });
@@ -119,8 +146,9 @@ async function installApiMocks(page, enabled, calls) {
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
       await installApiMocks(page, true, calls);
-      const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
-      assert.equal(response?.status(), 200, 'Premium page must load for enabled-flow checks');
+      const response = await page.goto(harness.url + '/#/premium', { waitUntil: 'networkidle', timeout: 15000 });
+      assert.equal(response?.status(), 200, 'Local Premium test harness must load for enabled-flow checks');
+      await page.evaluate(() => { if (typeof window.EXTRA_PAGES?.premium !== 'function') throw new Error('Premium renderer was not registered from players.js'); window.EXTRA_PAGES.premium(); });
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       await dismissSpoilerPrompt(page);
       await page.waitForFunction(() => {
@@ -182,6 +210,7 @@ async function installApiMocks(page, enabled, calls) {
     console.log(JSON.stringify({ passed: true, checks: 20, pageErrors: errors }, null, 2));
   } finally {
     await browser.close();
+    await new Promise(resolve => harness.server.close(resolve));
   }
 })().catch(error => {
   console.error(error);
