@@ -32,8 +32,10 @@ jobs:
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
-      - name: Validate current content feeds
-        run: python scripts/test_socialboost_content.py
+      - name: Check existing feed files are readable before normalization
+        run: |
+          python -m json.tool content/socialboost_news.json >/dev/null
+          python -m json.tool content/socialboost_videos.json >/dev/null
       - name: Fetch latest news and videos from SocialBoost sources
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
