@@ -27,7 +27,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 10
+    timeout-minutes: 120
     env:
       CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
       CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
@@ -37,6 +37,40 @@ jobs:
     steps:
       - name: Checkout Player Hub source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Checkout the approved GTA 6 HQ web source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          path: gta6-hq-source
+          persist-credentials: false
+
+      - name: Build the real GTA 6 HQ shell for Player Hub staging
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+          cd gta6-hq-source
+          cargo build --release
+          ./target/release/gta6-hq --serve --port 4615 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null http://127.0.0.1:4615/api/health
+          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          test -s site/index.html
+          test -s site/api/wiki.json
+          test -s site/static-host.js
+          grep -q '<main id="view"' site/index.html
+          grep -q '<script src="/more.js"></script>' site/index.html
+          grep -q 'SocialBoost Leonida' site/index.html
+          echo "Verified the actual GTA 6 HQ shell and static web export."
 
       - name: Set up PHP for backend regression tests
         uses: shivammathur/setup-php@0f7f1d08e3e32076e51cae65eb0b0c871405b16e # 2.34.1
@@ -323,37 +357,42 @@ jobs:
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_leonida_plus.php" "$HOME/private/playerhub/migrations/006_leonida_plus.sql" && php "$HOME/private/playerhub/scripts/apply_leonida_plus_stripe.php" "$HOME/private/playerhub/migrations/007_leonida_plus_stripe.sql"'
 
 
-      - name: Integrate Mijn Leonida into the existing GTA 6 HQ staging app
-        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+      - name: Integrate Mijn Leonida into the built GTA 6 HQ shell
         run: |
-          cat > integrate-player-hub.py <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
-          import sys
-          path = Path(sys.argv[1])
-          version = sys.argv[2]
+          path = Path("gta6-hq-source/site/index.html")
           html = path.read_text(encoding="utf-8")
-          css = f'<link rel="stylesheet" href="/player-hub/players.css?v={version}">'
-          js = f'<script src="/player-hub/players.js?v={version}"></script>'
-          if '<main id="view"' not in html or '<script src="/more.js"></script>' not in html:
-              raise SystemExit("Unexpected staging app shell: GTA 6 HQ view/router anchors are missing; refusing to patch.")
+          css = '<link rel="stylesheet" href="/player-hub/players.css?v=$GITHUB_SHA">'
+          js = '<script src="/player-hub/players.js?v=$GITHUB_SHA"></script>'
+          if '<main id="view"' not in html or html.count('<script src="/more.js"></script>') != 1:
+              raise SystemExit("Built GTA 6 HQ shell is missing its expected router anchors; refusing deployment.")
+          if '</head>' not in html:
+              raise SystemExit("Built GTA 6 HQ shell has no closing head tag.")
           if css not in html:
-              if '</head>' not in html:
-                  raise SystemExit("Staging app has no closing head tag.")
               html = html.replace('</head>', '  ' + css + '\n</head>', 1)
           if js not in html:
-              anchor = '<script src="/more.js"></script>'
-              if html.count(anchor) != 1:
-                  raise SystemExit("Expected exactly one GTA 6 HQ more.js script anchor.")
-              html = html.replace(anchor, anchor + '\n  ' + js, 1)
+              html = html.replace('<script src="/more.js"></script>', '<script src="/more.js"></script>\n  ' + js, 1)
           if html.count(css) != 1 or html.count(js) != 1:
               raise SystemExit("Player Hub CSS/JS integration is not unique.")
           path.write_text(html, encoding="utf-8")
-          print("Integrated Player Hub CSS and JS into the existing GTA 6 HQ app shell.")
+          print("Integrated Player Hub assets into the built GTA 6 HQ app shell.")
           PY
+          sed -i "s/$GITHUB_SHA/$$GITHUB_SHA/g" gta6-hq-source/site/index.html
+          grep -q "/player-hub/players.js?v=$$GITHUB_SHA" gta6-hq-source/site/index.html
+          grep -q "/player-hub/players.css?v=$$GITHUB_SHA" gta6-hq-source/site/index.html
+          mkdir -p artifacts
+          cp gta6-hq-source/site/index.html artifacts/player-hub-integrated-index.html
+          echo "GTA 6 HQ shell and Player Hub integration verified before deployment."
+
+      - name: Deploy GTA 6 HQ shell to Player Hub staging root
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          rsync -av -e "$SSH_CMD" integrate-player-hub.py "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "python3 \$HOME/private/playerhub/scripts/integrate-player-hub.py \$HOME/player-test.socialboost.nl/index.html $GITHUB_SHA"
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "grep -q '/player-hub/players.js?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html"
+          rsync -av --delete --exclude='api/v1/' --exclude='player-hub/' --exclude='ux-demo.html' --exclude='assets/gta6-leonida-atlas/basemap.webp' -e "$SSH_CMD" gta6-hq-source/site/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets/gta6-leonida-atlas/basemap.webp "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "test -s \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.js?v=$$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && test -s \$HOME/player-test.socialboost.nl/api/v1/index.php"
 
       - name: Inspect the live staging page in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
