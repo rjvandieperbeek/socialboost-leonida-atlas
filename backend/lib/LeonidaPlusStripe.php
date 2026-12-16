@@ -39,6 +39,16 @@ function leonidaStripeApi(array $stripe,string $method,string $path,array $param
     if(!is_array($json)) throw new RuntimeException('Stripe gaf een ongeldig antwoord.');
     return $json;
 }
+function leonidaStripePriceMatches(array $price): bool {
+    $recurring=$price['recurring']??[];
+    return ($price['active']??false)===true
+        && (int)($price['unit_amount']??0)===799
+        && strtolower((string)($price['currency']??''))==='eur'
+        && ($price['tax_behavior']??'')==='inclusive'
+        && is_array($recurring)
+        && ($recurring['interval']??'')==='month'
+        && (int)($recurring['interval_count']??0)===1;
+}
 function leonidaStripeVerifySignature(string $payload,string $header,string $secret,int $tolerance=300): bool {
     if(!preg_match('/(?:^|,)t=(\d+)(?:,|$)/',$header,$tm)) return false;
     $timestamp=(int)$tm[1];if(abs(time()-$timestamp)>$tolerance)return false;
@@ -105,7 +115,10 @@ function leonidaStripeHandle(PDO $pdo,array $config,string $method,string $path)
     if($path===$base.'/checkout'){
         $q=$pdo->prepare("SELECT stripe_subscription_id,status FROM leonida_plus_subscriptions WHERE account_user_id=? LIMIT 1");$q->execute([(int)$user['id']]);$existing=$q->fetch(PDO::FETCH_ASSOC);
         if($existing&&in_array($existing['status'],['active','trialing','past_due','incomplete'],true))fail(409,'SUBSCRIPTION_EXISTS','Er bestaat al een abonnement of betaalpoging. Beheer dit via je abonnement.');
-        try{$session=leonidaStripeApi($stripe,'POST','checkout/sessions',[
+        try{
+            $configuredPrice=leonidaStripeApi($stripe,'GET','prices/'.rawurlencode($stripe['price']));
+            if(!leonidaStripePriceMatches($configuredPrice))fail(503,'STRIPE_PRICE_MISMATCH','De ingestelde Stripe-prijs moet actief zijn en exact €7,99 per maand inclusief btw bedragen.');
+            $session=leonidaStripeApi($stripe,'POST','checkout/sessions',[
             'mode'=>'subscription','line_items'=>[['price'=>$stripe['price'],'quantity'=>1]],
             'customer_email'=>(string)$user['email'],'client_reference_id'=>(string)$user['id'],
             'metadata'=>['playerhub_user_id'=>(string)$user['id']],
