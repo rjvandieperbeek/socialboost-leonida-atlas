@@ -47,7 +47,7 @@ try {
         'SELECT TABLE_NAME, ENGINE, TABLE_COLLATION
          FROM information_schema.TABLES
          WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ORDER BY TABLE_NAME'
     );
     $tableQuery->execute([
@@ -68,6 +68,7 @@ try {
         'player_community_comments',
         'player_community_reactions',
         'player_community_post_reports',
+        'player_elite_unlocks',
     ]);
     $tables = $tableQuery->fetchAll();
 
@@ -75,7 +76,7 @@ try {
         'SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
          FROM information_schema.COLUMNS
          WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ORDER BY TABLE_NAME, ORDINAL_POSITION'
     );
     $columnQuery->execute([
@@ -91,6 +92,7 @@ try {
         'player_community_comments',
         'player_community_reactions',
         'player_community_post_reports',
+        'player_elite_unlocks',
     ]);
     $columns = $columnQuery->fetchAll();
 
