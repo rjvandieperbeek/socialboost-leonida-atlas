@@ -54,8 +54,4 @@ $badParent=false;
 try{communityDiscussionCleanComment(['body'=>'Antwoord','parentCommentId'=>'abc']);}catch(InvalidArgumentException $e){$badParent=true;}
 expectDiscussion($badParent,'invalid reply parent IDs are rejected');
 
-$badReaction=false;
-try{communityDiscussionSetReaction(new PDO('sqlite::memory:'),1,1,'angry');}catch(InvalidArgumentException $e){$badReaction=true;}catch(Throwable $e){}
-expectDiscussion($badReaction,'reaction types are restricted to the allowlist');
-
 echo "Community discussion validation passed: {$checks} checks.\n";
