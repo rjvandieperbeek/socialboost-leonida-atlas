@@ -32,9 +32,10 @@ function seedElitePlayer(PDO $pdo,string $email,int $qualifyingXp,int $missions,
     return $id;
 }
 $belowXp=seedElitePlayer($pdo,'elite-xp@example.invalid',2499,15,['daily-discover-two','daily-collect-one','daily-guide-one']);
-$belowMissions=seedElitePlayer($pdo,'elite-missions@example.invalid',2500,14,['discovery','collectible','guide_step']);
+$belowMissions=seedElitePlayer($pdo,'elite-missions@example.invalid',2500,14,['daily-discover-two','daily-collect-one','daily-guide-one']);
 $belowCategories=seedElitePlayer($pdo,'elite-categories@example.invalid',2500,15,['daily-discover-two','daily-collect-one']);
-$eligible=seedElitePlayer($pdo,'elite-eligible@example.invalid',2500,15,['discovery','collectible','guide_step']);
+$eligible=seedElitePlayer($pdo,'elite-eligible@example.invalid',2500,15,['daily-discover-two','daily-collect-one','daily-guide-one']);
+$externalOnly=seedElitePlayer($pdo,'elite-external-only@example.invalid',0,15,['daily-discover-two','daily-collect-one','daily-guide-one'],5000);
 
 expectElite(leonidaEliteProgress($pdo,$belowXp)['eligible']===false,'SocialBoost XP below threshold does not qualify');
 expectElite(leonidaEliteProgress($pdo,$belowXp)['totalXp']===2499,'raw GTA 6 HQ tracker XP is excluded from Elite XP');
