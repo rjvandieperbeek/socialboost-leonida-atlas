@@ -851,8 +851,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   }catch(error){if(status)status.textContent='Je Elite-voortgang is tijdelijk niet beschikbaar. '+error.message;}
  };
  $('eliteSyncButton')?.addEventListener('click',()=>{
-  if(window.parent&&typeof window.parent.__sbOpenProgressSync==='function')window.parent.__sbOpenProgressSync();
-  else if($('eliteStatusMessage'))$('eliteStatusMessage').textContent='Open Mijn Leonida via de SocialBoost-testomgeving om GTA 6 HQ-voortgang veilig te synchroniseren.';
+  const accountButton=$('accountLink');
+  if(accountButton)accountButton.click();
+  const status=$('eliteStatusMessage');
+  if(status)status.textContent='Je accountscherm is geopend. Log in als dat nodig is en kies daarna “Bekijk voorbeeld van voortgang” om je GTA 6 HQ-tracker veilig te synchroniseren.';
  });
  $('eliteClaimButton')?.addEventListener('click',async()=>{
   const button=$('eliteClaimButton');button.disabled=true;
