@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - player-hub/progression-v2-schema-candidate
+      - feature/leonida-complete-player-platform
     paths:
       - 'backend/database/migrations/003_progression_ledger.sql'
       - 'backend/database/migrations/004_progression_claims.sql'
+      - 'backend/database/migrations/010_progress_source_attribution.sql'
       - 'backend/database/rollbacks/004_progression_claims.rollback.sql'
       - 'backend/tests/progression-v2-migration.test.sh'
       - '.github/workflows/player-hub-progression-v2-schema.yml'
@@ -63,6 +65,7 @@ jobs:
           php -l backend/lib/ProgressionClaims.php
           php -l backend/tests/progression-v2-claims.integration.php
           test -s backend/database/migrations/004_progression_claims.sql
+          test -s backend/database/migrations/010_progress_source_attribution.sql
           test -s backend/database/rollbacks/004_progression_claims.rollback.sql
 
       - name: Apply migration, verify compatibility, and test guarded rollback
