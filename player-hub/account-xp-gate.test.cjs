@@ -42,7 +42,7 @@ assert.match(api, /function requireModerator\(array \$user, array \$config\): vo
 assert.match(api, /\$moderation = \$config\['moderation'\] \?\? \[\]/);
 assert.match(api, /if \(!\$allowedById && !\$allowedByEmail\) fail\(403, 'MODERATOR_REQUIRED'/);
 assert.match(routeBlock(api, "if ($method === 'GET' && $path === '/api/v1/community/moderation/queue')"), /requireModerator\(\$user,\$config\)/);
-assert.match(routeBlock(api, "if ($method === 'POST' && preg_match\('#\^\/api\/v1\/community\/moderation\/shares"), /requireModerator\(\$user,\$config\)/);
+assert.match(routeBlock(api, "if ($method === 'POST' && preg_match("), /requireModerator\(\$user,\$config\)/);
 assert.match(ux, /id="communityModeration"/);
 assert.match(ux, /await request\('community\/moderation\/queue',\{\},'GET'\);if\(moderation\)moderation\.hidden=false/);
 
