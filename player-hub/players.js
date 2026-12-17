@@ -1836,9 +1836,8 @@
         const progress = getLocalProgress();
         if (!Object.keys(progress).length) throw new Error('Er is geen lokale voortgang op dit apparaat gevonden.');
         if (progressSize(progress) > 200000) throw new Error('Je lokale voortgang is groter dan de huidige veilige importlimiet. Er is niets overgezet.');
-        const sourceSystem = 'gta6_hq_web';
-        const preview = await apiRequest('progress/preview', { progress, sourceSystem });
-        pendingProgressImport = { progress, revision:preview.revision, sourceSystem };
+        const preview = await apiRequest('progress/preview', { progress });
+        pendingProgressImport = { progress, revision:preview.revision };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
         const summary = parts.map(([key,v]) =>
           key.replaceAll('-',' ') + ': ' + v.localItems + ' op dit apparaat, ' +
@@ -1861,8 +1860,7 @@
       try {
         const result = await apiRequest('progress', {
           progress:pendingProgressImport.progress,
-          expectedRevision:pendingProgressImport.revision,
-          sourceSystem:pendingProgressImport.sourceSystem
+          expectedRevision:pendingProgressImport.revision
         }, 'PUT');
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
