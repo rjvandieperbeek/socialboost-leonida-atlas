@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "\${DB_HOST:=127.0.0.1}"
-: "\${DB_PORT:=3306}"
-: "\${DB_NAME:=sb_elite_test}"
-: "\${DB_USER:=root}"
-: "\${DB_PASSWORD:=test-root-password}"
+: "${DB_HOST:=127.0.0.1}"
+: "${DB_PORT:=3306}"
+: "${DB_NAME:=sb_elite_test}"
+: "${DB_USER:=root}"
+: "${DB_PASSWORD:=test-root-password}"
 
 mysql_cmd=(mariadb --protocol=tcp -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "-p$DB_PASSWORD" "$DB_NAME")
-"\${mysql_cmd[@]}" <<'SQL'
+"${mysql_cmd[@]}" <<'SQL'
 CREATE TABLE users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(255) NOT NULL
@@ -30,6 +30,6 @@ CREATE TABLE player_missions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 SQL
 
-"\${mysql_cmd[@]}" < backend/database/migrations/009_leonida_elite.sql
+"${mysql_cmd[@]}" < backend/database/migrations/009_leonida_elite.sql
 php backend/tests/leonida-elite.integration.php
 echo "Leonida Elite schema and permanent-unlock tests passed."
