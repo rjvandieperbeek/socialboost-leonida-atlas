@@ -356,13 +356,13 @@ jobs:
           (async () => {
             const browser = await chromium.launch({headless:true});
             const page = await browser.newPage({viewport:{width:1440,height:1100},locale:'nl-NL'});
-            const response = await page.goto('https://player-test.socialboost.nl/#/premium',{waitUntil:'networkidle',timeout:60000});
+            const response = await page.goto('https://player-test.socialboost.nl/#/elite',{waitUntil:'networkidle',timeout:60000});
             await page.waitForTimeout(1000);
             await page.evaluate(()=>{
-              const premium=document.querySelector('.sb-premium-page');
-              document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(el=>{if(!el.contains(premium))el.remove();});
+              const elite=document.querySelector('#elite');
+              document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(el=>{if(!el.contains(elite))el.remove();});
               document.querySelectorAll('body *').forEach(el=>{
-                if(!premium||el.contains(premium)||premium.contains(el))return;
+                if(!elite||el.contains(elite)||elite.contains(el))return;
                 const style=getComputedStyle(el),z=Number.parseInt(style.zIndex,10)||0;
                 if((style.position==='fixed'||style.position==='absolute')&&z>=100)el.remove();
               });
