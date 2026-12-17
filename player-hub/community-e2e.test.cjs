@@ -59,6 +59,19 @@ const { chromium } = require('playwright');
   });
 
   try {
+    // Exercise the real host route and its embedded live UX, not only the standalone demo document.
+    const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
+    assert.equal(routeResponse.status(), 200, 'Community host route must load');
+    const communityFrame = page.frameLocator('iframe[title="Leonida Community"]');
+    await communityFrame.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
+    assert.equal(await communityFrame.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
+    assert.equal(await communityFrame.locator('header').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard header behind the page');
+    assert.equal(await communityFrame.locator('main').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard behind the page');
+    assert.equal(await communityFrame.locator('#communityBack').isVisible(), true, 'Community route must expose a return link');
+    await communityFrame.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
+    await communityFrame.locator('#communityBack').click();
+    await page.waitForFunction(() => location.hash === '#players', { timeout: 10000 });
+
     const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?community-e2e=1', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Mijn Leonida UX document must load');
     await page.waitForFunction(() => typeof window.__sbOpenLeonidaAccount === 'function');
