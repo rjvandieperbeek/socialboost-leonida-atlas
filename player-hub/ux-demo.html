@@ -1141,5 +1141,5 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 })();
 
 
-if(new URLSearchParams(location.search).get('view')==='elite') view('elite');
+if(new URLSearchParams(location.search).get('view')==='elite'){view('elite');loadEliteStatus();}
 </script></body></html>
