@@ -2439,6 +2439,19 @@
   // Register the canonical host route; without this the function exists but #players renders no hub.
   EXTRA_PAGES.players = renderMyLeonida;
 
+  // Community is a first-class route in the live UX iframe, not a hidden dashboard modal.
+  function renderCommunityPage() {
+    document.title = 'Community | Mijn Leonida';
+    const mobileFrame = window.matchMedia('(max-width: 700px)').matches;
+    const hostHeaderHeight = mobileFrame ? Math.ceil(document.querySelector('header')?.getBoundingClientRect().height || 52) : 150;
+    const availableFrameHeight = Math.max(420, Math.floor(window.innerHeight - hostHeaderHeight));
+    const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
+    const frameMinHeight = mobileFrame ? '420px' : '520px';
+    const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
+    view.innerHTML = '<iframe title="Leonida Community" src="/ux-demo.html?v=20261217-community-route&view=community" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+  }
+  EXTRA_PAGES.community = renderCommunityPage;
+
   // Leonida Elite is earned through server-verified XP and claimed missions. No purchases or paid advantages.
   function renderPremium() {
     document.title = 'Leonida Elite | SocialBoost';
