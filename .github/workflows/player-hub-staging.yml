@@ -219,8 +219,8 @@ jobs:
           cp backend/lib/*.php backend/public/lib/
           php backend/tests/progression.test.php
           php backend/tests/map-identity-adapter.test.php
-          grep -q 'EXTRA_PAGES.players = renderPlayers' player-hub/players.js
-          grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
+          grep -q 'function renderMyLeonida()' player-hub/players.js
+          grep -q "link.href = route === 'players' ? '#players' : '#/' + route;" player-hub/players.js
           grep -q 'sb-ph-how-it-works' player-hub/players.js
           grep -q 'Kies je spelmodus' player-hub/players.js
           grep -q 'progression/elite/claim' backend/public/api/v1/index.php
