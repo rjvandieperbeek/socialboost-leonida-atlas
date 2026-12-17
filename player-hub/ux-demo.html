@@ -230,6 +230,15 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 
 
 /* Phase 4 — community surfaces, matched to the live Leonida dark/pink visual system. */
+.community-modal.is-standalone{position:relative;inset:auto;z-index:auto;overflow:visible;min-height:calc(100vh - 100px);padding:24px clamp(12px,3vw,34px);background:transparent;backdrop-filter:none}
+.community-modal.is-standalone .community-dialog{width:min(1180px,100%);margin:0 auto}
+.community-modal.is-standalone .community-close{display:none}
+.community-back{display:none;align-items:center;gap:8px;margin:0 0 18px;color:#ffb5cd;font-size:13px;font-weight:850;text-decoration:none}
+.community-modal.is-standalone .community-back{display:inline-flex}
+.community-dashboard-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:16px 0 24px;padding:17px 19px;text-align:left;cursor:pointer}
+.community-dashboard-open span{display:grid;gap:4px}
+.community-dashboard-open small{color:#c3b9cc;font-size:12px;font-weight:500}
+@media(max-width:650px){.community-modal.is-standalone{padding:10px 7px;min-height:calc(100vh - 76px)}.community-modal.is-standalone .community-dialog{padding:17px 12px}}
 .community-open{width:100%;margin-top:10px;min-height:46px;border:1px solid #6b526d;border-radius:12px;background:linear-gradient(110deg,#292139,#211d30);color:#ffd2e0;font-weight:850}
 .community-modal{position:fixed;inset:0;z-index:180;overflow:auto;padding:clamp(10px,3vw,28px);background:#080610ed;backdrop-filter:blur(10px)}
 .community-modal[hidden]{display:none!important}
@@ -284,6 +293,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 @media(max-width:650px){.community-player{align-items:flex-start;flex-wrap:wrap}.community-player>button{margin-left:48px}.community-feed-header{flex-wrap:wrap}}
 </style></head><body>
 <header><div class="top"><a class="brand" href="#"><span class="logo">✦</span><span>MIJN LEONIDA<small>POWERED BY SOCIALBOOST</small></span></a><button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainMenu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="menu"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><button type="button" class="menu-toggle progress-quick" id="characterProgressQuick" aria-label="Voortgang Jason, Lucia en Shared"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Voortgang</span></button><div class="mode"><button id="story" class="active">Story</button><button id="online">Online <span class="soon">BINNENKORT</span></button></div><div class="spacer"></div><button class="searchbtn" id="searchOpen"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="search"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Zoek locaties, voertuigen…</span></button><span class="chip" id="user">Gastmodus</span><button class="btn primary" id="accountLink" type="button" aria-haspopup="dialog" aria-controls="accountModal" ><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="user-round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Inloggen / registreren</span></button><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button></div><nav class="menu-panel" id="mainMenu" aria-label="Hoofdnavigatie" hidden><button type="button" class="menu-item" data-view="sales"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Start"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Start</span></button>
+<button type="button" class="menu-item" id="communityNav"><span aria-hidden="true">✦</span><span>Community & spelers</span></button>
 <button type="button" class="menu-item" data-view="dash"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Mijn overzicht"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg><span>Mijn overzicht</span></button>
 <a class="menu-item" href="/#/map"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Kaart"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/></svg><span>Kaart</span></a>
 <button type="button" class="menu-item" data-view="nav"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Database"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><span>Database</span></button>
@@ -310,6 +320,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 <p class="muted">Kies één volgende stap en ga lekker verder.</p><div class="character-panel" id="characterPanel"><div class="character-head"><div><h2>Voortgang per personage</h2><p>Kies Jason, Lucia of Shared om hun eigen ontdekkingen en statistieken te bekijken.</p></div><span class="pill pink">STORY MODE</span></div><div class="character-tabs" role="group" aria-label="Kies Jason, Lucia of Shared voor je Story Mode-voortgang"><button class="character-tab" data-character="jason" aria-pressed="true"><span class="character-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M8.5 12.5c1.1 1 5.9 1 7 0"/></svg></span><span><strong>Jason</strong><small>Eigen ontdekkingen</small></span></button><button class="character-tab" data-character="lucia" aria-pressed="false"><span class="character-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M8 4.5 6.5 2M16 4.5 17.5 2"/></svg></span><span><strong>Lucia</strong><small>Eigen ontdekkingen</small></span></button><button class="character-tab" data-character="shared" aria-pressed="false"><span class="character-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 21a6 6 0 0 1 12 0m0-4a5 5 0 0 1 8 4"/></svg></span><span><strong>Shared</strong><small>Gezamenlijke ontdekkingen</small></span></button></div><div class="character-stats"><div class="character-stat"><strong id="charDiscoveries">—</strong><span>Ontdekkingen</span></div><div class="character-stat"><strong id="charComplete">—</strong><span>Afgerond</span></div><div class="character-stat"><strong id="charTracked">—</strong><span>Op je radar</span></div></div><div class="shared-xp-note"><strong>Één account, één XP-beloning per ontdekking.</strong> Jason, Lucia en Shared hebben elk hun eigen ontdekkingsstatus. Je echte aantallen verschijnen zodra je accountdata is gekoppeld.</div><div class="mode-online-note">GTA Online heeft een eigen voortgangsscope. De Story-personages Jason, Lucia en Shared zijn hier niet van toepassing.</div></div>
 <div class="progress"><div><h2>Jouw voortgang</h2><p class="muted" id="modeExplain">Story Mode en GTA Online hebben ieder hun eigen voortgang.</p><p class="muted">Je persoonlijke XP en level worden uit je SocialBoost-account geladen; er worden hier geen voorbeeldscores getoond.</p><a class="btn primary" href="#account">Account & voortgang bekijken →</a></div><div class="metrics"><div class="metric"><strong id="accountXp">—</strong><span>Totale XP</span></div><div class="metric"><strong id="accountLevel">—</strong><span>Level</span></div><div class="metric"><strong id="accountStreak">—</strong><span>Dagen op rij</span></div></div></div>
 <div class="section"><div><h2>Waar wil je heen?</h2><p>Kies een onderdeel. Je kunt later altijd terugkomen.</p></div></div><div class="tiles"><a class="tile" href="/#/map">🗺️<h3>De kaart</h3><p>Bekijk locaties en plan je ontdekkingstocht.</p></a><a class="tile" href="/#/wiki">📚<h3>Database</h3><p>Locaties, voertuigen, personages en meer.</p></a><a class="tile" href="/#/tracker">💎<h3>Collectibles</h3><p>Houd je verzamelobjecten bij.</p></a><a class="tile" href="/#/intel">🧭<h3>Gidsen</h3><p>Volg tips en stappenplannen.</p></a></div>
+<button class="community-open community-dashboard-open" id="communityDashboardOpen" type="button"><span><strong>✦ Ontmoet de Leonida-community</strong><small>Ontdek spelers, volg profielen en deel jouw ontdekkingen en prestaties.</small></span><strong>OPEN COMMUNITY →</strong></button>
 <div class="twocol" style="margin-top:14px"><div class="panel"><h3>Jouw volgende stappen</h3><p class="sub">Kies een activiteit om verder te gaan.</p><div class="row">📍 <div class="rowtext"><b>Ontdek nieuwe locaties</b><small>Open de kaart en registreer wat je vindt.</small></div><a class="btn secondary" href="/#/map">Bekijk</a></div><div class="row">🎒 <div class="rowtext"><b>Controleer je collectibles</b><small>Bekijk je eigen afvinklijst.</small></div><a class="btn secondary" href="/#/tracker">Bekijk</a></div><div class="row">🧭 <div class="rowtext"><b>Maak je speelsessie klaar</b><small>Bewaar interessante plekken.</small></div><a class="btn primary" href="/#/saved">Mijn plan</a></div></div><div class="panel" id="missionPanel"><h3>Jouw missies</h3><p class="sub" id="accountMissionMessage" role="status" aria-live="polite">Log in om je echte dagelijkse en wekelijkse missies te laden.</p><h4>Dagelijks</h4><div id="accountDailyMissions"><p class="sub">Dagelijkse missies verschijnen na het inloggen.</p></div><h4>Wekelijks</h4><div id="accountWeeklyMissions"><p class="sub">Wekelijkse missies verschijnen na het inloggen.</p></div></div></div></section>
 <section id="nav" class="hidden"><div class="crumb">Mijn Leonida › Database</div><div class="navlayout"><aside class="sidebar">
 <nav class="navgroup" aria-label="GTA Online"><h4>GTA Online</h4><a class="navitem" href="#online" id="onlineNav"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="globe"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span>GTA Online</span><span class="pill orange">Binnenkort</span></a></nav>
@@ -379,7 +390,8 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 <div class="community-modal" id="communityModal" hidden>
  <section class="community-dialog" role="dialog" aria-modal="true" aria-labelledby="communityTitle">
   <button class="community-close" id="communityClose" type="button" aria-label="Community sluiten">×</button>
-  <div class="community-head"><div><span class="eyebrow">SOCIALBOOST / COMMUNITY</span><h2 id="communityTitle">Jouw plek in Leonida</h2><p>Beheer je openbare spelersprofiel, ontdek andere spelers en deel ontdekkingen. Je profiel blijft privé totdat jij het openbaar maakt.</p></div></div>
+  <a class="community-back" id="communityBack" href="/#/players" target="_top">← Terug naar Mijn Leonida</a>
+   <div class="community-head"><div><span class="eyebrow">SOCIALBOOST / COMMUNITY</span><h2 id="communityTitle">Jouw plek in Leonida</h2><p>Beheer je openbare spelersprofiel, ontdek andere spelers en deel ontdekkingen. Je profiel blijft privé totdat jij het openbaar maakt.</p></div></div>
   <div class="community-grid">
    <form class="community-card" id="communityPrivacyForm"><h3>Mijn openbare profiel</h3><p>Je e-mailadres, privénotities en accountgegevens worden nooit getoond. Jij kiest welke statistieken zichtbaar zijn.</p>
     <fieldset><legend>Wie mag jouw profiel zien?</legend><label><input type="radio" name="visibility" value="private" checked> Alleen ik · privé</label><label><input type="radio" name="visibility" value="public"> Iedereen · openbaar</label></fieldset>
@@ -485,6 +497,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 (()=>{
  const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),missionMessage=$('accountMissionMessage'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
+ const standaloneCommunity = new URLSearchParams(window.location.search).get('view') === 'community';
  let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private',pendingProgressImport=null;
  const syncAvatarChoices=value=>{profileForm.querySelectorAll('[data-avatar]').forEach(button=>{const selected=button.dataset.avatar===value;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));});};
  profileForm.querySelectorAll('[data-avatar]').forEach(button=>button.addEventListener('click',()=>{profileForm.elements.avatar.value=button.dataset.avatar;syncAvatarChoices(button.dataset.avatar);}));
@@ -635,6 +648,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};applyProgression(p);}
   await showAccountProfile();await loadMissions();say(label||'Je bent ingelogd.','success');
+  if(standaloneCommunity) await openCommunity();
  }
  window.__sbOpenLeonidaAccount=open;
  $('accountLink').addEventListener('click',e=>{e.preventDefault();if(modal.hidden)open();});
@@ -647,8 +661,13 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  profileForm.addEventListener('submit',async e=>{e.preventDefault();const button=profileForm.querySelector('button[type="submit"]');button.disabled=true;try{const data={gamertag:String(profileForm.elements.gamertag.value||'').trim(),avatar:String(profileForm.elements.avatar.value||'').trim(),bio:String(profileForm.elements.bio.value||'').trim(),visibility:savedVisibility};if(!data.gamertag)throw new Error('Vul een gamertag in.');if(!['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬','default'].includes(data.avatar))throw new Error('Kies een geldige avatar-emoji.');await request('profile',data,'PUT');savedAvatar=data.avatar;$('user').textContent=data.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+data.gamertag+'.';say('Je spelersprofiel is opgeslagen.','success');}catch(e){say(e.message,'error');}finally{button.disabled=false;}});
 
  const communityModal=$('communityModal'),communityOpenButton=$('communityOpenButton');
+ if(communityModal)communityModal.classList.toggle('is-standalone',standaloneCommunity);
  const communityStatus=(id,text)=>{const node=$(id);if(node)node.textContent=text;};
- const closeCommunity=()=>{if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();};
+ const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
+ const closeCommunity=()=>{
+  if(standaloneCommunity){try{window.parent.location.hash='#players';}catch{window.location.href='/#/players';}return;}
+  if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
+ };
  const renderCommunityShares=async()=>{
   const host=$('communityMyShares');if(!host)return;
   try{
@@ -661,7 +680,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
     revoke.addEventListener('click',async()=>{revoke.disabled=true;try{await request('community/shares/'+item.id,{},'DELETE');await renderCommunityShares();}catch(error){title.textContent=error.message;revoke.disabled=false;}});
     row.append(title,revoke);host.append(row);
    });
-  }catch(error){if(moderation)moderation.hidden=true;host.textContent=error.message;}
+  }catch(error){host.textContent=error.message;}
  };
  const communityDiscoverySelect=$('communityShareForm')?.elements.discovery;
  communityDiscoverySelect?.addEventListener('change',()=>{
@@ -686,7 +705,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   }catch(error){select.replaceChildren();const option=document.createElement('option');option.value='';option.textContent='Ontdekkingen niet beschikbaar';select.append(option);communityStatus('communityShareStatus',error.message);}
  };
  const openCommunity=async()=>{
-  modal.hidden=true;communityModal.hidden=false;$('communityClose')?.focus();
+  modal.hidden=true;communityModal.hidden=false;communityModal?.classList.toggle('is-standalone',standaloneCommunity);$('communityClose')?.focus();
   communityStatus('communityPrivacyStatus','Instellingen laden…');
   try{
    const data=await request('profile',{},'GET'),profile=data.profile||{};
@@ -698,7 +717,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   await Promise.all([renderCommunityShares(),loadCommunityDiscoveries(),loadCommunitySocialList('following'),loadCommunityFeed(),loadCommunityAchievements()]);
   await loadCommunityModeration();
  };
- communityOpenButton?.addEventListener('click',openCommunity);
+ communityOpenButton?.addEventListener('click',()=>{if(standaloneCommunity)openCommunity();else navigateCommunity();});
+ $('communityNav')?.addEventListener('click',navigateCommunity);
+ $('communityDashboardOpen')?.addEventListener('click',navigateCommunity);
+ $('communityBack')?.addEventListener('click',event=>{event.preventDefault();closeCommunity();});
  $('communityClose')?.addEventListener('click',closeCommunity);
  communityModal?.addEventListener('click',event=>{if(event.target===communityModal)closeCommunity();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityModal&&!communityModal.hidden){event.preventDefault();closeCommunity();}});
@@ -872,7 +894,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('accountResend').addEventListener('click',async()=>{try{const d=await request('resend-verification',{email:lastEmail});say('De mailserver heeft het verzoek verwerkt. Controleer je inbox en spammap.','success');}catch(e){say(e.message,'error');}});
  reset.addEventListener('submit',async e=>{e.preventDefault();try{const d=await request('forgot-password',{email:String(reset.elements.email.value||'').trim()});say(d.message||'Als er een account bestaat, ontvang je instructies om je wachtwoord opnieuw in te stellen.','success');}catch(err){say(err.message,'error');}});
  document.addEventListener('keydown',e=>{if(modal.hidden)return;if(e.key==='Escape'){e.preventDefault();close();}});
- session().then(d=>{if(d.authenticated)loadMissions();}).catch(()=>{});
+ session().then(async d=>{if(d.authenticated)loadMissions();if(standaloneCommunity){if(d.authenticated)await openCommunity();else await open();}}).catch(()=>{if(standaloneCommunity)open();});
  if(returnAction())open();
 })();
 
