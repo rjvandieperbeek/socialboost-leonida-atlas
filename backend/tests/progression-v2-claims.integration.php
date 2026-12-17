@@ -39,7 +39,7 @@ $first = [
     ],
 ];
 $pdo->beginTransaction();
-$awarded = awardNewProgressClaims($pdo, $userId, [], $first);
+$awarded = awardNewProgressClaims($pdo, $userId, [], $first, 'gta6_hq_web');
 $pdo->commit();
 expect($awarded === 20, 'same canonical item awards once in Story Mode and once in GTA Online; actual XP=' . $awarded . '; claims=' . json_encode($pdo->query("SELECT game_mode,canonical_id,character_scope,status FROM player_xp_claims ORDER BY id")->fetchAll()));
 
@@ -48,10 +48,16 @@ $byMode = [];
 foreach ($counts as $row) $byMode[$row['game_mode']] = (int)$row['total'];
 expect(($byMode['story_mode'] ?? 0) === 1, 'Jason and Lucia share one Story Mode XP event');
 expect(($byMode['gta_online'] ?? 0) === 1, 'GTA Online is stored with its real game_mode');
+$sourceClaims=(int)$pdo->query("SELECT COUNT(*) FROM player_xp_claims WHERE user_id=2 AND source_system='gta6_hq_web'")->fetchColumn();
+expect($sourceClaims===2,'new progress claims retain the GTA 6 HQ source attribution');
+$metadataRow=$pdo->query("SELECT metadata FROM player_xp_events WHERE user_id=2 AND entity_type='scoped_map_discovery' LIMIT 1")->fetch();
+$metadata=is_array($metadataRow)?json_decode((string)$metadataRow['metadata'],true):null;
+expect(($metadata['source_system']??'')==='gta6_hq_web','XP ledger event metadata records GTA 6 HQ as the source');
+
 
 $second = $first;
 $pdo->beginTransaction();
-$awardedAgain = awardNewProgressClaims($pdo, $userId, [], $second);
+$awardedAgain = awardNewProgressClaims($pdo, $userId, [], $second, 'gta6_hq_web');
 $pdo->commit();
 expect($awardedAgain === 0, 'repeated sync never awards the same canonical item twice');
 
@@ -66,7 +72,7 @@ $more = [
     ],
 ];
 $pdo->beginTransaction();
-$awardedUnderCap = awardNewProgressClaims($pdo, $userId, [], $more);
+$awardedUnderCap = awardNewProgressClaims($pdo, $userId, [], $more, 'gta6_hq_web');
 $pdo->commit();
 expect($awardedUnderCap === 30, 'daily discovery cap awards only the remaining three slots');
 $pending = (int)$pdo->query("SELECT COUNT(*) FROM player_xp_claims WHERE user_id=2 AND status='pending'")->fetchColumn();
@@ -95,7 +101,7 @@ $legacyAfter = [
     ],
 ];
 $pdo->beginTransaction();
-$overlapXp = awardNewProgressClaims($pdo, $userId, $legacyBefore, $legacyAfter);
+$overlapXp = awardNewProgressClaims($pdo, $userId, $legacyBefore, $legacyAfter, 'gta6_hq_web');
 $pdo->commit();
 expect($overlapXp === 10, 'legacy Story Mode discovery does not suppress same-ID GTA Online XP');
 
