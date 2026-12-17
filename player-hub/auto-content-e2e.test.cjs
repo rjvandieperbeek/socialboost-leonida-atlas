@@ -73,7 +73,9 @@ const watchdog = setTimeout(() => {
     const homeText = await homeBlock.innerText();
     assert.match(homeText, /Glitches, Cheats & Updates/);
     assert.ok(await homeBlock.locator('a[href="#/glitches"]').count(), 'homepage feed must link to the native Glitches & Updates route');
-    assert.ok(await page.locator('a[href="#/glitches"]').count(), 'navigation must expose the Glitches & Updates route');
+    const primaryGlitchesLink = page.locator('#nav > a[data-route="glitches"][href="#/glitches"]');
+    await primaryGlitchesLink.waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await primaryGlitchesLink.innerText(), 'Glitches & Updates', 'GTA 6 HQ primary navigation must show Glitches & Updates directly, not only inside More');
 
     mark('open glitches route');
     mark('reload glitches route for video');
