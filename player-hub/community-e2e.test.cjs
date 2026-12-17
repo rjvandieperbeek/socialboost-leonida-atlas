@@ -8,6 +8,7 @@ const { chromium } = require('playwright');
   const pageErrors = [];
   const shares = [];
   let nextShareId = 1;
+  let moderatorMode = false;
   const slug = 'AbCdEfGhIjKlMnOpQrStUv';
   const csrf = 'a'.repeat(64);
 
@@ -51,7 +52,9 @@ const { chromium } = require('playwright');
     if (/^\/community\/favorites\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ favorite: false, changed: true });
     if (path === '/community/favorites' && method === 'GET') return ok({ players: [] });
     if (path === '/community/feed') return ok({ items: [{ id: 1, title: 'Testontdekking', resourceType: 'discovery', items: [{ id: 'locations/vice-city', label: 'Vice City', category: 'Locatie' }], createdAt: '2026-12-12 20:00:00', player: { publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🎮' } }] });
-    if (path === '/community/moderation/queue') return denied('MODERATOR_REQUIRED', 'Geen moderatorstoegang.');
+    if (path === '/community/moderation/queue') return moderatorMode ? ok({ shares: [{ id: 71, title: 'Ongewenste inzending', gamertag: 'Reported Player' }], reports: [{ id: 82, reason: 'Spam', status: 'pending', gamertag: 'Reported Player' }] }) : denied('MODERATOR_REQUIRED', 'Geen moderatorstoegang.');
+    if (/^\\/community\\/moderation\\/shares\\/\\d+$/.test(path) && method === 'POST') return ok({ moderated: true, status: body.decision === 'approve' ? 'approved' : 'rejected' });
+    if (/^\\/community\\/moderation\\/reports\\/\\d+$/.test(path) && method === 'POST') return ok({ updated: true, status: body.status });
     return denied('UNEXPECTED_TEST_ROUTE', 'Onverwachte testaanvraag: ' + method + ' ' + path + url.search);
   });
 
@@ -110,6 +113,17 @@ const { chromium } = require('playwright');
     assert(calls.some(call => call.method === 'POST' && call.path === '/community/favorites'), 'favorite action must call the API');
     assert(calls.some(call => call.method === 'PUT' && call.path === '/profile/privacy'), 'privacy changes must be saved');
     assert(calls.filter(call => call.method !== 'GET').every(call => call.csrf === csrf), 'all write requests must include the CSRF token');
+
+    // A server-authorized moderator must see the queue immediately and can process both shares and reports.
+    moderatorMode = true;
+    await page.locator('#communityModerationRefresh').click();
+    await page.locator('#communityModeration').waitFor({ state: 'visible' });
+    await page.locator('#communityModerationQueue').getByText('Ongewenste inzending').waitFor({ state: 'visible' });
+    await page.locator('#communityModerationQueue button').filter({ hasText: 'Goedkeuren' }).click();
+    await page.locator('#communityModerationQueue button').filter({ hasText: 'Afgerond' }).click();
+    assert(calls.some(call => call.method === 'POST' && call.path === '/community/moderation/shares/71' && call.body.decision === 'approve'), 'moderators must be able to approve community shares');
+    assert(calls.some(call => call.method === 'POST' && call.path === '/community/moderation/reports/82' && call.body.status === 'resolved'), 'moderators must be able to resolve reports');
+    assert.equal(await page.locator('#communityModeration').evaluate(el => el.hidden), false, 'authorized moderator must see moderation controls');
     assert.equal(pageErrors.length, 0, 'community flow must not produce JavaScript errors: ' + pageErrors.join('; '));
 
     await page.keyboard.press('Escape');
