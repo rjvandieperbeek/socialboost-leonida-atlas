@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "\${DB_HOST:=127.0.0.1}"
-: "\${DB_PORT:=3306}"
-: "\${DB_NAME:=sb_community_test}"
-: "\${DB_USER:=root}"
-: "\${DB_PASSWORD:=test-root-password}"
+: "${DB_HOST:=127.0.0.1}"
+: "${DB_PORT:=3306}"
+: "${DB_NAME:=sb_community_test}"
+: "${DB_USER:=root}"
+: "${DB_PASSWORD:=test-root-password}"
 
 mysql_cmd=(mariadb --protocol=tcp -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "-p$DB_PASSWORD" "$DB_NAME")
-"\${mysql_cmd[@]}" -e "CREATE TABLE users (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, email VARCHAR(255) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+"${mysql_cmd[@]}" -e "CREATE TABLE users (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, email VARCHAR(255) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
-"\${mysql_cmd[@]}" < backend/database/migrations/008_community_discussions.sql
+"${mysql_cmd[@]}" < backend/database/migrations/008_community_discussions.sql
 
-"\${mysql_cmd[@]}" <<'SQL'
+"${mysql_cmd[@]}" <<'SQL'
 START TRANSACTION;
 INSERT INTO users (email) VALUES ('community-a@example.invalid'),('community-b@example.invalid');
 INSERT INTO player_community_posts (owner_user_id,category,title,body,status)
