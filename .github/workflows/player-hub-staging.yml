@@ -143,7 +143,7 @@ jobs:
           grep -q "2.500 XP" player-hub/players.js
           grep -q "LEONIDA ELITE" player-hub/players.js
           grep -q '15 missies' player-hub/players.js
-          grep -q 'sb-elite-status-card' player-hub/players.js
+          grep -q 'sb-elite-rewards-panel' player-hub/players.js
           grep -q "aria-hidden=\"true\"" player-hub/players.js
           grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
           if grep -Eqi 'ALTER TABLE users|tier ENUM' backend/database/migrations/006_leonida_plus.sql; then
