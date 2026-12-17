@@ -419,15 +419,15 @@ jobs:
           version = os.environ["PLAYER_HUB_VERSION"]
           css = f'<link rel="stylesheet" href="/player-hub/players.css?v={version}">'
           js = f'<script src="/player-hub/players.js?v={version}"></script>'
-          more_scripts = re.findall(r'<script src="[^"]*more\\.js(?:\\?[^"]*)?"></script>', html)
+          more_scripts = re.findall(r'<script src="[^"]*more\.js(?:\?[^"]*)?"></script>', html)
           if '<main id="view"' not in html or len(more_scripts) != 1:
               raise SystemExit("Built GTA 6 HQ shell is missing its expected router anchors; refusing deployment.")
           if '</head>' not in html:
               raise SystemExit("Built GTA 6 HQ shell has no closing head tag.")
           if css not in html:
-              html = html.replace('</head>', '  ' + css + '\\n</head>', 1)
+              html = html.replace('</head>', '  ' + css + '\n</head>', 1)
           if js not in html:
-              html = html.replace(more_scripts[0], more_scripts[0] + '\\n  ' + js, 1)
+              html = html.replace(more_scripts[0], more_scripts[0] + '\n  ' + js, 1)
           if html.count(css) != 1 or html.count(js) != 1:
               raise SystemExit("Player Hub CSS/JS integration is not unique.")
           path.write_text(html, encoding="utf-8")
@@ -452,6 +452,7 @@ jobs:
             echo "Staging root backup saved at $backup"'
 
       - name: Deploy GTA 6 HQ shell to Player Hub staging root
+        id: deploy_shell
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
@@ -945,12 +946,12 @@ jobs:
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
 
       - name: Verify GTA VI homepage feed, filters and privacy-first video playback
-        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ always() && steps.deploy_shell.conclusion == 'success' && steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/auto-content-e2e.test.cjs
 
       - name: Verify SocialBoost Intel feed, filters and privacy-first video embeds
-        if: ${{ always() && steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ always() && steps.deploy_shell.conclusion == 'success' && steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/content-hub-e2e.test.cjs
 
