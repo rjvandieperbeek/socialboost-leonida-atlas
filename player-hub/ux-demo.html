@@ -376,6 +376,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
   <div class="elite-progress-track" role="progressbar" aria-label="Voortgang naar Leonida Elite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="eliteProgressTrack"><span id="eliteProgressFill"></span></div>
   <div class="elite-progress-stats"><div><strong id="eliteCurrentXp">—</strong><small>Verdiende XP</small></div><div><strong id="eliteTargetXp">2.500</strong><small>Doel voor Elite</small></div><div><strong id="eliteMissionsDone">—</strong><small>Missies voltooid</small></div><div><strong id="eliteCategoriesDone">—</strong><small>Activiteitscategorieën</small></div></div>
   <div class="elite-next-step" id="eliteNextStep">Je Elite-voortgang verschijnt zodra je account is gekoppeld.</div>
+  <button class="btn primary" type="button" id="eliteClaimButton" hidden>Claim mijn permanente Elite-status →</button>
  </section>
  <div class="elite-value-grid">
   <article class="panel"><span class="elite-feature-icon">✦</span><h3>Jouw naam krijgt erkenning</h3><p>Een permanente Elite-badge en een uitgebreid spelersprofiel om je prestaties te laten zien.</p></article>
@@ -723,8 +724,15 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    if($('eliteStatusTitle'))$('eliteStatusTitle').textContent=data.unlocked?'Je bent Leonida Elite':'Jouw volgende mijlpaal';
    if(status)status.textContent=data.unlocked?'Je hebt Leonida Elite permanent verdiend. Deze status raak je niet meer kwijt.':(data.statusMessage||'Blijf ontdekken en voltooi je SocialBoost-missies om dichter bij Elite te komen.');
    if($('eliteNextStep'))$('eliteNextStep').textContent=data.nextStep||'Bekijk je missies op Mijn overzicht en kies je volgende stap.';
+   if($('eliteClaimButton'))$('eliteClaimButton').hidden=!(data.eligible&&!data.unlocked);
   }catch(error){if(status)status.textContent='Je Elite-voortgang is tijdelijk niet beschikbaar. '+error.message;}
  };
+ $('eliteClaimButton')?.addEventListener('click',async()=>{
+  const button=$('eliteClaimButton');button.disabled=true;
+  try{await request('elite/evaluate',{});await loadEliteStatus();}
+  catch(error){if(status)status.textContent=error.message;}
+  finally{button.disabled=false;}
+ });
  mainMenu?.querySelector('[data-view="elite"]')?.addEventListener('click',loadEliteStatus);
  async function loadOwnerAdmin(){
   const panel=$('ownerAdminPanel'),host=$('ownerAdminUsers');if(!panel||!host)return;
