@@ -75,7 +75,7 @@ function communityDiscussionListPosts(PDO $pdo, int $viewerId, int $limit = 20, 
     if ($category !== null && !in_array($category,$allowed,true)) {
         throw new InvalidArgumentException('Deze communityfilter bestaat niet.');
     }
-    $q = $pdo->prepare("SELECT p.id,p.category,p.title,p.body,p.link_url,p.created_at,
+    $q = $pdo->prepare("SELECT p.id,p.category,p.title,p.body,p.link_url,p.created_at,(p.owner_user_id=?) AS is_owner,
         CASE WHEN pr.visibility='public' THEN pr.public_slug ELSE NULL END AS public_slug,
         CASE WHEN pr.visibility='public' THEN pr.gamertag ELSE 'Leonida-speler' END AS gamertag,
         CASE WHEN pr.visibility='public' THEN pr.avatar_key ELSE '🎮' END AS avatar,
@@ -90,7 +90,7 @@ function communityDiscussionListPosts(PDO $pdo, int $viewerId, int $limit = 20, 
         AND (?=0 OR p.id<?)
         AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.owner_user_id) OR (b.blocker_user_id=p.owner_user_id AND b.blocked_user_id=?))
       ORDER BY p.id DESC LIMIT ".$limit);
-    $q->execute([$viewerId,$category,$category,$beforeId,$beforeId,$viewerId,$viewerId]);
+    $q->execute([$viewerId,$viewerId,$category,$category,$beforeId,$beforeId,$viewerId,$viewerId]);
     return $q->fetchAll();
 }
 
