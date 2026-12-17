@@ -52,6 +52,9 @@ async function installApiMocks(context, options, calls) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
+      const apiTraffic = [];
+      page.on('request', request => { if (request.url().includes('/api/')) apiTraffic.push({ type: 'request', method: request.method(), url: request.url() }); });
+      page.on('response', response => { if (response.url().includes('/api/')) apiTraffic.push({ type: 'response', status: response.status(), url: response.url() }); });
       page.on('pageerror', error => errors.push(error.message));
       page.on('requestfailed', request => errors.push('requestfailed: ' + request.method() + ' ' + request.url() + ' — ' + (request.failure()?.errorText || 'unknown')));
       page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
@@ -68,6 +71,7 @@ async function installApiMocks(context, options, calls) {
       await sessionResponsePromise.catch(async error => {
         console.error('Elite session response diagnostic:', JSON.stringify({
           calls,
+          apiTraffic,
           pageErrors: errors,
           pageUrl: page.url(),
           premiumVisible: await page.locator('#sb-premium-page').isVisible().catch(() => false),
