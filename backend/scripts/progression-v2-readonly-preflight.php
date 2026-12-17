@@ -47,7 +47,7 @@ try {
         'SELECT TABLE_NAME, ENGINE, TABLE_COLLATION
          FROM information_schema.TABLES
          WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME IN (?, ?, ?, ?, ?)
+           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ORDER BY TABLE_NAME'
     );
     $tableQuery->execute([
@@ -56,6 +56,14 @@ try {
         'player_progression',
         'player_xp_events',
         'player_missions',
+        'player_xp_claims',
+        'player_profiles',
+        'player_follows',
+        'player_favorites',
+        'player_public_shares',
+        'player_reports',
+        'player_blocks',
+        'player_community_rate_limits',
     ]);
     $tables = $tableQuery->fetchAll();
 
@@ -63,7 +71,7 @@ try {
         'SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
          FROM information_schema.COLUMNS
          WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME IN (?, ?, ?, ?)
+           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?)
          ORDER BY TABLE_NAME, ORDINAL_POSITION'
     );
     $columnQuery->execute([
@@ -71,6 +79,10 @@ try {
         'player_progression',
         'player_xp_events',
         'player_missions',
+        'player_xp_claims',
+        'player_profiles',
+        'player_public_shares',
+        'player_reports',
     ]);
     $columns = $columnQuery->fetchAll();
 
@@ -78,7 +90,7 @@ try {
         'SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, SUB_PART
          FROM information_schema.STATISTICS
          WHERE TABLE_SCHEMA = DATABASE()
-           AND TABLE_NAME IN (?, ?, ?, ?)
+           AND TABLE_NAME IN (?, ?, ?, ?, ?, ?, ?, ?)
          ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX'
     );
     $indexQuery->execute([
@@ -86,6 +98,10 @@ try {
         'player_progression',
         'player_xp_events',
         'player_missions',
+        'player_xp_claims',
+        'player_profiles',
+        'player_public_shares',
+        'player_reports',
     ]);
     $indexes = $indexQuery->fetchAll();
 
