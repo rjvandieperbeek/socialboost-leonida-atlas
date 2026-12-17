@@ -18,6 +18,7 @@ const watchdog = setTimeout(() => {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
     page.setDefaultTimeout(10000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     page.setDefaultNavigationTimeout(20000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -82,7 +83,10 @@ const watchdog = setTimeout(() => {
     mark('glitches route and filters visible');
 
     mark('select GTA Online filter');
-    await page.locator('.sb-auto-filters a').filter({ hasText: 'GTA Online' }).click();
+    const onlineFilter = page.locator('.sb-auto-filters a').filter({ hasText: 'GTA Online' });
+    await onlineFilter.waitFor({ state: 'visible', timeout: 10000 });
+    await onlineFilter.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }));
+    await onlineFilter.click({ timeout: 10000 });
     await page.locator('.sb-auto-notice').waitFor({ state: 'visible', timeout: 10000 });
     assert.match(await page.locator('.sb-auto-notice').innerText(), /nog niet beschikbaar/i);
 
