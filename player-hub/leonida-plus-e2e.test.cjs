@@ -83,6 +83,18 @@ async function installApiMocks(page, options, calls) {
       assert.match(await page.locator('body').innerText(), /Je betaalt voor SocialBoost\. Niet voor GTA-content/i);
       assert.equal(await page.locator('.sb-premium-faq details').count(), 6);
       assert.equal(await page.locator('.sb-plus-compare-grid').count(), 1);
+      assert.match(await page.locator('[data-premium-sample="report"]').innerText(), /INTERACTIEF VOORBEELD/);
+      assert.equal(await page.locator('[data-premium-sample="report"] .sb-plus-demo-bars p').count(), 5,
+        'the public report preview must show five transparent sample categories');
+      assert.match(await page.locator('[data-premium-sample="report"]').innerText(), /42/);
+      assert.match(await page.locator('[data-premium-sample="report"]').innerText(), /191/);
+      const plannerDemo = page.locator('[data-premium-sample="planner"]');
+      await plannerDemo.locator('[data-demo-mode="story"]').click();
+      await plannerDemo.locator('[data-demo-panel="story"] [data-demo-task]').first().check();
+      assert.match(await plannerDemo.locator('#sb-plus-demo-progress').innerText(), /1 van 4/);
+      await plannerDemo.locator('[data-demo-mode="online"]').click();
+      await plannerDemo.locator('[data-demo-panel="online"] [data-demo-task]').first().check();
+      assert.match(await plannerDemo.locator('#sb-plus-demo-progress').innerText(), /1 van 4/);
       await page.locator('#sb-plus-checkout').click();
       assert.equal(await page.locator('#sb-plus-checkout-step').isVisible(), true);
       assert.equal(await page.locator('#sb-plus-checkout-account-link').isVisible(), true);
