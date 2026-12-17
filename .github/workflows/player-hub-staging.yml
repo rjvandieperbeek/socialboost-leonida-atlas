@@ -7,6 +7,7 @@ on:
       - feature/leonida-plus
       - feature/leonida-plus-stripe
       - feature/leonida-plus-conversion-refresh
+      - feature/leonida-complete-player-platform
     paths:
       - 'player-hub/**'
       - 'scripts/patch-gta6-hq-socialboost.py'
