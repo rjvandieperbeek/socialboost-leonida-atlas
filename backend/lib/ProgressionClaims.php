@@ -14,8 +14,11 @@ use RuntimeException;
  * Pending claims are evaluated before new claims; daily caps remain per
  * account + event type, matching the existing progression rules.
  */
-function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $after): int
+function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $after, string $sourceSystem = 'legacy_import'): int
 {
+    if (!in_array($sourceSystem, ['legacy_import','gta6_hq_web','socialboost'], true)) {
+        throw new RuntimeException('Invalid progress source system.');
+    }
     $createLock = $pdo->prepare('INSERT IGNORE INTO player_progression (user_id) VALUES (?)');
     $createLock->execute([$userId]);
     $lock = $pdo->prepare('SELECT user_id FROM player_progression WHERE user_id=? FOR UPDATE');
@@ -94,12 +97,12 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
 
     $insertClaim = $pdo->prepare(
         "INSERT IGNORE INTO player_xp_claims
-         (user_id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,status)
-         VALUES (?,?,?,?,?,?,?,'pending')"
+         (user_id,game_mode,event_type,entity_type,source_system,canonical_id,character_scope,xp_value,status)
+         VALUES (?,?,?,?,?,?,?,?, 'pending')"
     );
     foreach ($candidates as $claim) {
         $insertClaim->execute([
-            $userId,$claim['game_mode'],$claim['event_type'],$claim['entity_type'],
+            $userId,$claim['game_mode'],$claim['event_type'],$claim['entity_type'],$sourceSystem,
             $claim['canonical_id'],$claim['character_scope'],$claim['xp_value']
         ]);
     }
@@ -111,7 +114,7 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
         'trophy'=>null, 'challenge'=>5,
     ];
     $pendingQuery = $pdo->prepare(
-        "SELECT id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value
+        "SELECT id,game_mode,event_type,entity_type,canonical_id,character_scope,xp_value,source_system
          FROM player_xp_claims WHERE user_id=? AND status='pending'
          ORDER BY first_seen_at ASC,id ASC FOR UPDATE"
     );
@@ -129,8 +132,8 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
         'SELECT id FROM player_xp_events WHERE user_id=? AND game_mode=? AND event_type=? AND entity_type=? AND entity_id=? LIMIT 1'
     );
     $insertEvent = $pdo->prepare(
-        'INSERT IGNORE INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key)
-         VALUES (?,?,?,?,?,?,UTC_DATE(),?)'
+        'INSERT IGNORE INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key,metadata)
+         VALUES (?,?,?,?,?,?,UTC_DATE(),?,?)'
     );
     $findInserted = $pdo->prepare(
         'SELECT id FROM player_xp_events WHERE user_id=? AND game_mode=? AND event_type=? AND entity_type=? AND entity_id=? LIMIT 1'
@@ -179,8 +182,15 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
             continue;
         }
 
+        $metadata=json_encode([
+            'source_system'=>(string)($claim['source_system'] ?? $sourceSystem),
+            'game_mode'=>$mode,
+            'character_scope'=>(string)$claim['character_scope'],
+            'canonical_id'=>$canonicalId,
+        ],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);
+        if($metadata===false)throw new RuntimeException('XP source metadata could not be encoded.');
         $insertEvent->execute([
-            $userId,$mode,$eventType,$entityType,$entityId,(int)$claim['xp_value'],$idempotencyKey
+            $userId,$mode,$eventType,$entityType,$entityId,(int)$claim['xp_value'],$idempotencyKey,$metadata
         ]);
         $findInserted->execute([$userId,$mode,$eventType,$entityType,$entityId]);
         $ledgerId = $findInserted->fetchColumn();
