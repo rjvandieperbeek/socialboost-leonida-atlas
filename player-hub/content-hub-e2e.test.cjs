@@ -15,6 +15,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  const context=await browser.newContext({viewport:{width:1365,height:1000},locale:'nl-NL',serviceWorkers:'block'});
  const page=await context.newPage(),errors=[];
  page.setDefaultTimeout(10000);
+ await page.emulateMedia({reducedMotion:'reduce'});
  page.setDefaultNavigationTimeout(20000);
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/content/socialboost_news.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(news)}));
@@ -40,9 +41,11 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  // Feed hydration can replace the hub root after the featured cards appear.
  // Let hydration settle, then use a locator-backed click that re-resolves the node.
  await page.waitForTimeout(300);
+ await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'});
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
  await cheatsFilter.waitFor({state:'visible',timeout:10000});
- await cheatsFilter.click();
+ await cheatsFilter.evaluate(el => el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+ await cheatsFilter.click({timeout:10000});
  try {
    await page.waitForFunction(() => {
      const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
