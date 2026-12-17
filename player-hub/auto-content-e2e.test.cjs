@@ -6,10 +6,11 @@ const URL = 'https://player-test.socialboost.nl/';
 
 // A first-visit collaborator dialog and privacy banner can cover the app. Dismiss
 // them before testing real controls; otherwise Playwright can wait on an obscured click.
+const mark = (step) => console.log('[content-e2e] ' + step);
 const watchdog = setTimeout(() => {
   console.error('GTA VI content browser test exceeded 180 seconds; terminating to prevent a stuck staging build.');
   process.exit(124);
-}, 180000);
+}, 120000);
 
 (async () => {
   let browser;
@@ -45,20 +46,27 @@ const watchdog = setTimeout(() => {
       }
     }
 
+    mark('open homepage');
     const response = await navigate(URL);
     await dismissFirstVisitOverlays();
+    mark('first-visit overlays dismissed');
 
     const homeBlock = page.locator('#sb-auto-content-home');
     await homeBlock.waitFor({ state: 'visible', timeout: 15000 });
+    mark('homepage content block visible');
     const homeText = await homeBlock.innerText();
     assert.match(homeText, /Glitches, Cheats & Updates/);
     assert.ok(await homeBlock.locator('a[href="#/glitches"]').count(), 'homepage feed must link to the native Glitches & Updates route');
     assert.ok(await page.locator('a[href="#/glitches"]').count(), 'navigation must expose the Glitches & Updates route');
 
+    mark('open glitches route');
+    mark('reload glitches route for video');
     await navigate(URL + '#/glitches?filter=Glitches');
     await page.locator('.sb-auto-page').waitFor({ state: 'visible', timeout: 15000 });
     assert.ok(await page.locator('.sb-auto-filters a').count() >= 5, 'content filters must be visible');
+    mark('glitches route and filters visible');
 
+    mark('select GTA Online filter');
     await page.locator('.sb-auto-filters a').filter({ hasText: 'GTA Online' }).click();
     await page.locator('.sb-auto-notice').waitFor({ state: 'visible', timeout: 10000 });
     assert.match(await page.locator('.sb-auto-notice').innerText(), /nog niet beschikbaar/i);
@@ -67,12 +75,14 @@ const watchdog = setTimeout(() => {
     const player = page.locator('.sb-auto-player').first();
     await player.waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await player.locator('iframe').count(), 0, 'video must not load before the visitor clicks');
+    mark('load privacy-first video after click');
     await player.locator('button.sb-auto-load-video').click();
     const frame = player.locator('iframe');
     await frame.waitFor({ state: 'attached', timeout: 10000 });
     const src = await frame.getAttribute('src');
     assert.match(src || '', /youtube-nocookie\.com\/embed\//, 'video must use the privacy-enhanced embed after an explicit click');
 
+    mark('check mobile layout');
     await page.setViewportSize({ width: 390, height: 844 });
     await navigate(URL);
     const mobile = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth }));
