@@ -38,12 +38,12 @@ const watchdog = setTimeout(() => {
     async function dismissFirstVisitOverlays() {
       const continueButton = page.getByRole('button', { name: /^Continue$/i }).first();
       if (await continueButton.isVisible().catch(() => false)) {
-        await continueButton.click({ timeout: 5000 });
+        await continueButton.evaluate(button => button.click());
         await page.waitForTimeout(250);
       }
       const necessaryButton = page.getByRole('button', { name: /Alleen noodzakelijk/i }).first();
       if (await necessaryButton.isVisible().catch(() => false)) {
-        await necessaryButton.click({ timeout: 5000 });
+        await necessaryButton.evaluate(button => button.click());
         await page.waitForTimeout(250);
       }
     }
