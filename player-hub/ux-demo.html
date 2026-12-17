@@ -702,7 +702,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   }catch(error){communityPostMessage(error.message,'error');}
   finally{button.disabled=false;}
  });
- $('communityPostForm [name="body"]')?.addEventListener('input',event=>{if($('communityPostCharCount'))$('communityPostCharCount').textContent=event.currentTarget.value.length.toLocaleString('nl-NL')+' / 2.000';});
+ document.querySelector('#communityPostForm [name="body"]')?.addEventListener('input',event=>{if($('communityPostCharCount'))$('communityPostCharCount').textContent=event.currentTarget.value.length.toLocaleString('nl-NL')+' / 2.000';});
  $('communityPostsRefresh')?.addEventListener('click',loadDiscussionFeed);
  document.querySelectorAll('[data-community-filter]').forEach(button=>button.addEventListener('click',()=>{activeCommunityFilter=button.dataset.communityFilter;document.querySelectorAll('[data-community-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));loadDiscussionFeed();}));
  mainMenu?.querySelector('[data-view="community"]')?.addEventListener('click',loadDiscussionFeed);
