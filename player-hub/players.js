@@ -2510,9 +2510,18 @@
       root.querySelector('#sb-elite-overall-percent').textContent = overall + '%';
       root.querySelector('#sb-elite-total-bar').style.width = overall + '%';
       root.querySelector('.sb-elite-total-track').setAttribute('aria-valuenow', String(overall));
-      [['xp',xpProgress],['missions',missionProgress],['categories',categoryProgress],['elite',data.unlocked ? 100 : data.eligible ? 100 : 0]].forEach(([step,percent]) => {
+      const stepProgress = [['xp',xpProgress],['missions',missionProgress],['categories',categoryProgress],['elite',data.unlocked ? 100 : data.eligible ? 100 : 0]];
+      const firstIncomplete = stepProgress.findIndex(([,percent]) => percent < 100);
+      stepProgress.forEach(([step,percent],index) => {
         const node = root.querySelector('[data-elite-step="' + step + '"]');
-        if (node) { node.classList.toggle('is-complete', percent >= 100); node.classList.toggle('is-current', percent < 100 && !root.querySelector('[data-elite-step].is-current.is-complete')); }
+        if (node) {
+          node.classList.toggle('is-complete', percent >= 100);
+          node.classList.toggle('is-current', index === firstIncomplete);
+        }
+      });
+      [['sb-elite-xp-value',xpProgress],['sb-elite-missions-value',missionProgress],['sb-elite-categories-value',categoryProgress]].forEach(([id,percent]) => {
+        const card = root.querySelector('#' + id)?.closest('.sb-elite-progress-card');
+        if (card) card.classList.toggle('is-complete', percent >= 100);
       });
       const title = root.querySelector('#sb-elite-status-title');
       const message = root.querySelector('#sb-elite-status-message');
