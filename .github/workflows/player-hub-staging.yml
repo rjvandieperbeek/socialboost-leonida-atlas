@@ -279,8 +279,8 @@ jobs:
           cp player-hub/players.css dist/players.css
           cp player-hub/ux-demo.html dist/ux-demo.html
           cp backend/public/api/v1/index.php dist/api/v1/index.php
-          cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php backend/lib/LeonidaPlus.php backend/lib/LeonidaPlusStripe.php dist/lib/
-          cp backend/database/migrations/005_phase4_social_graph.sql backend/database/migrations/006_leonida_plus.sql backend/database/migrations/007_leonida_plus_stripe.sql dist/migrations/
+          cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php backend/lib/CommunityDiscussions.php backend/lib/LeonidaPlus.php backend/lib/LeonidaPlusStripe.php dist/lib/
+          cp backend/database/migrations/005_phase4_social_graph.sql backend/database/migrations/006_leonida_plus.sql backend/database/migrations/007_leonida_plus_stripe.sql backend/database/migrations/008_community_discussions.sql dist/migrations/
           cp backend/database/rollbacks/006_leonida_plus.sql backend/database/rollbacks/007_leonida_plus_stripe.sql dist/rollbacks/
           cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php backend/scripts/apply_leonida_plus.php backend/scripts/apply_leonida_plus_stripe.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
@@ -411,7 +411,7 @@ jobs:
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php dist/lib/LeonidaPlus.php dist/lib/LeonidaPlusStripe.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php dist/lib/CommunityDiscussions.php dist/lib/LeonidaPlus.php dist/lib/LeonidaPlusStripe.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_leonida_plus.php" "$HOME/private/playerhub/migrations/006_leonida_plus.sql" && php "$HOME/private/playerhub/scripts/apply_leonida_plus_stripe.php" "$HOME/private/playerhub/migrations/007_leonida_plus_stripe.sql"'
 
