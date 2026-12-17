@@ -379,7 +379,7 @@
         </section>
         <section class="sb-ph-journey-modes" aria-label="Story Mode en GTA Online">
           <article class="is-live"><span>${icon('clapperboard')}</span><div><strong>GTA VI Story Mode</strong><p>Jason, Lucia en Shared met eigen ontdekkingsstatus. Je account-XP wordt binnen Story Mode maar één keer per kaartitem beloond.</p><em>VOORBEREIDING BESCHIKBAAR</em></div></article>
-          <article class="is-live"><span>${icon('globe')}</span><div><strong>GTA Online</strong><p>Houd je eigen Online-doelen, crew-afspraken en sessienotities bij in de SocialBoost-planner. Je Online-voortgang blijft gescheiden van Story Mode; er is geen live Rockstar-koppeling.</p><em>PLANNER BESCHIKBAAR IN LEONIDA+</em></div></article>
+          <article class="is-live"><span>${icon('globe')}</span><div><strong>GTA Online</strong><p>Houd je eigen Online-doelen, crew-afspraken en sessienotities bij in de SocialBoost-planner. Je Online-voortgang blijft gescheiden van Story Mode; er is geen live Rockstar-koppeling.</p><em>PLANNER GRATIS IN MIJN LEONIDA</em></div></article>
         </section>
         <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n        <section class="sb-ph-reference-nav" id="sb-ph-reference-nav" hidden>
           <div class="sb-ph-reference-nav-head"><div><span class="sb-ph-journey-eyebrow">MIJN LEONIDA / DATABASE</span><h1>Vind precies wat je zoekt.</h1><p>Je voortgang, de Leonida-database en alle onderdelen van jouw avontuur op één plek.</p></div><button type="button" class="sb-ph-reference-back" data-hub-view="dash">Terug naar mijn overzicht</button></div>
@@ -514,7 +514,7 @@
             <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('map')}</span><strong>Jouw eigen Story Mode-lijst</strong><p>Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.</p></div>
           </div>
           <div class="sb-ph-mode-panel sb-ph-mode-panel-online" id="sb-ph-mode-online" role="tabpanel" aria-labelledby="sb-ph-mode-online-tab" hidden>
-            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> PLANNER BESCHIKBAAR IN LEONIDA+</span><h3>Jouw GTA Online-overzicht</h3><p>Gebruik de SocialBoost-planner om je eigen Online-doelen, crew-afspraken en sessienotities vast te leggen. Je voert zelf in wat je hebt afgerond; SocialBoost leest geen live Rockstar-data uit. Je Story Mode-voortgang blijft volledig apart.</p><div class="sb-ph-mode-links"><a href="#/premium">Open de Leonida+ sessieplanner <span aria-hidden="true">↗</span></a><span class="is-muted">Eigen doelen & notities</span><span class="is-muted">Gescheiden van Story Mode</span></div></div>
+            <div class="sb-ph-mode-panel-copy"><span class="sb-ph-mode-status"><i></i> PLANNER BESCHIKBAAR IN LEONIDA+</span><h3>Jouw GTA Online-overzicht</h3><p>Gebruik de SocialBoost-planner om je eigen Online-doelen, crew-afspraken en sessienotities vast te leggen. Je voert zelf in wat je hebt afgerond; SocialBoost leest geen live Rockstar-data uit. Je Story Mode-voortgang blijft volledig apart.</p><div class="sb-ph-mode-links"><a href="#/elite">Open de Mijn Leonida-sessieplanner <span aria-hidden="true">↗</span></a><span class="is-muted">Eigen doelen & notities</span><span class="is-muted">Gescheiden van Story Mode</span></div></div>
             <div class="sb-ph-mode-side"><span class="sb-ph-mode-side-icon" aria-hidden="true">${icon('globe')}</span><strong>Jouw eigen Online-planner</strong><p>Leg doelen en crew-afspraken vast zonder een niet-bestaande live koppeling met Rockstar te suggereren.</p></div>
           </div>
           <p class="sb-ph-mode-footnote">Let op: SocialBoost-XP is jouw voortgang op deze website. Het is geen GTA VI-level en wordt niet automatisch uit de game gelezen.</p>
@@ -922,16 +922,16 @@
           
         </section>
         <div class="sb-ph-section-heading">
-          <div><span class="sb-ph-eyebrow">HET VOLGENDE NIVEAU</span><h2>SocialBoost Premium</h2></div>
-          <span class="sb-ph-tag sb-ph-tag-gold">VOORBEELD</span>
+          <div><span class="sb-ph-eyebrow">HET VOLGENDE NIVEAU</span><h2>Leonida Elite</h2></div>
+          <span class="sb-ph-tag sb-ph-tag-gold">GRATIS TE VERDIENEN</span>
         </div>
         <section class="sb-ph-premium">
           <div class="sb-ph-premium-icon">${icon("sparkle")}</div>
           <div>
-            <h3>Meer ruimte voor jouw Leonida-reis</h3>
-            <p>Haal meer uit jouw reis door Leonida met één uitgebreid Premium-abonnement. Denk aan advertentievrij ontdekken, diepere spelersinzichten en meer ruimte voor jouw eigen routes en collecties.</p>
-            <a class="sb-ph-premium-link" href="#/premium">Ontdek SocialBoost Premium <span aria-hidden="true">→</span></a>
-            <span class="sb-ph-coming">Binnenkort · Prijs en beschikbaarheid volgen · Betalen is nog niet mogelijk</span>
+            <h3>Verdien je plek in Leonida</h3>
+            <p>Geen abonnement en geen betaalde XP. Bouw je voortgang op met ontdekkingen uit GTA 6 HQ, SocialBoost-missies en je eigen prestaties. Voldoe aan de voorwaarden en ontvang een permanente Elite-status.</p>
+            <a class="sb-ph-premium-link" href="#/elite">Bekijk jouw Leonida Elite-voortgang <span aria-hidden="true">→</span></a>
+            <span class="sb-ph-coming">100% gratis · XP, missies en erkenning · Geen betaalmuur</span>
           </div>
         </section>
       </section>`;
