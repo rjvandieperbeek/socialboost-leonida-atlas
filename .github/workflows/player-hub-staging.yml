@@ -413,19 +413,21 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import os
+          import re
           path = Path("gta6-hq-source/site/index.html")
           html = path.read_text(encoding="utf-8")
           version = os.environ["PLAYER_HUB_VERSION"]
           css = f'<link rel="stylesheet" href="/player-hub/players.css?v={version}">'
           js = f'<script src="/player-hub/players.js?v={version}"></script>'
-          if '<main id="view"' not in html or html.count('<script src="more.js"></script>') != 1:
+          more_scripts = re.findall(r'<script src="[^"]*more\\.js(?:\\?[^"]*)?"></script>', html)
+          if '<main id="view"' not in html or len(more_scripts) != 1:
               raise SystemExit("Built GTA 6 HQ shell is missing its expected router anchors; refusing deployment.")
           if '</head>' not in html:
               raise SystemExit("Built GTA 6 HQ shell has no closing head tag.")
           if css not in html:
-              html = html.replace('</head>', '  ' + css + '\n</head>', 1)
+              html = html.replace('</head>', '  ' + css + '\\n</head>', 1)
           if js not in html:
-              html = html.replace('<script src="more.js"></script>', '<script src="more.js"></script>\n  ' + js, 1)
+              html = html.replace(more_scripts[0], more_scripts[0] + '\\n  ' + js, 1)
           if html.count(css) != 1 or html.count(js) != 1:
               raise SystemExit("Player Hub CSS/JS integration is not unique.")
           path.write_text(html, encoding="utf-8")

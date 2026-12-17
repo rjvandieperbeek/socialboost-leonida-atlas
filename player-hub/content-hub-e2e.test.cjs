@@ -38,7 +38,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
- await cheatsFilter.click({force:true});
+ await cheatsFilter.evaluate(el => { el.scrollIntoView({block:'center',inline:'center'}); el.click(); });
  try {
    await page.waitForFunction(() => {
      const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
