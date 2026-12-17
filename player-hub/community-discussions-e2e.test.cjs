@@ -106,6 +106,8 @@ function denied(route,status=403){return route.fulfill({status,contentType:'appl
     if(path==='/api/v1/progression'&&method==='GET')return ok(route,{totalXp:0,level:1,streakDays:0,recentEvents:[]});
     if(path==='/api/v1/progress'&&method==='GET')return ok(route,{progress:{}});
     if(path==='/api/v1/progression/missions'&&method==='GET')return ok(route,{daily:{missions:[]},weekly:{missions:[]}});
+    if(path==='/api/v1/progression/daily-login'&&method==='POST')return ok(route,{});
+    if(path==='/api/v1/progression/onboarding-complete'&&method==='POST')return ok(route,{claimed:false,progression:{totalXp:0,level:1,streakDays:0}});
     if(path==='/api/v1/admin/users'&&method==='GET')return denied(route);
     if(path==='/api/v1/community/posts'&&method==='GET')return ok(route,{items:[],count:0,nextCursor:null});
     if(path==='/api/v1/community/moderation/discussions'&&method==='GET')return ok(route,{posts:moderated?[]:[{id:9,category:'question',title:'Gemeld bericht',body:'Dit bericht is door een speler gemeld.',status:'published',created_at:'2026-12-17 11:00:00',gamertag:'Reported Player',reports:2,report_reasons:'spam, inappropriate'}],comments:[]});
