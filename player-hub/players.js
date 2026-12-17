@@ -159,7 +159,7 @@
   function renderMyLeonida() {
     const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
     const routeName = (location.hash.split('?')[0] || '').replace(/^#\/?/, '');
-    const startView = ['elite','premium'].includes(routeName) || publicParams.get('view') === 'elite' ? 'elite' : 'sales';
+    const startView = ['elite','premium'].includes(routeName) || publicParams.get('view') === 'elite' ? 'elite' : routeName === 'community' || publicParams.get('view') === 'community' ? 'community' : 'sales';
     const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
     const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
     if (publicProfileMatch || publicShareMatch) {
@@ -2434,6 +2434,7 @@
 
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
+  EXTRA_PAGES.community = renderMyLeonida;
   EXTRA_PAGES.elite = renderMyLeonida;
   EXTRA_PAGES.premium = renderMyLeonida;
 
@@ -2444,13 +2445,16 @@
     link.dataset.socialboostLink = route;
     link.title = label;
     link.setAttribute('aria-label', label);
+    if (route === 'community') link.dataset.searchTerms = 'community gamers berichten vragen tips discussies';
     if (route === 'elite' || route === 'premium') link.dataset.searchTerms = 'leonida elite xp missies voortgang verdiende status gratis';
     if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
     const icon = route === 'socialboost-intel'
       ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
-      : route === 'elite' || route === 'premium'
-        ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
-        : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
+      : route === 'community'
+        ? '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"></path>'
+        : route === 'elite' || route === 'premium'
+          ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
+          : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
     link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg><span>' + label + '</span>';
     return link;
   };
@@ -2467,11 +2471,13 @@
   if (primarySideGroup && !primarySideGroup.querySelector('[data-route="players"]')) {
     primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
   }
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="community"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'community', 'Community'));
   if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="elite"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'elite', 'Leonida Elite'));
   if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="socialboost-intel"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'socialboost-intel', 'SocialBoost Intel'));
 
   const menu = document.getElementById('nav-more-menu');
   if (menu && !menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
+  if (menu && !menu.querySelector('[data-route="community"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'community', 'Community'));
   if (menu && !menu.querySelector('[data-route="elite"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'elite', 'Leonida Elite'));
   if (menu && !menu.querySelector('[data-socialboost-link="socialboost-intel"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'socialboost-intel', 'SocialBoost Intel'));
 
