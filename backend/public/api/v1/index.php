@@ -1374,7 +1374,7 @@ if ($method === 'POST' && $path === '/api/v1/progress/preview') {
     $user = requireUser($pdo);
     $data = requestJson();
     $local = validateProgressPayload(is_array($data['progress'] ?? null) ? $data['progress'] : []);
-    $sourceSystem = validateProgressSourceSystem($data['sourceSystem'] ?? 'legacy_import');
+    $sourceSystem = 'gta6_hq_web'; // This endpoint receives GTA 6 HQ map/tracker sync only; never trust a client-supplied XP source.
     $q = $pdo->prepare('SELECT revision, payload FROM player_progress WHERE user_id=? LIMIT 1');
     $q->execute([$user['id']]);
     $row = $q->fetch();
@@ -1424,7 +1424,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
     $user = requireUser($pdo);
     $data = requestJson();
     $local = validateProgressPayload(is_array($data['progress'] ?? null) ? $data['progress'] : []);
-    $sourceSystem = validateProgressSourceSystem($data['sourceSystem'] ?? 'legacy_import');
+    $sourceSystem = 'gta6_hq_web'; // This endpoint receives GTA 6 HQ map/tracker sync only; never trust a client-supplied XP source.
     $expectedRevision = filter_var($data['expectedRevision'] ?? null, FILTER_VALIDATE_INT);
     if ($expectedRevision === false || $expectedRevision < 0) fail(400, 'INVALID_REVISION', 'De synchronisatieversie ontbreekt of is ongeldig.');
     $pdo->beginTransaction();
