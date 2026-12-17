@@ -170,6 +170,7 @@ jobs:
           php -l backend/scripts/verify_phase4_social_graph.php
           php -l backend/scripts/verify_phase4_api.php
           php -l backend/scripts/apply_socialboost_platform_schema.php
+          php -l backend/scripts/apply_socialboost_platform_schema.php
           php -l backend/tests/community.test.php
           php backend/tests/community.test.php
           php -l backend/lib/CommunityDiscussions.php
