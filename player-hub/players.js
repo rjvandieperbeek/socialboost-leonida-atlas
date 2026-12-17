@@ -469,6 +469,11 @@
                 <a href="#players" data-scroll-target="player-missions"><span>${icon('target')}</span><strong>Dagmissies</strong><small>Werk aan je dagelijkse doelen</small><b>NAAR MISSIES ↗</b></a>
                 <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span><strong>Jouw profiel</strong><small>Beheer je account en reis</small><b>BEKIJK PROFIEL ↗</b></a>
               </div>
+              <button class="sb-ph-community-launch sb-ph-community-dashboard-launch" type="button" data-open-community aria-haspopup="dialog" aria-controls="sb-ph-community-tools">
+                <span class="sb-ph-community-launch-icon">✦</span>
+                <span><strong>Ontmoet de Leonida-community</strong><small>Ontdek spelers, volg profielen en deel jouw ontdekkingen en prestaties.</small></span>
+                <span class="sb-ph-community-launch-arrow">OPEN COMMUNITY →</span>
+              </button>
               <section class="sb-ph-command-progress" aria-label="Jouw SocialBoost-voortgang">
                 <div class="sb-ph-command-progress-head"><div><span class="sb-ph-eyebrow">JOUW VOORTGANG</span><strong>Level <b id="sb-ph-command-level">${level}</b> · <span id="sb-ph-command-rank">${esc(rank)}</span></strong></div><strong class="sb-ph-command-xp" id="sb-ph-command-xp">${safeXP.toLocaleString('nl-NL')} XP</strong></div>
                 <div class="sb-ph-command-progress-track" role="progressbar" aria-label="Voortgang naar volgend level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span id="sb-ph-command-xp-fill" style="width:${progress}%"></span></div>
@@ -2341,7 +2346,7 @@
     };
     const openCommunity=()=>{if(!isAccountAuthenticated)return;if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}};
     const closeCommunity=()=>{if(communityPanel)communityPanel.hidden=true;document.getElementById('sb-ph-community-open')?.focus();};
-    document.querySelector('[data-open-community]')?.addEventListener('click',event=>{
+    document.querySelectorAll('[data-open-community]').forEach(trigger=>trigger.addEventListener('click',event=>{
       event.preventDefault();
       if(isAccountAuthenticated){openCommunity();return;}
       if(settingsPanel)settingsPanel.open=true;
@@ -2349,8 +2354,8 @@
       authForm?.scrollIntoView({behavior:'auto',block:'center'});
       authForm?.querySelector('[name="email"]')?.focus({preventScroll:true});
       const notice=document.getElementById('sb-ph-command-results');
-      if(notice)notice.textContent='Log in of maak gratis een account aan om spelers te ontdekken en jouw community te beheren.';
-    });
+      if(notice)notice.textContent='De Community is vrij te bekijken zodra je bent ingelogd. Maak gratis een account aan om spelers te ontdekken, te volgen en jouw ontdekkingen te delen. Gasten kunnen de rest van Leonida blijven verkennen.';
+    }));
     document.getElementById('sb-ph-community-open')?.addEventListener('click',openCommunity);
     document.getElementById('sb-ph-community-close')?.addEventListener('click',closeCommunity);
     communityPanel?.addEventListener('click',event=>{if(event.target===communityPanel)closeCommunity();});
