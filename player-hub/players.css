@@ -4768,3 +4768,11 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 }
 @media(max-width:360px){.sb-elite-mark-title+strong{font-size:58px}.sb-elite-rewards-seal{flex-basis:86px}.sb-elite-rewards-seal>strong{font-size:13px}.sb-elite-rewards-copy li{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.sb-elite-showcase *,.sb-elite-showcase *:before,.sb-elite-showcase *:after{animation:none!important;transition:none!important}}
+
+
+.sb-elite-threshold-line{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;padding:7px 14px;border:1px solid rgba(255,220,131,.45);border-radius:30px;background:rgba(9,8,14,.62);color:#ffe8a6;font-size:10px;font-weight:950;letter-spacing:.08em;text-shadow:0 1px 5px #000}
+.sb-elite-progress-card.is-complete .sb-elite-track i{background:linear-gradient(90deg,#178a45,#48e27b,#b3ffc3);box-shadow:0 0 13px rgba(62,228,115,.7)}
+.sb-elite-progress-card.is-complete .sb-elite-metric-icon{border-color:rgba(100,238,145,.7);color:#9df5b2}
+.sb-elite-stepper>a.is-complete>span{color:#8df2a5;text-shadow:0 0 16px rgba(91,238,130,.65)}
+.sb-elite-showcase .sb-elite-rewards-copy .sb-elite-permanent{line-height:1.55}
+@media(max-width:680px){.sb-elite-threshold-line{max-width:100%;font-size:8px;line-height:1.5;letter-spacing:.03em}}
