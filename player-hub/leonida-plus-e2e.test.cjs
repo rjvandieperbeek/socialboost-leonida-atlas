@@ -141,6 +141,16 @@ async function installApiMocks(page, options, calls) {
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#sb-plus-portal').isVisible(), true);
       assert.equal(await page.locator('#sb-plus-checkout').isVisible(), false);
+      await page.locator('#sb-plus-session-goal').fill('Crew-avond voorbereiden');
+      await page.locator('#sb-plus-session-note').fill('Vrijdag 20:00 bij de garage');
+      await page.locator('#sb-plus-session-add').click();
+      assert.match(await page.locator('#sb-plus-online-content').innerText(), /Crew-avond voorbereiden/);
+      assert.match(await page.locator('#sb-plus-online-content').innerText(), /Vrijdag 20:00 bij de garage/);
+      assert.match(await page.locator('#sb-plus-online-content').innerText(), /doel in je overzicht/);
+      const downloadPromise = page.waitForEvent('download');
+      await page.locator('#sb-plus-session-export').click();
+      const download = await downloadPromise;
+      assert.equal(download.suggestedFilename(), 'mijn-leonida-plus-sessies.csv');
       await context.close();
     }
 
