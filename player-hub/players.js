@@ -2605,7 +2605,8 @@
         if (guestCopy) guestCopy.textContent = 'Log in of maak gratis een SocialBoost-account aan om je echte XP en missievoortgang te bekijken. Zolang je accountstatus niet kan worden gecontroleerd, tonen we geen voortgang en kun je geen Elite-status claimen.';
         const guestLink = guest.querySelector('a');
         if (guestLink) guestLink.textContent = 'LOG IN OF MAAK GRATIS EEN ACCOUNT AAN →';
-        hint.textContent = 'Voortgang en Elite-claims zijn tijdelijk geblokkeerd totdat je accountstatus veilig is bevestigd.';
+        const claimHint = root.querySelector('#sb-elite-claim-hint');
+        if (claimHint) claimHint.textContent = 'Voortgang en Elite-claims zijn tijdelijk geblokkeerd totdat je accountstatus veilig is bevestigd.';
         error.textContent = exception.message;
       }
     })();
