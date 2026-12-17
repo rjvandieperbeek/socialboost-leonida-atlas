@@ -37,9 +37,12 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.match(await page.locator('body').innerText(),/News and Intel/i,'GTA 6 HQ news navigation must remain visible');
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
+ // Feed hydration can replace the hub root after the featured cards appear.
+ // Let hydration settle, then use a locator-backed click that re-resolves the node.
+ await page.waitForTimeout(300);
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
- await cheatsFilter.scrollIntoViewIfNeeded();
- await cheatsFilter.click({force:true});
+ await cheatsFilter.waitFor({state:'visible',timeout:10000});
+ await cheatsFilter.click();
  try {
    await page.waitForFunction(() => {
      const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
