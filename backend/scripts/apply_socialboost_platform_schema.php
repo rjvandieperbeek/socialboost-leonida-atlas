@@ -34,6 +34,7 @@ try{
         'player_community_comments'=>['id','post_id','owner_user_id','parent_comment_id','body','status'],
         'player_community_reactions'=>['post_id','user_id','reaction_type'],
         'player_community_post_reports'=>['id','reporter_user_id','post_id','comment_id','reason','status'],
+        'player_community_rate_limits'=>['user_id','action_key','window_started_at','action_count'],
         'player_elite_unlocks'=>['user_id','criteria_version','unlocked_at','total_xp_at_unlock','completed_missions_at_unlock','activity_categories_at_unlock'],
         'player_xp_claims'=>['user_id','source_system','status']
     ];
