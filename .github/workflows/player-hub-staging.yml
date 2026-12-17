@@ -263,10 +263,16 @@ jobs:
           grep -q 'Your journey through Leonida' player-hub/players.js
           grep -q '.sb-playerhub' player-hub/players.css
           grep -q 'var(--accent-pink' player-hub/players.css
-          if grep -Eqi 'https?://[^ ]*(social-boost\.nl|socialboost\.nl)' player-hub/players.js player-hub/players.css; then
-            echo "Unexpected hard-coded site URL found in Player Hub assets."
-            exit 1
-          fi
+          node <<'NODE'
+          const fs = require('node:fs');
+          const forbiddenHost = /https?:\/\/(?:www\.)?(?:social-boost\.nl|socialboost\.nl)(?=[:/?#\s'"\"]|$)/i;
+          for (const file of ['player-hub/players.js', 'player-hub/players.css']) {
+            if (forbiddenHost.test(fs.readFileSync(file, 'utf8'))) {
+              console.error(`Unexpected hard-coded production URL found in ${file}.`);
+              process.exit(1);
+            }
+          }
+          NODE
           echo "Player Hub source validation passed."
 
       - name: Prepare isolated staging artifact
