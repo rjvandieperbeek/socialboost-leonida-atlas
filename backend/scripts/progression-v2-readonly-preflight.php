@@ -117,11 +117,12 @@ try {
 
     // Aggregates only: no user IDs, payload JSON, email addresses or per-player rows are returned.
     $xpEventSummary = $pdo->query(
-        'SELECT game_mode, event_type, COUNT(*) AS event_count,
+        "SELECT COALESCE(JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.source_system')),'legacy_unknown') AS source_system,
+                game_mode, event_type, COUNT(*) AS event_count,
                 SUM(xp_awarded) AS total_xp, ROUND(AVG(xp_awarded), 2) AS average_xp
          FROM player_xp_events
-         GROUP BY game_mode, event_type
-         ORDER BY game_mode, event_type'
+         GROUP BY source_system, game_mode, event_type
+         ORDER BY source_system, game_mode, event_type"
     )->fetchAll();
 
     $playerXpDistribution = $pdo->query(
