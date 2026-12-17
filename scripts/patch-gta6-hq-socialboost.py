@@ -6,6 +6,7 @@ The upstream desktop application and its unrelated integrations are left untouch
 """
 from pathlib import Path
 import argparse
+import os
 import re
 
 parser = argparse.ArgumentParser()
@@ -390,7 +391,19 @@ if "data-sb-auto-home-slot" not in home:
     anchor = "    ${whatsNew()}"
     if home.count(anchor) != 1:
         raise SystemExit("Cannot locate the Home What's New section.")
-    home = home.replace(anchor, anchor + '\\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
+    home = home.replace(anchor, anchor + '\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
     home_path.write_text(home, encoding="utf-8")
+
+# Cache-bust only the shell files modified above. Cloudflare/browser caches must not
+# keep an older home.js without the new homepage slot or stale navigation code.
+version = os.environ.get("GITHUB_SHA", "restore")
+for script in ("shell.js", "home.js", "more.js"):
+    plain = f'<script src="/{script}"></script>'
+    versioned = f'<script src="/{script}?v={version}"></script>'
+    if versioned not in index:
+        if index.count(plain) != 1:
+            raise SystemExit(f"Expected one script reference for {script}; refusing an incomplete cache-bust.")
+        index = index.replace(plain, versioned, 1)
+index_path.write_text(index, encoding="utf-8")
 
 print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, Ctrl+K and Home slot integrated.")

@@ -70,8 +70,14 @@
     bind(root);
   };
   const bind = root => {
-    // Filter interaction is handled once at document level; do not bind handlers to
-    // buttons that are replaced by each render.
+    // Bind filters to the freshly rendered buttons. Each render replaces the toolbar,
+    // then bind() attaches one handler to each new control.
+    root.querySelectorAll('.sb-ch-filters [data-filter]').forEach(button => button.addEventListener('click', () => {
+      const nextFilter = button.dataset.filter;
+      if (!nextFilter || nextFilter === state.filter) return;
+      state.filter = nextFilter;
+      render(root);
+    }));
     root.querySelector('#sb-ch-search')?.addEventListener('input', event => { state.query = event.target.value; const cursor = event.target.selectionStart; render(root); const input = root.querySelector('#sb-ch-search'); input?.focus(); input?.setSelectionRange(cursor,cursor); });
     root.querySelectorAll('[data-save-id]').forEach(button => button.addEventListener('click', () => { const id = button.dataset.saveId, old = readSaved(), next = old.includes(id) ? old.filter(item => item !== id) : [...old,id]; if (!saveSaved(next)) { button.textContent = 'Opslaan niet mogelijk'; return; } render(root); }));
     root.querySelectorAll('.sb-ch-load-video').forEach(button => button.addEventListener('click', () => { const host = button.closest('.sb-ch-player'), id = host?.dataset.video; if (!host || !VALID_VIDEO_ID.test(id || '')) return; const frame = document.createElement('iframe'); frame.src = 'https://www.youtube-nocookie.com/embed/' + id; frame.title = host.dataset.title || 'GTA VI communityvideo'; frame.loading = 'lazy'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen = true; host.replaceChildren(frame); }));
@@ -85,15 +91,6 @@
     } catch (error) { state.loading = false; state.error = error instanceof Error ? error.message : 'Onbekende feedfout.'; }
     render(root);
   }
-  document.addEventListener('click', event => {
-    const button = event.target instanceof Element ? event.target.closest('.sb-ch-filters [data-filter]') : null;
-    if (!button || !activeRoot?.contains(button)) return;
-    const nextFilter = button.dataset.filter;
-    if (!nextFilter || nextFilter === state.filter) return;
-    state.filter = nextFilter;
-    queueMicrotask(() => { if (activeRoot?.isConnected) render(activeRoot); });
-  }, true);
-
   window.SocialBoostContentHub = {
     render:(root,route='content') => { activeRoot = root; state.route = route; state.filter = 'all'; state.query = ''; void load(root); },
     refresh:() => { if (activeRoot?.isConnected) void load(activeRoot); },

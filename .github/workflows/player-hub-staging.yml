@@ -456,6 +456,7 @@ jobs:
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/assets/gta6-leonida-atlas/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/assets/gta6-leonida-atlas/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" "test -s \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.js?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && grep -q '/player-hub/players.css?v=$GITHUB_SHA' \$HOME/player-test.socialboost.nl/index.html && test -s \$HOME/player-test.socialboost.nl/api/v1/index.php"
+          curl --fail --silent --show-error "https://player-test.socialboost.nl/home.js?deploy-check=$GITHUB_SHA" | grep -q 'data-sb-auto-home-slot'
           curl --fail --silent --show-error "https://player-test.socialboost.nl/auto-content.js?deploy-check=$GITHUB_SHA" | grep -q 'youtube-nocookie.com/embed/'
           curl --fail --silent --show-error "https://player-test.socialboost.nl/content/socialboost_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
           curl --fail --silent --show-error "https://player-test.socialboost.nl/content/socialboost_videos.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null

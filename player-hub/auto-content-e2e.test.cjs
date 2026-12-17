@@ -54,7 +54,20 @@ const watchdog = setTimeout(() => {
     mark('first-visit overlays dismissed');
 
     const homeBlock = page.locator('#sb-auto-content-home');
-    await homeBlock.waitFor({ state: 'visible', timeout: 15000 });
+    try {
+      await homeBlock.waitFor({ state: 'visible', timeout: 15000 });
+    } catch (error) {
+      const diagnostic = await page.evaluate(() => ({
+        hash: location.hash,
+        title: document.title,
+        homeSlotCount: document.querySelectorAll('[data-sb-auto-home-slot]').length,
+        homeBlockCount: document.querySelectorAll('#sb-auto-content-home').length,
+        autoContentLoaded: !!window.SocialBoostAutoContent,
+        scripts: [...document.scripts].map(script => script.src).filter(src => /(?:home|auto-content)\\.js/.test(src)),
+        homeText: (document.querySelector('#view')?.innerText || '').slice(0, 900)
+      }));
+      throw new Error('Homepage content block diagnostic: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
+    }
     mark('homepage content block visible');
     const homeText = await homeBlock.innerText();
     assert.match(homeText, /Glitches, Cheats & Updates/);
