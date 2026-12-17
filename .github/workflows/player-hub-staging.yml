@@ -135,6 +135,9 @@ jobs:
           grep -q 'community/posts' player-hub/ux-demo.html
           test -s player-hub/community-e2e.test.cjs
           node --check player-hub/community-e2e.test.cjs
+          test -s player-hub/community-discussions-e2e.test.cjs
+          node --check player-hub/community-discussions-e2e.test.cjs
+          test -s player-hub/leonida-elite-e2e.test.cjs
           node --check player-hub/players.js
           node --check player-hub/leonida-elite-e2e.test.cjs
           grep -q "EXTRA_PAGES.elite = renderMyLeonida" player-hub/players.js
@@ -166,20 +169,26 @@ jobs:
           php -l backend/scripts/apply_phase4_social_graph.php
           php -l backend/scripts/verify_phase4_social_graph.php
           php -l backend/scripts/verify_phase4_api.php
+          php -l backend/scripts/apply_socialboost_platform_schema.php
           php -l backend/tests/community.test.php
           php backend/tests/community.test.php
           php -l backend/lib/CommunityDiscussions.php
+          php -l backend/tests/community-discussions.test.php
+          php backend/tests/community-discussions.test.php
           php -l backend/lib/LeonidaElite.php
           php -l backend/tests/leonida-elite.integration.php
           bash -n backend/tests/leonida-elite-migration.test.sh
-          php -l backend/tests/community-discussions.test.php
-          php backend/tests/community-discussions.test.php
+          bash -n backend/tests/community-discussions-migration.test.sh
           grep -q 'community/posts' backend/public/api/v1/index.php
           grep -q 'community/post-reports' backend/public/api/v1/index.php
           grep -q 'player_community_posts' backend/database/migrations/008_community_discussions.sql
           grep -q 'community/posts' backend/public/api/v1/index.php
           grep -q 'elite/evaluate' backend/public/api/v1/index.php
           grep -q 'player_elite_unlocks' backend/database/migrations/009_leonida_elite.sql
+          grep -q 'player_community_posts' backend/database/migrations/008_community_discussions.sql
+          grep -q 'elite/evaluate' backend/public/api/v1/index.php
+          grep -q 'PAID_FEATURE_RETIRED' backend/public/api/v1/index.php
+          grep -q 'EXTRA_PAGES.community = renderMyLeonida' player-hub/players.js
           grep -q 'id="eliteClaimButton"' player-hub/ux-demo.html
           grep -q "community/players" backend/public/api/v1/index.php
           grep -q "community/follows" backend/public/api/v1/index.php
@@ -209,14 +218,6 @@ jobs:
           grep -q 'De mailserver heeft je verificatiemail aangenomen' player-hub/ux-demo.html
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
-          php -l backend/lib/LeonidaPlus.php
-          php -l backend/lib/LeonidaPlusStripe.php
-          php -l backend/scripts/apply_leonida_plus.php
-          php -l backend/scripts/apply_leonida_plus_stripe.php
-          php -l backend/tests/leonida-plus.test.php
-          php -l backend/tests/leonida-plus-stripe.test.php
-          php backend/tests/leonida-plus.test.php
-          php backend/tests/leonida-plus-stripe.test.php
           # Mirror the deployed /api/v1 + /lib layout for source-tree PHP tests.
           mkdir -p backend/public/lib
           cp backend/lib/*.php backend/public/lib/
@@ -226,7 +227,7 @@ jobs:
           grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
           grep -q 'sb-ph-how-it-works' player-hub/players.js
           grep -q 'Kies je spelmodus' player-hub/players.js
-          grep -q 'PLANNER BESCHIKBAAR IN LEONIDA+' player-hub/players.js
+          grep -q 'PLANNER GRATIS IN MIJN LEONIDA' player-hub/players.js
           grep -q 'GTA Online-overzicht' player-hub/players.js
           grep -q 'Begin met één ontdekking' player-hub/players.js
           grep -q 'id="player-modes"' player-hub/players.js
