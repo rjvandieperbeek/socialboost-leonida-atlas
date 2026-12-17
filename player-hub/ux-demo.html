@@ -730,7 +730,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('eliteClaimButton')?.addEventListener('click',async()=>{
   const button=$('eliteClaimButton');button.disabled=true;
   try{await request('elite/evaluate',{});await loadEliteStatus();}
-  catch(error){if(status)status.textContent=error.message;}
+  catch(error){const node=$('eliteStatusMessage');if(node)node.textContent=error.message;}
   finally{button.disabled=false;}
  });
  mainMenu?.querySelector('[data-view="elite"]')?.addEventListener('click',loadEliteStatus);
