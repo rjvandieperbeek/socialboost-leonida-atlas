@@ -1,0 +1,49 @@
+name: Community discussions — MariaDB schema validation
+
+on:
+  push:
+    branches:
+      - feature/leonida-complete-player-platform
+      - player-hub/community-discussions-schema
+    paths:
+      - 'backend/database/migrations/008_community_discussions.sql'
+      - 'backend/tests/community-discussions-migration.test.sh'
+      - '.github/workflows/community-discussions-schema.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  mariadb-community-schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:11.4.13
+        env:
+          MARIADB_ROOT_PASSWORD: test-root-password
+          MARIADB_DATABASE: sb_community_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: sb_community_test
+      DB_USER: root
+      DB_PASSWORD: test-root-password
+    steps:
+      - name: Checkout community schema
+        uses: actions/checkout@v4
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
+      - name: Validate migration test script
+        run: bash -n backend/tests/community-discussions-migration.test.sh
+      - name: Apply community schema and verify relationships
+        run: bash backend/tests/community-discussions-migration.test.sh
