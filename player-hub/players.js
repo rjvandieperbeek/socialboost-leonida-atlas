@@ -2474,12 +2474,14 @@
       const percent = Math.min(100, Math.round(current / target * 100));
       root.querySelector('#' + valueId).textContent = current.toLocaleString('nl-NL') + ' / ' + target.toLocaleString('nl-NL');
       root.querySelector('#' + barId).style.width = percent + '%';
-      root.querySelector('#' + remainingId).textContent = current >= target ? 'Voorwaarde behaald' : 'Nog ' + (target - current).toLocaleString('nl-NL') + ' ' + unit + ' te gaan';
+      const remaining = (target - current).toLocaleString('nl-NL');
+      const message = unit === 'XP' ? 'XP te verdienen' : unit === 'missies' ? 'missies te voltooien en te claimen' : 'missiecategorieën nodig';
+      root.querySelector('#' + remainingId).textContent = current >= target ? 'Voorwaarde behaald' : 'Nog ' + remaining + ' ' + message;
     };
     const renderStatus = data => {
       setMetric('sb-elite-xp-value','sb-elite-xp-bar','sb-elite-xp-remaining',data.xp,2500,'XP');
-      setMetric('sb-elite-missions-value','sb-elite-missions-bar','sb-elite-missions-remaining',data.claimedMissions,15,'missies te claimen');
-      setMetric('sb-elite-categories-value','sb-elite-categories-bar','sb-elite-categories-remaining',(data.missionCategories || []).length,3,'categorieën nodig');
+      setMetric('sb-elite-missions-value','sb-elite-missions-bar','sb-elite-missions-remaining',data.claimedMissions,15,'missies');
+      setMetric('sb-elite-categories-value','sb-elite-categories-bar','sb-elite-categories-remaining',(data.missionCategories || []).length,3,'categorieën');
       root.querySelector('#sb-elite-category-chips').innerHTML = (data.missionCategories || []).map(name => '<span>' + esc(name) + '</span>').join('');
       const title = root.querySelector('#sb-elite-status-title');
       const message = root.querySelector('#sb-elite-status-message');

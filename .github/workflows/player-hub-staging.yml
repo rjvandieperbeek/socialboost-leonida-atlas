@@ -129,7 +129,7 @@ jobs:
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
           grep -q 'href="/#/premium"' player-hub/ux-demo.html
-          grep -q 'Leonida+ Premium' player-hub/ux-demo.html
+          grep -q 'Leonida Elite' player-hub/ux-demo.html
           test -s player-hub/community-e2e.test.cjs
           node --check player-hub/community-e2e.test.cjs
           test -s player-hub/leonida-plus-e2e.test.cjs
@@ -140,8 +140,8 @@ jobs:
           node player-hub/account-xp-gate.test.cjs
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q "Jouw wereld." player-hub/players.js
-          grep -q "€7,99" player-hub/players.js
-          grep -q "Ontdek Leonida+" player-hub/players.js
+          grep -q "2.500 XP" player-hub/players.js
+          grep -q "LEONIDA ELITE" player-hub/players.js
           grep -q 'Hoe word je' player-hub/players.js
           grep -q 'sb-plus-elite-badge' player-hub/players.js
           grep -q "aria-hidden=\"true\"" player-hub/players.js
@@ -150,9 +150,9 @@ jobs:
             echo "Leonida+ must not change the existing users account schema."
             exit 1
           fi
-          grep -q "Bijna klaar voor Leonida+" player-hub/players.js
+          grep -q "progression/elite/claim" backend/public/api/v1/index.php
           grep -q 'sb-plus-checkout-step' player-hub/players.js
-          grep -q 'Verder naar Stripe' player-hub/players.js
+          grep -q 'geen betaalde XP' player-hub/players.js
           grep -q 'sb-plus-checkout-step' player-hub/players.css
           grep -q "sb-premium-page" player-hub/players.css
           grep -q "Je hoeft nooit te betalen om vooruit te komen." player-hub/players.js
