@@ -182,15 +182,20 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
             continue;
         }
 
+        $claimSource=(string)($claim['source_system'] ?? $sourceSystem);
+        // Only events explicitly created by SocialBoost may award SocialBoost XP.
+        // GTA 6 HQ and legacy-import progress is still recorded as a zero-XP
+        // activity event so existing mission counters continue to work.
+        $xpToAward=$claimSource==='socialboost'?(int)$claim['xp_value']:0;
         $metadata=json_encode([
-            'source_system'=>(string)($claim['source_system'] ?? $sourceSystem),
+            'source_system'=>$claimSource,
             'game_mode'=>$mode,
             'character_scope'=>(string)$claim['character_scope'],
             'canonical_id'=>$canonicalId,
         ],JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE);
         if($metadata===false)throw new RuntimeException('XP source metadata could not be encoded.');
         $insertEvent->execute([
-            $userId,$mode,$eventType,$entityType,$entityId,(int)$claim['xp_value'],$idempotencyKey,$metadata
+            $userId,$mode,$eventType,$entityType,$entityId,$xpToAward,$idempotencyKey,$metadata
         ]);
         $findInserted->execute([$userId,$mode,$eventType,$entityType,$entityId]);
         $ledgerId = $findInserted->fetchColumn();
@@ -199,7 +204,7 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
         }
         $markAwarded->execute([(int)$ledgerId,(int)$claim['id']]);
         if ($insertEvent->rowCount() === 1) {
-            $awardedXp += (int)$claim['xp_value'];
+            $awardedXp += $xpToAward;
             $dailyCounts[$eventType]++;
         }
     }
