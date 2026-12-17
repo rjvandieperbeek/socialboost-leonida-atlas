@@ -41,9 +41,9 @@ $first = [
 $pdo->beginTransaction();
 $awarded = awardNewProgressClaims($pdo, $userId, [], $first, 'gta6_hq_web');
 $pdo->commit();
-expect($awarded === 0, 'GTA 6 HQ map discoveries are tracked but award no SocialBoost XP; actual XP=' . $awarded);
-$externalRows=(int)$pdo->query("SELECT COUNT(*) FROM player_xp_events WHERE user_id=2 AND entity_type='scoped_map_discovery' AND xp_awarded=0 AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.source_system'))='gta6_hq_web'")->fetchColumn();
-expect($externalRows===2,'GTA 6 HQ Story Mode and Online discoveries are stored as zero-XP source-attributed activity');
+expect($awarded === 20, 'GTA 6 HQ Story Mode and Online discoveries award SocialBoost XP once per mode; actual XP=' . $awarded);
+$externalRows=(int)$pdo->query("SELECT COUNT(*) FROM player_xp_events WHERE user_id=2 AND entity_type='scoped_map_discovery' AND xp_awarded=10 AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.source_system'))='gta6_hq_web'")->fetchColumn();
+expect($externalRows===2,'GTA 6 HQ Story Mode and Online discoveries are source-attributed and award XP');
 
 $counts = $pdo->query("SELECT game_mode,COUNT(*) AS total FROM player_xp_events WHERE user_id=2 AND entity_type='scoped_map_discovery' GROUP BY game_mode")->fetchAll();
 $byMode = [];
