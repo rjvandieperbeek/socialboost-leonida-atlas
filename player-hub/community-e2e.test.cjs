@@ -119,6 +119,10 @@ const { chromium } = require('playwright');
     // button cannot be clicked until the server-authorized moderator opens the workspace.
     await page.keyboard.press('Escape');
     await page.locator('#communityModal').waitFor({ state: 'hidden' });
+    // Escape closes both the community overlay and its parent account dialog. Reopen
+    // the authenticated account panel before exercising the moderator-only entry point.
+    await page.evaluate(() => window.__sbOpenLeonidaAccount());
+    await page.locator('#communityOpenButton').waitFor({ state: 'visible', timeout: 10000 });
     moderatorMode = true;
     await page.locator('#communityOpenButton').click();
     await page.locator('#communityModal').waitFor({ state: 'visible' });
