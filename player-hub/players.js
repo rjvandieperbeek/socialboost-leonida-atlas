@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   // Legacy paid route now resolves to the free earned Elite experience; discard old checkout return parameters.
-  if (/^#\\/premium(?:\\?|$)/.test(location.hash)) {
+  if (/^#\/premium(?:\?|$)/.test(location.hash)) {
     history.replaceState(null,'',location.pathname+location.search+'#/elite');
   }
   if (window.__sbPlayersLoaded) return;
@@ -158,7 +158,7 @@
 
   function renderMyLeonida() {
     const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
-    const routeName = (location.hash.split('?')[0] || '').replace(/^#\\/?/, '');
+    const routeName = (location.hash.split('?')[0] || '').replace(/^#\/?/, '');
     const startView = ['elite','premium'].includes(routeName) || publicParams.get('view') === 'elite' ? 'elite' : 'sales';
     const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
     const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
