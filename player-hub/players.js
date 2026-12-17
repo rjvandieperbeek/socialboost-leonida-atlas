@@ -11,6 +11,8 @@
   // Canonical Player Hub route is #players. Normalize legacy links so old bookmarks and emails keep working.
   if (['#/my-leonida', '#/players'].includes(location.hash)) location.hash = '#players';
 
+  window.__sbOpenProgressSync = () => { location.hash = '#players?account=1&focus=sync'; };
+
   const PROFILE_KEY = 'socialboost-player-profile-v1';
   const DEFAULT_BIO = 'Jouw reis door Leonida begint hier.';
   const LEGACY_DEFAULT_BIO = 'Your journey through Leonida starts here.';
@@ -632,11 +634,11 @@
             <div class="sb-ph-account-identity"><span class="sb-ph-account-label">INGELOGD ALS</span><p id="sb-ph-auth-user"></p><p id="sb-ph-cloud-status" class="sb-ph-auth-message" aria-live="polite">Je profiel kan veilig worden opgeslagen.</p></div><div class="sb-ph-auth-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-cloud-save">Profiel opslaan in account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-logout">Uitloggen</button></div>
           </div>
           <section class="sb-ph-sync-panel" id="sb-ph-sync-panel" hidden aria-labelledby="sb-ph-sync-title">
-            <div><span class="sb-ph-account-label">CLOUDVOORTGANG</span><h3 id="sb-ph-sync-title">Synchroniseer je voortgang</h3><p>Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.</p></div>
-            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">Import vooraf bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
+            <div><span class="sb-ph-account-label">GTA 6 HQ → SOCIALBOOST</span><h3 id="sb-ph-sync-title">Koppel je GTA 6 HQ-voortgang</h3><p>Neem je ontdekkingen en collectible-tracker over uit de bestaande GTA 6 HQ-omgeving. Bekijk eerst wat er nieuw is; na jouw bevestiging berekent Mijn Leonida de verdiende SocialBoost-XP.</p></div>
+            <div class="sb-ph-sync-actions"><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-preview">GTA 6 HQ-import bekijken</button><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-sync-restore">Accountvoortgang herstellen</button></div>
             <div class="sb-ph-sync-preview" id="sb-ph-sync-preview-result" aria-live="polite" hidden></div>
             <button type="button" class="sb-ph-button" id="sb-ph-sync-confirm" hidden disabled>Bevestig en voeg voortgang samen</button>
-            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.</p>
+            <p class="sb-ph-sync-footnote">Er wordt niets overgezet voordat je bevestigt. GTA 6 HQ blijft de bron van je kaart en tracker; SocialBoost beheert een eigen XP-administratie. Bestaande accountgegevens blijven behouden, dubbele XP wordt voorkomen en lokale XP-totalen worden nooit vertrouwd.</p>
           </section>
           <section class="sb-ph-account-tools" id="sb-ph-account-tools" hidden aria-label="Account data and security">
             <div class="sb-ph-account-tools-head"><div><span class="sb-ph-account-label">JOUW GEGEVENS</span><h3>Account & privacy</h3><p>Download een kopie van je accountgegevens of verwijder je account definitief.</p></div><button type="button" class="sb-ph-button sb-ph-button-secondary" id="sb-ph-export">Mijn gegevens exporteren</button></div>
@@ -1769,6 +1771,7 @@
     });
 
     const syncPanel = document.getElementById('sb-ph-sync-panel');
+    if (publicParams.get('focus') === 'sync') requestAnimationFrame(() => syncPanel?.scrollIntoView({ behavior:'smooth', block:'center' }));
     const syncPreviewResult = document.getElementById('sb-ph-sync-preview-result');
     const syncConfirmButton = document.getElementById('sb-ph-sync-confirm');
     const syncableParts = ['favourites','favourite-pins','collections','discovered','discovered-scoped','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
