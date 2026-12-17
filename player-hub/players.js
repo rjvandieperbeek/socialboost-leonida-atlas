@@ -2593,6 +2593,19 @@
         const data = await api('progression/elite');
         renderStatus(data);
       } catch (exception) {
+        // Fail closed: never show zeroed or invented progression when account status
+        // cannot be verified. Keep a safe sign-in/register route available instead.
+        guest.hidden = false;
+        grid.hidden = true;
+        claim.disabled = true;
+        claim.hidden = true;
+        root.querySelector('#sb-elite-status-title').textContent = 'Voortgang tijdelijk niet beschikbaar';
+        root.querySelector('#sb-elite-status-message').textContent = 'We kunnen je accountstatus nu niet veilig controleren. Log in of maak gratis een account aan; je voortgang wordt pas getoond zodra de server je account heeft bevestigd.';
+        const guestCopy = guest.querySelector('p');
+        if (guestCopy) guestCopy.textContent = 'Log in of maak gratis een SocialBoost-account aan om je echte XP en missievoortgang te bekijken. Zolang je accountstatus niet kan worden gecontroleerd, tonen we geen voortgang en kun je geen Elite-status claimen.';
+        const guestLink = guest.querySelector('a');
+        if (guestLink) guestLink.textContent = 'LOG IN OF MAAK GRATIS EEN ACCOUNT AAN →';
+        hint.textContent = 'Voortgang en Elite-claims zijn tijdelijk geblokkeerd totdat je accountstatus veilig is bevestigd.';
         error.textContent = exception.message;
       }
     })();
