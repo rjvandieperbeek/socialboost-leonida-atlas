@@ -18,6 +18,15 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.emulateMedia({reducedMotion:'reduce'});
  page.setDefaultNavigationTimeout(20000);
  page.on('pageerror',error=>errors.push(error.message));
+ // The HQ shell may open its first-visit collaboration notice asynchronously.
+ // Close that test-only overlay whenever it appears so it cannot intercept feed controls.
+ await page.addInitScript(() => {
+   const dismiss = () => document.querySelectorAll('dialog.collab-note[open]').forEach(dialog => dialog.close());
+   const observer = new MutationObserver(dismiss);
+   observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+   document.addEventListener('DOMContentLoaded', dismiss, { once: true });
+   dismiss();
+ });
  await page.route('**/content/socialboost_news.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(news)}));
  await page.route('**/content/socialboost_videos.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(videos)}));
  const response=await page.goto(URL,{waitUntil:'domcontentloaded',timeout:20000});
