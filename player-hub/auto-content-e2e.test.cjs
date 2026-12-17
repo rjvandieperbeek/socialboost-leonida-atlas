@@ -79,6 +79,9 @@ const watchdog = setTimeout(() => {
     mark('reload glitches route for video');
     await navigate(URL + '#/glitches?filter=Glitches');
     await page.locator('.sb-auto-page').waitFor({ state: 'visible', timeout: 15000 });
+    // The HQ shell's animated entry splash can remain above the page after route
+    // rendering. Wait for the real overlay to leave before exercising a control.
+    await page.locator('#splash').waitFor({ state: 'hidden', timeout: 15000 });
     assert.ok(await page.locator('.sb-auto-filters a').count() >= 5, 'content filters must be visible');
     mark('glitches route and filters visible');
 
