@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-16T23:26:21.778081+00:00",
+  "updatedAt": "2026-12-17T07:44:00+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=VcOVDulrmdc",
+      "title": "35 MORE Things I Learned in GTA 6 (400 Hours)",
+      "summary": "Caspahz deelt nieuwe ontdekkingen uit bijna 400 speeluren, waaronder zeldzame voertuigen, geheime spawns, unieke kleding en accessoires, verborgen uitrusting en Easter eggs. Communityvideo: controleer locaties en methodes zelf in-game.",
+      "publishedAt": "2026-12-16",
+      "category": "Discoveries",
+      "topic": "Rare vehicles",
+      "source": "Caspahz YouTube",
+      "channelName": "Caspahz",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=VcOVDulrmdc",
+      "verificationStatus": "Community · niet geverifieerd",
+      "gameMode": "Story Mode",
+      "videoId": "VcOVDulrmdc"
+    },
     {
       "id": "https://www.youtube.com/watch?v=l_rgf3dgol0",
       "title": "GTA 6 - NEW Launch Glitch! (Working After Patch)",
