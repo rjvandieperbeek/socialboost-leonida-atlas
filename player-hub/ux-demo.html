@@ -284,6 +284,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 @media(max-width:650px){.community-player{align-items:flex-start;flex-wrap:wrap}.community-player>button{margin-left:48px}.community-feed-header{flex-wrap:wrap}}
 
 /* Complete platform — community and earned Elite surfaces. */
+.community-feed-tools{display:flex;align-items:center;gap:8px}.community-moderation-panel{margin-top:16px;padding:20px}.community-moderation-queue{display:grid;gap:10px;margin-top:14px}.community-moderation-item{padding:14px;border:1px solid #55445f;border-radius:12px;background:#191626}.community-moderation-item h3{margin:8px 0;font-size:14px}.community-moderation-item p{margin:5px 0;color:#c4bdce;font-size:12px;line-height:1.55;white-space:pre-wrap}.community-moderation-meta{color:#e8a4c2;font-size:10px;font-weight:800}.community-moderation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.community-moderation-actions button{padding:8px 11px;border:1px solid #4b405b;border-radius:8px;background:#241e31;color:#f1eaf6;font-size:10px}
 .community-page-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,38px);margin-bottom:16px;border:1px solid #55445f;border-radius:22px;background:radial-gradient(circle at 85% 20%,#69365a66,transparent 35%),linear-gradient(125deg,#2b2037,#171522 70%);box-shadow:0 20px 55px #0005}
 .community-page-hero h1{margin:8px 0;font-size:clamp(30px,5vw,48px);letter-spacing:-1.6px}.community-page-hero p{max-width:620px;color:#c2b9cd;line-height:1.6}
 .community-hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}.community-live-note{color:#aaa3b8;font-size:11px}.community-live-note i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#56d69a;box-shadow:0 0 12px #56d69a}
@@ -360,11 +361,15 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
   </aside>
  </div>
  <section class="panel community-feed-panel">
-  <div class="community-feed-heading"><div><span class="eyebrow">VAN SPELERS, VOOR SPELERS</span><h2>De community-feed</h2><p>Wat leeft er op dit moment in Leonida?</p></div><button class="btn secondary" id="communityPostsRefresh" type="button">Vernieuwen ↻</button></div>
+  <div class="community-feed-heading"><div><span class="eyebrow">VAN SPELERS, VOOR SPELERS</span><h2>De community-feed</h2><p>Wat leeft er op dit moment in Leonida?</p></div><div class="community-feed-tools"><button class="btn secondary" id="communityModerationOpen" type="button" hidden>Moderatie</button><button class="btn secondary" id="communityPostsRefresh" type="button">Vernieuwen ↻</button></div></div>
   <div class="community-feed-filters" role="group" aria-label="Filter communityberichten">
    <button type="button" data-community-filter="all" aria-pressed="true">Alles</button><button type="button" data-community-filter="discussion">Discussies</button><button type="button" data-community-filter="question">Vragen</button><button type="button" data-community-filter="tip">Tips</button><button type="button" data-community-filter="discovery">Ontdekkingen</button><button type="button" data-community-filter="achievement">Achievements</button><button type="button" data-community-filter="screenshot">Clips & screenshots</button>
   </div>
   <div id="communityPostsFeed" class="community-posts-feed" aria-live="polite"><div class="community-feed-empty">De community-feed wordt geladen…</div></div>
+ </section>
+ <section class="panel community-moderation-panel" id="communityModerationPanel" hidden>
+  <div class="community-feed-heading"><div><span class="eyebrow">SOCIALBOOST MODERATION</span><h2>Moderatie-wachtrij</h2><p>Beoordeel gemelde communityberichten en reacties.</p></div><button class="btn secondary" type="button" id="communityModerationRefresh">Vernieuwen ↻</button></div>
+  <div id="communityModerationQueue" class="community-moderation-queue"><p class="community-feed-empty">Geen open meldingen.</p></div>
  </section>
 </section>
 <section id="elite" class="hidden">
