@@ -943,7 +943,7 @@ jobs:
             require('fs').writeFileSync('artifacts/leonida-elite-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
-            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.xp||!report.checks.missions||!report.checks.categories||!report.checks.noSales||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44)process.exit(1);
+            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.xp||!report.checks.missions||!report.checks.categories||!report.checks.noSales||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44))process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
