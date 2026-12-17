@@ -617,6 +617,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   host.replaceChildren(communityText('p','Reacties laden…','community-feed-empty'));
   try{
    const data=await request('community/posts/'+postId+'/comments',null,'GET');host.replaceChildren();
+   const commentCountButton=host.closest('.community-post-card')?.querySelector('[data-action="comments"]');if(commentCountButton)commentCountButton.textContent='Reacties ('+(data.comments||[]).length+')';
    (data.comments||[]).forEach(comment=>{
     const row=document.createElement('article');row.className='community-comment';
     const author=communityText('strong',(comment.avatar||'🎮')+' '+(comment.gamertag||'Leonida-speler'));
@@ -629,7 +630,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    const submit=document.createElement('button');submit.type='submit';submit.className='btn primary';submit.textContent='Plaatsen';
    form.append(input,submit);form.addEventListener('submit',async event=>{
     event.preventDefault();submit.disabled=true;
-    try{await request('community/posts/'+postId+'/comments',{body:input.value});await loadDiscussionComments(postId,host);await loadDiscussionFeed();}
+    try{await request('community/posts/'+postId+'/comments',{body:input.value});await loadDiscussionComments(postId,host);}
     catch(error){communityPostMessage(error.message,'error');submit.disabled=false;}
    });
    host.append(form);
