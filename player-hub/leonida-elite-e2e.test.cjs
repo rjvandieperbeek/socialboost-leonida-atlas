@@ -27,7 +27,7 @@ async function installMocks(page,authenticated,calls){
   if(path==='/api/v1/elite'&&method==='GET')return ok(route,{
    unlocked,eligible:true,unlockedAt:unlocked?'2026-12-17 14:00:00':null,criteriaVersion:1,
    totalXp:2500,targetXp:2500,completedMissions:15,requiredMissions:15,
-   completedCategories:3,requiredCategories:3,activityCategories:['Ontdekkingen','Collectibles','Gidsstappen'],
+   completedCategories:3,requiredCategories:3,activityCategories:['Ontdekkingen','Collectible-missies','Gidsstappen'],
    progressPercent:100,nextStep:unlocked?'Leonida Elite is permanent aan je account gekoppeld.':'Alle voorwaarden zijn behaald. Activeer je permanente Elite-status.',
    statusMessage:unlocked?'Je hebt Leonida Elite verdiend. Deze status blijft permanent van jou.':'Je voldoet aan alle voorwaarden. Je kunt Leonida Elite nu claimen.'
   });
@@ -68,6 +68,22 @@ async function installMocks(page,authenticated,calls){
    await page.waitForFunction(()=>document.querySelector('#eliteStatusMessage')?.textContent.includes('permanent van jou'));
    assert.equal(await page.locator('#eliteClaimButton').isVisible(),false);
    assert(calls.some(call=>call.method==='POST'&&call.path==='/api/v1/elite/evaluate'),'Elite claim must be server-authoritative');
+
+   // Session planner is a free local tool and never awards XP.
+   await page.locator('#eliteSessionForm [name="gameMode"]').selectOption('gta_online');
+   await page.locator('#eliteSessionForm [name="goal"]').fill('Plan een GTA Online crew-avond');
+   await page.locator('#eliteSessionForm [name="notes"]').fill('Samen een route en doelen afspreken.');
+   await page.locator('#eliteSessionForm button[type="submit"]').click();
+   await page.locator('.elite-session-item').waitFor({state:'visible'});
+   assert.match(await page.locator('.elite-session-item').innerText(),/GTA Online/);
+   assert.match(await page.locator('.elite-session-item').innerText(),/Plan een GTA Online crew-avond/);
+   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('socialboost-elite-session-plan-v1')||'[]'));
+   assert.equal(stored.length,1);
+   assert.equal(stored[0].gameMode,'gta_online');
+   assert.equal(stored[0].completed,false);
+   await page.locator('.elite-session-item button').first().click();
+   assert.equal(await page.locator('.elite-session-item').evaluate(el=>el.classList.contains('is-complete')),true);
+   assert.equal(calls.some(call=>call.method==='POST'&&/xp|progression/i.test(call.path))&&calls.some(call=>call.method==='POST'&&call.path!=='/api/v1/elite/evaluate'),false,'saving a session plan must not award XP or write progression');
    await context.close();
   }
   // Mobile guest: can understand the Elite journey but cannot claim another player's status.
