@@ -122,6 +122,9 @@ jobs:
           test -s player-hub/auto-content-e2e.test.cjs
           node --check player-hub/auto-content-e2e.test.cjs
           grep -q 'SocialBoost Intel · aparte omgeving' player-hub/players.js
+          grep -q 'href="#/glitches" data-search-terms="gta 6 hq glitches updates' player-hub/players.js
+          grep -q 'aria-label="GTA 6 HQ Glitches & Updates"' player-hub/players.js
+          grep -q 'primary_nav_anchor' scripts/patch-gta6-hq-socialboost.py
           grep -q 'renderSocialBoostContent' player-hub/players.js
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
