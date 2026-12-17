@@ -60,7 +60,16 @@ async function installApiMocks(page, options, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
-      await sessionResponsePromise;
+      await sessionResponsePromise.catch(async error => {
+        console.error('Elite session response diagnostic:', JSON.stringify({
+          calls,
+          pageErrors: errors,
+          pageUrl: page.url(),
+          premiumVisible: await page.locator('#sb-premium-page').isVisible().catch(() => false),
+          sessionText: await page.locator('#sb-elite-error').innerText().catch(() => '')
+        }));
+        throw error;
+      });
       await page.locator('#sb-elite-guest').waitFor({ state: 'visible', timeout: 10000 });
       const body = await page.locator('#sb-premium-page').innerText();
       assert.match(body, /Verdien je plek in Leonida/i);
