@@ -90,6 +90,10 @@ async function installApiMocks(page, options, calls) {
       assert.match(await page.locator('#sb-elite-xp-value').innerText(), /1\.800 \/ 2\.500/);
       assert.match(await page.locator('#sb-elite-missions-value').innerText(), /10 \/ 15/);
       assert.match(await page.locator('#sb-elite-categories-value').innerText(), /2 \/ 3/);
+      assert.equal(await page.locator('#sb-elite-overall-percent').innerText(), '69%', 'overall progress must reflect the three live criteria');
+      assert.equal(await page.locator('[data-elite-step="xp"]').evaluate(el => el.classList.contains('is-complete')), false);
+      assert.equal(await page.locator('[data-elite-step="xp"]').evaluate(el => el.classList.contains('is-current')), true);
+      assert.equal(await page.locator('[data-elite-step="missions"]').evaluate(el => el.classList.contains('is-current')), false);
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
       await context.close();
