@@ -47,6 +47,18 @@ const watchdog = setTimeout(() => {
         await necessaryButton.evaluate(button => button.click());
         await page.waitForTimeout(250);
       }
+      // The spoiler notice is shown after the intro finishes; closing it with
+      // Continue also triggers the app's normal first-visit setup flow.
+      for (const selector of ['dialog.spoiler-ask[open]', 'dialog.collab-note[open]']) {
+        const dialog = page.locator(selector);
+        if (await dialog.isVisible().catch(() => false)) {
+          const action = dialog.getByRole('button', { name: /^Continue$/i });
+          if (await action.isVisible().catch(() => false)) {
+            await action.evaluate(button => button.click());
+            await page.waitForTimeout(350);
+          }
+        }
+      }
     }
 
     mark('open homepage');
@@ -87,6 +99,7 @@ const watchdog = setTimeout(() => {
     // The HQ shell's animated entry splash can remain above the page after route
     // rendering. Wait for the real overlay to leave before exercising a control.
     await page.locator('#splash').waitFor({ state: 'hidden', timeout: 15000 });
+    await dismissFirstVisitOverlays();
     assert.ok(await page.locator('.sb-auto-filters a').count() >= 5, 'content filters must be visible');
     mark('glitches route and filters visible');
 
