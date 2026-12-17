@@ -346,7 +346,7 @@ jobs:
         run: |
           echo "::warning::Build and source validation succeeded, but Cloud86 staging could not be reached over SSH. Deployment was safely skipped; no production files were changed."
 
-      - name: Capture current Premium page before comparison
+      - name: Capture current Elite page before comparison
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           mkdir -p /tmp/playerhub-browser artifacts
@@ -877,7 +877,7 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Inspect Leonida+ page on desktop and mobile
+      - name: Inspect Leonida Elite page on desktop and mobile
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
@@ -891,10 +891,10 @@ jobs:
             await page.waitForTimeout(1200);
             const edgeText=await page.locator('body').innerText().catch(()=> '');
             if((await page.title()).includes('Even geduld')||edgeText.includes('Wacht terwijl de aanvraag wordt gecontroleerd')){
-              require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify({url:page.url(),status:response?.status()??null,skipped:true,reason:'Cloudflare edge challenge blocked the external browser runner; desktop and mobile screenshots cannot be verified.'},null,2));
-              await page.screenshot({path:'artifacts/leonida-plus-after-desktop-edge-challenge.png',fullPage:true});
+              require('fs').writeFileSync('artifacts/leonida-elite-after-report.json',JSON.stringify({url:page.url(),status:response?.status()??null,skipped:true,reason:'Cloudflare edge challenge blocked the external browser runner; desktop and mobile screenshots cannot be verified.'},null,2));
+              await page.screenshot({path:'artifacts/leonida-elite-after-desktop-edge-challenge.png',fullPage:true});
               await browser.close();
-              console.log('Leonida+ visual browser check skipped: Cloudflare edge challenge.');
+              console.log('Leonida Elite visual browser check skipped: Cloudflare edge challenge.');
               return;
             }
             await page.keyboard.press('Escape').catch(()=>{});
@@ -923,13 +923,13 @@ jobs:
             });
             const title=await page.title();
             const body=await page.locator('body').innerText();
-            const featureStatus=await page.evaluate(async()=>{try{const r=await fetch('/api/v1/leonida-plus/status');const j=await r.json();return j.data?.enabled===true;}catch(e){return null;}});
+            const featureStatus='server-authoritative Elite status';
             const desktop=await page.evaluate(()=>{
               const page=document.querySelector('.sb-premium-page');
               const end=document.querySelector('.sb-premium-end');
               return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,pageHeight:page?.scrollHeight??0,endBottom:end?.getBoundingClientRect().bottom??null,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth};
             });
-            await page.screenshot({path:'artifacts/leonida-plus-after-desktop.png',fullPage:true});
+            await page.screenshot({path:'artifacts/leonida-elite-after-desktop.png',fullPage:true});
             await page.setViewportSize({width:390,height:844});
             await page.waitForTimeout(300);
             const mobile=await page.evaluate(()=>{
@@ -937,16 +937,16 @@ jobs:
               const controls=[...document.querySelectorAll('.sb-premium-page button')].filter(x=>!x.hidden&&x.getClientRects().length);
               return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth,smallestButton:controls.length?Math.min(...controls.map(x=>x.getBoundingClientRect().height)):null,endBottom:end?.getBoundingClientRect().bottom??null};
             });
-            await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Jouw wereld.'),price:body.includes('€7,99'),freeProgress:body.includes('Je hoeft nooit te betalen om vooruit te komen.'),fairPayment:body.includes('Je betaalt voor SocialBoost. Niet voor GTA-content'),faq:body.includes('Kan ik mijn voortgang op een ander apparaat herstellen?')}};
+            await page.screenshot({path:'artifacts/leonida-elite-after-mobile.png',fullPage:true});
+            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Verdien je plek in Leonida.'),xp:body.includes('2.500 XP'),missions:body.includes('15 missies'),categories:body.includes('3 verschillende categorieën'),noSales:!body.includes('€7,99')&&!body.includes('Stripe')}};
             require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
-            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.price||!report.checks.freeProgress||!report.checks.fairPayment||!report.checks.faq||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44))process.exit(1);
+            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.xp||!report.checks.missions||!report.checks.categories||!report.checks.noSales||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44)process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
-      - name: Exercise Leonida+ checkout and subscription flows with mocked API
+      - name: Exercise Elite XP progression and permanent unlock with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         continue-on-error: true
         run: |

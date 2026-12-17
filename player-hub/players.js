@@ -1,13 +1,6 @@
 /* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL, requestAnimationFrame */
 (() => {
   'use strict';
-  // Keep Stripe return parameters out of the hash route so #/premium remains a canonical route.
-  if (/^#\/premium\?/.test(location.hash)) {
-    const hashQuery = new URLSearchParams(location.hash.split('?')[1] || '');
-    const mergedQuery = new URLSearchParams(location.search || '');
-    hashQuery.forEach((value,key) => { if (!mergedQuery.has(key)) mergedQuery.set(key,value); });
-    history.replaceState(null,'',location.pathname+(mergedQuery.toString()?'?'+mergedQuery.toString():'')+'#/premium');
-  }
   if (window.__sbPlayersLoaded) return;
   window.__sbPlayersLoaded = true;
 
@@ -2438,164 +2431,112 @@
   }
 
 
-  // Leonida+ conversion page. XP, levels, streaks and rewards remain outside the paid entitlement.
+  // Leonida Elite is earned through server-verified XP and claimed missions. No purchases or paid advantages.
   function renderPremium() {
-    document.title = 'Leonida+ | Haal meer uit jouw Leonida';
-    const returnHashParams = new URLSearchParams(location.hash.split('?')[1] || '');
-    const returnUrlParams = new URLSearchParams(location.search || '');
-    returnHashParams.forEach((value,key) => { if (!returnUrlParams.has(key)) returnUrlParams.set(key,value); });
-    const checkoutResult = returnUrlParams.get('checkout') || '';
-    const returnedFromCheckout = returnUrlParams.has('session_id') || returnUrlParams.has('success') || returnUrlParams.has('canceled') || ['success','cancelled','canceled'].includes(checkoutResult);
-    const canceledCheckout = returnUrlParams.has('canceled') || checkoutResult === 'cancelled' || checkoutResult === 'canceled';
+    document.title = 'Leonida Elite | SocialBoost';
     view.innerHTML = [
-      '<main class="sb-premium-page sb-premium-v3" id="sb-premium-page">',
+      '<main class="sb-premium-page sb-elite-page" id="sb-premium-page">',
       '<a class="sb-premium-back" href="#players">← Terug naar Mijn Leonida</a>',
-      '<section class="sb-plus-hero">',
-      '<div class="sb-plus-hero-art" aria-hidden="true"><div class="sb-plus-sun"></div><div class="sb-plus-skyline"></div><div class="sb-plus-road"></div><span class="sb-plus-art-label">LEONIDA · YOUR WORLD</span></div>',
-      '<div class="sb-plus-hero-content"><span class="sb-plus-kicker">SOCIALBOOST PRESENTS <b>LEONIDA+</b></span>',
-      '<p class="sb-plus-eyebrow">VOOR SPELERS DIE ELKE HOEK WILLEN ONTDEKKEN</p>',
-      '<h1>Jouw wereld.<br><em>Jouw ontdekking.</em><br>Meer uit Leonida.</h1>',
-      '<p class="sb-plus-lead">Mijn Leonida bewaart jouw reis. Leonida+ geeft je nu extra gereedschap om je ontdekkingen te analyseren, je volgende doelen te plannen en je Story Mode- en GTA Online-sessies overzichtelijk te houden. Geen betaalde XP, levels of gamevoordelen — je betaalt voor slimme SocialBoost-tools rond jouw avontuur.</p>',
-      '<div class="sb-plus-hero-bottom"><div class="sb-plus-price"><strong>€7,99</strong><span>per maand <i>·</i> inclusief btw</span></div><div class="sb-plus-hero-action"><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout">Ontdek Leonida+</button><small>Optioneel abonnement · veilig via Stripe</small></div></div>',
-      '<div class="sb-plus-proof"><span>✓ De gratis basis blijft waardevol</span><span>✓ XP en beloningen blijven gratis</span><span>✓ Opzegbaar via je account</span></div>',
-      '</div></section>',
-      '<section class="sb-premium-checkout-return" id="sb-plus-return-message" role="status" aria-live="polite" hidden></section>',
-      '<section class="sb-plus-section sb-plus-intro-section"><div class="sb-plus-section-title"><span>MEER DAN EEN KAART</span><h2>Leonida ontdek je.<br><em>Mijn Leonida houdt het voor je bij.</em></h2><p>Je avontuur bestaat uit honderden kleine ontdekkingen. Mijn Leonida brengt ze samen op één plek — van locaties en collectibles tot je persoonlijke voortgang.</p></div><div class="sb-plus-feature-showcase"><article class="sb-plus-feature-main"><div class="sb-plus-feature-visual sb-plus-visual-map"><span class="sb-plus-visual-pin">⌖</span><span class="sb-plus-visual-route"></span><span class="sb-plus-visual-tag">YOUR DISCOVERY LOG</span></div><div><span class="sb-plus-feature-label">01 / ONTDEKKEN</span><h3>Maak Leonida jouw eigen atlas</h3><p>Bewaar plekken die je wilt bezoeken, verzamel interessante locaties en bouw aan een overzicht van jouw eigen ontdekkingen.</p></div></article><article class="sb-plus-feature"><div class="sb-plus-feature-visual sb-plus-visual-collection"><span>▤</span><b>COLLECTIONS</b><i>Organiseer je vondsten</i></div><span class="sb-plus-feature-label">02 / VERZAMELEN</span><h3>Alles wat je vindt, op zijn plek</h3><p>Houd favorieten, verzamelingen en persoonlijke notities overzichtelijk bij.</p></article><article class="sb-plus-feature"><div class="sb-plus-feature-visual sb-plus-visual-progress"><span class="sb-plus-progress-ring">↗</span><b>PLAYER JOURNEY</b><i>Jouw voortgang in beeld</i></div><span class="sb-plus-feature-label">03 / VOORTGANG</span><h3>Zie hoe ver je bent gekomen</h3><p>Volg je ontdekkingen, statistieken en prestaties in Mijn Leonida.</p></article></div></section>',
-      '<section class="sb-plus-mode-band"><div><span>STORY MODE</span><strong>Jouw verhaal, jouw ontdekkingen.</strong></div><div><span>GTA ONLINE</span><strong>Jouw online wereld, jouw overzicht.</strong></div><p>Houd je ervaringen overzichtelijk. De voortgang van beide spelmodi blijft gescheiden.</p></section>',
-      '<section class="sb-plus-section sb-plus-usecases" id="sb-plus-why-pay"><div class="sb-plus-section-title"><span>WAAROM ZOU JE HIERVOOR BETALEN?</span><h2>Je betaalt niet om verder te komen.<br><em>Je betaalt om slimmer te spelen.</em></h2><p>Voor €7,99 per maand krijg je extra SocialBoost-gereedschap dat je tijdens en na het gamen echt gebruikt: inzicht in je ontdekkingen, een concreet plan voor je volgende sessie en een plek om je eigen doelen en afspraken bij te houden.</p></div><div class="sb-plus-usecase-grid"><article><span class="sb-plus-usecase-number">VOORBEELD 01 · OVERZICHT</span><h3>“Wat heb ik eigenlijk al gevonden?”</h3><p>Je hebt meerdere avonden door Leonida gereden, maar weet niet meer hoeveel je hebt ontdekt. Open je persoonlijke rapport en zie bijvoorbeeld <strong>42 ontdekkingen</strong>, je voortgang per categorie en wat er nog openstaat.</p><div class="sb-plus-usecase-result"><b>Wat levert het op?</b><span>Je ziet waar je staat, kiest bewust je volgende categorie en kunt je rapport als CSV bewaren.</span></div></article><article><span class="sb-plus-usecase-number">VOORBEELD 02 · STORY MODE</span><h3>“Ik heb vanavond maar 45 minuten.”</h3><p>Je wilt niet doelloos rondrijden. Zet vooraf je eigen sessiedoel klaar: <strong>bezoek 3 onbekende locaties en zoek 2 collectibles.</strong> Vink na het spelen af wat je zelf hebt afgerond.</p><div class="sb-plus-usecase-result"><b>Wat levert het op?</b><span>Je begint met een plan en houdt je eigen sessiedoelen overzichtelijk bij.</span></div></article><article><span class="sb-plus-usecase-number">VOORBEELD 03 · GTA ONLINE</span><h3>“Vanavond spelen we met de crew.”</h3><p>Leg je eigen Online-doel vast, bijvoorbeeld <strong>twee activiteiten afronden</strong>. Noteer erbij: “vrijdag 20:00 verzamelen bij de garage” en houd na afloop bij wat jullie hebben gedaan.</p><div class="sb-plus-usecase-result"><b>Wat levert het op?</b><span>Afspraken, doelen en notities staan bij elkaar in jouw SocialBoost-sessieplanner.</span></div></article></div><p class="sb-plus-feature-status"><strong>Eerlijk en duidelijk:</strong> dit zijn voorbeelden van hoe je de tools gebruikt. Het rapport gebruikt jouw opgeslagen SocialBoost-activiteit. De planners bewaren jouw invoer op dit apparaat. SocialBoost leest geen live GTA-data uit en Leonida+ geeft geen betaalde XP, levels of gameplayvoordeel.</p></section>',
-      '<section class="sb-plus-section sb-plus-elite" id="sb-plus-elite"><div class="sb-plus-section-title"><span>JOUW VOLGENDE STATUS · LEONIDA+</span><h2>Hoe word je <em>Elite?</em></h2><p>Leonida+ Elite is de herkenbare SocialBoost-lidmaatschapsstatus voor spelers die meer uit hun ontdekkingstocht willen halen. Zo bereik je die status — zonder je gratis gamevoortgang te kopen.</p></div><div class="sb-plus-elite-layout"><div class="sb-plus-elite-steps"><article><span>01</span><div><b>Maak je gratis account aan</b><p>Log in bij Mijn Leonida. Zo blijft je SocialBoost-account en je eigen voortgang van jou.</p></div></article><article><span>02</span><div><b>Kies Leonida+</b><p>Kies het optionele lidmaatschap voor €7,99 per maand inclusief btw. Je ziet eerst rustig wat je krijgt.</p></div></article><article><span>03</span><div><b>Bevestig je lidmaatschap</b><p>Rond de betaling af via de beveiligde betaalomgeving. Zodra SocialBoost de betaling bevestigt, wordt je Leonida+ Elite-status actief.</p></div></article></div><aside class="sb-plus-elite-card"><span class="sb-plus-elite-overline">YOUR MEMBERSHIP STATUS</span><div class="sb-plus-elite-emblem" aria-hidden="true">✦</div><strong>LEONIDA+ <em>ELITE</em></strong><span class="sb-plus-elite-caption">EXCLUSIVE SOCIALBOOST MEMBER</span><span class="sb-plus-elite-badge" id="sb-plus-elite-badge" hidden>✓ ELITE STATUS ACTIEF</span><p id="sb-plus-elite-status" role="status" aria-live="polite">Na bevestiging van je lidmaatschap wordt jouw Elite-status hier geactiveerd.</p></aside></div><p class="sb-plus-elite-note"><strong>Belangrijk verschil:</strong> Leonida+ Elite is je SocialBoost-lidmaatschapsstatus. Het is geen betaalde GTA-rank: je XP, levels, missies, streaks en alle 15 levelbeloningen verdien je gewoon gratis in Mijn Leonida. Je betaalt voor de extra rapportage- en planningstools.</p></section>',
-      '<section class="sb-plus-free"><div><span class="sb-plus-kicker">ALTIJD GRATIS</span><h2>Je hoeft nooit te betalen om vooruit te komen.</h2><p>De kern van Mijn Leonida blijft voor iedereen toegankelijk. Je betaalt niet om XP te verdienen, levels te halen of beloningen vrij te spelen.</p></div><div class="sb-plus-free-list"><span>✓ Leonida-kaart en basisdatabase</span><span>✓ XP, levels en achievements</span><span>✓ Missies en streaks</span><span>✓ Alle 15 levelbeloningen</span><span>✓ Story Mode en GTA Online</span><span>✓ Je account en opgebouwde voortgang</span></div></section>',
-      '<section class="sb-plus-section sb-plus-insights" id="sb-plus-insights"><div class="sb-plus-section-title"><span>LEONIDA+ TOOL 01 · PERSOONLIJKE INZICHTEN</span><h2>Niet meer zoeken op gevoel.<br><em>Zie precies waar je staat.</em></h2><p>Bekijk hoe een persoonlijk rapport je ontdekkingen inzichtelijk maakt. Je ziet niet alleen wat je hebt gevonden, maar ook waar nog werk ligt en welke categorie je volgende avond aandacht verdient.</p></div><div class="sb-plus-insights-panel" id="sb-plus-insights-content"><div class="sb-plus-insights-locked" data-premium-sample="report"><span class="sb-plus-preview-kicker">INTERACTIEF VOORBEELD · GEEN ECHTE SPELERDATA</span><strong>Zo ziet jouw persoonlijke rapport eruit</strong><p>Stel: je hebt verspreid over meerdere speelsessies 42 items ontdekt. Dit voorbeeld laat zien hoe Leonida+ jouw voortgang samenvat.</p><div class="sb-plus-demo-stats"><article><span>Ontdekkingen</span><b>42</b></article><article><span>Database-dekking</span><b>18%</b></article><article><span>Nog te vinden</span><b>191</b></article></div><div class="sb-plus-demo-bars"><p><span>Locaties</span><b>24 / 60 · 40%</b></p><i><em style="width:40%"></em></i><p><span>Collectibles</span><b>12 / 80 · 15%</b></p><i><em style="width:15%"></em></i><p><span>Activiteiten</span><b>3 / 35 · 9%</b></p><i><em style="width:9%"></em></i><p><span>Voertuigen</span><b>2 / 40 · 5%</b></p><i><em style="width:5%"></em></i><p><span>Overige items</span><b>1 / 18 · 6%</b></p><i><em style="width:6%"></em></i></div><div class="sb-plus-preview-export"><span>CSV-rapport</span><strong>Download je eigen categorieoverzicht na activatie van Leonida+.</strong></div><p class="sb-plus-insights-note">Voorbeeldcijfers zijn illustratief. Je eigen rapport gebruikt uitsluitend jouw opgeslagen SocialBoost-activiteit — geen live GTA-data.</p></div></div></section>',
-      '<section class="sb-plus-section sb-plus-online-tools" id="sb-plus-online-tools"><div class="sb-plus-section-title"><span>LEONIDA+ TOOL 02 · STORY MODE & GTA ONLINE</span><h2>Elke sessie met een plan.<br><em>Jouw doelen, jouw overzicht.</em></h2><p>Maak vooraf een lijst met doelen, leg crew-afspraken vast en vink na je sessie af wat je hebt gedaan. Kies hieronder een voorbeeld voor Story Mode of GTA Online. Dit is een SocialBoost-planner: je voert zelf je doelen in; er is geen live koppeling met Rockstar.</p></div><div class="sb-plus-online-panel" id="sb-plus-online-content"><div class="sb-plus-online-locked" data-premium-sample="planner"><span class="sb-plus-preview-kicker">INTERACTIEVE DEMO · WIJZIGINGEN WORDEN NIET OPGESLAGEN</span><strong>Zo werkt jouw sessieplanner</strong><p>Wissel tussen spelmodi en vink voorbeeldtaken af. Na activatie maak je jouw eigen doelen, notities en sessiehistorie.</p><div class="sb-plus-demo-mode-tabs" role="group" aria-label="Kies een voorbeeldspelmodus"><button type="button" data-demo-mode="online" aria-pressed="true">GTA Online</button><button type="button" data-demo-mode="story" aria-pressed="false">Story Mode</button></div><div class="sb-plus-demo-session" data-demo-panel="online"><b>GTA ONLINE · CREW-AVOND</b><label><input type="checkbox" data-demo-task><span>Crew verzamelen en rollen verdelen</span></label><label><input type="checkbox" data-demo-task><span>Twee activiteiten afronden</span></label><label><input type="checkbox" data-demo-task><span>Nieuwe locatie ontdekken</span></label><label><input type="checkbox" data-demo-task><span>Opbrengst en notities vastleggen</span></label></div><div class="sb-plus-demo-session" data-demo-panel="story" hidden><b>STORY MODE · AVONDSessie</b><label><input type="checkbox" data-demo-task><span>Drie onbekende locaties bezoeken</span></label><label><input type="checkbox" data-demo-task><span>Twee collectibles zoeken</span></label><label><input type="checkbox" data-demo-task><span>Een gidsstap afronden</span></label><label><input type="checkbox" data-demo-task><span>Mijn ontdekkingen noteren</span></label></div><p class="sb-plus-demo-progress" id="sb-plus-demo-progress" role="status" aria-live="polite">0 van 4 voorbeeldtaken afgerond.</p><span>De demo wordt niet bewaard. Jouw eigen planner en CSV-overzicht zijn beschikbaar na activatie.</span></div></div></section>',
-      '<section class="sb-plus-section sb-plus-compare"><div class="sb-plus-section-title"><span>GRATIS + LEONIDA+</span><h2>Wat krijg je concreet?</h2><p>Gratis houdt jouw voortgang bij. Leonida+ voegt direct bruikbare SocialBoost-tools toe om je ontdekkingstocht en speelsessies te plannen, analyseren en bewaren.</p></div><div class="sb-plus-compare-grid"><article><span class="sb-plus-plan-label">VOOR IEDEREEN</span><h3>Gratis</h3><p class="sb-plus-plan-price">€0 <small>altijd</small></p><ul><li>De Leonida Atlas en basisdatabase</li><li>Ontdekken en je voortgang bijhouden</li><li>XP, levels, missies en streaks</li><li>Alle 15 levelbeloningen</li><li>Story Mode en GTA Online</li></ul><span class="sb-plus-plan-foot">Een waardevolle ervaring, zonder betaalmuur op voortgang.</span></article><article class="sb-plus-plan-plus"><span class="sb-plus-plan-label">VOOR DE FANATIEKE ONTDEKKER</span><h3>Leonida+</h3><p class="sb-plus-plan-price">€7,99 <small>/ maand · incl. btw</small></p><ul><li>Alles uit de gratis versie</li><li>Persoonlijk rapport met categorieën, resterende items en CSV-export</li><li>Story Mode-sessieplanner met eigen doelen en afvinklijst</li><li>GTA Online-sessieplanner voor crew-doelen en sessienotities</li><li>Jouw sessiehistorie en doelen op dit apparaat bewaren</li><li>Optioneel en zelf te beheren</li></ul><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout-bottom">Kies Leonida+</button><span class="sb-plus-plan-foot">Je betaalt voor SocialBoost. Niet voor GTA-content of in-game voordelen.</span></article></div></section>',
-      '<section class="sb-plus-trust"><div><span>JOUW ACCOUNT. JOUW VOORTGANG.</span><h2>Wat jij hebt opgebouwd, blijft van jou.</h2><p>Je account, gesynchroniseerde voortgang, XP, levels, streaks en vrijgespeelde beloningen blijven van jou. Ook als je Leonida+ opzegt, raak je niets kwijt wat je hebt opgebouwd.</p></div><div class="sb-plus-trust-points"><article><b>01</b><strong>Geen pay-to-win</strong><span>Geen betaalde XP, levels of gamevoordelen.</span></article><article><b>02</b><strong>Zelf beheren</strong><span>Beheer of zeg je abonnement op via de beveiligde Stripe-omgeving.</span></article><article><b>03</b><strong>Veilig afrekenen</strong><span>Je betaalgegevens worden door Stripe verwerkt.</span></article></div></section>',
-      '<section class="sb-plus-final"><div><span class="sb-plus-kicker">SOCIALBOOST · LEONIDA+</span><h2>Klaar om meer uit<br><em>jouw Leonida te halen?</em></h2><p>Één optioneel abonnement. Een wereld aan ontdekkingen.</p></div><div class="sb-plus-final-price"><strong>€7,99</strong><span>per maand · inclusief btw</span><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-plus-checkout-final">Start met Leonida+</button><small>Je bevestigt je abonnement altijd eerst bij Stripe.</small></div></section>',
-      '<section class="sb-plus-section sb-plus-faq-section"><div class="sb-plus-section-title"><span>GOED OM TE WETEN</span><h2>Veelgestelde vragen</h2></div><div class="sb-premium-faq">',
-      '<details><summary>Waar betaal ik precies voor?</summary><p>Voor tools die je direct in SocialBoost gebruikt: een persoonlijk ontdekkingsrapport per categorie met resterende items en CSV-export, plus een Story Mode- en GTA Online-sessieplanner waarin je eigen doelen, crew-afspraken en notities vastlegt. De planners bewaren jouw invoer op dit apparaat. Ze lezen geen live GTA-data uit en geven geen in-game voordeel.</p></details>',
-      '<details><summary>Blijven XP, levels en beloningen gratis?</summary><p>Ja. XP, levels, missies, streaks en alle 15 levelbeloningen blijven gratis beschikbaar. Leonida+ geeft geen betaalde XP of gameplayvoordeel.</p></details>',
-      '<details><summary>Kan ik mijn voortgang op een ander apparaat herstellen?</summary><p>Voortgang die met je SocialBoost-account is gesynchroniseerd, kun je na inloggen op een ander apparaat terugvinden. Gastgegevens die alleen lokaal in je browser staan, worden niet automatisch overgezet.</p></details>',
-      '<details><summary>Hoe zeg ik mijn abonnement op?</summary><p>Je beheert je abonnement via de beveiligde Stripe-klantomgeving. Opzeggen verwijdert je account of opgebouwde voortgang niet.</p></details>',
-      '<details><summary>Welke betaalmethoden zijn beschikbaar?</summary><p>Stripe toont de betaalmethoden die voor jouw land, apparaat en abonnementsinstelling beschikbaar zijn, zoals iDEAL, Apple Pay of kaart.</p></details>',
-      '<details><summary>Koop ik hiermee GTA-content of Rockstar-assets?</summary><p>Nee. Leonida+ is een onafhankelijk SocialBoost-abonnement voor aanvullende SocialBoost-tools. Het bevat geen GTA-content, Rockstar-assets, in-game valuta of officiële gamevoordelen. SocialBoost is niet verbonden aan Rockstar Games of Take-Two Interactive.</p></details>',
-      '</div></section>',
-      '<footer class="sb-premium-end"><span class="sb-premium-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA+</span><p>Mijn Leonida bewaart jouw reis. Leonida+ geeft je extra mogelijkheden om die reis te organiseren — zonder je voortgang achter een betaalmuur te zetten.</p><a href="#players">Terug naar Mijn Leonida</a></footer>',
-      '<section class="sb-plus-checkout-step" id="sb-plus-checkout-step" role="dialog" aria-modal="true" aria-labelledby="sb-plus-checkout-title" hidden><div class="sb-plus-checkout-card"><button type="button" class="sb-plus-checkout-close" id="sb-plus-checkout-close" aria-label="Sluiten">×</button><span class="sb-premium-kicker">SOCIALBOOST ✦ LEONIDA+</span><p class="sb-premium-eyebrow">JE ABONNEMENT</p><h2 id="sb-plus-checkout-title">Bijna klaar voor Leonida+.</h2><p>Je kiest voor Leonida+ voor €7,99 per maand inclusief btw. Controleer je abonnement en betaalmethode veilig bij Stripe. Je abonnement start pas nadat je daar bevestigt.</p><p class="sb-plus-checkout-account" id="sb-plus-checkout-account" role="status">Je accountstatus wordt gecontroleerd…</p><div class="sb-plus-checkout-actions"><a class="sb-premium-cta" id="sb-plus-checkout-account-link" href="#players?account=1" hidden>Gratis account aanmaken / inloggen</a><button type="button" class="sb-premium-cta" id="sb-plus-checkout-continue" hidden>Verder naar Stripe</button><button type="button" class="sb-premium-secondary" id="sb-plus-checkout-cancel">Nu niet</button></div><p class="sb-premium-footnote">Je gratis voortgang blijft van jou. Geen betaalde XP of levels.</p></div></section>',
+      '<section class="sb-ph-hero sb-elite-hero">',
+      '<span class="sb-ph-kicker">SOCIALBOOST <span>✦</span> LEONIDA ELITE</span>',
+      '<div class="sb-ph-hero-row"><div><p class="sb-ph-overline">GEEN ABONNEMENT. GEEN AANKOOP. JIJ VERDIENT HET.</p><h1>Verdien je plek in Leonida.</h1><p>Elite is een bijzondere, permanente status voor spelers die actief ontdekken, missies voltooien en hun voortgang opbouwen.</p></div><div class="sb-ph-avatar" aria-hidden="true">🏆</div></div>',
+      '<div class="sb-elite-status-card"><span>JOUW SOCIALBOOST-STATUS</span><strong id="sb-elite-status-title">Elite wacht op jou</strong><p id="sb-elite-status-message" role="status" aria-live="polite">Verdien XP en voltooi missies om jouw Elite-status vrij te spelen.</p><span class="sb-elite-permanent">✦ Eenmaal verdiend, altijd van jou</span></div>',
+      '</section>',
+      '<section class="sb-elite-requirements" aria-labelledby="sb-elite-requirements-title"><div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW DOEL</span><h2 id="sb-elite-requirements-title">Drie voorwaarden. Eén bijzondere status.</h2></div></div><div class="sb-elite-requirement-grid"><article><span class="sb-elite-number">01</span><strong>2.500 XP</strong><p>Verdien SocialBoost-XP door actief te ontdekken en mee te doen.</p></article><article><span class="sb-elite-number">02</span><strong>15 missies</strong><p>Voltooi én claim minimaal 15 missiebeloningen.</p></article><article><span class="sb-elite-number">03</span><strong>3 categorieën</strong><p>Je geclaimde missies moeten samen uit minimaal 3 verschillende categorieën komen.</p></article></div></section>',
+      '<section class="sb-elite-progress-section"><div class="sb-ph-section-heading"><div><span class="sb-ph-eyebrow">JOUW VOORTGANG</span><h2>Hoe dichtbij ben jij?</h2></div></div>',
+      '<div class="sb-elite-guest" id="sb-elite-guest" hidden><p>Log in met je gratis SocialBoost-account om jouw XP en geclaimde missies te bekijken. Als gast kun je ontdekken, maar bouw je geen accountgebonden Elite-voortgang op.</p><a class="sb-elite-login" href="#players?account=1">Gratis account aanmaken of inloggen</a></div>',
+      '<div class="sb-elite-progress-grid" id="sb-elite-progress-grid"><article><div><span>SocialBoost XP</span><strong id="sb-elite-xp-value">0 / 2.500</strong></div><div class="sb-elite-track"><i id="sb-elite-xp-bar"></i></div><small id="sb-elite-xp-remaining">Nog 2.500 XP te verdienen</small></article><article><div><span>Geclaimde missies</span><strong id="sb-elite-missions-value">0 / 15</strong></div><div class="sb-elite-track"><i id="sb-elite-missions-bar"></i></div><small id="sb-elite-missions-remaining">Nog 15 missies te claimen</small></article><article><div><span>Missiecategorieën</span><strong id="sb-elite-categories-value">0 / 3</strong></div><div class="sb-elite-track"><i id="sb-elite-categories-bar"></i></div><small id="sb-elite-categories-remaining">Nog 3 categorieën nodig</small><div class="sb-elite-category-chips" id="sb-elite-category-chips"></div></article></div>',
+      '<div class="sb-elite-claim-row"><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-elite-claim" disabled>Claim je Elite-status</button><span id="sb-elite-claim-hint">De claimknop wordt actief zodra je aan alle drie voorwaarden voldoet.</span></div>',
+      '<p class="sb-elite-error" id="sb-elite-error" role="status" aria-live="polite"></p></section>',
+      '<section class="sb-elite-fairness"><h2>Iedereen kan Elite worden.</h2><p>XP, levels, missies, streaks en alle 15 levelbeloningen blijven gratis. Er bestaat geen betaalde XP, geen betaalde Elite-status en geen snellere route via een aankoop. Story Mode en GTA Online blijven allebei onderdeel van jouw reis.</p><p>Je XP wordt server-side bijgehouden. Dezelfde ontdekking of trackeractie kan niet dubbel meetellen.</p></section>',
+      '<footer class="sb-premium-end"><span class="sb-premium-kicker">SOCIALBOOST ✦ LEONIDA ELITE</span><p>Blijf ontdekken. Voltooi je missies. Verdien je status.</p><a href="#players">Terug naar Mijn Leonida</a></footer>',
       '</main>'
     ].join('');
 
-    const root=view.querySelector('#sb-premium-page');
-    const api=(path,options={})=>fetch('/api/v1/'+path,{credentials:'same-origin',...options});
-    const renderPlusInsights=()=>{
-      const host=root.querySelector('#sb-plus-insights-content');if(!host)return;
-      // Keep the concrete, clearly labelled sample report visible before purchase.
-      // The personalised report replaces it only after the server confirms an active subscription.
-      if(!subscriptionActive){return;}
-      let stats;try{stats=getStats();}catch(_){host.textContent='Je voortgangsrapport wordt geladen zodra jouw SocialBoost-gegevens beschikbaar zijn.';return;}
-      const c=stats.counts||{};const rows=[['Ontdekkingen',c.discoveries||0],['Locaties',c.places||0],['Collectibles',c.collectibles||0],['Gidsstappen',c.guideSteps||0],['Challenges',c.challenges||0],['Trophies',c.trophies||0],['Journal-items',c.journal||0],['Favorieten',c.favourites||0],['Verzamelingen',c.collections||0],['Garagevoertuigen',c.garage||0]];
-      const coverage=stats.totalEntries?Math.min(100,Math.round((Number(c.discoveries||0)/stats.totalEntries)*100)):0;
-      const categoryRows=(stats.categoryBreakdown||[]).map(item=>'<article><span>'+esc(item.name)+'</span><strong>'+item.found+' / '+item.total+'</strong><small>'+item.remaining+' nog te ontdekken</small><i style="width:'+Math.round((item.found/Math.max(1,item.total))*100)+'%"></i></article>').join('');
-      host.innerHTML='<div class="sb-plus-insights-head"><div><span>JOUW SOCIALBOOST-RAPPORT</span><strong>'+coverage+'% database-dekking</strong><small>'+Number(c.discoveries||0)+' van '+Number(stats.totalEntries||0)+' database-items ontdekt · '+Math.max(0,stats.totalEntries-Number(c.discoveries||0))+' nog open</small></div><button type="button" class="sb-premium-cta" id="sb-plus-export-report">Exporteer mijn rapport ↓</button></div><div class="sb-plus-insights-meter" role="img" aria-label="'+coverage+' procent database-dekking"><span style="width:'+coverage+'%"></span></div><div class="sb-plus-insights-grid">'+rows.map(([label,value])=>'<article><span>'+esc(label)+'</span><strong>'+Number(value||0).toLocaleString('nl-NL')+'</strong></article>').join('')+'</div><h3 class="sb-plus-breakdown-title">Waar zit jouw voortgang?</h3><div class="sb-plus-breakdown-grid">'+(categoryRows||'<p>Nog geen categoriegegevens beschikbaar.</p>')+'</div><p class="sb-plus-insights-note">Gebaseerd op jouw opgeslagen SocialBoost-activiteit. Dit zijn geen live statistieken uit GTA VI en deze inzichten geven geen gameplayvoordeel.</p>';
-      const exportButton=host.querySelector('#sb-plus-export-report');exportButton?.addEventListener('click',()=>{const csv=[['Onderdeel','Aantal'],...rows,['Database-items totaal',stats.totalEntries||0],['Database-dekking (%)',coverage],['SocialBoost XP',stats.xp||0]].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mijn-leonida-plus-rapport.csv';link.click();URL.revokeObjectURL(url);});
+    const root = view.querySelector('#sb-premium-page');
+    const guest = root.querySelector('#sb-elite-guest');
+    const grid = root.querySelector('#sb-elite-progress-grid');
+    const claim = root.querySelector('#sb-elite-claim');
+    const error = root.querySelector('#sb-elite-error');
+    let sessionData = null;
+    const api = async (path, options = {}) => {
+      const response = await fetch('/api/v1/' + path, {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json', ...(options.headers || {}) },
+        ...options
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error?.message || 'De voortgang kon niet worden geladen.');
+      return result.data || {};
     };
-    const renderPlusOnlineTools=()=>{
-      const host=root.querySelector('#sb-plus-online-content');if(!host)return;
-      // Keep the illustrative session-planner preview visible before purchase.
-      // Real saved goals remain available only after server-confirmed subscription status.
-      if(!subscriptionActive){
-        const sample=root.querySelector('[data-premium-sample="planner"]');
-        if(sample){
-          const panels=[...sample.querySelectorAll('[data-demo-panel]')],tabs=[...sample.querySelectorAll('[data-demo-mode]')],status=sample.querySelector('#sb-plus-demo-progress');
-          const update=()=>{const panel=panels.find(item=>!item.hidden);if(!panel||!status)return;const checks=[...panel.querySelectorAll('[data-demo-task]')];const done=checks.filter(input=>input.checked).length;status.textContent=done+' van '+checks.length+' voorbeeldtaken afgerond.';};
-          tabs.forEach(tab=>tab.addEventListener('click',()=>{const mode=tab.dataset.demoMode;tabs.forEach(item=>item.setAttribute('aria-pressed',String(item===tab)));panels.forEach(panel=>{panel.hidden=panel.dataset.demoPanel!==mode;});update();}));
-          panels.forEach(panel=>panel.querySelectorAll('[data-demo-task]').forEach(input=>input.addEventListener('change',update)));
-          update();
-        }
-        return;
+    const setMetric = (valueId, barId, remainingId, value, target, unit) => {
+      const current = Math.max(0, Number(value || 0));
+      const percent = Math.min(100, Math.round(current / target * 100));
+      root.querySelector('#' + valueId).textContent = current.toLocaleString('nl-NL') + ' / ' + target.toLocaleString('nl-NL');
+      root.querySelector('#' + barId).style.width = percent + '%';
+      root.querySelector('#' + remainingId).textContent = current >= target ? 'Voorwaarde behaald' : 'Nog ' + (target - current).toLocaleString('nl-NL') + ' ' + unit + ' te gaan';
+    };
+    const renderStatus = data => {
+      setMetric('sb-elite-xp-value','sb-elite-xp-bar','sb-elite-xp-remaining',data.xp,2500,'XP');
+      setMetric('sb-elite-missions-value','sb-elite-missions-bar','sb-elite-missions-remaining',data.claimedMissions,15,'missies te claimen');
+      setMetric('sb-elite-categories-value','sb-elite-categories-bar','sb-elite-categories-remaining',(data.missionCategories || []).length,3,'categorieën nodig');
+      root.querySelector('#sb-elite-category-chips').innerHTML = (data.missionCategories || []).map(name => '<span>' + esc(name) + '</span>').join('');
+      const title = root.querySelector('#sb-elite-status-title');
+      const message = root.querySelector('#sb-elite-status-message');
+      const hint = root.querySelector('#sb-elite-claim-hint');
+      if (data.unlocked) {
+        title.textContent = 'LEONIDA ELITE · VRIJGESPEELD';
+        message.textContent = 'Je hebt jouw Elite-status permanent verdiend. Deze onderscheiding blijft van jou.';
+        claim.disabled = true;
+        claim.textContent = 'Elite-status permanent vrijgespeeld';
+        hint.textContent = data.unlockedAt ? 'Vrijgespeeld op ' + new Date(data.unlockedAt.replace(' ', 'T') + 'Z').toLocaleDateString('nl-NL') : 'Deze status blijft permanent aan je account gekoppeld.';
+      } else if (data.eligible) {
+        title.textContent = 'ALLE VOORWAARDEN BEHAALD';
+        message.textContent = 'Je hebt het verdiend. Claim nu jouw permanente Leonida Elite-status.';
+        claim.disabled = false;
+        hint.textContent = 'Je claimt deze status één keer. Daarna blijft hij permanent van jou.';
+      } else {
+        title.textContent = 'ELITE WACHT OP JOU';
+        message.textContent = 'Je bent onderweg. Blijf XP verdienen en claim missies uit verschillende categorieën.';
+        claim.disabled = true;
+        hint.textContent = 'De claimknop wordt actief zodra je aan alle drie voorwaarden voldoet.';
       }
-      const key='socialboost-leonida-plus-sessions-v1';let entries=[];try{entries=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(entries))entries=[];}catch(_){entries=[];}
-      const draw=()=>{host.innerHTML='<div class="sb-plus-online-form"><label for="sb-plus-session-mode">Spelmodus</label><select id="sb-plus-session-mode"><option value="Story Mode">Story Mode</option><option value="GTA Online">GTA Online</option></select><label for="sb-plus-session-goal">Wat wil je bereiken?</label><input id="sb-plus-session-goal" maxlength="120" placeholder="Bijv. drie locaties ontdekken / crew-avond plannen"><label for="sb-plus-session-note">Notitie of crew-afspraak (optioneel)</label><textarea id="sb-plus-session-note" maxlength="500" rows="2" placeholder="Bijv. vrijdag 20:00, verzamelen bij de garage..."></textarea><button type="button" class="sb-premium-cta" id="sb-plus-session-add">+ Doel toevoegen</button></div><div class="sb-plus-session-toolbar"><span>'+entries.length+' '+(entries.length===1?'doel in je overzicht':'doelen in je overzicht')+'</span><button type="button" class="sb-plus-session-export" id="sb-plus-session-export" '+(!entries.length?'disabled':'')+'>Exporteer overzicht ↓</button></div><div class="sb-plus-session-list">'+(entries.length?entries.map((item,index)=>'<article class="'+(item.done?'is-done':'')+'"><label><input type="checkbox" data-session-done="'+index+'" '+(item.done?'checked':'')+'><span><b>'+esc(item.mode)+'</b><strong>'+esc(item.goal)+'</strong><small>'+esc(item.note||'Geen extra notitie')+'</small><small class="sb-plus-session-date">'+esc(item.createdAt?new Date(item.createdAt).toLocaleString('nl-NL'):'Eerder opgeslagen')+'</small></span></label><button type="button" data-session-delete="'+index+'">Verwijder</button></article>').join(''):'<p class="sb-plus-session-empty">Nog geen doelen. Voeg hierboven je eerste speelsessie toe.</p>')+'</div><p class="sb-plus-insights-note">Jouw planner wordt lokaal op dit apparaat bewaard. Dit is geen koppeling met Rockstar of live game-statistieken.</p>';
-        host.querySelector('#sb-plus-session-add')?.addEventListener('click',()=>{const goal=host.querySelector('#sb-plus-session-goal').value.trim();if(!goal){host.querySelector('#sb-plus-session-goal').focus();return;}entries.unshift({mode:host.querySelector('#sb-plus-session-mode').value,goal,note:host.querySelector('#sb-plus-session-note').value.trim(),done:false,createdAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(entries));draw();});
-        host.querySelector('#sb-plus-session-export')?.addEventListener('click',()=>{if(!entries.length)return;const csv=[['Spelmodus','Doel','Notitie','Status','Aangemaakt'],...entries.map(item=>[item.mode,item.goal,item.note||'',item.done?'Afgerond':'Open',item.createdAt||''])].map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='mijn-leonida-plus-sessies.csv';link.click();URL.revokeObjectURL(url);});
-        host.querySelectorAll('[data-session-done]').forEach(input=>input.addEventListener('change',()=>{entries[Number(input.dataset.sessionDone)].done=input.checked;localStorage.setItem(key,JSON.stringify(entries));draw();}));
-        host.querySelectorAll('[data-session-delete]').forEach(button=>button.addEventListener('click',()=>{entries.splice(Number(button.dataset.sessionDelete),1);localStorage.setItem(key,JSON.stringify(entries));draw();}));
-      };draw();
+      claim.hidden = !!data.unlocked;
     };
-    let session=null, stripeAuthenticated=false, subscriptionActive=false;
-    const checkoutButton=root.querySelector('#sb-plus-checkout');
-    const bottomCheckoutButton=root.querySelector('#sb-plus-checkout-bottom');
-    const finalCheckoutButton=root.querySelector('#sb-plus-checkout-final');
-    const portalButton=document.createElement('button');
-    portalButton.type='button';portalButton.id='sb-plus-portal';portalButton.className='sb-premium-cta sb-premium-cta-portal';portalButton.textContent='Beheer abonnement';portalButton.hidden=true;
-    root.querySelector('.sb-plus-hero-action').appendChild(portalButton);
-    const paymentMessage=document.createElement('p');paymentMessage.id='sb-plus-payment-message';paymentMessage.className='sb-plus-message';paymentMessage.setAttribute('role','status');paymentMessage.setAttribute('aria-live','polite');root.querySelector('.sb-plus-hero-action').appendChild(paymentMessage);
-    const checkoutStep=root.querySelector('#sb-plus-checkout-step');
-    const checkoutAccount=root.querySelector('#sb-plus-checkout-account');
-    const accountLink=root.querySelector('#sb-plus-checkout-account-link');
-    const continueButton=root.querySelector('#sb-plus-checkout-continue');
-    const returnMessage=root.querySelector('#sb-plus-return-message');
-    const checkoutButtons=[checkoutButton,bottomCheckoutButton,finalCheckoutButton];
-    const openCheckoutStep=()=>{
-      checkoutStep.hidden=false;
-      checkoutAccount.textContent=stripeAuthenticated?'Je bent ingelogd. We controleren je abonnementsstatus voordat je naar Stripe gaat.':'Maak eerst gratis een SocialBoost-account aan of log in. Daarna kun je direct verder met Leonida+.';
-      accountLink.hidden=stripeAuthenticated;
-      continueButton.hidden=!stripeAuthenticated;
-      root.querySelector('#sb-plus-checkout-close').focus();
-    };
-    const closeCheckoutStep=()=>{checkoutStep.hidden=true;checkoutButton.focus();};
-    root.querySelector('#sb-plus-checkout-close').addEventListener('click',closeCheckoutStep);
-    root.querySelector('#sb-plus-checkout-cancel').addEventListener('click',closeCheckoutStep);
-    checkoutStep.addEventListener('click',event=>{if(event.target===checkoutStep)closeCheckoutStep();});
-    checkoutButtons.forEach(button=>button.addEventListener('click',openCheckoutStep));
-    const post=async(path,payload)=>{
-      if(!session){const sr=await api('session');const sj=await sr.json();session=sj.data||null;}
-      if(!session?.csrfToken)throw new Error('Log in om verder te gaan. Vernieuw de pagina als je al bent ingelogd.');
-      const res=await api(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':session.csrfToken},body:JSON.stringify(payload)});
-      const json=await res.json();if(!res.ok||!json.ok)throw new Error(json.error?.message||'Dit is niet gelukt. Probeer het later opnieuw.');
-      return json.data||{};
-    };
-    const paymentAction=async(path,button)=>{
-      button.disabled=true;
-      try{const data=await post('leonida-plus/stripe/'+path,{});if(!data.url)throw new Error('Stripe heeft geen veilige betaallink teruggegeven.');location.assign(data.url);}
-      catch(err){paymentMessage.textContent=err.message;button.disabled=false;}
-    };
-    continueButton.addEventListener('click',async()=>{checkoutStep.hidden=true;await paymentAction('checkout',continueButton);});
-    portalButton.addEventListener('click',()=>paymentAction('portal',portalButton));
-    const setCheckoutState=(available)=>{
-      checkoutButtons.forEach(button=>{button.hidden=!available||subscriptionActive;button.disabled=!available||subscriptionActive;});
-      portalButton.hidden=!available||!stripeAuthenticated||!subscriptionActive;
-    };
-    const refreshStatus=async()=>{
-      try{
-        const [sessionResponse,paymentResponse]=await Promise.all([api('session'),api('leonida-plus/stripe/status')]);
-        const sessionJson=await sessionResponse.json().catch(()=>({}));const paymentJson=await paymentResponse.json().catch(()=>({}));
-        session=sessionJson.data||null;const pd=paymentJson.data||{};
-        stripeAuthenticated=!!pd.authenticated;const status=String(pd.subscription?.status||'').toLowerCase();
-        subscriptionActive=!!pd.subscription&&['active','trialing'].includes(status);setCheckoutState(!!pd.available);
-        const eliteStatus=root.querySelector('#sb-plus-elite-status');const eliteBadge=root.querySelector('#sb-plus-elite-badge');
-        if(eliteStatus)eliteStatus.textContent=subscriptionActive?'Je bent Leonida+ Elite. SocialBoost heeft je lidmaatschap bevestigd. Welkom bij de club.':'Na bevestiging van je lidmaatschap wordt jouw Elite-status hier geactiveerd. Je gratis voortgang blijft altijd van jou.';
-        if(eliteBadge)eliteBadge.hidden=!subscriptionActive;
-        renderPlusInsights();renderPlusOnlineTools();
-        if(subscriptionActive)paymentMessage.textContent='Je Leonida+ abonnement is actief. Fijn dat je erbij bent.';
-        else if(pd.subscription)paymentMessage.textContent='Je abonnementsstatus wordt bijgewerkt: '+status+'. Je voortgang blijft beschikbaar.';
-        else if(!pd.available)paymentMessage.textContent='Afrekenen is tijdelijk niet beschikbaar. Probeer het later opnieuw.';
-        if(returnedFromCheckout){
-          returnMessage.hidden=false;
-          if(canceledCheckout)returnMessage.textContent='Je hebt het afrekenen geannuleerd. Er is geen abonnement geactiveerd.';
-          else if(subscriptionActive)returnMessage.textContent='Welkom bij Leonida+! Je abonnement is door SocialBoost bevestigd.';
-          else returnMessage.textContent='Bedankt voor je terugkeer. We wachten op de bevestiging van Stripe. Toegang wordt pas geactiveerd na server-side bevestiging.';
-          history.replaceState(null,'',location.pathname+'#/premium');
+    claim.addEventListener('click', async () => {
+      if (!sessionData?.authenticated || claim.disabled) return;
+      claim.disabled = true;
+      error.textContent = '';
+      try {
+        const data = await api('progression/elite/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': sessionData.csrfToken || '' },
+          body: '{}'
+        });
+        renderStatus(data);
+      } catch (exception) {
+        error.textContent = exception.message;
+        claim.disabled = false;
+      }
+    });
+    (async () => {
+      try {
+        sessionData = await api('session');
+        if (!sessionData.authenticated) {
+          guest.hidden = false;
+          grid.hidden = true;
+          claim.disabled = true;
+          root.querySelector('#sb-elite-status-title').textContent = 'Start jouw reis';
+          root.querySelector('#sb-elite-status-message').textContent = 'Maak gratis een account aan om XP en missieclaims op te bouwen richting Elite.';
+          return;
         }
-      }catch(_){setCheckoutState(false);if(returnedFromCheckout){returnMessage.hidden=false;returnMessage.textContent='We konden je betaling nog niet controleren. Er wordt geen toegang verleend op basis van deze terugkeerlink.';}}
-    };
-    if(returnedFromCheckout){returnMessage.hidden=false;returnMessage.textContent='We controleren je betaling veilig bij SocialBoost…';}
-    refreshStatus();
+        const data = await api('progression/elite');
+        renderStatus(data);
+      } catch (exception) {
+        error.textContent = exception.message;
+      }
+    })();
   }
-
-  // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
-  function renderPlayers() { renderMyLeonida(); }
-
-  EXTRA_PAGES.myLeonida = renderMyLeonida;
-  EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.premium = renderPremium;
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
@@ -2605,7 +2546,7 @@
     link.dataset.socialboostLink = route;
     link.title = label;
     link.setAttribute('aria-label', label);
-    if (route === 'premium') link.dataset.searchTerms = 'leonida plus premium abonnement voordelen gratis voorbereiden';
+    if (route === 'premium') link.dataset.searchTerms = 'Leonida Elite XP missies voortgang status gratis';
     if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
     const icon = route === 'socialboost-intel'
       ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
@@ -2628,12 +2569,12 @@
   if (primarySideGroup && !primarySideGroup.querySelector('[data-route="players"]')) {
     primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
   }
-  if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="premium"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'premium', 'Leonida+ Premium'));
+  if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="premium"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'premium', 'Leonida Elite'));
   if (primarySideGroup && !primarySideGroup.querySelector('[data-socialboost-link="socialboost-intel"]')) primarySideGroup.appendChild(makePlayerHubLink('i side-ico', 'socialboost-intel', 'SocialBoost Intel'));
 
   const menu = document.getElementById('nav-more-menu');
   if (menu && !menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
-  if (menu && !menu.querySelector('[data-route="premium"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'premium', 'Leonida+'));
+  if (menu && !menu.querySelector('[data-route="premium"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'premium', 'Leonida Elite'));
   if (menu && !menu.querySelector('[data-socialboost-link="socialboost-intel"]')) menu.appendChild(makePlayerHubLink('mega-icon', 'socialboost-intel', 'SocialBoost Intel'));
 
   function renderSocialBoostContent(route='content') {

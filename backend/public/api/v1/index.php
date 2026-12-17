@@ -1314,6 +1314,86 @@ if ($method === 'POST' && $path === '/api/v1/progression/mission-claim') {
     ]]);
 }
 
+function progressionEliteMissionCategory(string $missionId): ?string {
+    if (str_contains($missionId, 'discover') || str_contains($missionId, 'location') || str_contains($missionId, 'explor')) return 'Ontdekken';
+    if (str_contains($missionId, 'guide')) return 'Gidsen';
+    if (str_contains($missionId, 'collect')) return 'Verzamelen';
+    if (str_contains($missionId, 'challenge')) return 'Challenges';
+    return null;
+}
+
+function progressionEliteEligible(int $xp, int $claimedMissions, int $categoryCount): bool {
+    return $xp >= 2500 && $claimedMissions >= 15 && $categoryCount >= 3;
+}
+
+function progressionEliteSnapshot(PDO $pdo, int $userId): array {
+    $xpQuery = $pdo->prepare('SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=?');
+    $xpQuery->execute([$userId]);
+    $xp = (int)$xpQuery->fetchColumn();
+
+    $missionQuery = $pdo->prepare('SELECT mission_id,period_key FROM player_missions WHERE user_id=? AND reward_claimed_at IS NOT NULL ORDER BY reward_claimed_at ASC,id ASC');
+    $missionQuery->execute([$userId]);
+    $missions = $missionQuery->fetchAll();
+    $categories = [];
+    foreach ($missions as $mission) {
+        $category = progressionEliteMissionCategory((string)$mission['mission_id']);
+        if ($category !== null) $categories[$category] = true;
+    }
+    $categoryNames = array_keys($categories);
+    sort($categoryNames, SORT_NATURAL | SORT_FLAG_CASE);
+
+    $unlockQuery = $pdo->prepare("SELECT created_at FROM player_xp_events WHERE user_id=? AND event_type='elite_unlock' AND entity_type='elite_status' AND entity_id='leonida-elite' LIMIT 1");
+    $unlockQuery->execute([$userId]);
+    $unlockedAt = $unlockQuery->fetchColumn();
+    $unlocked = is_string($unlockedAt) && $unlockedAt !== '';
+    $claimedCount = count($missions);
+    $categoryCount = count($categoryNames);
+
+    return [
+        'xp' => $xp,
+        'xpRequired' => 2500,
+        'claimedMissions' => $claimedCount,
+        'missionsRequired' => 15,
+        'missionCategories' => $categoryNames,
+        'categoriesRequired' => 3,
+        'eligible' => progressionEliteEligible($xp, $claimedCount, $categoryCount),
+        'unlocked' => $unlocked,
+        'unlockedAt' => $unlocked ? $unlockedAt : null
+    ];
+}
+
+if ($method === 'GET' && $path === '/api/v1/progression/elite') {
+    $user = requireUser($pdo);
+    respond(200, ['ok'=>true,'data'=>progressionEliteSnapshot($pdo,(int)$user['id'])]);
+}
+
+if ($method === 'POST' && $path === '/api/v1/progression/elite/claim') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $userId = (int)$user['id'];
+    $pdo->beginTransaction();
+    try {
+        progressionLock($pdo,$userId);
+        $elite = progressionEliteSnapshot($pdo,$userId);
+        if (!$elite['eligible']) {
+            $pdo->rollBack();
+            fail(409,'ELITE_REQUIREMENTS_NOT_MET','Je hebt nog niet alle voorwaarden voor Leonida Elite behaald.');
+        }
+        $key = hash('sha256','elite-unlock|'.$userId);
+        $insert = $pdo->prepare("INSERT IGNORE INTO player_xp_events (user_id,game_mode,event_type,entity_type,entity_id,xp_awarded,period_date,idempotency_key) VALUES (?,'both','elite_unlock','elite_status','leonida-elite',0,UTC_DATE(),?)");
+        $insert->execute([$userId,$key]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        if ($e instanceof PDOException) {
+            error_log('Player Hub Elite status claim failed.');
+            fail(503,'ELITE_CLAIM_UNAVAILABLE','Je Elite-status kon niet worden geclaimd. Probeer het opnieuw.');
+        }
+        throw $e;
+    }
+    respond(200,['ok'=>true,'data'=>progressionEliteSnapshot($pdo,$userId)]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/progression') {
     $user = requireUser($pdo);
     $snapshot = progressionSnapshot($pdo, (int)$user['id']);

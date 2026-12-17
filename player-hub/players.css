@@ -4397,3 +4397,50 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 .sb-plus-demo-session label input:checked+span{color:#a99db2;text-decoration:line-through}
 .sb-plus-demo-progress{margin:0;color:#f2c46e;font-size:12px;font-weight:850}
 @media(max-width:520px){.sb-plus-demo-mode-tabs{display:grid;grid-template-columns:1fr 1fr}.sb-plus-demo-mode-tabs button{width:100%}}
+
+
+/* Free, earned Leonida Elite progression */
+.sb-elite-page { max-width:1120px; margin:0 auto; padding:8px 0 52px; }
+.sb-elite-hero { margin:12px 0 28px; }
+.sb-elite-hero .sb-ph-hero-row { align-items:center; }
+.sb-elite-hero .sb-ph-hero-row > div:first-child { max-width:760px; }
+.sb-elite-hero .sb-ph-hero-row p:not(.sb-ph-overline) { max-width:680px; line-height:1.7; }
+.sb-elite-status-card { display:flex; flex-direction:column; gap:8px; max-width:620px; padding:18px 20px; border:1px solid rgba(243,160,188,.22); border-radius:14px; background:rgba(7,6,18,.48); }
+.sb-elite-status-card > span:first-child,.sb-elite-permanent { color:var(--accent-pink,#f3a0bc); font-size:10px; font-weight:850; letter-spacing:.14em; }
+.sb-elite-status-card strong { color:var(--accent-yellow,#f2c44e); font-size:22px; letter-spacing:.02em; }
+.sb-elite-status-card p { margin:0; color:var(--text-secondary,#b9afc7); line-height:1.55; }
+.sb-elite-permanent { color:var(--text-muted,#aaa0b5); letter-spacing:.04em; }
+.sb-elite-requirements,.sb-elite-progress-section,.sb-elite-fairness { margin:30px 0; }
+.sb-elite-requirement-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.sb-elite-requirement-grid article,.sb-elite-progress-grid article { min-width:0; padding:20px; border:1px solid rgba(243,160,188,.15); border-radius:14px; background:var(--bg-panel-raised,#211438); }
+.sb-elite-number { display:grid; place-items:center; width:34px; height:34px; margin-bottom:16px; border-radius:10px; color:var(--accent-yellow,#f2c44e); background:rgba(242,196,78,.1); font-size:12px; font-weight:900; }
+.sb-elite-requirement-grid strong { display:block; color:var(--text-primary,#f7f3f7); font-size:23px; }
+.sb-elite-requirement-grid p { margin:8px 0 0; color:var(--text-secondary,#b9afc7); font-size:13px; line-height:1.6; }
+.sb-elite-progress-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.sb-elite-progress-grid article > div:first-child { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:13px; }
+.sb-elite-progress-grid article > div:first-child span { color:var(--text-secondary,#b9afc7); font-size:12px; }
+.sb-elite-progress-grid article > div:first-child strong { color:var(--accent-yellow,#f2c44e); font-size:16px; font-variant-numeric:tabular-nums; }
+.sb-elite-track { height:9px; overflow:hidden; border-radius:20px; background:rgba(255,255,255,.1); }
+.sb-elite-track i { display:block; width:0; height:100%; border-radius:20px; background:linear-gradient(90deg,var(--accent-pink-strong,#ff6f9e),var(--accent-purple,#8b3bea),var(--accent-yellow,#f2c44e)); transition:width .3s ease; }
+.sb-elite-progress-grid small { display:block; margin-top:9px; color:var(--text-muted,#aaa0b5); font-size:11px; }
+.sb-elite-category-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.sb-elite-category-chips span { padding:5px 8px; border:1px solid rgba(243,160,188,.2); border-radius:20px; color:var(--accent-pink,#f3a0bc); font-size:10px; }
+.sb-elite-claim-row { display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin-top:18px; }
+.sb-elite-claim-row button,.sb-elite-login { min-height:46px; }
+.sb-elite-claim-row button:disabled { opacity:.58; cursor:not-allowed; }
+.sb-elite-claim-row span { color:var(--text-muted,#aaa0b5); font-size:12px; }
+.sb-elite-error { min-height:20px; color:#ff9caa; font-size:12px; }
+.sb-elite-guest { padding:18px; border:1px solid rgba(243,160,188,.18); border-radius:12px; background:var(--bg-panel-raised,#211438); }
+.sb-elite-guest p { margin:0 0 14px; color:var(--text-secondary,#b9afc7); line-height:1.6; }
+.sb-elite-login { display:inline-flex; align-items:center; justify-content:center; padding:0 18px; border-radius:8px; color:#160d21; background:var(--accent-pink,#f3a0bc); font-weight:800; text-decoration:none; }
+.sb-elite-fairness { padding:22px; border:1px solid rgba(243,160,188,.15); border-radius:14px; background:rgba(139,59,234,.07); }
+.sb-elite-fairness h2 { margin:0 0 8px; color:var(--text-primary,#f7f3f7); font-size:22px; }
+.sb-elite-fairness p { margin:8px 0 0; color:var(--text-secondary,#b9afc7); line-height:1.65; }
+@media (max-width:760px) {
+  .sb-elite-requirement-grid,.sb-elite-progress-grid { grid-template-columns:1fr; }
+  .sb-elite-hero .sb-ph-hero-row { align-items:flex-start; }
+  .sb-elite-hero .sb-ph-avatar { width:62px; height:62px; font-size:30px; }
+  .sb-elite-status-card { padding:15px; }
+  .sb-elite-claim-row { align-items:stretch; }
+  .sb-elite-claim-row button,.sb-elite-login { width:100%; min-height:46px; }
+}

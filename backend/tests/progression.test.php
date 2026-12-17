@@ -191,4 +191,15 @@ check(
     'cloud sync preserves separate Jason and Lucia discovery lists'
 );
 
-echo "Player Hub progress and progression tests passed: {$tests} assertions.\n";
+check(progressionEliteMissionCategory('daily-discover-two') === 'Ontdekken', 'Elite discovery missions map to the discovery category');
+check(progressionEliteMissionCategory('weekly-guides-five') === 'Gidsen', 'Elite guide missions map to the guide category');
+check(progressionEliteMissionCategory('weekly-collect-ten') === 'Verzamelen', 'Elite collectible missions map to the collection category');
+check(progressionEliteMissionCategory('weekly-challenges-three') === 'Challenges', 'Elite challenge missions map to the challenge category');
+check(progressionEliteMissionCategory('unknown-mission') === null, 'unknown mission IDs cannot create an Elite category');
+check(!progressionEliteEligible(2499, 15, 3), 'Elite requires at least 2500 XP');
+check(!progressionEliteEligible(2500, 14, 3), 'Elite requires at least 15 claimed missions');
+check(!progressionEliteEligible(2500, 15, 2), 'Elite requires at least 3 mission categories');
+check(progressionEliteEligible(2500, 15, 3), 'exact Elite requirements unlock the claim');
+check(progressionEliteEligible(9000, 30, 4), 'players beyond every Elite threshold remain eligible');
+
+echo "Player Hub progress and progression tests passed: {$tests} assertions.\\n";
