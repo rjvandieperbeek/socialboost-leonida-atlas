@@ -90,6 +90,39 @@ function denied(route,status=403){return route.fulfill({status,contentType:'appl
   assert.deepEqual(errors,[],'community page must not produce browser errors');
   console.log('Community feed, posting, filters, comments, reactions, reporting and mobile checks passed.');
   await context.close();
+
+  // Moderator account: only authorized users see the moderation queue and can hide reported content.
+  {
+   const moderatorContext=await browser.newContext({viewport:{width:1280,height:900},locale:'nl-NL',serviceWorkers:'block'});
+   const moderatorPage=await moderatorContext.newPage(),moderatorCalls=[];
+   let moderated=false;
+   moderatorPage.on('pageerror',error=>errors.push(error.message));
+   await moderatorPage.route('**/api/v1/**',async route=>{
+    const request=route.request(),url=new URL(request.url()),path=url.pathname,method=request.method();
+    let body={};try{body=request.postDataJSON()||{};}catch{}
+    moderatorCalls.push({path,method,body});
+    if(path==='/api/v1/session'&&method==='GET')return ok(route,{authenticated:true,csrfToken:csrf,user:{id:'moderator-qa',email:'moderator@example.test',emailVerified:true},googleClientId:''});
+    if(path==='/api/v1/profile'&&method==='GET')return ok(route,{profile:{gamertag:'Moderator QA',avatar:'🛡️',bio:'Moderator',visibility:'private',statsVisibility:[]}});
+    if(path==='/api/v1/progression'&&method==='GET')return ok(route,{totalXp:0,level:1,streakDays:0,recentEvents:[]});
+    if(path==='/api/v1/progress'&&method==='GET')return ok(route,{progress:{}});
+    if(path==='/api/v1/progression/missions'&&method==='GET')return ok(route,{daily:{missions:[]},weekly:{missions:[]}});
+    if(path==='/api/v1/admin/users'&&method==='GET')return denied(route);
+    if(path==='/api/v1/community/posts'&&method==='GET')return ok(route,{items:[],count:0,nextCursor:null});
+    if(path==='/api/v1/community/moderation/discussions'&&method==='GET')return ok(route,{posts:moderated?[]:[{id:9,category:'question',title:'Gemeld bericht',body:'Dit bericht is door een speler gemeld.',status:'published',created_at:'2026-12-17 11:00:00',gamertag:'Reported Player',reports:2,report_reasons:'spam, inappropriate'}],comments:[]});
+    if(path==='/api/v1/community/moderation/posts/9'&&method==='POST'){assert.equal(body.decision,'hide');moderated=true;return ok(route,{moderated:true});}
+    return denied(route,404);
+   });
+   const moderatorResponse=await moderatorPage.goto('https://player-test.socialboost.nl/ux-demo.html?view=community',{waitUntil:'networkidle',timeout:60000});
+   assert.equal(moderatorResponse?.status(),200);
+   await moderatorPage.locator('#communityModerationOpen').waitFor({state:'visible',timeout:10000});
+   await moderatorPage.locator('#communityModerationOpen').click();
+   await moderatorPage.getByText('Gemeld bericht').waitFor({state:'visible'});
+   await moderatorPage.getByText('spam, inappropriate').waitFor({state:'visible'});
+   await moderatorPage.locator('.community-moderation-item button').filter({hasText:'Verbergen'}).click();
+   await moderatorPage.getByText('Geen open meldingen').waitFor({state:'visible'});
+   assert(moderatorCalls.some(x=>x.method==='POST'&&x.path==='/api/v1/community/moderation/posts/9'),'moderation decision must be sent to the protected API');
+   await moderatorContext.close();
+  }
  }catch(error){console.error(error);process.exitCode=1;}
  finally{await browser.close();}
 })();
