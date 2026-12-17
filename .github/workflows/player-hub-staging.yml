@@ -924,6 +924,7 @@ jobs:
             });
             const title=await page.title();
             const body=await page.locator('body').innerText();
+            const headline=await page.locator('#sb-elite-title').innerText().catch(()=> '');
             const featureStatus='server-authoritative Elite status';
             const desktop=await page.evaluate(()=>{
               const page=document.querySelector('.sb-premium-page');
@@ -939,7 +940,7 @@ jobs:
               return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth,smallestButton:controls.length?Math.min(...controls.map(x=>x.getBoundingClientRect().height)):null,endBottom:end?.getBoundingClientRect().bottom??null};
             });
             await page.screenshot({path:'artifacts/leonida-elite-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Verdien je plek in Leonida.'),xp:body.includes('2.500 XP'),missions:body.includes('15 missies'),categories:body.includes('3 verschillende categorieën'),noSales:!body.includes('€7,99')&&!body.includes('Stripe')}};
+            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:headline.trim()==='Verdien je plek in Leonida.',xp:body.includes('2.500 XP'),missions:body.includes('15 missies'),categories:body.includes('3 verschillende categorieën'),noSales:!body.includes('€7,99')&&!body.includes('Stripe')}};
             require('fs').writeFileSync('artifacts/leonida-elite-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
