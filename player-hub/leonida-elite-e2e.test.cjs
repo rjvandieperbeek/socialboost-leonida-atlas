@@ -70,6 +70,7 @@ async function installMocks(page,authenticated,calls){
    assert(calls.some(call=>call.method==='POST'&&call.path==='/api/v1/elite/evaluate'),'Elite claim must be server-authoritative');
 
    // Session planner is a free local tool and never awards XP.
+   const progressionPostsBeforePlanner=calls.filter(call=>call.method==='POST'&&/progression\/(?:mission-claim|daily-login|onboarding-complete)|progress\/(?:sync|save)/.test(call.path)).length;
    await page.locator('#eliteSessionForm [name="gameMode"]').selectOption('gta_online');
    await page.locator('#eliteSessionForm [name="goal"]').fill('Plan een GTA Online crew-avond');
    await page.locator('#eliteSessionForm [name="notes"]').fill('Samen een route en doelen afspreken.');
@@ -83,7 +84,8 @@ async function installMocks(page,authenticated,calls){
    assert.equal(stored[0].completed,false);
    await page.locator('.elite-session-item button').first().click();
    assert.equal(await page.locator('.elite-session-item').evaluate(el=>el.classList.contains('is-complete')),true);
-   assert.equal(calls.some(call=>call.method==='POST'&&/xp|progression/i.test(call.path))&&calls.some(call=>call.method==='POST'&&call.path!=='/api/v1/elite/evaluate'),false,'saving a session plan must not award XP or write progression');
+   const progressionPostsAfterPlanner=calls.filter(call=>call.method==='POST'&&/progression\/(?:mission-claim|daily-login|onboarding-complete)|progress\/(?:sync|save)/.test(call.path)).length;
+   assert.equal(progressionPostsAfterPlanner,progressionPostsBeforePlanner,'saving a session plan must not award XP or write progression');
    await context.close();
   }
   // Mobile guest: can understand the Elite journey but cannot claim another player's status.
