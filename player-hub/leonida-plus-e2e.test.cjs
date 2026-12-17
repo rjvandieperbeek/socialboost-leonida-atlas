@@ -63,7 +63,14 @@ async function installApiMocks(page, options, calls) {
       assert.match(body, /geen betaalde XP/i);
       assert.match(body, /GEEN ABONNEMENT/i);
       assert.doesNotMatch(body, /€7,99|Stripe|betaalgegevens|betaalmethoden/i);
-      assert.equal(await page.locator('#sb-elite-guest').isVisible(), true);
+      console.log('Elite guest diagnostic:', JSON.stringify({
+        calls,
+        hidden: await page.locator('#sb-elite-guest').getAttribute('hidden'),
+        display: await page.locator('#sb-elite-guest').evaluate(el => getComputedStyle(el).display),
+        visibility: await page.locator('#sb-elite-guest').evaluate(el => getComputedStyle(el).visibility),
+        text: await page.locator('#sb-elite-guest').innerText().catch(() => '')
+      }));
+      assert.equal(await page.locator('#sb-elite-guest').isVisible(), true, 'Unauthenticated session should expose the free account CTA');
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
       const mobile = await page.evaluate(() => ({
