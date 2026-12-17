@@ -114,9 +114,14 @@ const { chromium } = require('playwright');
     assert(calls.some(call => call.method === 'PUT' && call.path === '/profile/privacy'), 'privacy changes must be saved');
     assert(calls.filter(call => call.method !== 'GET').every(call => call.csrf === csrf), 'all write requests must include the CSRF token');
 
-    // A server-authorized moderator must see the queue immediately and can process both shares and reports.
+    // Re-open the workspace after switching the mocked identity to a moderator.
+    // The moderation queue is intentionally hidden for non-moderators, so its refresh
+    // button cannot be clicked until the server-authorized moderator opens the workspace.
+    await page.keyboard.press('Escape');
+    await page.locator('#communityModal').waitFor({ state: 'hidden' });
     moderatorMode = true;
-    await page.locator('#communityModerationRefresh').click();
+    await page.locator('#communityOpenButton').click();
+    await page.locator('#communityModal').waitFor({ state: 'visible' });
     await page.locator('#communityModeration').waitFor({ state: 'visible' });
     await page.locator('#communityModerationQueue').getByText('Ongewenste inzending').waitFor({ state: 'visible' });
     await page.locator('#communityModerationQueue button').filter({ hasText: 'Goedkeuren' }).click();

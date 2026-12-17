@@ -61,6 +61,10 @@ async function installApiMocks(page, options, calls) {
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      assert.match(await page.locator('body').innerText(), /HOE WORD JE ELITE/i);
+      assert.equal(await page.locator('#sb-plus-elite-steps article').count(), 3, 'Elite membership must explain all three activation steps');
+      assert.match(await page.locator('#sb-plus-elite-status').innerText(), /Na bevestiging/i);
+      assert.match(await page.locator('body').innerText(), /Leonida\\+ Elite is je SocialBoost-lidmaatschapsstatus/i);
       assert.match(await page.locator('body').innerText(), /Waarom zou je hiervoor betalen/i);
       assert.match(await page.locator('body').innerText(), /Je betaalt niet om verder te komen/i);
       assert.match(await page.locator('body').innerText(), /Ik heb vanavond maar 45 minuten/i);
@@ -141,6 +145,8 @@ async function installApiMocks(page, options, calls) {
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       assert.equal(await page.locator('#sb-plus-portal').isVisible(), true);
       assert.equal(await page.locator('#sb-plus-checkout').isVisible(), false);
+      await page.locator('#sb-plus-elite-badge').waitFor({ state: 'visible' });
+      assert.match(await page.locator('#sb-plus-elite-status').innerText(), /Je bent Leonida\\+ Elite/i);
       await page.locator('#sb-plus-session-goal').fill('Crew-avond voorbereiden');
       await page.locator('#sb-plus-session-note').fill('Vrijdag 20:00 bij de garage');
       await page.locator('#sb-plus-session-add').click();

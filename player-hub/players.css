@@ -4361,3 +4361,24 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 
 /* Keep the GTA 6 HQ game-content shortcut distinct from SocialBoost Intel on mobile. */
 @media(max-width:680px){.sb-playerhub .sb-ph-mobile-nav a[href="#/glitches"]{color:#ffd39b}}
+
+
+/* Leonida+ Elite membership journey — aspirational status, separate from free gameplay progression. */
+.sb-premium-v3 .sb-plus-elite-layout{display:grid;grid-template-columns:1.35fr .85fr;gap:16px;align-items:stretch}
+.sb-premium-v3 .sb-plus-elite-steps{display:grid;gap:12px}
+.sb-premium-v3 .sb-plus-elite-steps article{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;padding:19px;border:1px solid rgba(243,160,188,.18);border-radius:14px;background:linear-gradient(145deg,#211630,#100c1b)}
+.sb-premium-v3 .sb-plus-elite-steps article>span{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(242,196,110,.48);border-radius:12px;background:rgba(242,196,110,.09);color:#f2c46e;font-size:13px;font-weight:950}
+.sb-premium-v3 .sb-plus-elite-steps b{display:block;margin:1px 0 6px;color:#fff;font-size:15px}
+.sb-premium-v3 .sb-plus-elite-steps p{margin:0;color:#bfb4ca;font-size:12px;line-height:1.75}
+.sb-premium-v3 .sb-plus-elite-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;padding:25px 20px;text-align:center;border:1px solid rgba(242,196,110,.38);border-radius:17px;background:radial-gradient(ellipse at 50% 20%,rgba(242,196,110,.18),transparent 58%),linear-gradient(150deg,#2b1d38,#100b1b);box-shadow:inset 0 0 35px rgba(242,196,110,.04)}
+.sb-premium-v3 .sb-plus-elite-overline{color:#d8c6a0;font-size:9px;font-weight:900;letter-spacing:.2em}
+.sb-premium-v3 .sb-plus-elite-emblem{display:grid;place-items:center;width:76px;height:76px;margin:20px 0 14px;border:1px solid rgba(242,196,110,.7);border-radius:50%;background:radial-gradient(circle,rgba(242,196,110,.2),rgba(242,196,110,.04));color:#f6d58a;font-size:38px;box-shadow:0 0 35px rgba(242,196,110,.14)}
+.sb-premium-v3 .sb-plus-elite-card>strong{color:#fff;font-size:23px;font-weight:950;letter-spacing:.04em}
+.sb-premium-v3 .sb-plus-elite-card>strong em{color:#f2c46e;font-style:normal}
+.sb-premium-v3 .sb-plus-elite-caption{margin-top:5px;color:#b7a9bf;font-size:8px;font-weight:900;letter-spacing:.18em}
+.sb-premium-v3 .sb-plus-elite-badge{margin-top:16px;padding:8px 12px;border:1px solid rgba(125,220,174,.4);border-radius:999px;background:rgba(55,150,105,.14);color:#9fe4bd;font-size:9px;font-weight:900;letter-spacing:.08em}
+.sb-premium-v3 .sb-plus-elite-badge[hidden]{display:none!important}
+.sb-premium-v3 .sb-plus-elite-card p{max-width:290px;margin:16px 0 0;color:#d0c4d6;font-size:11px;line-height:1.7}
+.sb-premium-v3 .sb-plus-elite-note{margin:16px 0 0;padding:14px 16px;border-left:3px solid #f2c46e;background:rgba(242,196,110,.06);color:#bfb4ca;font-size:11px;line-height:1.75}
+.sb-premium-v3 .sb-plus-elite-note strong{color:#f5d38a}
+@media(max-width:700px){.sb-premium-v3 .sb-plus-elite-layout{grid-template-columns:1fr}.sb-premium-v3 .sb-plus-elite-card{min-height:300px}.sb-premium-v3 .sb-plus-elite-steps article{padding:16px}}
