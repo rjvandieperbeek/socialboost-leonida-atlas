@@ -62,7 +62,7 @@ async function installApiMocks(page, options, calls) {
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       assert.match(await page.locator('body').innerText(), /HOE WORD JE ELITE/i);
-      assert.equal(await page.locator('#sb-plus-elite-steps article').count(), 3, 'Elite membership must explain all three activation steps');
+      assert.equal(await page.locator('.sb-plus-elite-steps article').count(), 3, 'Elite membership must explain all three activation steps');
       assert.match(await page.locator('#sb-plus-elite-status').innerText(), /Na bevestiging/i);
       assert.match(await page.locator('body').innerText(), /Leonida\+ Elite is je SocialBoost-lidmaatschapsstatus/i);
       assert.match(await page.locator('body').innerText(), /Waarom zou je hiervoor betalen/i);
