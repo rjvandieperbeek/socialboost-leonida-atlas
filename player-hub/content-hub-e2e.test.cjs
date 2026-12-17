@@ -14,10 +14,12 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  const browser=await chromium.launch({headless:true});
  const context=await browser.newContext({viewport:{width:1365,height:1000},locale:'nl-NL',serviceWorkers:'block'});
  const page=await context.newPage(),errors=[];
+ page.setDefaultTimeout(10000);
+ page.setDefaultNavigationTimeout(20000);
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/content/socialboost_news.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(news)}));
  await page.route('**/content/socialboost_videos.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(videos)}));
- const response=await page.goto(URL,{waitUntil:'networkidle',timeout:60000});
+ const response=await page.goto(URL,{waitUntil:'domcontentloaded',timeout:20000});
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  if((await page.title()).includes('Even geduld')){console.log('Content Hub browser test skipped: Cloudflare edge challenge.');await browser.close();return;}
  assert.equal(response?.status(),200);
@@ -66,7 +68,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  if (cheatSnapshot.length !== 1 || cheatSnapshot[0]?.category !== 'Cheats' || !/cheat codes/i.test(cheatSnapshot[0]?.title || '')) {
    throw new Error('Cheats filter returned unexpected cards: ' + JSON.stringify({resultLabel:await page.locator('.sb-ch-results').innerText(),cards:cheatSnapshot}));
  }
- await page.goto('https://player-test.socialboost.nl/#/socialboost-videos',{waitUntil:'networkidle'});
+ await page.goto('https://player-test.socialboost.nl/#/socialboost-videos',{waitUntil:'domcontentloaded'});
  await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  await page.locator('.sb-ch-card').first().waitFor({state:'visible'});
  await page.locator('.sb-ch-load-video').first().click();
@@ -75,7 +77,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  assert.match(embed,/youtube-nocookie\.com\/embed\//,'YouTube embed should load only after explicit click');
  const mobile=await context.newPage();
  await mobile.setViewportSize({width:390,height:844});
- await mobile.goto(URL,{waitUntil:'networkidle'});
+ await mobile.goto(URL,{waitUntil:'domcontentloaded'});
  await mobile.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
  const layout=await mobile.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,featured:getComputedStyle(document.querySelector('.sb-ch-featured')).gridTemplateColumns,offenders:[...document.querySelectorAll('body *')].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {tag:el.tagName,cls:typeof el.className==='string'?el.className:'',id:el.id,left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,overflowX:s.overflowX,position:s.position};}).filter(x=>x.right>innerWidth+1||x.left< -1).sort((a,b)=>b.right-a.right).slice(0,20)}));
  assert.equal(layout.width,layout.viewport,'mobile Content Hub must not overflow horizontally: '+JSON.stringify(layout));
