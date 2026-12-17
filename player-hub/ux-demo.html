@@ -722,6 +722,59 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('communityPostsRefresh')?.addEventListener('click',loadDiscussionFeed);
  document.querySelectorAll('[data-community-filter]').forEach(button=>button.addEventListener('click',()=>{activeCommunityFilter=button.dataset.communityFilter;document.querySelectorAll('[data-community-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));loadDiscussionFeed();}));
  mainMenu?.querySelector('[data-view="community"]')?.addEventListener('click',loadDiscussionFeed);
+ const ELITE_SESSION_STORAGE_KEY='socialboost-elite-session-plan-v1';
+ const readEliteSessions=()=>{
+  try{
+   const parsed=JSON.parse(localStorage.getItem(ELITE_SESSION_STORAGE_KEY)||'[]');
+   return Array.isArray(parsed)?parsed.filter(item=>item&&typeof item.id==='string'&&typeof item.goal==='string').slice(0,20):[];
+  }catch{return [];}
+ };
+ const saveEliteSessions=items=>{
+  try{localStorage.setItem(ELITE_SESSION_STORAGE_KEY,JSON.stringify(items.slice(0,20)));return true;}
+  catch{return false;}
+ };
+ function renderEliteSessions(){
+  const host=$('eliteSessionList'),count=$('eliteSessionCount');if(!host)return;
+  const items=readEliteSessions();
+  if(count)count.textContent=items.length+' / 20';
+  host.replaceChildren();
+  if(!items.length){host.append(communityText('p','Je hebt nog geen sessieplan bewaard.','community-feed-empty'));return;}
+  items.slice().reverse().forEach(item=>{
+   const card=document.createElement('article');card.className='elite-session-item'+(item.completed?' is-complete':'');
+   const top=document.createElement('div');top.className='elite-session-item-top';
+   top.append(communityText('span',item.gameMode==='gta_online'?'GTA Online':'Story Mode','elite-session-mode'));
+   top.append(communityText('span',item.completed?'Afgerond':'Gepland','elite-session-mode'));
+   card.append(top,communityText('h3',item.goal,'elite-session-goal'));
+   if(item.notes)card.append(communityText('p',item.notes,'elite-session-notes'));
+   const actions=document.createElement('div');actions.className='elite-session-actions';
+   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.completed?'Markeer als open':'Markeer als afgerond';
+   toggle.addEventListener('click',()=>{
+    const updated=readEliteSessions().map(entry=>entry.id===item.id?{...entry,completed:!entry.completed}:entry);
+    if(saveEliteSessions(updated))renderEliteSessions();else eliteSessionMessage('Opslaan is niet beschikbaar in deze browser.','error');
+   });
+   const remove=document.createElement('button');remove.type='button';remove.textContent='Verwijderen';
+   remove.addEventListener('click',()=>{
+    if(saveEliteSessions(readEliteSessions().filter(entry=>entry.id!==item.id)))renderEliteSessions();
+    else eliteSessionMessage('Verwijderen is niet beschikbaar in deze browser.','error');
+   });
+   actions.append(toggle,remove);card.append(actions);host.append(card);
+  });
+ }
+ function eliteSessionMessage(message,kind=''){
+  const status=$('eliteSessionStatus');if(status){status.textContent=message;status.dataset.kind=kind;}
+ }
+ $('eliteSessionForm')?.addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=event.currentTarget,items=readEliteSessions();
+  if(items.length>=20){eliteSessionMessage('Je kunt maximaal 20 sessieplannen bewaren. Verwijder eerst een oud plan.','error');return;}
+  const goal=String(form.elements.goal.value||'').trim();
+  const notes=String(form.elements.notes.value||'').trim();
+  if(!goal){eliteSessionMessage('Vul eerst je sessiedoel in.','error');return;}
+  const item={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),gameMode:form.elements.gameMode.value==='gta_online'?'gta_online':'story_mode',goal,notes,completed:false,createdAt:new Date().toISOString()};
+  if(!saveEliteSessions([...items,item])){eliteSessionMessage('Je browser kan dit plan niet lokaal bewaren. Controleer je opslaginstellingen.','error');return;}
+  form.reset();eliteSessionMessage('Je sessieplan is op dit apparaat bewaard. Er wordt geen XP toegekend.','success');renderEliteSessions();
+ });
+ renderEliteSessions();
  const loadEliteStatus=async()=>{
   const status=$('eliteStatusMessage');if(status)status.textContent='Je Elite-voortgang wordt geladen…';
   try{
