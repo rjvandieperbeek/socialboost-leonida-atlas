@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Read-only Player Hub staging schema inventory.
  * This script deliberately refuses every database except sb_playerhub_test.
- * It reads metadata only; it never reads player payloads or writes data.
+ * It reads schema metadata and anonymized aggregate counts only; it never returns user IDs,\n * reads progress payload JSON, or writes data.
  */
 
 $configPath = getenv('SB_PLAYERHUB_CONFIG') ?: '';
@@ -105,6 +105,36 @@ try {
     ]);
     $indexes = $indexQuery->fetchAll();
 
+    // Aggregates only: no user IDs, payload JSON, email addresses or per-player rows are returned.
+    $xpEventSummary = $pdo->query(
+        'SELECT game_mode, event_type, COUNT(*) AS event_count,
+                SUM(xp_awarded) AS total_xp, ROUND(AVG(xp_awarded), 2) AS average_xp
+         FROM player_xp_events
+         GROUP BY game_mode, event_type
+         ORDER BY game_mode, event_type'
+    )->fetchAll();
+
+    $playerXpDistribution = $pdo->query(
+        'SELECT COUNT(*) AS players_with_xp,
+                COALESCE(MIN(total_xp), 0) AS minimum_total_xp,
+                COALESCE(ROUND(AVG(total_xp)), 0) AS average_total_xp,
+                COALESCE(MAX(total_xp), 0) AS maximum_total_xp
+         FROM (
+           SELECT user_id, SUM(xp_awarded) AS total_xp
+           FROM player_xp_events
+           GROUP BY user_id
+         ) AS per_player_totals'
+    )->fetch();
+
+    $missionSummary = $pdo->query(
+        'SELECT game_mode, COUNT(*) AS mission_records,
+                SUM(completed_at IS NOT NULL) AS completed_records,
+                COUNT(DISTINCT mission_id) AS distinct_mission_types
+         FROM player_missions
+         GROUP BY game_mode
+         ORDER BY game_mode'
+    )->fetchAll();
+
     $pdo->commit();
 
     echo json_encode([
@@ -115,8 +145,12 @@ try {
         'tables' => $tables,
         'columns' => $columns,
         'indexes' => $indexes,
+        'xpEventSummary' => $xpEventSummary,
+        'playerXpDistribution' => $playerXpDistribution,
+        'missionSummary' => $missionSummary,
         'writesPerformed' => false,
         'playerPayloadsRead' => false,
+        'userIdentifiersReturned' => false,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL;
 } catch (Throwable $error) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
