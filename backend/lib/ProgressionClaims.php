@@ -183,11 +183,10 @@ function awardNewProgressClaims(PDO $pdo, int $userId, array $before, array $aft
         }
 
         $claimSource=(string)($claim['source_system'] ?? $sourceSystem);
-        // Explicit GTA 6 HQ tracker imports and SocialBoost-native actions both
-        // award XP. Unattributed legacy imports remain zero-XP until reviewed.
-        $xpToAward=in_array($claimSource,['gta6_hq_web','socialboost'],true)
-            ? (int)$claim['xp_value']
-            : 0;
+        // Only SocialBoost-native verified actions award SocialBoost XP.
+        // GTA 6 HQ imports remain zero-XP activity records so mission counters
+        // can read verified progress without duplicating the upstream reward.
+        $xpToAward=$claimSource==='socialboost'?(int)$claim['xp_value']:0;
         $metadata=json_encode([
             'source_system'=>$claimSource,
             'game_mode'=>$mode,
