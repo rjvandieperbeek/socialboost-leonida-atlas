@@ -2446,7 +2446,7 @@
       '<div class="sb-elite-showcase-copy"><span class="sb-elite-banner-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA PRESENTS</span>',
       '<div class="sb-elite-showcase-mark"><span class="sb-elite-mark-crown">♛</span><span class="sb-elite-mark-title">LEONIDA</span><strong>ELITE</strong><span class="sb-elite-mark-stars">★ ★ ★ ★ ★</span><span class="sb-elite-mark-laurel" aria-hidden="true">❧</span></div>',
       '<h1 id="sb-elite-title">Verdien je plek in Leonida.</h1>',
-      '<p>Geen abonnement. Geen aankoop. Alleen prestaties. Alleen XP.</p><span class="sb-elite-threshold-line">2.500 XP <i>✦</i> 15 MISSIES <i>✦</i> 3 VERSCHILLENDE CATEGORIEËN</span>',
+      '<p>Geen abonnement. Geen aankoop. Alleen prestaties. Alleen XP.</p><span class="sb-elite-threshold-line">Doel: 2.500 XP · 15 missies · 3 verschillende categorieën</span>',
       '<div class="sb-elite-hero-actions"><a class="sb-elite-primary-action" href="#sb-elite-progress-title"><span aria-hidden="true">➜</span> START JOUW ELITE-REIS</a><a class="sb-elite-secondary-action" href="#sb-elite-how-title"><span aria-hidden="true">▷</span> HOE WERKT HET?</a></div>',
       '<span class="sb-elite-banner-note">GEEN BETAALDE VOORSPRONG · STORY MODE & GTA ONLINE</span></div>',
       '<div class="sb-elite-banner-game-mark" aria-hidden="true"><span>LEONIDA</span><strong>VICE BEACH</strong><small>FLORIDA COAST · 01</small></div>',
