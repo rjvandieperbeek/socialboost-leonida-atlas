@@ -1833,15 +1833,16 @@
         const progress = getLocalProgress();
         if (!Object.keys(progress).length) throw new Error('Er is geen lokale voortgang op dit apparaat gevonden.');
         if (progressSize(progress) > 200000) throw new Error('Je lokale voortgang is groter dan de huidige veilige importlimiet. Er is niets overgezet.');
-        const preview = await apiRequest('progress/preview', { progress });
-        pendingProgressImport = { progress, revision:preview.revision };
+        const sourceSystem = 'gta6_hq_web';
+        const preview = await apiRequest('progress/preview', { progress, sourceSystem });
+        pendingProgressImport = { progress, revision:preview.revision, sourceSystem };
         const parts = Object.entries(preview.parts || {}).filter(([,v]) => v.localItems > 0);
         const summary = parts.map(([key,v]) =>
           key.replaceAll('-',' ') + ': ' + v.localItems + ' op dit apparaat, ' +
           (v.wouldAddItems || 0) + ' nieuw, ' + (v.conflictsKeptOnAccount || 0) + ' conflicten behouden in account'
         );
         syncPreviewResult.textContent =
-          'ALLEEN VOORBEELD — ' + (preview.wouldAddItems || 0) + ' gegevens zouden worden toegevoegd; ' +
+          'GTA 6 HQ-VOORTGANG — ALLEEN VOORBEELD: ' + (preview.wouldAddItems || 0) + ' gegevens zouden worden toegevoegd; ' +
           (preview.conflictsKeptOnAccount || 0) + ' conflicting values would remain unchanged in your account. ' +
           (summary.join(' | ') || 'No records found.') + ' Er is nog niets opgeslagen.';
         syncConfirmButton.hidden = false;
@@ -1857,11 +1858,12 @@
       try {
         const result = await apiRequest('progress', {
           progress:pendingProgressImport.progress,
-          expectedRevision:pendingProgressImport.revision
+          expectedRevision:pendingProgressImport.revision,
+          sourceSystem:pendingProgressImport.sourceSystem
         }, 'PUT');
         pendingProgressImport = null;
         syncConfirmButton.hidden = true;
-        syncPreviewResult.textContent = result.message + ' Added records: ' + result.addedItems + '. Accountgegevens behouden bij conflicten: ' + result.conflictsKeptOnAccount + '. Verdiende XP: ' + (result.xpAwarded || 0) + '.';
+        syncPreviewResult.textContent = 'GTA 6 HQ-voortgang is veilig gekoppeld aan Mijn Leonida. ' + result.message + ' Toegevoegd: ' + result.addedItems + '. Accountgegevens behouden bij conflicten: ' + result.conflictsKeptOnAccount + '. Verdiende SocialBoost-XP: ' + (result.xpAwarded || 0) + '.';
         try { await loadCloudProgression(); } catch { /* progression refresh is non-blocking for progress sync */ }
         try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
       } catch (error) {
