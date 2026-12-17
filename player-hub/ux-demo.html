@@ -358,7 +358,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 </div></div>
    <label>Spelersbio<input name="bio" type="text" maxlength="100" placeholder="Vertel iets over jezelf"></label>
    <button class="btn primary account-submit" type="submit">Profiel opslaan →</button>
-   <button class="community-open" id="communityOpenButton" type="button">✦ Community & spelersprofiel beheren</button>
+   
   </form>
   <section id="accountProgressPanel" hidden>
    <p class="account-lead">Cloudvoortgang</p>
@@ -369,7 +369,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
    <p class="account-message" id="accountProgressMessage" role="status" aria-live="polite" hidden></p>
    <button class="btn primary account-submit" type="button" id="accountProgressConfirm" hidden disabled>Bevestig en voeg voortgang samen</button>
   </section>
-  <div class="account-links" id="accountSessionActions" hidden><button type="button" id="accountLogout">Uitloggen</button></div>
+  <div class="account-links" id="accountSessionActions" hidden><button class="community-open" id="communityOpenButton" type="button">✦ Community & spelersprofiel beheren</button><button type="button" id="accountLogout">Uitloggen</button></div>
   <section id="ownerAdminPanel" hidden style="margin-top:18px;border:1px solid #6b526d;border-radius:14px;padding:14px;background:#151321"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><strong>Beheerdersomgeving</strong><p class="muted" style="margin:4px 0">Accountbeheer · alleen zichtbaar voor de eigenaar</p></div><button class="btn secondary" id="ownerAdminRefresh" type="button">Gebruikers laden</button></div><div id="ownerAdminCounts" class="muted" style="margin:12px 0"></div><label style="display:block;margin:10px 0">Zoek e-mailadres<input id="ownerAdminSearch" type="search" placeholder="naam@voorbeeld.nl" style="width:100%;padding:11px;border-radius:9px;background:#100e1a;color:white;border:1px solid #51445f"></label><div id="ownerAdminUsers" aria-live="polite" class="muted">Gebruikersbeheer wordt gecontroleerd…</div></section>
   <div class="account-confirm" id="accountConfirm" hidden><strong>Bijna klaar!</strong><span id="accountConfirmText">Je account is aangemaakt. Controleer je e-mail en bevestig je adres.</span><button class="account-resend" id="accountResend" type="button">Verificatiemail opnieuw versturen</button></div>
   <p class="account-message" id="accountMessage" role="status" aria-live="polite">Je voortgang blijft privé en wordt na inloggen aan je account gekoppeld.</p>
