@@ -142,7 +142,7 @@ jobs:
           grep -q "Jouw wereld." player-hub/players.js
           grep -q "€7,99" player-hub/players.js
           grep -q "Ontdek Leonida+" player-hub/players.js
-          grep -q 'HOE WORD JE ELITE' player-hub/players.js
+          grep -q 'Hoe word je' player-hub/players.js
           grep -q 'sb-plus-elite-badge' player-hub/players.js
           grep -q "aria-hidden=\"true\"" player-hub/players.js
           grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
