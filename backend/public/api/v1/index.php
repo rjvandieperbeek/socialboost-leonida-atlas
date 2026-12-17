@@ -446,9 +446,14 @@ function progressionNewKeys(array $before, array $after, string $part): array {
     return array_keys($ids);
 }
 
-function progressionAwardNewProgress(PDO $pdo, int $userId, array $before, array $after): int {
+function progressionAwardNewProgress(PDO $pdo, int $userId, array $before, array $after, string $sourceSystem = 'legacy_import'): int {
     // Claims, XP ledger and merged payload share the caller's transaction.
-    return awardNewProgressClaims($pdo, $userId, $before, $after);
+    return awardNewProgressClaims($pdo, $userId, $before, $after, $sourceSystem);
+}
+function validateProgressSourceSystem($value): string {
+    $source=(string)($value ?? 'legacy_import');
+    if(!in_array($source,['legacy_import','gta6_hq_web','socialboost'],true))fail(400,'INVALID_PROGRESS_SOURCE','De voortgangsbron is ongeldig.');
+    return $source;
 }
 
 /**
@@ -1369,6 +1374,7 @@ if ($method === 'POST' && $path === '/api/v1/progress/preview') {
     $user = requireUser($pdo);
     $data = requestJson();
     $local = validateProgressPayload(is_array($data['progress'] ?? null) ? $data['progress'] : []);
+    $sourceSystem = validateProgressSourceSystem($data['sourceSystem'] ?? 'legacy_import');
     $q = $pdo->prepare('SELECT revision, payload FROM player_progress WHERE user_id=? LIMIT 1');
     $q->execute([$user['id']]);
     $row = $q->fetch();
@@ -1408,6 +1414,7 @@ if ($method === 'POST' && $path === '/api/v1/progress/preview') {
         'accountItems' => $totalServer,
         'wouldAddItems' => $wouldAdd,
         'conflictsKeptOnAccount' => $conflicts,
+        'sourceSystem' => $sourceSystem,
         'message' => 'Dit is alleen een voorbeeld. Er zijn nog geen gegevens opgeslagen.'
     ]]);
 }
@@ -1417,6 +1424,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
     $user = requireUser($pdo);
     $data = requestJson();
     $local = validateProgressPayload(is_array($data['progress'] ?? null) ? $data['progress'] : []);
+    $sourceSystem = validateProgressSourceSystem($data['sourceSystem'] ?? 'legacy_import');
     $expectedRevision = filter_var($data['expectedRevision'] ?? null, FILTER_VALIDATE_INT);
     if ($expectedRevision === false || $expectedRevision < 0) fail(400, 'INVALID_REVISION', 'De synchronisatieversie ontbreekt of is ongeldig.');
     $pdo->beginTransaction();
@@ -1443,7 +1451,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
             $pdo->rollBack();
             fail(413, 'PROGRESS_TOO_LARGE', 'De samengevoegde voortgang is te groot om veilig op te slaan.');
         }
-        $xpAwarded = progressionAwardNewProgress($pdo, (int)$user['id'], $server, $merged);
+        $xpAwarded = progressionAwardNewProgress($pdo, (int)$user['id'], $server, $merged, $sourceSystem);
         $nextRevision = $revision + 1;
         $save = $pdo->prepare('INSERT INTO player_progress (user_id, schema_version, revision, payload) VALUES (?, 1, ?, ?) ON DUPLICATE KEY UPDATE schema_version=VALUES(schema_version), revision=VALUES(revision), payload=VALUES(payload)');
         $save->execute([$user['id'], $nextRevision, $encoded]);
@@ -1462,6 +1470,7 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
         'addedItems' => $added,
         'conflictsKeptOnAccount' => $conflicts,
         'xpAwarded' => $xpAwarded,
+        'sourceSystem' => $sourceSystem,
         'message' => 'Je voortgang is veilig samengevoegd. Bestaande accountgegevens zijn behouden.'
     ]]);
 }
