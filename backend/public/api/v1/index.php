@@ -11,8 +11,6 @@ require_once $privateLibraryDir . '/MapIdentityAdapter.php';
 require_once $privateLibraryDir . '/CommunityDiscussions.php';
 require_once $privateLibraryDir . '/LeonidaElite.php';
 require_once $privateLibraryDir . '/ProgressionClaims.php';
-require_once $privateLibraryDir . '/LeonidaPlus.php';
-require_once $privateLibraryDir . '/LeonidaPlusStripe.php';
 
 /*
  * SocialBoost Player Hub API — staging foundation.
@@ -740,8 +738,9 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = routePath();
 $pdo = db();
 $config = appConfig();
-leonidaStripeHandle($pdo, $config, $method, $path);
-leonidaPlusHandle($pdo, $config, $method, $path);
+if (str_starts_with($path, '/api/v1/leonida-plus')) {
+    fail(410, 'PAID_FEATURE_RETIRED', 'Leonida+ is vervangen door het gratis, te verdienen Leonida Elite-programma.');
+}
 
 if ($method === 'GET' && $path === '/api/v1/session') {
     $csrf = $_COOKIE[SB_CSRF_COOKIE] ?? '';
