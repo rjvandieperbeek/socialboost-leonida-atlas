@@ -230,6 +230,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 
 
 /* Phase 4 — community surfaces, matched to the live Leonida dark/pink visual system. */
+body.community-route{min-height:100vh;background:#100e1a}body.community-route>header,body.community-route>main{display:none!important}
 .community-modal.is-standalone{position:relative;inset:auto;z-index:auto;overflow:visible;min-height:calc(100vh - 100px);padding:24px clamp(12px,3vw,34px);background:transparent;backdrop-filter:none}
 .community-modal.is-standalone .community-dialog{width:min(1180px,100%);margin:0 auto}
 .community-modal.is-standalone .community-close{display:none}
@@ -498,6 +499,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const modal=$('accountModal'),form=$('accountForm'),reset=$('accountResetForm'),profileForm=$('accountProfileForm'),progressPanel=$('accountProgressPanel'),progressPreview=$('accountProgressPreview'),progressRestore=$('accountProgressRestore'),progressConfirm=$('accountProgressConfirm'),progressMessage=$('accountProgressMessage'),sessionActions=$('accountSessionActions'),missionMessage=$('accountMissionMessage'),message=$('accountMessage'),google=$('accountGoogle');
  if(!modal||!form)return;
  const standaloneCommunity = new URLSearchParams(window.location.search).get('view') === 'community';
+ document.body.classList.toggle('community-route',standaloneCommunity);
  let csrf='',clientId='',mode='login',lastEmail='',googleReady=false,focusBefore=null,recoveryToken='',verificationToken='',savedAvatar='default',savedVisibility='private',pendingProgressImport=null;
  const syncAvatarChoices=value=>{profileForm.querySelectorAll('[data-avatar]').forEach(button=>{const selected=button.dataset.avatar===value;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));});};
  profileForm.querySelectorAll('[data-avatar]').forEach(button=>button.addEventListener('click',()=>{profileForm.elements.avatar.value=button.dataset.avatar;syncAvatarChoices(button.dataset.avatar);}));
