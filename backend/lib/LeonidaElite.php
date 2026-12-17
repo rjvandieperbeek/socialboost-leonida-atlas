@@ -1,9 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use PDO;
-use RuntimeException;
-
 const LEONIDA_ELITE_CRITERIA_VERSION = 1;
 const LEONIDA_ELITE_TARGET_XP = 2500;
 const LEONIDA_ELITE_REQUIRED_MISSIONS = 15;
