@@ -63,7 +63,7 @@ async function installApiMocks(page, options, calls) {
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       assert.match(await page.locator('body').innerText(), /Waarom zou je hiervoor betalen/i);
       assert.match(await page.locator('body').innerText(), /Je betaalt niet om verder te komen/i);
-      assert.match(await page.locator('body').innerText(), /Je hebt vanavond maar 45 minuten/i);
+      assert.match(await page.locator('body').innerText(), /Ik heb vanavond maar 45 minuten/i);
       assert.match(await page.locator('body').innerText(), /Vanavond spelen we met de crew/i);
       assert.equal(await page.locator('#sb-plus-why-pay .sb-plus-usecase-grid article').count(), 3,
         'the page must explain the paid value with three concrete gamer situations');
