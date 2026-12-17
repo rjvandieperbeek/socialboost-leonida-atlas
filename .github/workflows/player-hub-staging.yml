@@ -100,7 +100,9 @@ jobs:
           test -s site/api/wiki.json
           test -s site/static-host.js
           grep -q '<main id="view"' site/index.html
-          grep -q '<script src="more.js"></script>' site/index.html
+          grep -q 'src="more.js?v=' site/index.html
+          grep -q 'src="home.js?v=' site/index.html
+          grep -q 'src="shell.js?v=' site/index.html
           grep -q 'SocialBoost Leonida' site/index.html
           echo "Verified the actual GTA 6 HQ shell and static web export."
 

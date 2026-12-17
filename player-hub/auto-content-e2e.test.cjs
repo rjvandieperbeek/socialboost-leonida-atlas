@@ -63,7 +63,7 @@ const watchdog = setTimeout(() => {
         homeSlotCount: document.querySelectorAll('[data-sb-auto-home-slot]').length,
         homeBlockCount: document.querySelectorAll('#sb-auto-content-home').length,
         autoContentLoaded: !!window.SocialBoostAutoContent,
-        scripts: [...document.scripts].map(script => script.src).filter(src => /(?:home|auto-content)\\.js/.test(src)),
+        scripts: [...document.scripts].map(script => script.src).filter(src => /(?:home|auto-content)\.js/.test(src)),
         homeText: (document.querySelector('#view')?.innerText || '').slice(0, 900)
       }));
       throw new Error('Homepage content block diagnostic: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
