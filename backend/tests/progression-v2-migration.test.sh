@@ -40,6 +40,8 @@ sql -e "INSERT INTO player_xp_events (user_id,event_type,entity_type,entity_id,x
 
 echo '[4/7] Apply Progression v2 candidate migration 004.'
 mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/migrations/004_progression_claims.sql
+echo '[4b/7] Apply XP source attribution migration 010.'
+mariadb --protocol=tcp --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" "$DB_NAME" < backend/database/migrations/010_progress_source_attribution.sql
 
 story_mode="$(sql -e "SELECT game_mode FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map' LIMIT 1;")"
 [[ "$story_mode" == "story_mode" ]]
@@ -66,6 +68,8 @@ sql -e "INSERT INTO player_xp_claims (user_id,game_mode,event_type,entity_type,c
 story_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims WHERE user_id=1 AND game_mode='story_mode' AND canonical_id='same-canonical-map';")"
 online_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims WHERE user_id=1 AND game_mode='gta_online' AND canonical_id='same-canonical-map';")"
 [[ "$story_claims" == "1" && "$online_claims" == "1" ]]
+legacy_source_claims="$(sql -e "SELECT COUNT(*) FROM player_xp_claims WHERE user_id=1 AND source_system='legacy_import';")"
+[[ "$legacy_source_claims" == "2" ]]
 
 xp_rows="$(sql -e "SELECT COUNT(*) FROM player_xp_events WHERE user_id=1 AND entity_id='same-canonical-map';")"
 [[ "$xp_rows" == "2" ]]
