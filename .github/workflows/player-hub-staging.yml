@@ -139,11 +139,11 @@ jobs:
           node --check player-hub/account-xp-gate.test.cjs
           node player-hub/account-xp-gate.test.cjs
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
-          grep -q "Jouw wereld." player-hub/players.js
+          grep -q "Verdien je plek in Leonida" player-hub/players.js
           grep -q "2.500 XP" player-hub/players.js
           grep -q "LEONIDA ELITE" player-hub/players.js
-          grep -q 'Hoe word je' player-hub/players.js
-          grep -q 'sb-plus-elite-badge' player-hub/players.js
+          grep -q '15 missies' player-hub/players.js
+          grep -q 'sb-elite-status-card' player-hub/players.js
           grep -q "aria-hidden=\"true\"" player-hub/players.js
           grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
           if grep -Eqi 'ALTER TABLE users|tier ENUM' backend/database/migrations/006_leonida_plus.sql; then
@@ -151,11 +151,11 @@ jobs:
             exit 1
           fi
           grep -q "progression/elite/claim" backend/public/api/v1/index.php
-          grep -q 'sb-plus-checkout-step' player-hub/players.js
+          grep -q 'sb-elite-claim' player-hub/players.js
           grep -q 'geen betaalde XP' player-hub/players.js
-          grep -q 'sb-plus-checkout-step' player-hub/players.css
+          grep -q 'sb-elite-progress-grid' player-hub/players.css
           grep -q "sb-premium-page" player-hub/players.css
-          grep -q "Je hoeft nooit te betalen om vooruit te komen." player-hub/players.js
+          grep -q 'Story Mode en GTA Online' player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
