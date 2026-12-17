@@ -9,6 +9,7 @@ $privateLibraryDir = defined('SB_PLAYERHUB_TESTING')
     : dirname(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') . '/private/playerhub/lib';
 require_once $privateLibraryDir . '/MapIdentityAdapter.php';
 require_once $privateLibraryDir . '/CommunityDiscussions.php';
+require_once $privateLibraryDir . '/LeonidaElite.php';
 require_once $privateLibraryDir . '/ProgressionClaims.php';
 require_once $privateLibraryDir . '/LeonidaPlus.php';
 require_once $privateLibraryDir . '/LeonidaPlusStripe.php';
@@ -1709,6 +1710,16 @@ if ($method === 'GET' && $path === '/api/v1/community/favorites') {
 }
 
 /* Phase 4 expansion — open, text-first community discussions. */
+/* Free, earned and permanent Leonida Elite status. */
+if ($method === 'GET' && $path === '/api/v1/elite') {
+    $user=requireUser($pdo);
+    respond(200,['ok'=>true,'data'=>leonidaEliteProgress($pdo,(int)$user['id'])]);
+}
+if ($method === 'POST' && $path === '/api/v1/elite/evaluate') {
+    requireCsrf();$user=requireUser($pdo);
+    respond(200,['ok'=>true,'data'=>leonidaEliteEvaluate($pdo,(int)$user['id'])]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/community/posts') {
     $viewer = currentUser($pdo);
     $viewerId = $viewer && $viewer['status'] === 'active' && !empty($viewer['email_verified_at']) ? (int)$viewer['id'] : 0;
