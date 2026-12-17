@@ -704,6 +704,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   card.append(actions,commentsHost);return card;
  }
  const communityPostMessage=(message,kind='')=>{const node=$('communityPostStatus');if(node){node.textContent=message;node.dataset.kind=kind;}};
+ let communityModerationChecked=false;
  async function loadDiscussionFeed(){
   const host=$('communityPostsFeed');if(!host)return;host.replaceChildren(communityText('p','Communityberichten laden…','community-feed-empty'));
   const refresh=$('communityPostsRefresh');if(refresh)refresh.disabled=true;
@@ -714,8 +715,51 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    if($('communityPostCount'))$('communityPostCount').textContent=String(data.count??(data.items||[]).length);
    if(!(data.items||[]).length)host.append(communityText('p','Er staan nog geen berichten in deze categorie. Wees de eerste die iets deelt.','community-feed-empty'));
   }catch(error){host.replaceChildren(communityText('p',error.message,'community-feed-empty'));}
-  finally{if(refresh)refresh.disabled=false;}
+  finally{if(refresh)refresh.disabled=false;if(!communityModerationChecked){communityModerationChecked=true;loadDiscussionModeration();}}
  }
+ async function loadDiscussionModeration(){
+  const openButton=$('communityModerationOpen'),panel=$('communityModerationPanel'),host=$('communityModerationQueue');
+  try{
+   const current=await session();if(!current.authenticated)return;
+   const data=await request('community/moderation/discussions',null,'GET');
+   if(openButton)openButton.hidden=false;
+   if(!host)return;host.replaceChildren();
+   const items=[
+    ...(data.posts||[]).map(item=>({...item,target:'posts',label:'Bericht'})),
+    ...(data.comments||[]).map(item=>({...item,target:'comments',label:'Reactie'}))
+   ];
+   if(!items.length){host.append(communityText('p','Geen open meldingen. De community is bijgewerkt.','community-feed-empty'));return;}
+   items.forEach(item=>{
+    const card=document.createElement('article');card.className='community-moderation-item';
+    card.append(communityText('div',item.label+' · '+item.reports+' melding(en) · '+(item.report_reasons||'Geen reden opgegeven'),'community-moderation-meta'));
+    card.append(communityText('h3',item.target==='posts'?item.title:'Reactie op: '+(item.post_title||'communitybericht')));
+    card.append(communityText('p',(item.gamertag||'Speler')+' · '+communityDateLabel(item.created_at)));
+    card.append(communityText('p',item.body));
+    const actions=document.createElement('div');actions.className='community-moderation-actions';
+    const decisions=item.status==='hidden'?[['restore','Herstellen'],['remove','Definitief verwijderen']]:[['hide','Verbergen'],['remove','Definitief verwijderen']];
+    decisions.forEach(([decision,label])=>{
+     const button=document.createElement('button');button.type='button';button.textContent=label;
+     button.addEventListener('click',async()=>{
+      button.disabled=true;
+      try{
+       await request('community/moderation/'+item.target+'/'+item.id,{decision,reason:'Beoordeeld door SocialBoost-moderator op basis van communitymelding.'});
+       await loadDiscussionModeration();await loadDiscussionFeed();
+      }catch(error){communityPostMessage(error.message,'error');button.disabled=false;}
+     });
+     actions.append(button);
+    });
+    card.append(actions);host.append(card);
+   });
+  }catch(error){
+   if(openButton)openButton.hidden=true;
+   if(panel)panel.hidden=true;
+  }
+ }
+ $('communityModerationOpen')?.addEventListener('click',async()=>{
+  const panel=$('communityModerationPanel');if(!panel)return;
+  panel.hidden=!panel.hidden;if(!panel.hidden)await loadDiscussionModeration();
+ });
+ $('communityModerationRefresh')?.addEventListener('click',loadDiscussionModeration);
  $('communityPostForm')?.addEventListener('submit',async event=>{
   event.preventDefault();const form=event.currentTarget,button=$('communityPostSubmit');button.disabled=true;
   try{
