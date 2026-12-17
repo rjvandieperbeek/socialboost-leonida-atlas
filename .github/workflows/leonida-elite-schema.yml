@@ -1,0 +1,59 @@
+name: Leonida Elite — MariaDB integration validation
+
+on:
+  push:
+    branches:
+      - feature/leonida-complete-player-platform
+      - player-hub/earned-elite
+    paths:
+      - 'backend/lib/LeonidaElite.php'
+      - 'backend/database/migrations/009_leonida_elite.sql'
+      - 'backend/tests/leonida-elite*'
+      - '.github/workflows/leonida-elite-schema.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  mariadb-elite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:11.4.13
+        env:
+          MARIADB_ROOT_PASSWORD: test-root-password
+          MARIADB_DATABASE: sb_elite_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: sb_elite_test
+      DB_USER: root
+      DB_PASSWORD: test-root-password
+    steps:
+      - name: Checkout Elite implementation
+        uses: actions/checkout@v4
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
+      - name: Set up PHP with MySQL PDO
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql
+          coverage: none
+      - name: Validate PHP and shell syntax
+        run: |
+          php -l backend/lib/LeonidaElite.php
+          php -l backend/tests/leonida-elite.integration.php
+          bash -n backend/tests/leonida-elite-migration.test.sh
+      - name: Verify criteria and permanent unlock behavior
+        run: bash backend/tests/leonida-elite-migration.test.sh
