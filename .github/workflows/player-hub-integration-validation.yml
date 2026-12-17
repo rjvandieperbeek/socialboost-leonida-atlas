@@ -36,6 +36,8 @@ jobs:
           php -l backend/public/api/v1/index.php
           php -l backend/lib/MapIdentityAdapter.php
           php -l backend/lib/ProgressionClaims.php
+          php -l backend/lib/CommunityDiscussions.php
+          php -l backend/tests/community-discussions.test.php
       - name: Validate Player Hub browser script syntax
         run: node --check player-hub/players.js
       - name: Prepare the same library layout used by the deployed API
@@ -47,6 +49,8 @@ jobs:
         run: php backend/tests/progression.test.php
       - name: Run map identity adapter regression tests
         run: php backend/tests/map-identity-adapter.test.php
+      - name: Run community discussion validation tests
+        run: php backend/tests/community-discussions.test.php
       - name: Verify the API progression contract
         run: |
           grep -q 'progressionAwardNewProgress' backend/public/api/v1/index.php
