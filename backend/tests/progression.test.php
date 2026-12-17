@@ -202,4 +202,4 @@ check(!progressionEliteEligible(2500, 15, 2), 'Elite requires at least 3 mission
 check(progressionEliteEligible(2500, 15, 3), 'exact Elite requirements unlock the claim');
 check(progressionEliteEligible(9000, 30, 4), 'players beyond every Elite threshold remain eligible');
 
-echo "Player Hub progress and progression tests passed: {$tests} assertions.\\n";
+echo "Player Hub progress and progression tests passed: {$tests} assertions.\n";

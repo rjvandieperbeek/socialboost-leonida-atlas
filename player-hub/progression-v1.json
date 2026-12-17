@@ -586,8 +586,7 @@
   },
   "profileModel": {
     "tier": [
-      "free",
-      "premium"
+      "free"
     ],
     "fields": [
       "userId",
@@ -643,6 +642,22 @@
     "premiumDoesNotMultiplyXp": true,
     "cosmeticRewardsOnlyUnlessExplicitlyValidated": true,
     "missionsAreBackendVerified": true,
-    "clientStorageIsCacheOnly": true
+    "clientStorageIsCacheOnly": true,
+    "eliteStatusCanBePurchased": false
+  },
+  "eliteStatus": {
+    "xpRequired": 2500,
+    "claimedMissionsRequired": 15,
+    "distinctMissionCategoriesRequired": 3,
+    "claimRequired": true,
+    "permanent": true,
+    "paidUnlock": false,
+    "serverAuthoritative": true,
+    "missionCategoryMap": {
+      "discover": "Ontdekken",
+      "guide": "Gidsen",
+      "collect": "Verzamelen",
+      "challenge": "Challenges"
+    }
   }
 }

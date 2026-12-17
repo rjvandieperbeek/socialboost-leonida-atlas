@@ -7,7 +7,8 @@ declare(strict_types=1);
  * Test mode is enforced until an explicit, reviewed live-mode release.
  */
 function leonidaStripeBillingEnabled(array $config): bool {
-    return ($config['features']['leonida_plus_billing'] ?? false) === true;
+    // SocialBoost uses earned Elite progression, not paid memberships. Keep Checkout and Portal disabled.
+    return false;
 }
 function leonidaStripeConfig(array $config): array {
     $s=$config['stripe']??[];

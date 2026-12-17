@@ -223,7 +223,7 @@ jobs:
           grep -q 'EXTRA_PAGES.myLeonida = renderMyLeonida' player-hub/players.js
           grep -q 'sb-ph-how-it-works' player-hub/players.js
           grep -q 'Kies je spelmodus' player-hub/players.js
-          grep -q 'PLANNER BESCHIKBAAR IN LEONIDA+' player-hub/players.js
+          grep -q 'progression/elite/claim' backend/public/api/v1/index.php
           grep -q 'GTA Online-overzicht' player-hub/players.js
           grep -q 'Begin met één ontdekking' player-hub/players.js
           grep -q 'id="player-modes"' player-hub/players.js
@@ -939,7 +939,7 @@ jobs:
             });
             await page.screenshot({path:'artifacts/leonida-elite-after-mobile.png',fullPage:true});
             const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Verdien je plek in Leonida.'),xp:body.includes('2.500 XP'),missions:body.includes('15 missies'),categories:body.includes('3 verschillende categorieën'),noSales:!body.includes('€7,99')&&!body.includes('Stripe')}};
-            require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
+            require('fs').writeFileSync('artifacts/leonida-elite-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
             if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.xp||!report.checks.missions||!report.checks.categories||!report.checks.noSales||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44)process.exit(1);
@@ -948,7 +948,6 @@ jobs:
 
       - name: Exercise Elite XP progression and permanent unlock with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
-        continue-on-error: true
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/leonida-plus-e2e.test.cjs
 

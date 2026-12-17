@@ -61,7 +61,8 @@ async function installApiMocks(page, options, calls) {
       assert.match(body, /3 verschillende categorieën/);
       assert.match(body, /Eenmaal verdiend, altijd van jou/);
       assert.match(body, /geen betaalde XP/i);
-      assert.doesNotMatch(body, /€7,99|Stripe|abonnement|betaalgegevens/i);
+      assert.match(body, /GEEN ABONNEMENT/i);
+      assert.doesNotMatch(body, /€7,99|Stripe|betaalgegevens|betaalmethoden/i);
       assert.equal(await page.locator('#sb-elite-guest').isVisible(), true);
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
