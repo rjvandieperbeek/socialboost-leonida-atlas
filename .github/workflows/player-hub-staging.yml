@@ -135,25 +135,17 @@ jobs:
           grep -q 'community/posts' player-hub/ux-demo.html
           test -s player-hub/community-e2e.test.cjs
           node --check player-hub/community-e2e.test.cjs
-          test -s player-hub/leonida-plus-e2e.test.cjs
-          node --check player-hub/leonida-plus-e2e.test.cjs
           node --check player-hub/players.js
-          grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
-          grep -q "Jouw wereld." player-hub/players.js
-          grep -q "€7,99" player-hub/players.js
-          grep -q "Ontdek Leonida+" player-hub/players.js
-          grep -q "aria-hidden=\"true\"" player-hub/players.js
-          grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
-          if grep -Eqi 'ALTER TABLE users|tier ENUM' backend/database/migrations/006_leonida_plus.sql; then
-            echo "Leonida+ must not change the existing users account schema."
-            exit 1
-          fi
-          grep -q "Bijna klaar voor Leonida+" player-hub/players.js
-          grep -q 'sb-plus-checkout-step' player-hub/players.js
-          grep -q 'Verder naar Stripe' player-hub/players.js
-          grep -q 'sb-plus-checkout-step' player-hub/players.css
-          grep -q "sb-premium-page" player-hub/players.css
-          grep -q "Je hoeft nooit te betalen om vooruit te komen." player-hub/players.js
+          node --check player-hub/leonida-elite-e2e.test.cjs
+          grep -q "EXTRA_PAGES.elite = renderMyLeonida" player-hub/players.js
+          grep -q "EXTRA_PAGES.premium = renderMyLeonida" player-hub/players.js
+          grep -q "Niet kopen. Verdienen." player-hub/ux-demo.html
+          grep -q "Elite-XP (SocialBoost)" player-hub/ux-demo.html
+          grep -q "GTA 6 HQ blijft jouw kaart en collectible tracker" player-hub/ux-demo.html
+          ! grep -q "€7,99" player-hub/players.js
+          ! grep -q "Verder naar Stripe" player-hub/players.js
+          grep -q "PAID_FEATURE_RETIRED" backend/public/api/v1/index.php
+          grep -q "player_elite_unlocks" backend/database/migrations/009_leonida_elite.sql
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
@@ -294,7 +286,7 @@ jobs:
           cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php backend/scripts/apply_leonida_plus.php backend/scripts/apply_leonida_plus_stripe.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/LeonidaPlus.php lib/LeonidaPlusStripe.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql migrations/007_leonida_plus_stripe.sql rollbacks/006_leonida_plus.sql rollbacks/007_leonida_plus_stripe.sql scripts/apply_leonida_plus.php scripts/apply_leonida_plus_stripe.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php lib/CommunityDiscussions.php lib/LeonidaElite.php lib/LeonidaPlus.php lib/LeonidaPlusStripe.php migrations/005_phase4_social_graph.sql migrations/006_leonida_plus.sql migrations/007_leonida_plus_stripe.sql migrations/008_community_discussions.sql migrations/009_leonida_elite.sql rollbacks/006_leonida_plus.sql rollbacks/007_leonida_plus_stripe.sql scripts/apply_leonida_plus.php scripts/apply_leonida_plus_stripe.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -884,80 +876,28 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Inspect Leonida+ page on desktop and mobile
+      - name: Inspect Leonida Elite page on desktop and mobile
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/leonida-elite-e2e.test.cjs
+
+      - name: Validate retired payment API stays disabled
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({headless:true});
-            const page = await browser.newPage({viewport:{width:1440,height:1100},locale:'nl-NL'});
-            const errors=[];
-            page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto('https://player-test.socialboost.nl/#/premium',{waitUntil:'networkidle',timeout:60000});
-            await page.waitForTimeout(1200);
-            const edgeText=await page.locator('body').innerText().catch(()=> '');
-            if((await page.title()).includes('Even geduld')||edgeText.includes('Wacht terwijl de aanvraag wordt gecontroleerd')){
-              require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify({url:page.url(),status:response?.status()??null,skipped:true,reason:'Cloudflare edge challenge blocked the external browser runner; desktop and mobile screenshots cannot be verified.'},null,2));
-              await page.screenshot({path:'artifacts/leonida-plus-after-desktop-edge-challenge.png',fullPage:true});
-              await browser.close();
-              console.log('Leonida+ visual browser check skipped: Cloudflare edge challenge.');
-              return;
-            }
-            await page.keyboard.press('Escape').catch(()=>{});
-            for(let attempt=0;attempt<3;attempt++){
-              const continueControl=page.getByText('Continue',{exact:true}).last();
-              if(await continueControl.count()&&await continueControl.isVisible().catch(()=>false)){
-                await continueControl.evaluate(el=>el.click()).catch(()=>{});
-                await page.waitForTimeout(500);
-              }else break;
-            }
-            for(const label of ['Continue','Alleen noodzakelijk']){
-              const control=page.getByText(label,{exact:true}).last();
-              if(await control.count()&&await control.isVisible().catch(()=>false)){
-                await control.click({force:true,timeout:5000}).catch(async()=>{await control.evaluate(el=>el.click());});
-                await page.waitForTimeout(700);
-              }
-            }
-            await page.evaluate(()=>{
-              const premium=document.querySelector('.sb-premium-page');
-              document.querySelectorAll('dialog,[role="dialog"],[aria-modal="true"]').forEach(el=>{if(!el.contains(premium))el.remove();});
-              document.querySelectorAll('body *').forEach(el=>{
-                if(!premium||el.contains(premium)||premium.contains(el))return;
-                const style=getComputedStyle(el),z=Number.parseInt(style.zIndex,10)||0;
-                if((style.position==='fixed'||style.position==='absolute')&&z>=100)el.remove();
-              });
-            });
-            const title=await page.title();
-            const body=await page.locator('body').innerText();
-            const featureStatus=await page.evaluate(async()=>{try{const r=await fetch('/api/v1/leonida-plus/status');const j=await r.json();return j.data?.enabled===true;}catch(e){return null;}});
-            const desktop=await page.evaluate(()=>{
-              const page=document.querySelector('.sb-premium-page');
-              const end=document.querySelector('.sb-premium-end');
-              return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,pageHeight:page?.scrollHeight??0,endBottom:end?.getBoundingClientRect().bottom??null,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth};
-            });
-            await page.screenshot({path:'artifacts/leonida-plus-after-desktop.png',fullPage:true});
-            await page.setViewportSize({width:390,height:844});
-            await page.waitForTimeout(300);
-            const mobile=await page.evaluate(()=>{
-              const end=document.querySelector('.sb-premium-end');
-              const controls=[...document.querySelectorAll('.sb-premium-page button')].filter(x=>!x.hidden&&x.getClientRects().length);
-              return {width:document.documentElement.scrollWidth,viewport:innerWidth,documentHeight:document.documentElement.scrollHeight,hasHorizontalOverflow:document.documentElement.scrollWidth>innerWidth,smallestButton:controls.length?Math.min(...controls.map(x=>x.getBoundingClientRect().height)):null,endBottom:end?.getBoundingClientRect().bottom??null};
-            });
-            await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title,featureEnabled:featureStatus,desktop,mobile,errors,checks:{headline:body.includes('Jouw wereld.'),price:body.includes('€7,99'),freeProgress:body.includes('Je hoeft nooit te betalen om vooruit te komen.'),fairPayment:body.includes('Je betaalt voor SocialBoost. Niet voor GTA-content'),faq:body.includes('Kan ik mijn voortgang op een ander apparaat herstellen?')}};
-            require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
-            console.log(JSON.stringify(report,null,2));
+            const page = await browser.newPage();
+            const response = await page.request.get('https://player-test.socialboost.nl/api/v1/leonida-plus/status');
+            const payload = await response.json();
             await browser.close();
-            if((response&&response.status()>=400)||errors.length||!report.checks.headline||!report.checks.price||!report.checks.freeProgress||!report.checks.fairPayment||!report.checks.faq||desktop.hasHorizontalOverflow||mobile.hasHorizontalOverflow||(mobile.smallestButton!==null&&mobile.smallestButton<44))process.exit(1);
-          })().catch(e=>{console.error(e);process.exit(1);});
+            if(response.status() !== 410 || payload?.error?.code !== 'PAID_FEATURE_RETIRED') {
+              throw new Error('Legacy paid Leonida+ API must remain retired; got '+response.status());
+            }
+            console.log('Legacy payment API correctly returns HTTP 410.');
+          })().catch(error=>{console.error(error);process.exit(1);});
           NODE
-
-      - name: Exercise Leonida+ checkout and subscription flows with mocked API
-        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
-        continue-on-error: true
-        run: |
-          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/leonida-plus-e2e.test.cjs
 
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
