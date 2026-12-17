@@ -438,6 +438,9 @@
                 <a href="#players" data-scroll-target="player-rewards" data-search-terms="xp beloningen levels rang rewards"> <span>${icon('trophy')}</span> XP & beloningen</a>
                 <a href="#players" data-scroll-target="player-profile" data-search-terms="profiel account instellingen gamertag"> <span>${icon('user')}</span> Profiel & account</a>
               </section>
+              <section class="sb-ph-command-group"><h3>COMMUNITY</h3>
+                <a href="#players" data-open-community data-search-terms="community spelers profiel delen volgen volgers ontdekken spelers"> <span>${icon('user')}</span> Community & spelers</a>
+              </section>
               <section class="sb-ph-command-group"><h3>DATABASE & ONTDEKKEN</h3>
                 <a href="#/map" data-search-terms="kaart map locaties ontdekken leonida"> <span>${icon('map')}</span> Leonida-kaart</a>
                 <a href="#/wiki" data-search-terms="database wiki locaties bedrijven voertuigen wapens personages"> <span>${icon('book')}</span> Database</a>
@@ -2345,6 +2348,16 @@
     };
     const openCommunity=()=>{if(!isAccountAuthenticated)return;if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}};
     const closeCommunity=()=>{if(communityPanel)communityPanel.hidden=true;document.getElementById('sb-ph-community-open')?.focus();};
+    document.querySelector('[data-open-community]')?.addEventListener('click',event=>{
+      event.preventDefault();
+      if(isAccountAuthenticated){openCommunity();return;}
+      if(settingsPanel)settingsPanel.open=true;
+      const authForm=document.getElementById('sb-ph-auth-form');
+      authForm?.scrollIntoView({behavior:'auto',block:'center'});
+      authForm?.querySelector('[name="email"]')?.focus({preventScroll:true});
+      const notice=document.getElementById('sb-ph-command-results');
+      if(notice)notice.textContent='Log in of maak gratis een account aan om spelers te ontdekken en jouw community te beheren.';
+    });
     document.getElementById('sb-ph-community-open')?.addEventListener('click',openCommunity);
     document.getElementById('sb-ph-community-close')?.addEventListener('click',closeCommunity);
     communityPanel?.addEventListener('click',event=>{if(event.target===communityPanel)closeCommunity();});
