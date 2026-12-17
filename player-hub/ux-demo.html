@@ -1141,5 +1141,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
 })();
 
 
-if(new URLSearchParams(location.search).get('view')==='elite'){view('elite');loadEliteStatus();}
+const requestedStartView=new URLSearchParams(location.search).get('view');
+if(requestedStartView==='elite'){view('elite');loadEliteStatus();}
+else if(requestedStartView==='community'){view('community');loadDiscussionFeed();}
 </script></body></html>
