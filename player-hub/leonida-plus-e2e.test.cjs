@@ -17,11 +17,12 @@ function jsonResponse(route, status, data, ok = true) {
 async function installApiMocks(context, options, calls) {
   // Register at context level so API calls from the host page and any embedded frame
   // are intercepted consistently during the staging browser test.
-  await context.route('**/api/v1/**', async route => {
+  await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
+    if (!url.pathname.includes('/api/v1/')) return route.continue();
     const path = url.pathname;
-    calls.push({ method: request.method(), path });
+    calls.push({ method: request.method(), path, origin: url.origin });
     if (path === '/api/v1/session' && request.method() === 'GET') {
       return jsonResponse(route, 200, {
         authenticated: options.authenticated,
@@ -75,6 +76,7 @@ async function installApiMocks(context, options, calls) {
         throw error;
       });
       await page.locator('#sb-elite-guest').waitFor({ state: 'visible', timeout: 10000 });
+      assert(calls.some(call => call.path.endsWith('/session')), 'guest session must be resolved through the API mock');
       const body = await page.locator('#sb-premium-page').innerText();
       assert.match(body, /Verdien je plek in Leonida/i);
       assert.match(body, /2\.500 XP/);
