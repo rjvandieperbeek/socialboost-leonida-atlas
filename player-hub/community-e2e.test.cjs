@@ -53,8 +53,8 @@ const { chromium } = require('playwright');
     if (path === '/community/favorites' && method === 'GET') return ok({ players: [] });
     if (path === '/community/feed') return ok({ items: [{ id: 1, title: 'Testontdekking', resourceType: 'discovery', items: [{ id: 'locations/vice-city', label: 'Vice City', category: 'Locatie' }], createdAt: '2026-12-12 20:00:00', player: { publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🎮' } }] });
     if (path === '/community/moderation/queue') return moderatorMode ? ok({ shares: [{ id: 71, title: 'Ongewenste inzending', gamertag: 'Reported Player' }], reports: [{ id: 82, reason: 'Spam', status: 'pending', gamertag: 'Reported Player' }] }) : denied('MODERATOR_REQUIRED', 'Geen moderatorstoegang.');
-    if (/^\\/community\\/moderation\\/shares\\/\\d+$/.test(path) && method === 'POST') return ok({ moderated: true, status: body.decision === 'approve' ? 'approved' : 'rejected' });
-    if (/^\\/community\\/moderation\\/reports\\/\\d+$/.test(path) && method === 'POST') return ok({ updated: true, status: body.status });
+    if (/^\/community\/moderation\/shares\/\d+$/.test(path) && method === 'POST') return ok({ moderated: true, status: body.decision === 'approve' ? 'approved' : 'rejected' });
+    if (/^\/community\/moderation\/reports\/\d+$/.test(path) && method === 'POST') return ok({ updated: true, status: body.status });
     return denied('UNEXPECTED_TEST_ROUTE', 'Onverwachte testaanvraag: ' + method + ' ' + path + url.search);
   });
 
