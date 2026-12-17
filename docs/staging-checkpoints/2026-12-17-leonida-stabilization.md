@@ -1,32 +1,37 @@
-# Player Hub staging checkpoint — 17 December 2026
+# Player Hub staging checkpoint — 17 December 2026 (run #594)
 
 ## Scope and safety
 - Repository: `rjvandieperbeek/socialboost-leonida-atlas`
 - Branch: `feature/leonida-plus-conversion-refresh`
-- Staging target: `https://player-test.socialboost.nl/`
+- Deployed staging target: `https://player-test.socialboost.nl/`
+- Verified source commit: `644d1b65ae3e1bf9e71bb5a4a1683c0ba25aee70`
 - Production `socialboost.nl`, `main`, and upstream `xpbeats00-sudo/gta6-hq` were not changed.
-- Deployment workflow takes a full staging document-root snapshot before targeted file deployment. The GTA HQ shell deployment explicitly excludes `api/v1/`, `player-hub/`, `ux-demo.html`, and the separately deployed atlas assets; no `rsync --delete` is used.
+- Workflow backs up the staging document root before targeted deployment. No `rsync --delete` is used.
+- Real GTA 6 HQ source is pinned to `e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8` for the staging build.
 
-## Verified in GitHub Actions
-- Workflow run [#591](https://github.com/rjvandieperbeek/socialboost-leonida-atlas/actions/runs/50013161685) completed successfully on 17 December 2026 (08:50 UTC).
-- Actual GTA 6 HQ source built successfully; static web export verified.
-- GTA VI collector tests passed.
-- SocialBoost Intel content validation passed: 60 news items and 97 video items.
-- GTA 6 HQ homepage feed browser test: homepage content block visible, native Glitches & Updates route and filters visible, privacy-first YouTube playback only after click, mobile navigation works, no browser errors.
-- SocialBoost Intel Content Hub browser test: HTTP 200, featured news and video visible, cheats filter, saved reading list, separation banner, privacy-first YouTube embed, no browser errors.
-- Premium live browser check: HTTP 200; desktop 1440px and mobile 390px; no horizontal overflow; no page errors; headline, €7,99 incl. VAT, free progression and fair-payment copy checks passed.
-- The Player Hub iframe and its desktop/mobile layout checks completed in the workflow before the premium and feed checks.
+## Deployment and source validation
+- GitHub Actions [run #594](https://github.com/rjvandieperbeek/socialboost-leonida-atlas/actions/runs/50023731567) completed successfully.
+- Actual GTA 6 HQ Rust release build completed; generated static site reported 6,629 pins, 3,577 entries, 23 chapters and 365 tiles.
+- `scripts/test_gta6_updates.py`: passed.
+- `scripts/test_socialboost_content.py`: passed; 60 news items and 97 video items validated.
+- JavaScript syntax checks, route/asset presence checks, PHP lint and backend regression suites passed.
+- Backend results: Leonida+ 23 checks; Stripe 14 assertions; progression 28 assertions; map identity adapter 32 assertions.
+- Stripe adapter enforces test mode by accepting only a secret key beginning `sk_test_`; live keys are not accepted by this config guard.
 
-## Known non-blocking test notice
-- The isolated mocked Stripe checkout E2E test still reports `Leonida+ checkout remained unavailable. API calls: []`. This is the mocked browser/API test, not a confirmed live payment failure. The deployment workflow run itself completed successfully. No change was made to the working Stripe integration.
-- `backend/lib/LeonidaPlusStripe.php` explicitly accepts only an `sk_test_` secret and documents that test mode remains enforced until a reviewed live-mode release. No payment or subscription state is claimed without server confirmation.
-- Live subscription/account status was not independently confirmed by the public browser check.
+## Live staging browser checks
+- Staging SSH connection and protected deployment completed. Pre-deployment backups completed before the targeted Player Hub and GTA HQ shell deployments.
+- Player Hub assets `/player-hub/players.js` and `players.css` returned HTTP 200; no browser page errors were reported.
+- Mijn Leonida route: HTTP 200; visible iframe, 12 main navigation links, dashboard, Story Mode/Online switching, tour and account UI checks passed. Mobile viewport 390px showed no horizontal overflow.
+- Premium page browser report: headline, €7,99/month incl. VAT, free progression statement, fair-payment copy and FAQ checks passed; desktop 1440px and mobile 390px had no horizontal overflow and no page errors.
+- GTA VI homepage/Glitches browser E2E passed: homepage block visible after What's New, Glitches route, navigation, filters and mobile navigation worked; privacy-first YouTube video loaded only after click from `youtube-nocookie.com`; HTTP 200, no browser errors.
+- SocialBoost Intel Content Hub browser E2E passed: HTTP 200, featured content, cheats filter, saved reading list and click-to-load `youtube-nocookie.com` embed passed; no browser errors. Intel remains a separate content area; its content does not award XP.
 
-## Product behaviour preserved
-- Free XP, levels, missions, streaks and all 15 level rewards remain free.
-- Leonida+ is presented as optional SocialBoost tools, not paid game advantages or Rockstar integration.
-- SocialBoost Intel reading/saving is separate from GTA 6 HQ progression and grants no XP.
+## Known non-blocking checkout notice
+- The isolated mocked Stripe checkout E2E test reported `Leonida+ checkout remained unavailable. API calls: []`.
+- The workflow explicitly marks this one mocked checkout E2E as `continue-on-error`, as requested. It is not proof of a real payment failure or success.
+- Stripe implementation was not changed. No subscription/payment status is claimed without server-side confirmation.
 
-## Commit at time of verification
-- `b393477f47ec8a3abaaecb1ede315e16f53eafcf` — test assertion aligned with the actual Story Mode example copy.
-- Run URL: https://github.com/rjvandieperbeek/socialboost-leonida-atlas/actions/runs/50013161685
+## Current outcome
+- Staging deployment and the non-payment source, backend, homepage feed, Glitches and Intel checks passed in run #594.
+- The one open test notice is the mocked checkout E2E only. Stripe remains test-mode-only.
+- No application files were changed in this run; this checkpoint records the verified run #594 state.
