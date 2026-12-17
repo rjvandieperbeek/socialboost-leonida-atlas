@@ -448,6 +448,10 @@
                 <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies"> <span>${icon('activity')}</span> Voortgang & statistieken</a>
                 <a href="#/saved" data-search-terms="opgeslagen favorieten collecties plan"> <span>${icon('heart')}</span> Opgeslagen & plan</a>
               </section>
+              <section class="sb-ph-command-group sb-ph-command-group-game"><h3>GTA 6 HQ · GAMEFUNCTIES</h3>
+                <p class="sb-ph-command-group-note">Gamefuncties en ontdekkingen binnen de GTA 6 HQ-omgeving.</p>
+                <a href="#/glitches" data-search-terms="gta 6 hq glitches updates cheats zeldzame voertuigen clips gamecontent"> <span>${icon('sparkle')}</span> Glitches &amp; Updates</a>
+              </section>
               <section class="sb-ph-command-group sb-ph-command-group-intel"><h3>SOCIALBOOST INTEL · APARTE OMGEVING</h3>
                 <p class="sb-ph-command-group-note">Onafhankelijk GTA VI-nieuws, video’s en communityontdekkingen. Content bekijken of bewaren geeft geen XP.</p>
                 <a href="#/socialboost-intel" data-search-terms="socialboost intel content hub onafhankelijk nieuws overzicht"> <span>${icon('clapperboard')}</span> SocialBoost Intel openen</a>
@@ -1066,6 +1070,7 @@
         <button type="button" data-mobile-search><span>${icon('search')}</span><small>Zoeken</small></button>
         <a href="#player-missions" data-scroll-target="player-missions"><span>${icon('calendar')}</span><small>Plan</small></a>
         <a href="#player-profile" data-scroll-target="player-profile"><span>${icon('user-round')}</span><small>Profiel</small></a>
+        <a href="#/glitches" aria-label="GTA 6 HQ Glitches & Updates"><span>${icon('sparkle')}</span><small>Glitches</small></a>
       <a href="#/socialboost-intel" aria-label="SocialBoost Intel — aparte omgeving"><span>${icon('clapperboard')}</span><small>Intel</small></a></nav>
       <button type="button" class="sb-ph-help-button" id="sb-ph-help-open">Start rondleiding</button>
       <section class="sb-ph-tour" id="sb-ph-tour" role="dialog" aria-modal="true" aria-labelledby="sb-ph-tour-title" hidden>
