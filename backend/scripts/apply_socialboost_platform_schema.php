@@ -4,13 +4,13 @@ declare(strict_types=1);
 /*
  * Applies the additive community + earned-Elite schema to isolated staging only.
  * A full private database dump is verified before either migration is applied.
- * Usage: php apply_socialboost_platform_schema.php 008_community_discussions.sql 009_leonida_elite.sql
+ * Usage: php apply_socialboost_platform_schema.php 008_community_discussions.sql 009_leonida_elite.sql 010_progress_source_attribution.sql
  */
 $home=rtrim((string)getenv('HOME'),'/');
 $configPath=$home.'/private/playerhub/config.php';
-$allowed=['008_community_discussions.sql','009_leonida_elite.sql'];
+$allowed=['008_community_discussions.sql','009_leonida_elite.sql','010_progress_source_attribution.sql'];
 $migrations=array_slice($argv,1);
-if($home===''||!is_file($configPath)||count($migrations)!==2){
+if($home===''||!is_file($configPath)||count($migrations)!==3){
     fwrite(STDERR,"SocialBoost platform migration blocked: private config or migration arguments are missing.\n");exit(2);
 }
 foreach($migrations as $migration){
@@ -34,7 +34,8 @@ try{
         'player_community_comments'=>['id','post_id','owner_user_id','parent_comment_id','body','status'],
         'player_community_reactions'=>['post_id','user_id','reaction_type'],
         'player_community_post_reports'=>['id','reporter_user_id','post_id','comment_id','reason','status'],
-        'player_elite_unlocks'=>['user_id','criteria_version','unlocked_at','total_xp_at_unlock','completed_missions_at_unlock','activity_categories_at_unlock']
+        'player_elite_unlocks'=>['user_id','criteria_version','unlocked_at','total_xp_at_unlock','completed_missions_at_unlock','activity_categories_at_unlock'],
+        'player_xp_claims'=>['user_id','source_system','status']
     ];
     $verify=static function(PDO $pdo,array $required):void{
         foreach($required as $table=>$columns){
@@ -43,16 +44,15 @@ try{
             foreach($columns as $column)if(!in_array($column,$found,true))throw new RuntimeException('Schema verification failed for '.$table.'.'.$column);
         }
     };
-    $present=0;
-    foreach(array_keys($required) as $table){
-        $q=$pdo->query('SHOW TABLES LIKE '.$pdo->quote($table));
-        if($q->fetchColumn())$present++;
-    }
-    if($present===count($required)){
+    try{
         $verify($pdo,$required);
-        echo "SocialBoost community and Leonida Elite schema already exists and passed verification on sb_playerhub_test.\n";
+        echo "SocialBoost community, Leonida Elite and XP source-attribution schema already exists and passed verification on sb_playerhub_test.\\n";
         exit(0);
+    }catch(Throwable $schemaNotReady){
+        // Apply the approved additive migrations after the verified backup below.
     }
+    $claimsTable=$pdo->query("SHOW TABLES LIKE 'player_xp_claims'")->fetchColumn();
+    if(!$claimsTable)throw new RuntimeException('Progression v2 claim table is required before source attribution can be installed.');
 
     $backupDir=$home.'/private/playerhub/backups';
     if(!is_dir($backupDir)&&!mkdir($backupDir,0700,true))throw new RuntimeException('Unable to create private database backup directory.');
@@ -91,6 +91,10 @@ try{
     if(!is_file($backup)||filesize($backup)<1024)throw new RuntimeException('Full staging database backup did not pass its size check.');
 
     foreach($migrations as $migration){
+        if(basename($migration)==='010_progress_source_attribution.sql'){
+            $columnCheck=$pdo->query("SHOW COLUMNS FROM player_xp_claims LIKE 'source_system'");
+            if($columnCheck->fetch())continue;
+        }
         $sql=file_get_contents($migration);
         if(!is_string($sql)||trim($sql)==='')throw new RuntimeException('Migration file is empty.');
         $sql=preg_replace('~^--.*$~m','',$sql);
@@ -100,7 +104,7 @@ try{
         }
     }
     $verify($pdo,$required);
-    echo "SocialBoost community and Leonida Elite migrations applied and verified on sb_playerhub_test. Full private backup: ".$backup."\n";
+    echo "SocialBoost community, Leonida Elite and XP source-attribution migrations applied and verified on sb_playerhub_test. Full private backup: ".$backup."\n";
 }catch(Throwable $error){
     error_log('SocialBoost platform staging migration failed: '.get_class($error).' '.$error->getCode().' '.$error->getMessage());
     fwrite(STDERR,"SocialBoost platform migration failed. Any completed private backup was retained; inspect before retrying. No production database was touched.\n");
