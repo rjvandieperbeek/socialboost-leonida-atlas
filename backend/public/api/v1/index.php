@@ -450,12 +450,6 @@ function progressionAwardNewProgress(PDO $pdo, int $userId, array $before, array
     // Claims, XP ledger and merged payload share the caller's transaction.
     return awardNewProgressClaims($pdo, $userId, $before, $after, $sourceSystem);
 }
-function validateProgressSourceSystem($value): string {
-    $source=(string)($value ?? 'legacy_import');
-    if(!in_array($source,['legacy_import','gta6_hq_web','socialboost'],true))fail(400,'INVALID_PROGRESS_SOURCE','De voortgangsbron is ongeldig.');
-    return $source;
-}
-
 /**
  * New canonical map discoveries are stored per game mode and character.
  * XP identity is game-mode + canonical map ID, deliberately excluding character:
