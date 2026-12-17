@@ -135,6 +135,9 @@ jobs:
           test -s player-hub/leonida-plus-e2e.test.cjs
           node --check player-hub/leonida-plus-e2e.test.cjs
           node --check player-hub/players.js
+          test -s player-hub/account-xp-gate.test.cjs
+          node --check player-hub/account-xp-gate.test.cjs
+          node player-hub/account-xp-gate.test.cjs
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q "Jouw wereld." player-hub/players.js
           grep -q "€7,99" player-hub/players.js
