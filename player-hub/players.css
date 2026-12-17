@@ -4382,3 +4382,18 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 .sb-premium-v3 .sb-plus-elite-note{margin:16px 0 0;padding:14px 16px;border-left:3px solid #f2c46e;background:rgba(242,196,110,.06);color:#bfb4ca;font-size:11px;line-height:1.75}
 .sb-premium-v3 .sb-plus-elite-note strong{color:#f5d38a}
 @media(max-width:700px){.sb-premium-v3 .sb-plus-elite-layout{grid-template-columns:1fr}.sb-premium-v3 .sb-plus-elite-card{min-height:300px}.sb-premium-v3 .sb-plus-elite-steps article{padding:16px}}
+
+/* Phase 5 — tangible pre-purchase demos for Leonida+; sample data never touches player progress. */
+.sb-plus-preview-kicker{display:inline-flex;margin-bottom:10px;color:#f2c46e;font-size:10px;font-weight:900;letter-spacing:.13em}
+.sb-plus-preview-export{display:grid;gap:4px;margin-top:16px;padding:13px;border:1px dashed rgba(243,160,188,.3);border-radius:10px;background:rgba(255,255,255,.025)}
+.sb-plus-preview-export span{color:#f2c46e;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.sb-plus-preview-export strong{color:#e5dbe9;font-size:12px;font-weight:650;line-height:1.55}
+.sb-plus-demo-mode-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.sb-plus-demo-mode-tabs button{min-height:40px;padding:9px 14px;border:1px solid rgba(243,160,188,.25);border-radius:9px;background:rgba(255,255,255,.04);color:#e5dbe9;font-size:12px;font-weight:800;cursor:pointer}
+.sb-plus-demo-mode-tabs button[aria-pressed="true"]{border-color:#f2c46e;background:rgba(242,196,110,.12);color:#ffe0a0}
+.sb-plus-demo-session[hidden]{display:none!important}
+.sb-plus-demo-session label{display:flex;align-items:flex-start;gap:10px;color:#e5dbe9;font-size:12px;line-height:1.5;cursor:pointer}
+.sb-plus-demo-session label input{flex:0 0 auto;width:17px;height:17px;margin:0;accent-color:#f2c46e}
+.sb-plus-demo-session label input:checked+span{color:#a99db2;text-decoration:line-through}
+.sb-plus-demo-progress{margin:0;color:#f2c46e;font-size:12px;font-weight:850}
+@media(max-width:520px){.sb-plus-demo-mode-tabs{display:grid;grid-template-columns:1fr 1fr}.sb-plus-demo-mode-tabs button{width:100%}}
