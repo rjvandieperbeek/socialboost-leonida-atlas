@@ -61,6 +61,17 @@ CREATE TABLE IF NOT EXISTS player_community_reactions (
   CONSTRAINT fk_community_reactions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS player_community_rate_limits (
+  user_id BIGINT UNSIGNED NOT NULL,
+  action_key VARCHAR(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  window_started_at DATETIME NOT NULL,
+  action_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, action_key),
+  KEY idx_player_community_rate_limits_window (window_started_at),
+  CONSTRAINT fk_player_community_rate_limits_user
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS player_community_post_reports (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   reporter_user_id BIGINT UNSIGNED NOT NULL,
