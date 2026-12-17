@@ -2431,6 +2431,9 @@
   }
 
 
+  // Register the canonical host route; without this the function exists but #players renders no hub.
+  EXTRA_PAGES.players = renderMyLeonida;
+
   // Leonida Elite is earned through server-verified XP and claimed missions. No purchases or paid advantages.
   function renderPremium() {
     document.title = 'Leonida Elite | SocialBoost';

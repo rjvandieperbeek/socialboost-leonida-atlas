@@ -220,6 +220,7 @@ jobs:
           php backend/tests/progression.test.php
           php backend/tests/map-identity-adapter.test.php
           grep -q 'function renderMyLeonida()' player-hub/players.js
+          grep -q 'EXTRA_PAGES.players = renderMyLeonida' player-hub/players.js
           grep -q "link.href = route === 'players' ? '#players' : '#/' + route;" player-hub/players.js
           grep -q 'sb-ph-how-it-works' player-hub/players.js
           grep -q 'Kies je spelmodus' player-hub/players.js
