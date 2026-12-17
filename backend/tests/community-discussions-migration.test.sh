@@ -26,10 +26,13 @@ VALUES (1,2,'love')
 ON DUPLICATE KEY UPDATE reaction_type=VALUES(reaction_type);
 INSERT INTO player_community_post_reports (reporter_user_id,post_id,comment_id,reason,details,status)
 VALUES (2,1,1,'other','Schema round-trip test','pending');
+INSERT INTO player_community_rate_limits (user_id,action_key,window_started_at,action_count)
+VALUES (2,'discussion_post',UTC_TIMESTAMP(),1);
 SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_posts WHERE id=1)=1 THEN 'posts-ok' ELSE 'posts-failed' END;
 SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_comments WHERE id=1 AND post_id=1)=1 THEN 'comments-ok' ELSE 'comments-failed' END;
 SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_reactions WHERE post_id=1 AND user_id=2 AND reaction_type='love')=1 THEN 'reactions-ok' ELSE 'reactions-failed' END;
 SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_post_reports WHERE post_id=1 AND comment_id=1)=1 THEN 'reports-ok' ELSE 'reports-failed' END;
+SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_rate_limits WHERE user_id=2 AND action_key='discussion_post' AND action_count=1)=1 THEN 'rate-limits-ok' ELSE 'rate-limits-failed' END;
 ROLLBACK;
 SQL
 
