@@ -86,6 +86,10 @@ async function installMocks(page,authenticated,calls){
    assert.equal(await page.locator('.elite-session-item').evaluate(el=>el.classList.contains('is-complete')),true);
    const progressionPostsAfterPlanner=calls.filter(call=>call.method==='POST'&&/progression\/(?:mission-claim|daily-login|onboarding-complete)|progress\/(?:sync|save)/.test(call.path)).length;
    assert.equal(progressionPostsAfterPlanner,progressionPostsBeforePlanner,'saving a session plan must not award XP or write progression');
+   await page.locator('#eliteSyncButton').click();
+   await page.locator('#accountModal').waitFor({state:'visible'});
+   assert.equal(await page.locator('#accountProgressPanel').isVisible(),true,'Elite sync opens the account progress panel');
+
    await context.close();
   }
   // Mobile guest: can understand the Elite journey but cannot claim another player's status.
