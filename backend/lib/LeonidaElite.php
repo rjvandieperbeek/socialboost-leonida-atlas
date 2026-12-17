@@ -11,29 +11,41 @@ const LEONIDA_ELITE_REQUIRED_CATEGORIES = 3;
  * Only gameplay activity event types count toward the category requirement.
  */
 function leonidaEliteProgress(PDO $pdo, int $userId): array {
-    $xpQuery=$pdo->prepare('SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=?');
+    // Elite has its own qualifying-XP view. Raw map/tracker event types
+    // (discovery, collectible, guide_step, trophy, challenge) remain in the
+    // existing progression ledger but are deliberately excluded here.
+    $xpQuery=$pdo->prepare(
+        "SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events
+         WHERE user_id=? AND event_type IN (
+           'daily_login','daily_mission_reward','weekly_mission_reward',
+           'daily_completion_bonus','weekly_completion_bonus'
+         )"
+    );
     $xpQuery->execute([$userId]);
     $totalXp=(int)$xpQuery->fetchColumn();
 
-    $missionQuery=$pdo->prepare('SELECT COUNT(*) FROM player_missions WHERE user_id=? AND reward_claimed_at IS NOT NULL');
+    $missionQuery=$pdo->prepare('SELECT mission_id FROM player_missions WHERE user_id=? AND reward_claimed_at IS NOT NULL');
     $missionQuery->execute([$userId]);
-    $completedMissions=(int)$missionQuery->fetchColumn();
+    $missionIds=$missionQuery->fetchAll(PDO::FETCH_COLUMN);
+    $completedMissions=count($missionIds);
 
-    $categoryQuery=$pdo->prepare(
-        "SELECT DISTINCT event_type FROM player_xp_events
-         WHERE user_id=? AND event_type IN ('discovery','collectible','guide_step','trophy','challenge')
-         ORDER BY event_type"
-    );
-    $categoryQuery->execute([$userId]);
-    $categoryKeys=$categoryQuery->fetchAll(PDO::FETCH_COLUMN);
-    $labels=[
+    // Categories are derived only from claimed SocialBoost mission records,
+    // never from imported GTA 6 HQ map/tracker progress.
+    $categoryLabels=[
         'discovery'=>'Ontdekkingen',
-        'collectible'=>'Collectibles',
-        'guide_step'=>'Gidsstappen',
-        'trophy'=>'Trophies',
+        'guide'=>'Gidsstappen',
+        'collectible'=>'Collectible-missies',
         'challenge'=>'Challenges',
     ];
-    $categories=array_values(array_map(static fn($key)=>$labels[$key] ?? (string)$key,$categoryKeys));
+    $categoryKeys=[];
+    foreach($missionIds as $missionId){
+        $missionId=(string)$missionId;
+        if(str_contains($missionId,'discover'))$categoryKeys['discovery']=true;
+        elseif(str_contains($missionId,'guide'))$categoryKeys['guide']=true;
+        elseif(str_contains($missionId,'collect'))$categoryKeys['collectible']=true;
+        elseif(str_contains($missionId,'challenge'))$categoryKeys['challenge']=true;
+    }
+    $categories=array_values(array_map(static fn($key)=>$categoryLabels[$key] ?? $key,array_keys($categoryKeys)));
     $categoryCount=count($categories);
 
     $unlockQuery=$pdo->prepare('SELECT criteria_version,unlocked_at,total_xp_at_unlock,completed_missions_at_unlock,activity_categories_at_unlock FROM player_elite_unlocks WHERE user_id=? LIMIT 1');
@@ -75,6 +87,7 @@ function leonidaEliteProgress(PDO $pdo, int $userId): array {
         'unlockedAt'=>$unlock['unlocked_at'] ?? null,
         'criteriaVersion'=>(int)($unlock['criteria_version'] ?? LEONIDA_ELITE_CRITERIA_VERSION),
         'totalXp'=>$totalXp,
+        'xpSource'=>'socialboost_mission_rewards_and_daily_login',
         'targetXp'=>LEONIDA_ELITE_TARGET_XP,
         'completedMissions'=>$completedMissions,
         'requiredMissions'=>LEONIDA_ELITE_REQUIRED_MISSIONS,
