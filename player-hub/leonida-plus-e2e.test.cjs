@@ -51,9 +51,17 @@ async function installApiMocks(page, options, calls) {
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
       await installApiMocks(page, { authenticated: false }, calls);
+      // The router mounts the premium view before its asynchronous session check finishes.
+      // Wait for that authoritative session response before asserting guest-only UI.
+      const sessionResponsePromise = page.waitForResponse(response =>
+        response.url().includes('/api/v1/session') && response.request().method() === 'GET',
+        { timeout: 15000 }
+      );
       const response = await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       assert.equal(response?.status(), 200);
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await sessionResponsePromise;
+      await page.locator('#sb-elite-guest').waitFor({ state: 'visible', timeout: 10000 });
       const body = await page.locator('#sb-premium-page').innerText();
       assert.match(body, /Verdien je plek in Leonida/i);
       assert.match(body, /2\.500 XP/);
