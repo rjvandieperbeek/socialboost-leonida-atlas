@@ -4214,6 +4214,19 @@
 @media(prefers-reduced-motion:reduce){.sb-premium-v3 *,.sb-premium-v3 *:before,.sb-premium-v3 *:after{animation:none!important;transition:none!important}}
 
 /* Leonida+ clarity pass — explicit product value and honest feature rollout. */
+/* Leonida+ practical value examples — scoped to the premium page. */
+.sb-premium-v3 .sb-plus-usecase-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sb-premium-v3 .sb-plus-usecase-grid article{display:flex;flex-direction:column;min-width:0;padding:22px;border:1px solid rgba(243,160,188,.2);border-radius:15px;background:linear-gradient(145deg,#241832,#110d1c)}
+.sb-premium-v3 .sb-plus-usecase-number{display:block;margin-bottom:14px;color:#f2c46e;font-size:9px;font-weight:900;letter-spacing:.16em}
+.sb-premium-v3 .sb-plus-usecase-grid h3{margin:0 0 11px;color:#fff;font-size:19px;line-height:1.2}
+.sb-premium-v3 .sb-plus-usecase-grid p{margin:0;color:#c5b9cf;font-size:12px;line-height:1.8}
+.sb-premium-v3 .sb-plus-usecase-grid p strong{color:#fff}
+.sb-premium-v3 .sb-plus-usecase-result{display:grid;gap:5px;margin-top:auto;padding-top:18px}
+.sb-premium-v3 .sb-plus-usecase-result b{color:#f5c46b;font-size:10px}
+.sb-premium-v3 .sb-plus-usecase-result span{color:#e1d6e7;font-size:11px;line-height:1.65}
+@media(max-width:900px){.sb-premium-v3 .sb-plus-usecase-grid{grid-template-columns:1fr 1fr}.sb-premium-v3 .sb-plus-usecase-grid article:last-child{grid-column:1/-1}}
+@media(max-width:640px){.sb-premium-v3 .sb-plus-usecase-grid{grid-template-columns:1fr}.sb-premium-v3 .sb-plus-usecase-grid article:last-child{grid-column:auto}.sb-premium-v3 .sb-plus-usecase-grid article{padding:19px}}
+
 .sb-plus-feature-status{margin:18px 0 0;padding:16px 18px;border:1px solid rgba(242,196,110,.25);border-radius:12px;background:rgba(242,196,110,.07);color:#d8ccdf;font-size:12px;line-height:1.7}
 .sb-plus-feature-status strong{color:#f5cf83}
 .sb-plus-compare .sb-plus-section-title p{max-width:760px}
