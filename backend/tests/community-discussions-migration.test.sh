@@ -35,6 +35,7 @@ SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_post_reports WHERE post_
 SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_rate_limits WHERE user_id=2 AND action_key='discussion_post' AND action_count=1)=1 THEN 'rate-limits-ok' ELSE 'rate-limits-failed' END;
 ROLLBACK;
 SQL
+)
 
 for expected in posts-ok comments-ok reactions-ok reports-ok rate-limits-ok; do
   if ! grep -Fxq "$expected" <<<"$results"; then
