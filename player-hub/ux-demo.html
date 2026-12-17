@@ -598,6 +598,134 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   return j.data||{};
  }
 
+
+ const communityCategoryNames={discussion:'Discussie',question:'Vraag',tip:'Tip',discovery:'Ontdekking',achievement:'Achievement',screenshot:'Clip / screenshot'};
+ let activeCommunityFilter='all';
+ const communityDateLabel=value=>{
+  if(!value)return 'Zojuist';
+  const date=new Date(String(value).replace(' ','T')+'Z');
+  return Number.isNaN(date.getTime())?'Recent':new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(date);
+ };
+ const communityText=(tag,value,className)=>{
+  const node=document.createElement(tag);if(className)node.className=className;node.textContent=String(value??'');return node;
+ };
+ const communityActionButton=(label,action,pressed=false)=>{
+  const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.action=action;button.setAttribute('aria-pressed',String(pressed));return button;
+ };
+ async function loadDiscussionComments(postId,host){
+  host.replaceChildren(communityText('p','Reacties laden…','community-feed-empty'));
+  try{
+   const data=await request('community/posts/'+postId+'/comments',null,'GET');host.replaceChildren();
+   (data.comments||[]).forEach(comment=>{
+    const row=document.createElement('article');row.className='community-comment';
+    const author=communityText('strong',(comment.avatar||'🎮')+' '+(comment.gamertag||'Leonida-speler'));
+    const body=communityText('p',comment.body);
+    row.append(author,body);host.append(row);
+   });
+   if(!(data.comments||[]).length)host.append(communityText('p','Nog geen reacties. Begin het gesprek.','community-feed-empty'));
+   const form=document.createElement('form');form.className='community-comment-form';
+   const input=document.createElement('input');input.name='body';input.maxLength=1200;input.required=true;input.placeholder='Schrijf een reactie…';input.setAttribute('aria-label','Schrijf een reactie');
+   const submit=document.createElement('button');submit.type='submit';submit.className='btn primary';submit.textContent='Plaatsen';
+   form.append(input,submit);form.addEventListener('submit',async event=>{
+    event.preventDefault();submit.disabled=true;
+    try{await request('community/posts/'+postId+'/comments',{body:input.value});await loadDiscussionComments(postId,host);await loadDiscussionFeed();}
+    catch(error){communityPostMessage(error.message,'error');submit.disabled=false;}
+   });
+   host.append(form);
+  }catch(error){host.replaceChildren(communityText('p',error.message,'community-feed-empty'));}
+ }
+ function renderDiscussionPost(item){
+  const card=document.createElement('article');card.className='community-post-card';card.dataset.postId=String(item.id);
+  const header=document.createElement('div');header.className='community-post-header';
+  header.append(communityText('span',item.avatar||'🎮','community-post-avatar'));
+  const author=document.createElement('div');author.className='community-post-author';
+  author.append(communityText('strong',item.gamertag||'Leonida-speler'),communityText('small',communityDateLabel(item.created_at)));
+  header.append(author,communityText('span',communityCategoryNames[item.category]||'Community','community-post-category'));
+  card.append(header,communityText('h3',item.title),communityText('p',item.body,'community-post-body'));
+  if(item.link_url){
+   try{const url=new URL(item.link_url);if(url.protocol==='https:'){const link=document.createElement('a');link.className='community-post-link';link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open gedeelde link ↗';card.append(link);}}catch{}
+  }
+  const actions=document.createElement('div');actions.className='community-post-actions';
+  const reactions=[['like','👍 Leuk'],['love','💜 Geweldig'],['helpful','💡 Nuttig']];
+  reactions.forEach(([kind,label])=>{
+   const button=communityActionButton(label+' · '+(kind===item.my_reaction?'✓':''),kind,item.my_reaction===kind);
+   button.addEventListener('click',async()=>{
+    button.disabled=true;
+    try{if(item.my_reaction===kind)await request('community/posts/'+item.id+'/reaction',{},'DELETE');else await request('community/posts/'+item.id+'/reaction',{reaction:kind});await loadDiscussionFeed();}
+    catch(error){communityPostMessage(error.message,'error');button.disabled=false;}
+   });actions.append(button);
+  });
+  const commentsButton=communityActionButton('Reacties ('+(Number(item.comment_count)||0)+')','comments',false);
+  const commentsHost=document.createElement('div');commentsHost.className='community-post-comments';commentsHost.hidden=true;
+  commentsButton.addEventListener('click',async()=>{commentsHost.hidden=!commentsHost.hidden;commentsButton.setAttribute('aria-expanded',String(!commentsHost.hidden));if(!commentsHost.hidden)await loadDiscussionComments(item.id,commentsHost);});
+  actions.append(commentsButton);
+  if(Number(item.is_owner)===1){
+   const remove=communityActionButton('Bericht verwijderen','delete',false);
+   remove.addEventListener('click',async()=>{if(!confirm('Wil je dit bericht verwijderen?'))return;remove.disabled=true;try{await request('community/posts/'+item.id,{},'DELETE');await loadDiscussionFeed();}catch(error){communityPostMessage(error.message,'error');remove.disabled=false;}});
+   actions.append(remove);
+  }else{
+   const report=document.createElement('details');report.className='community-report';
+   const summary=document.createElement('summary');summary.textContent='Melden';report.append(summary);
+   const reportForm=document.createElement('form');reportForm.className='community-report-form';
+   const reason=document.createElement('select');reason.name='reason';
+   [['spam','Spam'],['harassment','Intimidatie'],['inappropriate','Ongepaste inhoud'],['personal_information','Persoonsgegevens'],['impersonation','Impersonatie'],['other','Anders']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;reason.append(option);});
+   const details=document.createElement('textarea');details.name='details';details.maxLength=500;details.rows=2;details.placeholder='Toelichting (optioneel)';
+   const send=document.createElement('button');send.type='submit';send.className='btn secondary';send.textContent='Melding versturen';
+   reportForm.append(reason,details,send);reportForm.addEventListener('submit',async event=>{event.preventDefault();send.disabled=true;try{await request('community/post-reports',{postId:item.id,reason:reason.value,details:details.value});report.remove();communityPostMessage('Bedankt. Je melding is naar de moderators gestuurd.','success');}catch(error){communityPostMessage(error.message,'error');send.disabled=false;}});
+   report.append(reportForm);actions.append(report);
+  }
+  card.append(actions,commentsHost);return card;
+ }
+ const communityPostMessage=(message,kind='')=>{const node=$('communityPostStatus');if(node){node.textContent=message;node.dataset.kind=kind;}};
+ async function loadDiscussionFeed(){
+  const host=$('communityPostsFeed');if(!host)return;host.replaceChildren(communityText('p','Communityberichten laden…','community-feed-empty'));
+  const refresh=$('communityPostsRefresh');if(refresh)refresh.disabled=true;
+  try{
+   const query=new URLSearchParams({limit:'25'});if(activeCommunityFilter!=='all')query.set('category',activeCommunityFilter);
+   const data=await request('community/posts?'+query.toString(),null,'GET');host.replaceChildren();
+   (data.items||[]).forEach(item=>host.append(renderDiscussionPost(item)));
+   if($('communityPostCount'))$('communityPostCount').textContent=String(data.count??(data.items||[]).length);
+   if(!(data.items||[]).length)host.append(communityText('p','Er staan nog geen berichten in deze categorie. Wees de eerste die iets deelt.','community-feed-empty'));
+  }catch(error){host.replaceChildren(communityText('p',error.message,'community-feed-empty'));}
+  finally{if(refresh)refresh.disabled=false;}
+ }
+ $('communityPostForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,button=$('communityPostSubmit');button.disabled=true;
+  try{
+   const current=await session();
+   if(!current.authenticated){communityPostMessage('Log in om iets te plaatsen. Je kunt de community wel blijven bekijken.','error');$('accountLink')?.click();return;}
+   await request('community/posts',{category:form.elements.category.value,title:form.elements.title.value,body:form.elements.body.value,linkUrl:form.elements.linkUrl.value});
+   form.reset();if($('communityPostCharCount'))$('communityPostCharCount').textContent='0 / 2.000';
+   communityPostMessage('Je bericht staat in de community. Bedankt voor je bijdrage!','success');
+   activeCommunityFilter='all';document.querySelectorAll('[data-community-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.communityFilter==='all')));
+   await loadDiscussionFeed();
+  }catch(error){communityPostMessage(error.message,'error');}
+  finally{button.disabled=false;}
+ });
+ $('communityPostForm [name="body"]')?.addEventListener('input',event=>{if($('communityPostCharCount'))$('communityPostCharCount').textContent=event.currentTarget.value.length.toLocaleString('nl-NL')+' / 2.000';});
+ $('communityPostsRefresh')?.addEventListener('click',loadDiscussionFeed);
+ document.querySelectorAll('[data-community-filter]').forEach(button=>button.addEventListener('click',()=>{activeCommunityFilter=button.dataset.communityFilter;document.querySelectorAll('[data-community-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));loadDiscussionFeed();}));
+ mainMenu?.querySelector('[data-view="community"]')?.addEventListener('click',loadDiscussionFeed);
+ const loadEliteStatus=async()=>{
+  const status=$('eliteStatusMessage');if(status)status.textContent='Je Elite-voortgang wordt geladen…';
+  try{
+   const current=await session();
+   if(!current.authenticated){if(status)status.textContent='Log in om je persoonlijke XP, missies en Elite-voortgang te bekijken.';return;}
+   const data=await request('elite',null,'GET');
+   const percent=Math.max(0,Math.min(100,Number(data.progressPercent)||0));
+   if($('eliteProgressPercent'))$('eliteProgressPercent').textContent=percent+'%';
+   if($('eliteProgressFill'))$('eliteProgressFill').style.width=percent+'%';
+   if($('eliteProgressTrack'))$('eliteProgressTrack').setAttribute('aria-valuenow',String(percent));
+   if($('eliteCurrentXp'))$('eliteCurrentXp').textContent=Number(data.totalXp||0).toLocaleString('nl-NL');
+   if($('eliteTargetXp'))$('eliteTargetXp').textContent=Number(data.targetXp||2500).toLocaleString('nl-NL');
+   if($('eliteMissionsDone'))$('eliteMissionsDone').textContent=(data.completedMissions||0)+' / '+(data.requiredMissions||15);
+   if($('eliteCategoriesDone'))$('eliteCategoriesDone').textContent=(data.completedCategories||0)+' / '+(data.requiredCategories||3);
+   if($('eliteStatusTitle'))$('eliteStatusTitle').textContent=data.unlocked?'Je bent Leonida Elite':'Jouw volgende mijlpaal';
+   if(status)status.textContent=data.unlocked?'Je hebt Leonida Elite permanent verdiend. Deze status raak je niet meer kwijt.':(data.statusMessage||'Blijf ontdekken en voltooi je SocialBoost-missies om dichter bij Elite te komen.');
+   if($('eliteNextStep'))$('eliteNextStep').textContent=data.nextStep||'Bekijk je missies op Mijn overzicht en kies je volgende stap.';
+  }catch(error){if(status)status.textContent='Je Elite-voortgang is tijdelijk niet beschikbaar. '+error.message;}
+ };
+ mainMenu?.querySelector('[data-view="elite"]')?.addEventListener('click',loadEliteStatus);
  async function loadOwnerAdmin(){
   const panel=$('ownerAdminPanel'),host=$('ownerAdminUsers');if(!panel||!host)return;
   try{const data=await request('admin/users',null,'GET');panel.hidden=false;
@@ -774,6 +902,8 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   try{await request('community/moderation/queue',{},'GET');if(moderation)moderation.hidden=false;}catch{if(moderation)moderation.hidden=true;}
  };
  communityOpenButton?.addEventListener('click',openCommunity);
+ $('communityManageProfile')?.addEventListener('click',openCommunity);
+ $('communityManageProfileSecondary')?.addEventListener('click',openCommunity);
  $('communityClose')?.addEventListener('click',closeCommunity);
  communityModal?.addEventListener('click',event=>{if(event.target===communityModal)closeCommunity();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityModal&&!communityModal.hidden){event.preventDefault();closeCommunity();}});
