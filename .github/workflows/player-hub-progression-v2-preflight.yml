@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - player-hub/progression-v2-readonly-preflight
+      - feature/leonida-complete-player-platform
     paths:
       - 'backend/scripts/progression-v2-readonly-preflight.php'
       - '.github/workflows/player-hub-progression-v2-preflight.yml'
