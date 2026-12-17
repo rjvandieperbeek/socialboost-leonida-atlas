@@ -2440,6 +2440,7 @@
     view.innerHTML = [
       '<main class="sb-premium-page sb-elite-page" id="sb-premium-page">',
       '<a class="sb-premium-back" href="#players"><span aria-hidden="true">←</span> Terug naar Mijn Leonida</a>',
+      '<section class="sb-elite-headbanner" aria-label="Welkom bij Leonida Elite"><div class="sb-elite-banner-skyline" aria-hidden="true"></div><div class="sb-elite-banner-copy"><span class="sb-elite-banner-kicker">SOCIALBOOST PRESENTS <i aria-hidden="true">✦</i> LEONIDA</span><h2>JOUW VERHAAL.<br>JOUW STATUS.<br><em>JOUW LEONIDA.</em></h2><p>De stad ligt voor je open. Verdien jouw plek tussen de legendes.</p><a href="#sb-elite-progress-title">BEGIN JOUW ELITE-REIS <span aria-hidden="true">→</span></a><small>GEEN ABONNEMENT · GEEN AANKOOP · ALLEEN PRESTATIES</small></div><div class="sb-elite-banner-medallion" aria-hidden="true"><span>✦</span><strong>ELITE</strong><small>LEONIDA</small></div><span class="sb-elite-banner-coordinate" aria-hidden="true">VICE BEACH · LEONIDA / 01</span></section>',
       '<section class="sb-ph-hero sb-elite-hero" aria-labelledby="sb-elite-title">',
       '<div class="sb-elite-hero-glow" aria-hidden="true"></div>',
       '<div class="sb-elite-hero-top"><span class="sb-ph-kicker">SOCIALBOOST <i aria-hidden="true">✦</i> LEONIDA ELITE</span><span class="sb-elite-earned-label"><i aria-hidden="true">✧</i> GEEN ABONNEMENT · VERDIEND, NOOIT GEKOCHT</span></div>',
