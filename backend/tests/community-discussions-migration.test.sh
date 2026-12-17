@@ -7,12 +7,12 @@ set -euo pipefail
 : "${DB_USER:=root}"
 : "${DB_PASSWORD:=test-root-password}"
 
-mysql_cmd=(mariadb --protocol=tcp -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "-p$DB_PASSWORD" "$DB_NAME")
+mysql_cmd=(mariadb --protocol=tcp -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "-p$DB_PASSWORD" "$DB_NAME" --batch --skip-column-names)
 "${mysql_cmd[@]}" -e "CREATE TABLE users (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, email VARCHAR(255) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 
 "${mysql_cmd[@]}" < backend/database/migrations/008_community_discussions.sql
 
-"${mysql_cmd[@]}" <<'SQL'
+results=$("${mysql_cmd[@]}" <<'SQL'
 START TRANSACTION;
 INSERT INTO users (email) VALUES ('community-a@example.invalid'),('community-b@example.invalid');
 INSERT INTO player_community_posts (owner_user_id,category,title,body,status)
@@ -35,5 +35,14 @@ SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_post_reports WHERE post_
 SELECT CASE WHEN (SELECT COUNT(*) FROM player_community_rate_limits WHERE user_id=2 AND action_key='discussion_post' AND action_count=1)=1 THEN 'rate-limits-ok' ELSE 'rate-limits-failed' END;
 ROLLBACK;
 SQL
+
+for expected in posts-ok comments-ok reactions-ok reports-ok rate-limits-ok; do
+  if ! grep -Fxq "$expected" <<<"$results"; then
+    echo "Community schema assertion failed: expected $expected"
+    printf '%s\n' "$results"
+    exit 1
+  fi
+done
+printf '%s\n' "$results"
 
 echo "Community discussion migration and relationship round-trip passed."
