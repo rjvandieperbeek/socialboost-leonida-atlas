@@ -14,8 +14,10 @@ function jsonResponse(route, status, data, ok = true) {
   });
 }
 
-async function installApiMocks(page, options, calls) {
-  await page.route('**/api/v1/**', async route => {
+async function installApiMocks(context, options, calls) {
+  // Register at context level so API calls from the host page and any embedded frame
+  // are intercepted consistently during the staging browser test.
+  await context.route('**/api/v1/**', async route => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
@@ -50,7 +52,9 @@ async function installApiMocks(page, options, calls) {
       const page = await context.newPage();
       const calls = [];
       page.on('pageerror', error => errors.push(error.message));
-      await installApiMocks(page, { authenticated: false }, calls);
+      page.on('requestfailed', request => errors.push('requestfailed: ' + request.method() + ' ' + request.url() + ' — ' + (request.failure()?.errorText || 'unknown')));
+      page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
+      await installApiMocks(context, { authenticated: false }, calls);
       // The router mounts the premium view before its asynchronous session check finishes.
       // Wait for that authoritative session response before asserting guest-only UI.
       const sessionResponsePromise = page.waitForResponse(response =>
@@ -105,7 +109,7 @@ async function installApiMocks(page, options, calls) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'nl-NL', serviceWorkers: 'block' });
       const page = await context.newPage();
       const calls = [];
-      await installApiMocks(page, {
+      await installApiMocks(context, {
         authenticated: true,
         progress: { xp: 1800, claimedMissions: 10, missionCategories: ['Ontdekken','Verzamelen'], eligible: false, unlocked: false }
       }, calls);
