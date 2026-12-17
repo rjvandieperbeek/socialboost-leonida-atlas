@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - player-hub/integration-prep
+      - feature/leonida-complete-player-platform
     paths:
       - 'backend/public/api/v1/**'
       - 'backend/lib/**'
