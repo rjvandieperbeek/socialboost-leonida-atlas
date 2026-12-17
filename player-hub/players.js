@@ -404,7 +404,7 @@
               <p class="sb-ph-overline">JOUW WERELD. JOUW VOORTGANG. JOUW LEONIDA.</p>
               <h1>MIJN LEONIDA<br><span>JOUW REIS</span></h1>
               <p class="sb-ph-player-line">SPELERSPROFIEL <strong class="sb-ph-player-name">${esc(gamertag)}</strong><span class="sb-ph-player-separator">·</span> JOUW PERSOONLIJKE GAMING-HQ</p>
-              <p class="sb-ph-hero-explainer">Houd hier bij wat je ontdekt in GTA VI. Begin met Story Mode: ontdek plekken, volg gidsen, verzamel items en bouw aan je SocialBoost-XP.</p>
+              <p class="sb-ph-hero-explainer">Houd hier bij wat je ontdekt in GTA VI. Gebruik je kaart- en trackerstatus voor SocialBoost-missies; je verdient SocialBoost-XP wanneer je een missie voltooit en claimt.</p>
             </div>
             <div class="sb-ph-avatar">${esc(avatar)}</div>
           </div>
