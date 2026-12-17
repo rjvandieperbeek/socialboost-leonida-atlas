@@ -384,6 +384,17 @@ if 'data-route="glitches"' not in index:
     index = index[:end] + link + index[end:]
 index_path.write_text(index, encoding="utf-8")
 
+# Keep Glitches & Updates directly visible in the GTA 6 HQ primary navigation,
+# not only inside More or the left Browse sidebar.
+primary_nav_anchor = '      <div id="nav-more" class="nav-more">'
+if 'href="#/glitches" data-route="glitches" title="Glitches &amp; Updates"' not in index:
+    if index.count(primary_nav_anchor) != 1:
+        raise SystemExit("Cannot locate the primary navigation More anchor for Glitches & Updates.")
+    primary_link = """      <a href="#/glitches" data-route="glitches" title="Glitches &amp; Updates"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 14 9l7 3-7 3-2 7-2-7-7-3 7-3z"/></svg><span>Glitches &amp; Updates</span></a>
+"""
+    index = index.replace(primary_nav_anchor, primary_link + primary_nav_anchor, 1)
+    index_path.write_text(index, encoding="utf-8")
+
 # Insert the Home feed slot immediately after the existing What's New / Intel strip.
 home_path = ui / "home.js"
 home = home_path.read_text(encoding="utf-8")
