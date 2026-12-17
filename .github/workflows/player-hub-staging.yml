@@ -263,16 +263,14 @@ jobs:
           grep -q 'Your journey through Leonida' player-hub/players.js
           grep -q '.sb-playerhub' player-hub/players.css
           grep -q 'var(--accent-pink' player-hub/players.css
-          node <<'NODE'
-          const fs = require('node:fs');
-          const forbiddenHost = /https?:\/\/(?:www\.)?(?:social-boost\.nl|socialboost\.nl)(?=[:/?#\s'"\"]|$)/i;
-          for (const file of ['player-hub/players.js', 'player-hub/players.css']) {
-            if (forbiddenHost.test(fs.readFileSync(file, 'utf8'))) {
-              console.error(`Unexpected hard-coded production URL found in ${file}.`);
-              process.exit(1);
-            }
-          }
-          NODE
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          forbidden = re.compile(r'''https?://(?:www\.)?(?:social-boost\.nl|socialboost\.nl)(?=[:/?#\s'\"]|$)''', re.I)
+          for name in ('player-hub/players.js', 'player-hub/players.css'):
+              if forbidden.search(Path(name).read_text(encoding='utf-8')):
+                  raise SystemExit(f'Unexpected hard-coded production URL found in {name}.')
+          PY
           echo "Player Hub source validation passed."
 
       - name: Prepare isolated staging artifact
