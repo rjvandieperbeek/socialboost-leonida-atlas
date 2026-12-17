@@ -1758,8 +1758,12 @@ if ($method === 'POST' && preg_match('#^/api/v1/community/posts/(\\d+)/comments$
 if ($method === 'POST' && preg_match('#^/api/v1/community/posts/(\\d+)/reaction$#',$path,$m)) {
     requireCsrf();
     $user = requireUser($pdo);
+    $postId=(int)$m[1];
+    $postOwner=$pdo->prepare("SELECT owner_user_id FROM player_community_posts WHERE id=? AND status='published' LIMIT 1");
+    $postOwner->execute([$postId]);$postOwnerId=$postOwner->fetchColumn();
+    if($postOwnerId===false||communityViewerBlocked($pdo,(int)$postOwnerId))fail(404,'COMMUNITY_POST_NOT_FOUND','Dit bericht is niet beschikbaar.');
     communityRateLimit($pdo,(int)$user['id'],'discussion_reaction',90,3600);
-    $postId=(int)$m[1];$data=requestJson();
+    $data=requestJson();
     try { communityDiscussionSetReaction($pdo,(int)$user['id'],$postId,(string)($data['reaction'] ?? '')); }
     catch (InvalidArgumentException $error) { fail(400,'INVALID_COMMUNITY_REACTION',$error->getMessage()); }
     catch (DomainException $error) { fail(404,'COMMUNITY_POST_NOT_FOUND',$error->getMessage()); }
