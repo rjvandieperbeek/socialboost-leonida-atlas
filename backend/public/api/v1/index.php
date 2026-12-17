@@ -1710,11 +1710,12 @@ if ($method === 'GET' && $path === '/api/v1/community/favorites') {
 
 /* Phase 4 expansion — open, text-first community discussions. */
 if ($method === 'GET' && $path === '/api/v1/community/posts') {
-    $user = requireUser($pdo);
+    $viewer = currentUser($pdo);
+    $viewerId = $viewer && $viewer['status'] === 'active' && !empty($viewer['email_verified_at']) ? (int)$viewer['id'] : 0;
     $category = isset($_GET['category']) && $_GET['category'] !== '' ? (string)$_GET['category'] : null;
     $beforeId = max(0,(int)($_GET['before'] ?? 0));
     try {
-        $items = communityDiscussionListPosts($pdo,(int)$user['id'],(int)($_GET['limit'] ?? 20),$category,$beforeId);
+        $items = communityDiscussionListPosts($pdo,$viewerId,(int)($_GET['limit'] ?? 20),$category,$beforeId);
     } catch (InvalidArgumentException $error) {
         fail(400,'INVALID_COMMUNITY_FILTER',$error->getMessage());
     }
@@ -1730,13 +1731,14 @@ if ($method === 'POST' && $path === '/api/v1/community/posts') {
     respond(201,['ok'=>true,'data'=>['created'=>true,'postId'=>$postId,'status'=>'published']]);
 }
 if ($method === 'GET' && preg_match('#^/api/v1/community/posts/(\\d+)/comments$#',$path,$m)) {
-    $user = requireUser($pdo);
+    $viewer = currentUser($pdo);
+    $viewerId = $viewer && $viewer['status'] === 'active' && !empty($viewer['email_verified_at']) ? (int)$viewer['id'] : 0;
     $postId = (int)$m[1];
     $owner = $pdo->prepare("SELECT owner_user_id FROM player_community_posts WHERE id=? AND status='published' LIMIT 1");
     $owner->execute([$postId]);
     $ownerId = $owner->fetchColumn();
-    if ($ownerId === false || communityViewerBlocked($pdo,(int)$ownerId)) fail(404,'COMMUNITY_POST_NOT_FOUND','Dit bericht is niet beschikbaar.');
-    respond(200,['ok'=>true,'data'=>['comments'=>communityDiscussionListComments($pdo,(int)$user['id'],$postId)]]);
+    if ($ownerId === false || ($viewerId > 0 && communityViewerBlocked($pdo,(int)$ownerId))) fail(404,'COMMUNITY_POST_NOT_FOUND','Dit bericht is niet beschikbaar.');
+    respond(200,['ok'=>true,'data'=>['comments'=>communityDiscussionListComments($pdo,$viewerId,$postId)]]);
 }
 if ($method === 'POST' && preg_match('#^/api/v1/community/posts/(\\d+)/comments$#',$path,$m)) {
     requireCsrf();
