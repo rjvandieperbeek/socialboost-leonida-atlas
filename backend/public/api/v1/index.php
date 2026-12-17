@@ -1803,13 +1803,15 @@ if ($method === 'POST' && $path === '/api/v1/community/post-reports') {
 }
 if ($method === 'GET' && $path === '/api/v1/community/moderation/discussions') {
     $user=requireUser($pdo);requireModerator($user,$config);
-    $posts=$pdo->query("SELECT p.id,p.category,p.title,p.body,p.created_at,pr.gamertag,
-        (SELECT COUNT(*) FROM player_community_post_reports r WHERE r.post_id=p.id AND r.status='pending' AND r.comment_id IS NULL) AS reports
+    $posts=$pdo->query("SELECT p.id,p.category,p.title,p.body,p.status,p.created_at,pr.gamertag,
+        (SELECT COUNT(*) FROM player_community_post_reports r WHERE r.post_id=p.id AND r.status='pending' AND r.comment_id IS NULL) AS reports,
+        (SELECT GROUP_CONCAT(DISTINCT r.reason ORDER BY r.reason SEPARATOR ', ') FROM player_community_post_reports r WHERE r.post_id=p.id AND r.status='pending' AND r.comment_id IS NULL) AS report_reasons
       FROM player_community_posts p JOIN player_profiles pr ON pr.user_id=p.owner_user_id
       WHERE p.status IN ('published','hidden') AND EXISTS (SELECT 1 FROM player_community_post_reports r WHERE r.post_id=p.id AND r.status='pending')
       ORDER BY p.created_at ASC LIMIT 100")->fetchAll();
-    $comments=$pdo->query("SELECT c.id,c.post_id,c.body,c.created_at,pr.gamertag,p.title AS post_title,
-        (SELECT COUNT(*) FROM player_community_post_reports r WHERE r.comment_id=c.id AND r.status='pending') AS reports
+    $comments=$pdo->query("SELECT c.id,c.post_id,c.body,c.status,c.created_at,pr.gamertag,p.title AS post_title,
+        (SELECT COUNT(*) FROM player_community_post_reports r WHERE r.comment_id=c.id AND r.status='pending') AS reports,
+        (SELECT GROUP_CONCAT(DISTINCT r.reason ORDER BY r.reason SEPARATOR ', ') FROM player_community_post_reports r WHERE r.comment_id=c.id AND r.status='pending') AS report_reasons
       FROM player_community_comments c JOIN player_profiles pr ON pr.user_id=c.owner_user_id
       JOIN player_community_posts p ON p.id=c.post_id
       WHERE c.status IN ('published','hidden') AND EXISTS (SELECT 1 FROM player_community_post_reports r WHERE r.comment_id=c.id AND r.status='pending')
