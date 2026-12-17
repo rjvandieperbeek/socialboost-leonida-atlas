@@ -52,7 +52,16 @@
  function initHome(){
   const run=()=>{const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');if(host){const html=homeStrip();if(host.innerHTML!==html)host.innerHTML=html;}};
   run();document.addEventListener('sb-auto-content-ready',run);
-  if(!window.__sbAutoHomeObserver){window.__sbAutoHomeObserver=new MutationObserver(run);window.__sbAutoHomeObserver.observe(document.body,{childList:true,subtree:true});}
+  if(!window.__sbAutoHomeObserver){
+   window.__sbAutoHomeObserver=new MutationObserver(records=>{
+    const host=document.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');
+    // Ignore mutations produced inside the injected slot itself. Only rerun when
+    // the upstream shell changes/replaces the slot, preventing observer feedback.
+    if(host&&records.every(record=>record.target===host||host.contains(record.target)))return;
+    run();
+   });
+   window.__sbAutoHomeObserver.observe(document.body,{childList:true,subtree:true});
+  }
  }
  Promise.all([load('auto_clips.json'),load('auto_news.json')]).then(([c,n])=>{clips=c;news=n;ready=true;document.dispatchEvent(new CustomEvent('sb-auto-content-ready'));if(activeView&&location.hash.startsWith('#/glitches'))render(activeView,activeParams);initHome();}).catch(()=>{ready=true;initHome();});
  window.SocialBoostAutoContent={render,homeStrip};
