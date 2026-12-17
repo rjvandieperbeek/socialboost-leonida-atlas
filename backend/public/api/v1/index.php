@@ -8,6 +8,7 @@ $privateLibraryDir = defined('SB_PLAYERHUB_TESTING')
     ? dirname(__DIR__, 3) . '/lib'
     : dirname(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') . '/private/playerhub/lib';
 require_once $privateLibraryDir . '/MapIdentityAdapter.php';
+require_once $privateLibraryDir . '/CommunityDiscussions.php';
 require_once $privateLibraryDir . '/ProgressionClaims.php';
 require_once $privateLibraryDir . '/LeonidaPlus.php';
 require_once $privateLibraryDir . '/LeonidaPlusStripe.php';
@@ -1706,6 +1707,113 @@ if ($method === 'GET' && $path === '/api/v1/community/favorites') {
     $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
     respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll()]]);
 }
+
+/* Phase 4 expansion — open, text-first community discussions. */
+if ($method === 'GET' && $path === '/api/v1/community/posts') {
+    $user = requireUser($pdo);
+    $category = isset($_GET['category']) && $_GET['category'] !== '' ? (string)$_GET['category'] : null;
+    $beforeId = max(0,(int)($_GET['before'] ?? 0));
+    try {
+        $items = communityDiscussionListPosts($pdo,(int)$user['id'],(int)($_GET['limit'] ?? 20),$category,$beforeId);
+    } catch (InvalidArgumentException $error) {
+        fail(400,'INVALID_COMMUNITY_FILTER',$error->getMessage());
+    }
+    respond(200,['ok'=>true,'data'=>['items'=>$items,'count'=>count($items),'nextCursor'=>count($items) ? (int)$items[count($items)-1]['id'] : null]]);
+}
+if ($method === 'POST' && $path === '/api/v1/community/posts') {
+    requireCsrf();
+    $user = requireUser($pdo);
+    communityRateLimit($pdo,(int)$user['id'],'discussion_post',5,3600);
+    try { $clean = communityDiscussionCleanPost(requestJson()); }
+    catch (InvalidArgumentException $error) { fail(400,'INVALID_COMMUNITY_POST',$error->getMessage()); }
+    $postId = communityDiscussionCreatePost($pdo,(int)$user['id'],$clean);
+    respond(201,['ok'=>true,'data'=>['created'=>true,'postId'=>$postId,'status'=>'published']]);
+}
+if ($method === 'GET' && preg_match('#^/api/v1/community/posts/(\\d+)/comments$#',$path,$m)) {
+    $user = requireUser($pdo);
+    $postId = (int)$m[1];
+    $owner = $pdo->prepare("SELECT owner_user_id FROM player_community_posts WHERE id=? AND status='published' LIMIT 1");
+    $owner->execute([$postId]);
+    $ownerId = $owner->fetchColumn();
+    if ($ownerId === false || communityViewerBlocked($pdo,(int)$ownerId)) fail(404,'COMMUNITY_POST_NOT_FOUND','Dit bericht is niet beschikbaar.');
+    respond(200,['ok'=>true,'data'=>['comments'=>communityDiscussionListComments($pdo,(int)$user['id'],$postId)]]);
+}
+if ($method === 'POST' && preg_match('#^/api/v1/community/posts/(\\d+)/comments$#',$path,$m)) {
+    requireCsrf();
+    $user = requireUser($pdo);
+    $postId = (int)$m[1];
+    $owner = $pdo->prepare("SELECT owner_user_id FROM player_community_posts WHERE id=? AND status='published' LIMIT 1");
+    $owner->execute([$postId]);
+    $ownerId = $owner->fetchColumn();
+    if ($ownerId === false || communityViewerBlocked($pdo,(int)$ownerId)) fail(404,'COMMUNITY_POST_NOT_FOUND','Dit bericht is niet beschikbaar.');
+    communityRateLimit($pdo,(int)$user['id'],'discussion_comment',20,3600);
+    try { $clean = communityDiscussionCleanComment(requestJson()); }
+    catch (InvalidArgumentException $error) { fail(400,'INVALID_COMMUNITY_COMMENT',$error->getMessage()); }
+    try { $commentId = communityDiscussionCreateComment($pdo,(int)$user['id'],$postId,$clean); }
+    catch (DomainException $error) { fail(409,'COMMUNITY_COMMENT_NOT_AVAILABLE',$error->getMessage()); }
+    respond(201,['ok'=>true,'data'=>['created'=>true,'commentId'=>$commentId]]);
+}
+if ($method === 'POST' && preg_match('#^/api/v1/community/posts/(\\d+)/reaction$#',$path,$m)) {
+    requireCsrf();
+    $user = requireUser($pdo);
+    communityRateLimit($pdo,(int)$user['id'],'discussion_reaction',90,3600);
+    $postId=(int)$m[1];$data=requestJson();
+    try { communityDiscussionSetReaction($pdo,(int)$user['id'],$postId,(string)($data['reaction'] ?? '')); }
+    catch (InvalidArgumentException $error) { fail(400,'INVALID_COMMUNITY_REACTION',$error->getMessage()); }
+    catch (DomainException $error) { fail(404,'COMMUNITY_POST_NOT_FOUND',$error->getMessage()); }
+    respond(200,['ok'=>true,'data'=>['saved'=>true]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/community/posts/(\\d+)/reaction$#',$path,$m)) {
+    requireCsrf();$user=requireUser($pdo);
+    $removed=communityDiscussionRemoveReaction($pdo,(int)$user['id'],(int)$m[1]);
+    respond(200,['ok'=>true,'data'=>['removed'=>$removed]]);
+}
+if ($method === 'DELETE' && preg_match('#^/api/v1/community/posts/(\\d+)$#',$path,$m)) {
+    requireCsrf();$user=requireUser($pdo);
+    $q=$pdo->prepare("UPDATE player_community_posts SET status='removed' WHERE id=? AND owner_user_id=? AND status='published'");
+    $q->execute([(int)$m[1],(int)$user['id']]);
+    respond(200,['ok'=>true,'data'=>['removed'=>$q->rowCount()===1]]);
+}
+if ($method === 'POST' && $path === '/api/v1/community/post-reports') {
+    requireCsrf();$user=requireUser($pdo);
+    communityRateLimit($pdo,(int)$user['id'],'discussion_report',5,3600);
+    try { $reportId=communityDiscussionReport($pdo,(int)$user['id'],requestJson()); }
+    catch (InvalidArgumentException $error) { fail(400,'INVALID_COMMUNITY_REPORT',$error->getMessage()); }
+    catch (DomainException $error) { fail(404,'COMMUNITY_ITEM_NOT_FOUND',$error->getMessage()); }
+    respond(202,['ok'=>true,'data'=>['submitted'=>true,'reportId'=>$reportId]]);
+}
+if ($method === 'GET' && $path === '/api/v1/community/moderation/discussions') {
+    $user=requireUser($pdo);requireModerator($user,$config);
+    $posts=$pdo->query("SELECT p.id,p.category,p.title,p.body,p.created_at,pr.gamertag,
+        (SELECT COUNT(*) FROM player_community_post_reports r WHERE r.post_id=p.id AND r.status='pending' AND r.comment_id IS NULL) AS reports
+      FROM player_community_posts p JOIN player_profiles pr ON pr.user_id=p.owner_user_id
+      WHERE p.status IN ('published','hidden') AND EXISTS (SELECT 1 FROM player_community_post_reports r WHERE r.post_id=p.id AND r.status='pending')
+      ORDER BY p.created_at ASC LIMIT 100")->fetchAll();
+    $comments=$pdo->query("SELECT c.id,c.post_id,c.body,c.created_at,pr.gamertag,p.title AS post_title,
+        (SELECT COUNT(*) FROM player_community_post_reports r WHERE r.comment_id=c.id AND r.status='pending') AS reports
+      FROM player_community_comments c JOIN player_profiles pr ON pr.user_id=c.owner_user_id
+      JOIN player_community_posts p ON p.id=c.post_id
+      WHERE c.status IN ('published','hidden') AND EXISTS (SELECT 1 FROM player_community_post_reports r WHERE r.comment_id=c.id AND r.status='pending')
+      ORDER BY c.created_at ASC LIMIT 100")->fetchAll();
+    respond(200,['ok'=>true,'data'=>['posts'=>$posts,'comments'=>$comments]]);
+}
+if ($method === 'POST' && preg_match('#^/api/v1/community/moderation/(posts|comments)/(\\d+)$#',$path,$m)) {
+    requireCsrf();$user=requireUser($pdo);requireModerator($user,$config);
+    $data=requestJson();$reason=trim((string)($data['reason'] ?? ''));
+    try { communityDiscussionModerate($pdo,(int)$user['id'],$m[1]==='posts'?'post':'comment',(int)$m[2],(string)($data['decision'] ?? ''),$reason); }
+    catch (InvalidArgumentException $error) { fail(400,'INVALID_MODERATION_ACTION',$error->getMessage()); }
+    catch (DomainException $error) { fail(404,'COMMUNITY_ITEM_NOT_FOUND',$error->getMessage()); }
+    respond(200,['ok'=>true,'data'=>['moderated'=>true]]);
+}
+if ($method === 'POST' && preg_match('#^/api/v1/community/moderation/discussion-reports/(\\d+)$#',$path,$m)) {
+    requireCsrf();$user=requireUser($pdo);requireModerator($user,$config);
+    $data=requestJson();$decision=(string)($data['decision'] ?? '');$note=trim((string)($data['note'] ?? ''));
+    if(!in_array($decision,['reviewed','dismissed'],true)||$note===''||mb_strlen($note,'UTF-8')>500)fail(400,'INVALID_REPORT_DECISION','Kies een beslissing en geef een toelichting op.');
+    $q=$pdo->prepare('UPDATE player_community_post_reports SET status=?,reviewed_by=?,reviewed_at=UTC_TIMESTAMP(),resolution_note=? WHERE id=? AND status=\'pending\'');
+    $q->execute([$decision,$user['id'],$note,(int)$m[1]]);
+    respond(200,['ok'=>true,'data'=>['updated'=>$q->rowCount()===1]]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/community/feed') {
     $user=requireUser($pdo);
     $limit=max(1,min(30,(int)($_GET['limit'] ?? 20)));
