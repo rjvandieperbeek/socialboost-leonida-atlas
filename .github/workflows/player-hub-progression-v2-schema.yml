@@ -9,6 +9,8 @@ on:
       - 'backend/database/migrations/003_progression_ledger.sql'
       - 'backend/database/migrations/004_progression_claims.sql'
       - 'backend/database/migrations/010_progress_source_attribution.sql'
+      - 'backend/lib/ProgressionClaims.php'
+      - 'backend/tests/progression-v2-claims.integration.php'
       - 'backend/database/rollbacks/004_progression_claims.rollback.sql'
       - 'backend/tests/progression-v2-migration.test.sh'
       - '.github/workflows/player-hub-progression-v2-schema.yml'
@@ -18,6 +20,9 @@ on:
     paths:
       - 'backend/database/migrations/003_progression_ledger.sql'
       - 'backend/database/migrations/004_progression_claims.sql'
+      - 'backend/database/migrations/010_progress_source_attribution.sql'
+      - 'backend/lib/ProgressionClaims.php'
+      - 'backend/tests/progression-v2-claims.integration.php'
       - 'backend/database/rollbacks/004_progression_claims.rollback.sql'
       - 'backend/tests/progression-v2-migration.test.sh'
       - '.github/workflows/player-hub-progression-v2-schema.yml'
