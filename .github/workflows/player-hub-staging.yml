@@ -954,7 +954,7 @@ jobs:
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/leonida-plus-e2e.test.cjs
 
       - name: Exercise authenticated Phase 4 community flows with mocked API
-        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ always() && steps.deploy_shell.conclusion == 'success' && steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
 
