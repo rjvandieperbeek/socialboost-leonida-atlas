@@ -41,7 +41,9 @@ $first = [
 $pdo->beginTransaction();
 $awarded = awardNewProgressClaims($pdo, $userId, [], $first, 'gta6_hq_web');
 $pdo->commit();
-expect($awarded === 20, 'same canonical item awards once in Story Mode and once in GTA Online; actual XP=' . $awarded . '; claims=' . json_encode($pdo->query("SELECT game_mode,canonical_id,character_scope,status FROM player_xp_claims ORDER BY id")->fetchAll()));
+expect($awarded === 0, 'GTA 6 HQ map discoveries are tracked but award no SocialBoost XP; actual XP=' . $awarded);
+$externalRows=(int)$pdo->query("SELECT COUNT(*) FROM player_xp_events WHERE user_id=2 AND entity_type='scoped_map_discovery' AND xp_awarded=0 AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.source_system'))='gta6_hq_web'")->fetchColumn();
+expect($externalRows===2,'GTA 6 HQ Story Mode and Online discoveries are stored as zero-XP source-attributed activity');
 
 $counts = $pdo->query("SELECT game_mode,COUNT(*) AS total FROM player_xp_events WHERE user_id=2 AND entity_type='scoped_map_discovery' GROUP BY game_mode")->fetchAll();
 $byMode = [];
@@ -74,20 +76,29 @@ $more = [
 $pdo->beginTransaction();
 $awardedUnderCap = awardNewProgressClaims($pdo, $userId, [], $more, 'gta6_hq_web');
 $pdo->commit();
-expect($awardedUnderCap === 30, 'daily discovery cap awards only the remaining three slots');
+expect($awardedUnderCap === 0, 'daily discovery cap still limits tracked GTA 6 HQ activity without awarding SocialBoost XP');
 $pending = (int)$pdo->query("SELECT COUNT(*) FROM player_xp_claims WHERE user_id=2 AND status='pending'")->fetchColumn();
 expect($pending === 2, 'claims beyond the daily cap remain durably pending');
 
 $pdo->exec("UPDATE player_xp_events SET period_date=UTC_DATE()-INTERVAL 1 DAY WHERE user_id=2");
 $pdo->beginTransaction();
-$awardedPending = awardNewProgressClaims($pdo, $userId, [], $more);
+$awardedPending = awardNewProgressClaims($pdo, $userId, [], $more, 'gta6_hq_web');
 $pdo->commit();
-expect($awardedPending === 20, 'pending claims are processed on a later day before new candidates');
+expect($awardedPending === 0, 'pending external claims are tracked on a later day without awarding SocialBoost XP');
 $pendingAfter = (int)$pdo->query("SELECT COUNT(*) FROM player_xp_claims WHERE user_id=2 AND status='pending'")->fetchColumn();
 expect($pendingAfter === 0, 'all pending claims are marked awarded after capacity becomes available');
 
 $onlineScope = (int)$pdo->query("SELECT COUNT(*) FROM player_xp_claims WHERE user_id=2 AND game_mode='gta_online' AND character_scope='online' AND status='awarded'")->fetchColumn();
 expect($onlineScope === 1, 'GTA Online claim uses the dedicated online character scope');
+
+// Only server-owned SocialBoost claims may award SocialBoost XP.
+$socialBoostPayload=['challenges-done'=>['verified-socialboost-challenge'=>true]];
+$pdo->beginTransaction();
+$socialBoostXp=awardNewProgressClaims($pdo,$userId,[],$socialBoostPayload,'socialboost');
+$pdo->commit();
+expect($socialBoostXp===10,'explicitly SocialBoost-owned verified claims still award their configured XP');
+$socialBoostSource=(string)$pdo->query("SELECT JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.source_system')) FROM player_xp_events WHERE user_id=2 AND entity_id='verified-socialboost-challenge' LIMIT 1")->fetchColumn();
+expect($socialBoostSource==='socialboost','SocialBoost XP event retains its trusted source attribution');
 
 // A legacy Story Mode discovery must not suppress a new GTA Online claim
 // for the same canonical ID: the two game modes have independent XP scopes.
@@ -103,6 +114,6 @@ $legacyAfter = [
 $pdo->beginTransaction();
 $overlapXp = awardNewProgressClaims($pdo, $userId, $legacyBefore, $legacyAfter, 'gta6_hq_web');
 $pdo->commit();
-expect($overlapXp === 10, 'legacy Story Mode discovery does not suppress same-ID GTA Online XP');
+expect($overlapXp === 0, 'legacy Story Mode discovery does not suppress GTA Online tracking, but neither source awards SocialBoost XP');
 
 echo "Progression v2 claim integration passed: 8 assertions.\n";
