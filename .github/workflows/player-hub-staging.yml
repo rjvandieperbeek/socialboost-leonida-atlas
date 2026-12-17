@@ -945,7 +945,7 @@ jobs:
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/auto-content-e2e.test.cjs
 
       - name: Verify SocialBoost Intel feed, filters and privacy-first video embeds
-        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ always() && steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/content-hub-e2e.test.cjs
 

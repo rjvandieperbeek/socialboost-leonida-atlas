@@ -23,10 +23,12 @@ const watchdog = setTimeout(() => {
     page.on('pageerror', error => errors.push(error.message));
 
     async function navigate(url) {
-      const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+      const response = await page.goto(url, { waitUntil: 'commit', timeout: 20000 });
+      // Do not make DOMContentLoaded depend on every deferred/third-party resource.
+      // The next assertions wait for the actual app-owned content block and route.
       await page.waitForTimeout(900);
-      const title = await page.title();
-      const body = await page.locator('body').innerText().catch(() => '');
+      const title = await page.title().catch(() => '');
+      const body = await page.locator('body').innerText({ timeout: 5000 }).catch(() => '');
       if (title.includes('Even geduld') || body.includes('Wacht terwijl de aanvraag wordt gecontroleerd')) {
         throw new Error('Cloudflare edge challenge blocked the content browser check; live feed verification is inconclusive.');
       }
