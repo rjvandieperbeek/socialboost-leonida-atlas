@@ -4342,6 +4342,9 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 
 /* Mobile quick access to the separately branded SocialBoost Intel area */
 @media(max-width:680px){
-  .sb-playerhub .sb-ph-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sb-playerhub .sb-ph-mobile-nav{grid-template-columns:repeat(7,minmax(0,1fr))}
   .sb-playerhub .sb-ph-mobile-nav a[href="#/socialboost-intel"]{color:#ffd39b}
 }
+
+/* Keep the GTA 6 HQ game-content shortcut distinct from SocialBoost Intel on mobile. */
+@media(max-width:680px){.sb-playerhub .sb-ph-mobile-nav a[href="#/glitches"]{color:#ffd39b}}
