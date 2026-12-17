@@ -73,9 +73,11 @@ const watchdog = setTimeout(() => {
     const homeText = await homeBlock.innerText();
     assert.match(homeText, /Glitches, Cheats & Updates/);
     assert.ok(await homeBlock.locator('a[href="#/glitches"]').count(), 'homepage feed must link to the native Glitches & Updates route');
-    const primaryGlitchesLink = page.locator('#nav > a[data-route="glitches"][href="#/glitches"]');
-    await primaryGlitchesLink.waitFor({ state: 'visible', timeout: 10000 });
-    assert.equal(await primaryGlitchesLink.innerText(), 'Glitches & Updates', 'GTA 6 HQ primary navigation must show Glitches & Updates directly, not only inside More');
+    // At desktop widths the native shell intentionally replaces the top navigation
+    // with its grouped sidebar. Assert the visible desktop destination there.
+    const desktopGlitchesLink = page.locator('#sidebar a[data-route="glitches"][href="#/glitches"]');
+    await desktopGlitchesLink.waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await desktopGlitchesLink.innerText(), 'Glitches & Updates', 'GTA 6 HQ desktop sidebar must expose Glitches & Updates directly');
 
     mark('open glitches route');
     mark('reload glitches route for video');
@@ -106,8 +108,23 @@ const watchdog = setTimeout(() => {
     const src = await frame.getAttribute('src');
     assert.match(src || '', /youtube-nocookie\.com\/embed\//, 'video must use the privacy-enhanced embed after an explicit click');
 
-    mark('check mobile layout');
+    mark('check mobile Characters navigation');
     await page.setViewportSize({ width: 390, height: 844 });
+    await navigate(URL);
+    await page.locator('#splash').waitFor({ state: 'hidden', timeout: 15000 });
+    const menuToggle = page.locator('#menu-toggle');
+    await menuToggle.waitFor({ state: 'visible', timeout: 10000 });
+    await menuToggle.click();
+    const mobileNav = page.locator('#nav');
+    await mobileNav.waitFor({ state: 'visible', timeout: 5000 });
+    const charactersLink = mobileNav.locator('a[href="#/characters"][data-route="characters"]');
+    await charactersLink.waitFor({ state: 'visible', timeout: 10000 });
+    await charactersLink.click();
+    await page.waitForFunction(() => document.body.dataset.page === 'characters', null, { timeout: 15000 });
+    await page.getByRole('heading', { name: 'Characters', exact: true }).waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await page.locator('.load-error').count(), 0, 'Characters route must not show a wiki load error');
+    mark('mobile Characters route rendered after menu click');
+
     await navigate(URL);
     const mobile = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth }));
     assert.equal(mobile.width, mobile.viewport, 'mobile homepage feed must not overflow horizontally');
