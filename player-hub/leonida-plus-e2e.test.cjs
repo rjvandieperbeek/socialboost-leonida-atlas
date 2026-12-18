@@ -162,9 +162,18 @@ async function installApiMocks(context, options, calls) {
       }, calls);
       await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       await page.locator('#sb-elite-claim').waitFor({ state: 'visible' });
-      // The upstream shell can show a first-visit spoiler-preference dialog over the app.
-      // Dismiss that unrelated shell dialog before exercising the Elite claim button.
-      await page.locator('dialog.spoiler-ask[open]').evaluate(dialog => dialog.close()).catch(() => {});
+      // The upstream shell may show several independent first-visit dialogs over the app.
+      // Close shell-owned dialogs, but never dismiss a dialog belonging to the Elite route itself.
+      await page.evaluate(() => {
+        const elite = document.querySelector('#sb-premium-page');
+        document.querySelectorAll('dialog[open]').forEach(dialog => {
+          if (!elite || !elite.contains(dialog)) dialog.close();
+        });
+      });
+      await page.waitForFunction(() => {
+        const button = document.querySelector('#sb-elite-claim');
+        return button && !button.disabled;
+      }, { timeout: 15000 });
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), true);
       const before = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth, button: document.querySelector('#sb-elite-claim').getBoundingClientRect().height }));
       assert(before.width <= before.viewport, 'mobile Elite page must not overflow horizontally');
