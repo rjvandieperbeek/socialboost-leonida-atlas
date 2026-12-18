@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   });
 
   try {
-    // Exercise the real host route and its embedded live UX, not only the standalone demo document.
+    // Exercise the real host route and embedded live UX; accept both supported player-route hash forms.
     const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(routeResponse.status(), 200, 'Community host route must load');
     const communityFrame = page.frameLocator('iframe[title="Leonida Community"]');
