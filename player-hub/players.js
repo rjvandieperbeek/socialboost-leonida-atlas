@@ -2478,6 +2478,7 @@
       '<article class="sb-elite-progress-card"><div class="sb-elite-metric-head"><span class="sb-elite-metric-icon">▣</span><span>02 · MISSIES</span></div><div class="sb-elite-metric-value"><strong id="sb-elite-missions-value">0 / 15</strong><span>MISSIES</span></div><div class="sb-elite-track"><i id="sb-elite-missions-bar"></i></div><small id="sb-elite-missions-remaining">Nog 15 missies te claimen</small></article>',
       '<article class="sb-elite-progress-card"><div class="sb-elite-metric-head"><span class="sb-elite-metric-icon">▱</span><span>03 · VARIATIE</span></div><div class="sb-elite-metric-value"><strong id="sb-elite-categories-value">0 / 3</strong><span>CATEGORIEËN</span></div><div class="sb-elite-track"><i id="sb-elite-categories-bar"></i></div><small id="sb-elite-categories-remaining">Nog 3 categorieën nodig</small><div class="sb-elite-category-chips" id="sb-elite-category-chips"></div></article>',
       '</div>',
+      '<section class="sb-elite-next-step" id="sb-elite-next-step" aria-labelledby="sb-elite-next-title"><div><span class="sb-elite-panel-kicker">JOUW VOLGENDE STAP</span><h3 id="sb-elite-next-title">Begin met ontdekken</h3><p id="sb-elite-next-copy" aria-live="polite">Elke ontdekking brengt je dichter bij Elite.</p></div><a id="sb-elite-next-link" href="#/map">Open de kaart <span aria-hidden="true">→</span></a></section>',
       '<div class="sb-elite-claim-row"><button type="button" class="sb-premium-cta sb-premium-cta-main" id="sb-elite-claim" disabled>CLAIM JOUW ELITE-STATUS <span aria-hidden="true">♛</span></button><span id="sb-elite-claim-hint">De claim wordt beschikbaar zodra je alle drie de voorwaarden hebt behaald.</span></div>',
       '<p class="sb-elite-error" id="sb-elite-error" role="status" aria-live="polite"></p>',
       '<div class="sb-elite-guest" id="sb-elite-guest" hidden><p>Jouw Elite-reis begint met een gratis SocialBoost-account. Daarna worden je XP en geclaimde missies automatisch bijgehouden.</p><a class="sb-elite-login" href="#players?account=1">MAAK GRATIS JE ACCOUNT AAN <span aria-hidden="true">→</span></a></div></div>',
@@ -2543,6 +2544,38 @@
       const title = root.querySelector('#sb-elite-status-title');
       const message = root.querySelector('#sb-elite-status-message');
       const hint = root.querySelector('#sb-elite-claim-hint');
+      const nextTitle = root.querySelector('#sb-elite-next-title');
+      const nextCopy = root.querySelector('#sb-elite-next-copy');
+      const nextLink = root.querySelector('#sb-elite-next-link');
+      if (data.unlocked) {
+        nextTitle.textContent = 'Jouw Elite-status is binnen';
+        nextCopy.textContent = 'Je onderscheiding blijft permanent aan je account gekoppeld. Laat hem zien in de Community.';
+        nextLink.href = '#/community';
+        nextLink.textContent = 'Open de Community →';
+      } else if (data.eligible) {
+        nextTitle.textContent = 'Alle doelen behaald';
+        nextCopy.textContent = 'Je hebt aan alle voorwaarden voldaan. Claim nu jouw permanente Elite-status.';
+        nextLink.href = '#sb-elite-claim';
+        nextLink.textContent = 'Claim jouw Elite-status →';
+      } else if (Number(data.xp || 0) < 2500) {
+        const remaining = Math.max(0,2500-Number(data.xp || 0));
+        nextTitle.textContent = 'Verdien nog ' + remaining.toLocaleString('nl-NL') + ' XP';
+        nextCopy.textContent = 'Ontdek locaties, verzamel items en voltooi gidsstappen om XP te verdienen.';
+        nextLink.href = '#/map';
+        nextLink.textContent = 'Ontdek Leonida →';
+      } else if ((data.missionCategories || []).length < 3) {
+        const remaining = 3-(data.missionCategories || []).length;
+        nextTitle.textContent = 'Ontdek een nieuwe missie categorie';
+        nextCopy.textContent = 'Je hebt nog ' + remaining + ' verschillende ' + (remaining === 1 ? 'categorie' : 'categorieën') + ' nodig. Variatie telt mee voor Elite.';
+        nextLink.href = '#players';
+        nextLink.textContent = 'Bekijk je missies →';
+      } else {
+        const remaining = Math.max(0,15-Number(data.claimedMissions || 0));
+        nextTitle.textContent = 'Claim nog ' + remaining + ' ' + (remaining === 1 ? 'missie' : 'missies');
+        nextCopy.textContent = 'Voltooi missies en claim je prestaties op je account om de Elite-voorwaarde af te ronden.';
+        nextLink.href = '#players';
+        nextLink.textContent = 'Bekijk je missies →';
+      }
       if (data.unlocked) {
         title.textContent = 'LEONIDA ELITE · VRIJGESPEELD';
         message.textContent = 'Je hebt jouw Elite-status permanent verdiend. Deze onderscheiding blijft van jou.';
