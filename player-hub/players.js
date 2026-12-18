@@ -166,8 +166,8 @@
         .then(async response => { const result=await response.json().catch(()=>({})); if(!response.ok||!result.ok) throw new Error(result.error?.message||'Deze pagina is niet beschikbaar.'); return result.data; })
         .then(async data => {
           if (isProfile) {
-            const p=data.profile||{}; host.innerHTML='<span class="sb-ph-eyebrow">OPENBAAR SPELERSPROFIEL</span><div class="sb-ph-public-avatar"></div><h1></h1><p class="sb-ph-public-bio"></p><div class="sb-ph-public-social"><span class="sb-ph-public-followers"></span><button type="button" id="sb-ph-public-follow">Volgen</button><button type="button" id="sb-ph-public-favorite">☆ Favoriet</button></div><div class="sb-ph-public-stats"></div><form id="sb-ph-public-report" class="sb-ph-public-report"><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500"></textarea></label><button type="submit">Speler melden</button><button type="button" id="sb-ph-public-block">Speler blokkeren</button><p aria-live="polite"></p></form>';
-            host.querySelector('.sb-ph-public-avatar').textContent=p.avatar||'🎮';host.querySelector('h1').textContent=p.gamertag||'Leonida Player';host.querySelector('.sb-ph-public-bio').textContent=p.bio||'';
+            const p=data.profile||{}; host.innerHTML='<span class="sb-ph-eyebrow">OPENBAAR SPELERSPROFIEL</span><div class="sb-ph-public-avatar"></div><h1></h1><span class="sb-ph-elite-badge sb-ph-public-elite" hidden>♛ LEONIDA ELITE</span><p class="sb-ph-public-bio"></p><div class="sb-ph-public-social"><span class="sb-ph-public-followers"></span><button type="button" id="sb-ph-public-follow">Volgen</button><button type="button" id="sb-ph-public-favorite">☆ Favoriet</button></div><div class="sb-ph-public-stats"></div><form id="sb-ph-public-report" class="sb-ph-public-report"><label>Reden<select name="reason"><option value="spam">Spam</option><option value="harassment">Intimidatie</option><option value="inappropriate">Ongepaste inhoud</option><option value="personal_information">Persoonlijke gegevens</option><option value="impersonation">Impersonatie</option><option value="other">Anders</option></select></label><label>Toelichting<textarea name="details" maxlength="500"></textarea></label><button type="submit">Speler melden</button><button type="button" id="sb-ph-public-block">Speler blokkeren</button><p aria-live="polite"></p></form>';
+            host.querySelector('.sb-ph-public-avatar').textContent=p.avatar||'🎮';host.querySelector('h1').textContent=p.gamertag||'Leonida Player';host.querySelector('.sb-ph-public-bio').textContent=p.bio||'';host.querySelector('.sb-ph-public-elite').hidden=p.elite!==true;
             const social=p.social||{};host.querySelector('.sb-ph-public-followers').textContent=(social.followers||0)+' volgers';
             const followButton=host.querySelector('#sb-ph-public-follow'),favoriteButton=host.querySelector('#sb-ph-public-favorite');
             if(social.isOwner){followButton.hidden=true;favoriteButton.hidden=true;}
@@ -2261,7 +2261,9 @@
       const copy=document.createElement('span');copy.className='sb-ph-social-copy';
       const name=document.createElement('strong');name.textContent=player.gamertag||'Leonida-speler';
       const bio=document.createElement('small');bio.textContent=player.bio||'Openbaar spelersprofiel';
-      copy.append(name,bio);identity.append(avatar,copy);row.append(identity);
+      copy.append(name,bio);
+      if(player.elite===true){const badge=document.createElement('span');badge.className='sb-ph-elite-badge';badge.textContent='♛ LEONIDA ELITE';badge.setAttribute('aria-label','Leonida Elite');copy.append(badge);}
+      identity.append(avatar,copy);row.append(identity);
       if(actions){
         const follow=document.createElement('button');follow.type='button';follow.textContent=player.following?'Volgend':'Volgen';
         follow.addEventListener('click',async()=>{follow.disabled=true;try{if(player.following){await apiRequest('community/follows/'+slug,{},'DELETE');player.following=false;}else{await apiRequest('community/follows',{publicSlug:slug});player.following=true;}follow.textContent=player.following?'Volgend':'Volgen';await loadSocialList(activeSocialList);await loadCommunityFeed();}catch(error){communityMessage('sb-ph-player-search-message',error.message);follow.disabled=false;}});
@@ -2292,7 +2294,9 @@
           const avatar=document.createElement('span');avatar.className='sb-ph-social-avatar';avatar.textContent=item.player?.avatar||'🎮';
           const player=document.createElement('a');player.href='#/players?public='+encodeURIComponent(item.player?.publicSlug||'');player.textContent=item.player?.gamertag||'Leonida-speler';
           const date=document.createElement('time');date.dateTime=item.createdAt||'';date.textContent=item.createdAt?new Date(item.createdAt.replace(' ','T')+'Z').toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'Recent';
-          header.append(avatar,player,date);const title=document.createElement('strong');title.textContent=item.title||'Gedeelde ontdekking';
+          header.append(avatar,player,date);
+          if(item.player?.elite===true){const badge=document.createElement('span');badge.className='sb-ph-elite-badge';badge.textContent='♛ ELITE';badge.setAttribute('aria-label','Leonida Elite');header.append(badge);}
+          const title=document.createElement('strong');title.textContent=item.title||'Gedeelde ontdekking';
           const type=document.createElement('small');type.textContent=item.resourceType==='achievement'?'Achievement':item.resourceType==='collection'?'Collectie':'Ontdekking';
           const items=document.createElement('ul');(item.items||[]).forEach(entry=>{const li=document.createElement('li');li.textContent=(entry.label||entry.id)+(entry.category?' · '+entry.category:'');items.append(li);});
           card.append(header,title,type,items);host.append(card);
@@ -2454,7 +2458,7 @@
     const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
     const frameMinHeight = mobileFrame ? '420px' : '520px';
     const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-    view.innerHTML = '<iframe title="Leonida Community" src="/ux-demo.html?v=20261217-community-route&view=community" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+    view.innerHTML = '<iframe title="Leonida Community" src="/ux-demo.html?v=20261218-community-v2&view=community" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
   }
   EXTRA_PAGES.community = renderCommunityPage;
 
