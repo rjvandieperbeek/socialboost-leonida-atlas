@@ -668,8 +668,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
  const closeCommunity=()=>{
   if(standaloneCommunity){
-   // Return to the host app as a full same-origin navigation, not an iframe hash update.
-   try{window.top.location.href='/#/players';}catch{window.location.href='/#/players';}
+   // Ask the host router to leave the standalone Community route. The host owns the hash route;
+   // changing location from inside the embedded document can be ignored by browser navigation.
+   try{window.parent.postMessage({type:'socialboost:navigate',route:'players'},window.location.origin);}
+   catch{window.location.href='/#/players';}
    return;
   }
   if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
