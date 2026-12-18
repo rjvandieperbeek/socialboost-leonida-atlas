@@ -732,9 +732,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('communityBack')?.addEventListener('click',event=>{
   event.preventDefault();
   if(standaloneCommunity){
-   // The Community page is embedded in the host SPA. Force a top-level navigation
-   // so the browser cannot leave the route trapped inside the iframe.
-   window.top.location.assign('/#/players');
+   // Ask the host SPA to change routes; it owns hash routing and iframe lifecycle.
+   // Direct top-level location assignments can be swallowed by the embedded route.
+   window.parent.postMessage({type:'socialboost:navigate',route:'players'},window.location.origin);
    return;
   }
   closeCommunity();
