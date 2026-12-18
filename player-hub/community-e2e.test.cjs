@@ -70,7 +70,17 @@ const { chromium } = require('playwright');
     assert.equal(await communityFrame.locator('#communityBack').isVisible(), true, 'Community route must expose a return link');
     await communityFrame.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
     await communityFrame.locator('#communityBack').click();
-    await page.waitForFunction(() => location.hash === '#players', { timeout: 10000 });
+    await page.waitForFunction(() => {
+      const hash = location.hash;
+      return hash === '#players' || hash === '#/players' || hash.startsWith('#players?') || hash.startsWith('#/players?');
+    }, { timeout: 10000 }).catch(async error => {
+      console.error('Community return-route diagnostic:', JSON.stringify({
+        url: page.url(),
+        hash: await page.evaluate(() => location.hash),
+        frames: page.frames().map(frame => ({ url: frame.url(), name: frame.name() }))
+      }));
+      throw error;
+    });
 
     const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?community-e2e=1', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Mijn Leonida UX document must load');

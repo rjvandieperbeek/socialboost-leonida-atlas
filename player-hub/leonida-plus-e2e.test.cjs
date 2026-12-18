@@ -100,12 +100,23 @@ async function installApiMocks(context, options, calls) {
       assert.equal(await page.locator('#sb-elite-guest').isVisible(), true, 'Unauthenticated session should expose the free account CTA');
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
+      const desktop = await page.evaluate(() => {
+        const overflow = [...document.querySelectorAll('body *')].map(el => {
+          const rect = el.getBoundingClientRect();
+          return { tag: el.tagName, id: el.id, className: typeof el.className === 'string' ? el.className : '', right: Math.round(rect.right), width: Math.round(rect.width) };
+        }).filter(item => item.width > 0 && item.right > innerWidth + 1).slice(0, 12);
+        return { width: document.documentElement.scrollWidth, viewport: innerWidth, overflow };
+      });
+      console.log('Elite guest desktop layout:', JSON.stringify(desktop));
+      assert(desktop.width <= desktop.viewport, 'desktop Elite page must not overflow horizontally');
+      await page.setViewportSize({ width: 390, height: 844 });
       const mobile = await page.evaluate(() => ({
         width: document.documentElement.scrollWidth,
         viewport: innerWidth,
         loginHeight: document.querySelector('.sb-elite-login')?.getBoundingClientRect().height || 0
       }));
-      assert(mobile.width <= mobile.viewport, 'desktop page must not overflow horizontally');
+      console.log('Elite guest mobile layout:', JSON.stringify(mobile));
+      assert(mobile.width <= mobile.viewport, 'mobile Elite page must not overflow horizontally');
       assert(mobile.loginHeight >= 44, 'guest account action must be touch friendly');
       await context.close();
     }
