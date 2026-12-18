@@ -1,0 +1,182 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { chromium } = require('playwright');
+
+const BASE = 'https://player-test.socialboost.nl/';
+const errors = [];
+const reports = [];
+
+async function dismissVisibleFirstVisitPrompts(page) {
+  // Use the real user-facing controls. Never remove overlays from the DOM:
+  // a successful test must prove that a visitor can actually reach the page.
+  const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
+  if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click();
+  const wikiContinue = page.getByRole('button', { name: /^continue$/i }).last();
+  if (await wikiContinue.isVisible().catch(() => false)) await wikiContinue.click();
+  await page.waitForTimeout(300);
+}
+
+async function openRoute(page, route) {
+  const response = await page.goto(BASE + '#' + route, { waitUntil: 'networkidle', timeout: 60000 });
+  await dismissVisibleFirstVisitPrompts(page);
+  return response;
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
+  const page = await context.newPage();
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && !message.text().includes('report-only Content Security Policy')) errors.push(message.text());
+  });
+
+  try {
+    // First visit: privacy and collaboration prompts must be dismissible through
+    // their real buttons, after which the actual Player Hub must be visible.
+    let response = await openRoute(page, '/players');
+    assert.equal(response?.status(), 200, 'Mijn Leonida must return HTTP 200');
+    await page.locator('#sb-ph-journey-title, .sb-ph-dashboard, .sb-ph-journey-welcome').first().waitFor({ state: 'visible', timeout: 20000 });
+    assert.equal(await page.getByRole('button', { name: /alleen noodzakelijk/i }).count(), 0, 'privacy prompt must be dismissible');
+    assert.equal(await page.getByRole('button', { name: /^continue$/i }).count(), 0, 'collaboration prompt must be dismissible');
+    const players = await page.evaluate(() => ({
+      url: location.href,
+      title: document.title,
+      hub: !!document.querySelector('.sb-ph-journey-welcome, .sb-ph-dashboard'),
+      visibleOverlays: [...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]')].filter(el => el.getClientRects().length).length,
+      bodyHasWikiModal: /NEW COLLABORATOR|THE GTA WIKI/i.test(document.body.innerText)
+    }));
+    assert.equal(players.hub, true, 'Mijn Leonida content must be visible');
+    assert.equal(players.visibleOverlays, 0, 'no blocking modal may remain after the visitor dismisses first-visit prompts');
+    assert.equal(players.bodyHasWikiModal, false, 'the dismissed collaborator modal must not remain visible');
+    reports.push({ route: '/players', ...players });
+
+    // The old Premium CTA target must resolve to the actual Premium page, not WASTED.
+    response = await openRoute(page, '/sb-elite-how-title');
+    await page.locator('.sb-premium-page').waitFor({ state: 'visible', timeout: 15000 });
+    const premium = await page.evaluate(() => ({
+      url: location.href,
+      title: document.title,
+      heading: document.querySelector('.sb-premium-hero h1')?.innerText || '',
+      wasted: /WASTED|That page does not exist/i.test(document.body.innerText),
+      checkoutLinks: [...document.querySelectorAll('a,button')].filter(el => /stripe|checkout|betalen|abonnement afsluiten/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length
+    }));
+    assert.equal(response?.status(), 200, 'Premium legacy route must return HTTP 200');
+    assert.equal(premium.wasted, false, 'Premium legacy route must not show WASTED');
+    assert.match(premium.heading, /ruimte voor jouw reis/i, 'Premium legacy route must render the Leonida+ page');
+    assert.equal(premium.checkoutLinks, 0, 'Leonida+ must remain free and must not expose payment or checkout');
+    reports.push({ route: '/sb-elite-how-title', ...premium });
+
+    // The legacy news route must render the SocialBoost news desk and actual published items.
+    response = await openRoute(page, '/news');
+    await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => !document.querySelector('.sb-ch-empty')?.innerText.includes('wordt bijgewerkt'), null, { timeout: 20000 });
+    const news = await page.evaluate(() => ({
+      url: location.href,
+      heading: document.querySelector('.sb-ch-hero h1')?.innerText || '',
+      count: document.querySelector('.sb-ch-results strong')?.innerText || '',
+      cards: [...document.querySelectorAll('.sb-ch-grid .sb-ch-card')].map(card => ({
+        title: card.querySelector('h3')?.innerText || '',
+        category: card.querySelector('.sb-ch-category')?.innerText || '',
+        source: card.querySelector('.sb-ch-card-tags')?.innerText || ''
+      })).slice(0, 5),
+      empty: document.querySelector('.sb-ch-empty')?.innerText || '',
+      separation: !!document.querySelector('.sb-ch-separation')
+    }));
+    assert.equal(response?.status(), 200, 'News route must return HTTP 200');
+    assert.match(news.heading, /Nieuws & updates/i, 'news route must show the correct page heading');
+    assert.ok(Number.parseInt(news.count, 10) > 0, 'news route must show real published news cards, not an empty feed: ' + JSON.stringify(news));
+    assert.equal(news.separation, true, 'news must clearly identify the separate SocialBoost Intel environment');
+    reports.push({ route: '/news', ...news });
+
+    // The overview must visibly render both featured news and a playable video card.
+    response = await openRoute(page, '/socialboost-intel');
+    await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => !document.querySelector('.sb-ch-empty')?.innerText.includes('wordt bijgewerkt'), null, { timeout: 20000 });
+    const intel = await page.evaluate(() => ({
+      url: location.href,
+      heading: document.querySelector('.sb-ch-hero h1')?.innerText || '',
+      featuredNews: !!document.querySelector('.sb-ch-featured-news'),
+      featuredVideo: !!document.querySelector('.sb-ch-featured-video'),
+      featuredVideoTitle: document.querySelector('.sb-ch-featured-video h2')?.innerText || '',
+      videoCards: document.querySelectorAll('.sb-ch-card .sb-ch-player').length,
+      newsCards: document.querySelectorAll('.sb-ch-card').length,
+      updateText: document.querySelector('.sb-ch-updated')?.innerText || '',
+      empty: document.querySelector('.sb-ch-empty')?.innerText || ''
+    }));
+    assert.equal(response?.status(), 200, 'SocialBoost Intel route must return HTTP 200');
+    assert.equal(intel.featuredNews, true, 'SocialBoost Intel must visibly render featured news');
+    assert.equal(intel.featuredVideo, true, 'SocialBoost Intel must visibly render a featured video');
+    assert.ok(intel.videoCards > 0, 'SocialBoost Intel must render video cards from the live feed');
+    assert.ok(intel.newsCards > 0, 'SocialBoost Intel must render news cards from the live feed');
+    reports.push({ route: '/socialboost-intel', ...intel });
+
+    // Videos must also be available on their own route and only load the iframe on click.
+    response = await openRoute(page, '/socialboost-videos');
+    await page.locator('.sb-ch-card .sb-ch-player').first().waitFor({ state: 'visible', timeout: 15000 });
+    const videoTitle = await page.locator('.sb-ch-card h3').first().innerText();
+    await page.locator('.sb-ch-card .sb-ch-load-video').first().click();
+    const iframe = page.locator('.sb-ch-card .sb-ch-player iframe').first();
+    await iframe.waitFor({ state: 'visible', timeout: 10000 });
+    const iframeSrc = await iframe.getAttribute('src');
+    assert.match(iframeSrc, /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/);
+    reports.push({ route: '/socialboost-videos', httpStatus: response?.status(), firstVideoTitle: videoTitle, iframeSrc });
+
+    // Progress is a legacy game tracker; make sure its first-run start-up panel
+    // can be completed and that the cards begin near the content top on both sizes.
+    response = await openRoute(page, '/progress');
+    const startContinue = page.getByRole('button', { name: /^continue$/i }).last();
+    if (await startContinue.isVisible().catch(() => false)) await startContinue.click();
+    await page.locator('.progress-page .stat-grid').first().waitFor({ state: 'visible', timeout: 15000 });
+    const progressDesktop = await page.evaluate(() => {
+      const root = document.querySelector('.progress-page');
+      const grid = root?.querySelector('.stat-grid');
+      const rootRect = root?.getBoundingClientRect();
+      const gridRect = grid?.getBoundingClientRect();
+      return {
+        url: location.href,
+        title: document.title,
+        heading: document.querySelector('h1')?.innerText || '',
+        firstGridOffset: rootRect && gridRect ? Math.round(gridRect.top - rootRect.top) : null,
+        cardCount: root?.querySelectorAll('.stat-card').length || 0,
+        gridCount: root?.querySelectorAll('.stat-grid').length || 0,
+        wasted: /WASTED|That page does not exist/i.test(document.body.innerText),
+        horizontalOverflow: document.documentElement.scrollWidth > innerWidth
+      };
+    });
+    assert.equal(response?.status(), 200, 'Progress route must return HTTP 200');
+    assert.equal(progressDesktop.wasted, false, 'Progress route must not show WASTED');
+    assert.ok(progressDesktop.cardCount >= 8, 'Progress must show its data cards');
+    assert.ok(progressDesktop.firstGridOffset !== null && progressDesktop.firstGridOffset < 240, 'Progress cards must not be pushed down by a huge empty area: ' + JSON.stringify(progressDesktop));
+    assert.equal(progressDesktop.horizontalOverflow, false, 'Progress must not overflow horizontally');
+    reports.push({ route: '/progress', ...progressDesktop });
+
+    // Repeat the critical user-facing pages at mobile width in the same session.
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const route of ['/players', '/sb-elite-how-title', '/news', '/socialboost-intel']) {
+      await openRoute(page, route);
+      await page.waitForTimeout(250);
+      const mobile = await page.evaluate(() => ({
+        width: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+        visibleBlockingPrompts: [...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]')].filter(el => el.getClientRects().length).length
+      }));
+      assert.equal(mobile.horizontalOverflow, false, route + ' must not overflow on mobile: ' + JSON.stringify(mobile));
+      assert.equal(mobile.visibleBlockingPrompts, 0, route + ' must not leave a blocking prompt after first-visit setup');
+      reports.push({ route, viewport: 'mobile', ...mobile });
+    }
+
+    assert.deepEqual(errors, [], 'critical routes must not produce JavaScript or console errors');
+    fs.mkdirSync('artifacts', { recursive: true });
+    fs.writeFileSync('artifacts/critical-routes-live-report.json', JSON.stringify(reports, null, 2));
+    await page.screenshot({ path: 'artifacts/socialboost-intel-live-desktop.png', fullPage: true });
+    console.log(JSON.stringify({ passed: true, reports, errors }, null, 2));
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exit(1);
+});
