@@ -1,6 +1,51 @@
 {
-  "updatedAt": "2026-12-17T21:11:45.432320+00:00",
+  "updatedAt": "2026-12-18T11:16:25.111319+00:00",
   "items": [
+    {
+      "id": "https://www.ign.com/articles/gta-6-how-to-register-a-tank-forbidden-vehicles-exploit",
+      "title": "GTA 6 Exploit Lets You Permanently Register a Tank, Or Any Other Restricted Vehicle of Your Choice",
+      "summary": "GTA 6 accidentally gives players a brief window to register any vehicle they want, even a tank.",
+      "publishedAt": "2026-12-18T09:17:05+00:00",
+      "category": "Glitches",
+      "topic": "Discovery",
+      "source": "IGN",
+      "channelName": "IGN",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.ign.com/articles/gta-6-how-to-register-a-tank-forbidden-vehicles-exploit",
+      "verificationStatus": "Redactionele berichtgeving · externe uitgever",
+      "gameMode": "Niet bevestigd",
+      "videoId": ""
+    },
+    {
+      "id": "https://www.gamesradar.com/games/the-witcher/we-are-not-comparing-ourselves-to-gta-6-the-witcher-4-leads-say-theyre-in-awe-of-rockstars-opus-but-its-about-picking-our-battles/",
+      "title": "The Witcher 4 leads say they're \"in awe\" of GTA 6, but they're not comparing themselves to Rockstar",
+      "summary": "\"We can't do everything, so let's do the things that are most important\"",
+      "publishedAt": "2026-12-18T00:19:57+00:00",
+      "category": "GTA VI News",
+      "topic": "Discovery",
+      "source": "GamesRadar+",
+      "channelName": "GamesRadar+",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/the-witcher/we-are-not-comparing-ourselves-to-gta-6-the-witcher-4-leads-say-theyre-in-awe-of-rockstars-opus-but-its-about-picking-our-battles/",
+      "verificationStatus": "Redactionele berichtgeving · externe uitgever",
+      "gameMode": "Niet bevestigd",
+      "videoId": ""
+    },
+    {
+      "id": "https://www.ign.com/articles/rockstar-teams-up-with-sideshow-for-gta-6-collectibles-rsvp-list-now-open",
+      "title": "Rockstar Teams Up With Sideshow for GTA 6 Collectibles, RSVP List Now Open",
+      "summary": "Rockstar Games is officially teaming up with Sideshow for a mysterious new line of GTA 6 collectibles.",
+      "publishedAt": "2026-12-17T22:14:34+00:00",
+      "category": "Rare Items",
+      "topic": "Rare items",
+      "source": "IGN",
+      "channelName": "IGN",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.ign.com/articles/rockstar-teams-up-with-sideshow-for-gta-6-collectibles-rsvp-list-now-open",
+      "verificationStatus": "Redactionele berichtgeving · externe uitgever",
+      "gameMode": "Niet bevestigd",
+      "videoId": ""
+    },
     {
       "id": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-mods/",
       "title": "The first 10 GTA 6 mods we want when it comes to PC",
