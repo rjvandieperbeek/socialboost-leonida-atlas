@@ -10,17 +10,17 @@ const reports = [];
 async function dismissVisibleFirstVisitPrompts(page) {
   // Use the real user-facing controls. Never remove overlays from the DOM:
   // a successful test must prove that a visitor can actually reach the page.
-  const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
-  if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click();
-  // A second first-run panel (the spoiler/start-up choice) can appear after
-  // the collaborator panel closes. Complete each visible prompt just as a
-  // visitor would; never remove overlay elements from the DOM.
+  // Native first-run dialogs (spoiler setup, then the collaborator note)
+  // sit above the privacy choice. Close them first through their real buttons.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const continueButton = page.getByRole('button', { name: /^continue$/i }).last();
+    const continueButton = page.locator('dialog[open]').getByRole('button', { name: /^continue$/i }).last();
     if (!(await continueButton.isVisible().catch(() => false))) break;
     await continueButton.click();
     await page.waitForTimeout(250);
   }
+  // The privacy choice is a separate banner underneath the native dialogs.
+  const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
+  if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click();
   await page.waitForTimeout(300);
 }
 
