@@ -481,6 +481,11 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
+      - name: Inspect the dedicated Progress route on desktop and mobile
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/progress-route-e2e.test.cjs
+
       - name: Inspect Mijn Leonida guided tour on a mobile viewport in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
