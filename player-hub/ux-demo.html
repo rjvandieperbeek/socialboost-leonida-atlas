@@ -730,13 +730,12 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('communityNav')?.addEventListener('click',navigateCommunity);
  $('communityDashboardOpen')?.addEventListener('click',navigateCommunity);
  $('communityBack')?.addEventListener('click',event=>{
-  event.preventDefault();
   if(standaloneCommunity){
-   // Ask the host SPA to change routes; it owns hash routing and iframe lifecycle.
-   // Direct top-level location assignments can be swallowed by the embedded route.
-   window.parent.postMessage({type:'socialboost:navigate',route:'players'},window.location.origin);
+   // Keep the native href="/#/players" target="_top" navigation.
+   // The browser, not the embedded SPA, owns this cross-frame route change.
    return;
   }
+  event.preventDefault();
   closeCommunity();
  });
  $('communityClose')?.addEventListener('click',closeCommunity);
