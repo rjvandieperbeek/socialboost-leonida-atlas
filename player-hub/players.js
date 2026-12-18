@@ -2447,7 +2447,7 @@
   // This removes cross-frame navigation traps and gives the page a clean route
   // that can later become /community when the site moves off hash routing.
   function renderCommunityPage() {
-    window.location.replace('/ux-demo.html?v=20261218-community-v7&view=community');
+    window.location.replace('/ux-demo.html?v=20261218-community-v8&view=community');
   }
   EXTRA_PAGES.community = renderCommunityPage;
 
