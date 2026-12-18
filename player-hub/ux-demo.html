@@ -668,9 +668,8 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
  const closeCommunity=()=>{
   if(standaloneCommunity){
-   // Navigate the top-level same-origin app directly. This avoids relying on a
-   // parent message listener that may not be mounted during route transitions.
-   try{window.top.location.hash='#players';}catch{window.location.href='/#players';}
+   // Return to the host app as a full same-origin navigation, not an iframe hash update.
+   try{window.top.location.href='/#/players';}catch{window.location.href='/#/players';}
    return;
   }
   if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
@@ -727,7 +726,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  communityOpenButton?.addEventListener('click',()=>{if(standaloneCommunity)openCommunity();else navigateCommunity();});
  $('communityNav')?.addEventListener('click',navigateCommunity);
  $('communityDashboardOpen')?.addEventListener('click',navigateCommunity);
- $('communityBack')?.addEventListener('click',event=>{event.preventDefault();closeCommunity();});
+ $('communityBack')?.addEventListener('click',event=>{
+  if(standaloneCommunity)return; // Let target="_top" and href perform native host navigation.
+  event.preventDefault();closeCommunity();
+ });
  $('communityClose')?.addEventListener('click',closeCommunity);
  communityModal?.addEventListener('click',event=>{if(event.target===communityModal)closeCommunity();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityModal&&!communityModal.hidden){event.preventDefault();closeCommunity();}});
