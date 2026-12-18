@@ -668,10 +668,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
  const closeCommunity=()=>{
   if(standaloneCommunity){
-   // Ask the host router to leave the standalone Community route. The host owns the hash route;
-   // changing location from inside the embedded document can be ignored by browser navigation.
-   try{window.parent.postMessage({type:'socialboost:navigate',route:'players'},window.location.origin);}
-   catch{window.location.href='/#/players';}
+   // Use the same-origin parent hash navigation used by navigateCommunity().
+   // The host page owns the application route; update that route directly.
+   window.parent.location.hash='#players';
    return;
   }
   if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
