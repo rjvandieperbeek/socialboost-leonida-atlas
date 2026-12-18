@@ -73,6 +73,13 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.locator('.sb-ch-player iframe').waitFor({state:'visible'});
  const embed=await page.locator('.sb-ch-player iframe').first().getAttribute('src');
  assert.match(embed,/youtube-nocookie\.com\/embed\//,'YouTube embed should load only after explicit click');
+ // Mijn Leonida's promised #/news destination must resolve to the GTA VI news feed,
+ // not the upstream WASTED fallback. Keep SocialBoost Intel's own route separate.
+ await page.goto('https://player-test.socialboost.nl/#/news',{waitUntil:'networkidle'});
+ await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
+ await page.locator('.sb-content-hub').waitFor({state:'visible',timeout:15000});
+ assert.match(await page.locator('.sb-ch-hero h1').innerText(),/Nieuws & updates/i);
+ assert.equal(await page.locator('.sb-ch-separation').count(),1);
  const mobile=await context.newPage();
  await mobile.setViewportSize({width:390,height:844});
  await mobile.goto(URL,{waitUntil:'networkidle'});
