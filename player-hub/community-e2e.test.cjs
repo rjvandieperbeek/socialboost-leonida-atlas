@@ -59,24 +59,20 @@ const { chromium } = require('playwright');
   });
 
   try {
-    // Exercise the real host route and embedded live UX; accept both supported player-route hash forms.
+    // Exercise Community as a top-level page: no iframe or cross-frame route handoff.
     const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(routeResponse.status(), 200, 'Community host route must load');
-    const communityFrame = page.frameLocator('iframe[title="Leonida Community"]');
-    await communityFrame.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
-    assert.equal(await communityFrame.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
-    assert.equal(await communityFrame.locator('header').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard header behind the page');
-    assert.equal(await communityFrame.locator('main').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard behind the page');
-    assert.equal(await communityFrame.locator('#communityBack').isVisible(), true, 'Community route must expose a return link');
-    assert.equal(await communityFrame.locator('#communityBack').getAttribute('href'), '/#/players', 'Community return link must point directly to Mijn Leonida');
-    assert.equal(await communityFrame.locator('#communityBack').getAttribute('target'), '_top', 'Community return link must navigate the top-level page, not the embedded iframe');
-    assert.equal(page.frames().some(frame => frame.url().includes('v=20261218-community-v3')), true, 'Community iframe must load the cache-busted current UX build');
-    await communityFrame.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
-    await communityFrame.locator('#communityBack').click();
-    await page.waitForFunction(() => {
-      const hash = location.hash;
-      return hash === '#players' || hash === '#/players' || hash.startsWith('#players?') || hash.startsWith('#/players?');
-    }, { timeout: 10000 }).catch(async error => {
+    await page.waitForURL('**/ux-demo.html?v=20261218-community-v4&view=community', { timeout: 15000 });
+    assert.equal(await page.locator('iframe[title="Leonida Community"]').count(), 0, 'Community must not be nested in an iframe');
+    await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
+    assert.equal(await page.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
+    assert.equal(await page.locator('header').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard header behind the page');
+    assert.equal(await page.locator('main').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard behind the page');
+    assert.equal(await page.locator('#communityBack').isVisible(), true, 'Community route must expose a return link');
+    assert.equal(await page.locator('#communityBack').getAttribute('href'), '/#/players', 'Community return link must point directly to Mijn Leonida');
+    await page.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#communityBack').click();
+    await page.waitForURL('**/#/players', { timeout: 15000 }).catch(async error => {
       console.error('Community return-route diagnostic:', JSON.stringify({
         url: page.url(),
         hash: await page.evaluate(() => location.hash),
