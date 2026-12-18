@@ -700,6 +700,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   try{await request('community/moderation/queue',{},'GET');if(moderation)moderation.hidden=false;}catch{if(moderation)moderation.hidden=true;}
  };
  communityOpenButton?.addEventListener('click',openCommunity);
+ // The direct ?view=community preview is a supported entry point too. Open the
+ // same authenticated workspace instead of showing an inert standalone mock.
+ if(new URLSearchParams(window.location.search).get('view')==='community')void openCommunity();
  $('communityClose')?.addEventListener('click',closeCommunity);
  communityModal?.addEventListener('click',event=>{if(event.target===communityModal)closeCommunity();});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityModal&&!communityModal.hidden){event.preventDefault();closeCommunity();}});
