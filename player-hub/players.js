@@ -2572,8 +2572,10 @@
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.premium = renderPremium;
-  // SocialBoost Intel owns an explicit route namespace. Never shadow GTA 6 HQ's
-  // existing #/news or #/saved routes (or any other upstream route).
+  // SocialBoost Intel has its own namespace. The dedicated Mijn Leonida
+  // #/news entry is an intentional news-only entry point backed by the same
+  // independent feed; it does not touch GTA 6 HQ map, saved data or XP.
+  EXTRA_PAGES.news = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
   EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
