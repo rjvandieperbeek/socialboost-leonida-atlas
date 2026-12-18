@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
     assert.equal(await communityFrame.locator('header').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard header behind the page');
     assert.equal(await communityFrame.locator('main').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard behind the page');
     assert.equal(await communityFrame.locator('#communityBack').isVisible(), true, 'Community route must expose a return link');
-    assert.equal(page.frames().some(frame => frame.url().includes('v=20261218-community-v2')), true, 'Community iframe must load the cache-busted current UX build');
+    assert.equal(page.frames().some(frame => frame.url().includes('v=20261218-community-v3')), true, 'Community iframe must load the cache-busted current UX build');
     await communityFrame.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
     await communityFrame.locator('#communityBack').click();
     await page.waitForFunction(() => {
