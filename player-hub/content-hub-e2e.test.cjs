@@ -13,12 +13,16 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
 
 async function dismissStartupOverlays(page) {
  await page.evaluate(() => {
+  // Dismiss the actual first-visit consent and collaborator prompts through their
+  // visible controls; they are custom panels, not native <dialog> elements.
+  const clickButton = pattern => [...document.querySelectorAll('button')].find(button => pattern.test(button.textContent.trim()))?.click();
+  clickButton(/^alleen noodzakelijk$/i);
+  clickButton(/^continue$/i);
   document.querySelectorAll('dialog[open]').forEach(dialog => { try { dialog.close(); } catch { dialog.remove(); } });
-  // The host application can show first-visit collaborator/onboarding dialogs.
-  // Remove those test-only overlays so this test exercises the underlying feed controls.
   document.querySelectorAll('[role="dialog"],[aria-modal="true"]').forEach(element => element.remove());
  });
- await page.waitForTimeout(100);
+ await page.waitForTimeout(250);
+ assert.equal(await page.locator('body').innerText().then(text => /THE GTA WIKI|SOCIALBOOST PRIVACY/i.test(text)),false,'First-visit consent and collaborator overlays must be dismissed before testing feed controls');
 }
 (async()=>{
  const browser=await chromium.launch({headless:true});
