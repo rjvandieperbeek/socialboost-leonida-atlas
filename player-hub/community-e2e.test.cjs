@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
     if (path === '/community/reports' && method === 'POST') return route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { reported: true, message: 'Bedankt. Je melding is veilig doorgestuurd voor beoordeling.' } }) });
     if (path === '/community/blocks' && method === 'GET') return ok({ blocks: blocks.map(item => ({ ...item })) });
     if (path === '/community/blocks' && method === 'POST') { blocks.push({ public_slug: body.publicSlug, gamertag: 'Atlas Tester' }); return ok({ blocked: true }); }
-    if (/^\\/community\\/blocks\\/[A-Za-z0-9_-]{22}$/.test(path) && method === 'DELETE') { const index = blocks.findIndex(item => item.public_slug === path.split('/').pop()); if (index >= 0) blocks.splice(index, 1); return ok({ unblocked: index >= 0 }); }
+    if (/^\/community\/blocks\/[A-Za-z0-9_-]{22}$/.test(path) && method === 'DELETE') { const index = blocks.findIndex(item => item.public_slug === path.split('/').pop()); if (index >= 0) blocks.splice(index, 1); return ok({ unblocked: index >= 0 }); }
     if (path === '/community/shares/mine') return ok({ shares: shares.map(item => ({ ...item })) });
     if (path === '/community/shares' && method === 'POST') {
       const item = { id: nextShareId++, title: body.title, status: 'pending', moderation_note: null };
