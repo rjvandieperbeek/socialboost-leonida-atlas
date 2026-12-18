@@ -48,7 +48,13 @@ async function dismissStartupOverlays(page) {
  // Existing upstream notices may appear asynchronously after the route has rendered.
  await dismissStartupOverlays(page);
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
- await cheatsFilter.click({force:true});
+ const filterHit = await cheatsFilter.evaluate(el => {
+   const rect = el.getBoundingClientRect();
+   const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+   return {isTarget:top === el || el.contains(top),topTag:top?.tagName||'',topId:top?.id||'',topClass:top?.className?.toString?.()||'',topText:top?.textContent?.trim?.().slice(0,80)||''};
+ });
+ assert.equal(filterHit.isTarget,true,'A modal/overlay must not cover the Intel filter controls: '+JSON.stringify(filterHit));
+ await cheatsFilter.evaluate(el => el.click());
  try {
    await page.waitForFunction(() => {
      const active = document.querySelector('.sb-ch-filters [data-filter="cheats"]')?.classList.contains('is-active');
@@ -60,6 +66,7 @@ async function dismissStartupOverlays(page) {
      const root = document.querySelector('.sb-content-hub');
      const button = document.querySelector('.sb-ch-filters [data-filter="cheats"]');
      return {
+       filterHit,
        url: location.href,
        title: document.title,
        hubApi: !!window.SocialBoostContentHub,
