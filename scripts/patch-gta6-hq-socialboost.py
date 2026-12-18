@@ -25,7 +25,7 @@ static_host_marker = "// SocialBoost Player Hub API passthrough"
 if static_host_marker not in static_host:
     if static_host.count(static_host_anchor) != 1:
         raise SystemExit("Cannot safely locate the GTA 6 HQ web API shim; refusing to build without the Player Hub API passthrough.")
-    passthrough = "    // SocialBoost Player Hub API passthrough: keep authenticated /api/v1 calls on the real PHP backend.\\n    if (typeof url === 'string' && url.startsWith('/api/v1/')) {\\n      return realFetch(input, init);\\n    }\\n"
+    passthrough = "    // SocialBoost Player Hub API passthrough: keep authenticated /api/v1 calls on the real PHP backend.\n    if (typeof url === 'string' && url.startsWith('/api/v1/')) {\n      return realFetch(input, init);\n    }\n"
     static_host = static_host.replace(static_host_anchor, passthrough + static_host_anchor, 1)
     static_host_path.write_text(static_host, encoding="utf-8")
 
@@ -423,6 +423,22 @@ if "data-sb-auto-home-slot" not in home:
 # Cache-bust only the shell files modified above. Cloudflare/browser caches must not
 # keep an older home.js without the new homepage slot or stale navigation code.
 version = os.environ.get("GITHUB_SHA", "restore")
+for script in ("shell.js", "home.js", "more.js"):
+    plain = f'<script src="/{script}"></script>'
+    versioned = f'<script src="/{script}?v={version}"></script>'
+    if versioned not in index:
+        if index.count(plain) != 1:
+            raise SystemExit(f"Expected one script reference for {script}; refusing an incomplete cache-bust.")
+        index = index.replace(plain, versioned, 1)
+# Load the patched web shim from the document head, before app.js, and give it
+# the current build version. build_site.py then leaves this explicit tag intact.
+versioned_static_host = f'<script src="static-host.js?v={version}"></script>'
+if versioned_static_host not in index:
+    if "static-host.js" in index:
+        raise SystemExit("Unexpected existing static-host.js reference; refusing an ambiguous cache-bust.")
+    if index.count("<head>") != 1:
+        raise SystemExit("Expected one document head for the Player Hub API shim.")
+    index = index.replace("<head>", "<head>\n  " + versioned_static_host, 1)
 for script in ("shell.js", "home.js", "more.js"):
     plain = f'<script src="/{script}"></script>'
     versioned = f'<script src="/{script}?v={version}"></script>'
