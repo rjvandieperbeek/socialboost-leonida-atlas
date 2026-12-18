@@ -426,14 +426,15 @@ version = os.environ.get("GITHUB_SHA", "restore")
 for script in ("shell.js", "home.js", "more.js"):
     plain = f'<script src="/{script}"></script>'
     versioned = f'<script src="/{script}?v={version}"></script>'
-# The static-host shim is emitted by build_site.py with a relative URL and loads
-# before app.js. Version it separately so the API passthrough cannot be stale.
-plain_static_host = '<script src="static-host.js"></script>'
+# Load the patched web shim from the document head, before app.js, and give it
+# the current build version. build_site.py then leaves this explicit tag intact.
 versioned_static_host = f'<script src="static-host.js?v={version}"></script>'
 if versioned_static_host not in index:
-    if index.count(plain_static_host) != 1:
-        raise SystemExit("Expected one static-host.js script reference; refusing an incomplete API-shim cache-bust.")
-    index = index.replace(plain_static_host, versioned_static_host, 1)
+    if "static-host.js" in index:
+        raise SystemExit("Unexpected existing static-host.js reference; refusing an ambiguous cache-bust.")
+    if index.count("<head>") != 1:
+        raise SystemExit("Expected one document head for the Player Hub API shim.")
+    index = index.replace("<head>", "<head>\\n  " + versioned_static_host, 1)
     if versioned not in index:
         if index.count(plain) != 1:
             raise SystemExit(f"Expected one script reference for {script}; refusing an incomplete cache-bust.")
