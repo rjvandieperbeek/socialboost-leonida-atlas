@@ -4446,6 +4446,8 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
   .sb-elite-hero .sb-ph-hero-row { align-items:flex-start; }
   .sb-elite-hero .sb-ph-avatar { width:62px; height:62px; font-size:30px; }
   .sb-elite-status-card { padding:15px; }
+  .sb-elite-next-step { align-items:stretch; flex-direction:column; }
+  .sb-elite-next-step>a { width:100%; }
   .sb-elite-claim-row { align-items:stretch; }
   .sb-elite-claim-row button,.sb-elite-login { width:100%; min-height:46px; }
 }
