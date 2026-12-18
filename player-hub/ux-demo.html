@@ -667,7 +667,12 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const communityStatus=(id,text)=>{const node=$(id);if(node)node.textContent=text;};
  const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
  const closeCommunity=()=>{
-  if(standaloneCommunity){try{window.parent.postMessage({type:'socialboost:navigate',route:'players'},window.location.origin);}catch{window.location.href='/#players';}return;}
+  if(standaloneCommunity){
+   // Navigate the top-level same-origin app directly. This avoids relying on a
+   // parent message listener that may not be mounted during route transitions.
+   try{window.top.location.hash='#players';}catch{window.location.href='/#players';}
+   return;
+  }
   if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
  };
  const renderCommunityShares=async()=>{
