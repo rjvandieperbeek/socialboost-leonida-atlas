@@ -10,6 +10,16 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  {id:'https://www.youtube.com/watch?v=abcdefghijk',videoId:'abcdefghijk',title:'GTA VI new vehicle discovery',summary:'Community discovery, not independently tested.',publishedAt:'2026-12-16T07:30:00Z',category:'Rare Vehicles',source:'Test channel',channelName:'Test channel',sourceType:'Community',sourceUrl:'https://www.youtube.com/watch?v=abcdefghijk',verificationStatus:'Community · niet geverifieerd',gameMode:'Niet bevestigd'},
  {id:'https://www.youtube.com/watch?v=lmnopqrstuv',videoId:'lmnopqrstuv',title:'GTA VI cheat codes discussion',summary:'Community discussion; codes are not verified.',publishedAt:'2026-12-15T07:30:00Z',category:'Cheats',source:'Test channel',channelName:'Test channel',sourceType:'Community',sourceUrl:'https://www.youtube.com/watch?v=lmnopqrstuv',verificationStatus:'Community · niet geverifieerd',gameMode:'Niet bevestigd'}
 ]};
+
+async function dismissStartupOverlays(page) {
+ await page.evaluate(() => {
+  document.querySelectorAll('dialog[open]').forEach(dialog => { try { dialog.close(); } catch { dialog.remove(); } });
+  // The host application can show first-visit collaborator/onboarding dialogs.
+  // Remove those test-only overlays so this test exercises the underlying feed controls.
+  document.querySelectorAll('[role="dialog"],[aria-modal="true"]').forEach(element => element.remove());
+ });
+ await page.waitForTimeout(100);
+}
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const context=await browser.newContext({viewport:{width:1365,height:1000},locale:'nl-NL',serviceWorkers:'block'});
@@ -18,7 +28,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  await page.route('**/content/socialboost_news.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(news)}));
  await page.route('**/content/socialboost_videos.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(videos)}));
  const response=await page.goto(URL,{waitUntil:'networkidle',timeout:60000});
- await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
+ await dismissStartupOverlays(page);
  if((await page.title()).includes('Even geduld')){console.log('Content Hub browser test skipped: Cloudflare edge challenge.');await browser.close();return;}
  assert.equal(response?.status(),200);
  await page.locator('.sb-ch-featured-news').waitFor({state:'visible',timeout:15000});
@@ -34,7 +44,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  // The original HQ navigation labels its feed "News and Intel"; its route is owned upstream.
  assert.match(await page.locator('body').innerText(),/News and Intel/i,'GTA 6 HQ news navigation must remain visible');
  // Existing upstream notices may appear asynchronously after the route has rendered.
- await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
+ await dismissStartupOverlays(page);
  const cheatsFilter = page.locator('.sb-ch-filters [data-filter="cheats"]');
  await cheatsFilter.click({force:true});
  try {
@@ -67,7 +77,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
    throw new Error('Cheats filter returned unexpected cards: ' + JSON.stringify({resultLabel:await page.locator('.sb-ch-results').innerText(),cards:cheatSnapshot}));
  }
  await page.goto('https://player-test.socialboost.nl/#/socialboost-videos',{waitUntil:'networkidle'});
- await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
+ await dismissStartupOverlays(page);
  await page.locator('.sb-ch-card').first().waitFor({state:'visible'});
  await page.locator('.sb-ch-load-video').first().click();
  await page.locator('.sb-ch-player iframe').waitFor({state:'visible'});
@@ -76,7 +86,7 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
  // Mijn Leonida's promised #/news destination must resolve to the GTA VI news feed,
  // not the upstream WASTED fallback. Keep SocialBoost Intel's own route separate.
  await page.goto('https://player-test.socialboost.nl/#/news',{waitUntil:'networkidle'});
- await page.locator('dialog[open]').evaluateAll(dialogs=>dialogs.forEach(dialog=>dialog.close()));
+ await dismissStartupOverlays(page);
  await page.locator('.sb-content-hub').waitFor({state:'visible',timeout:15000});
  assert.match(await page.locator('.sb-ch-hero h1').innerText(),/Nieuws & updates/i);
  assert.equal(await page.locator('.sb-ch-separation').count(),1);
