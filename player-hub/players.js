@@ -2458,7 +2458,7 @@
     const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
     const frameMinHeight = mobileFrame ? '420px' : '520px';
     const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-    view.innerHTML = '<iframe title="Leonida Community" src="/ux-demo.html?v=20261218-community-v2&view=community" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+    view.innerHTML = '<iframe title="Leonida Community" src="/ux-demo.html?v=20261218-community-v3&view=community" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
   }
   EXTRA_PAGES.community = renderCommunityPage;
 
