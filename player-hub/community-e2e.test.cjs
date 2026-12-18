@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
   const calls = [];
   const pageErrors = [];
   const shares = [];
+  const blocks = [];
   let nextShareId = 1;
   let moderatorMode = false;
   const slug = 'AbCdEfGhIjKlMnOpQrStUv';
@@ -31,6 +32,9 @@ const { chromium } = require('playwright');
     if (path === '/profile' && method === 'GET') return ok({ profile: { gamertag: 'QA Player', avatar: '🎮', bio: 'Testprofiel', visibility: 'private', statsVisibility: [], elite: true } });
     if (path === '/progress') return ok({ progress: { discovered: ['locations/vice-city', 'locations/port-gellhorn'], 'trophies-earned': { 'first-steps': true } } });
     if (path === '/community/reports' && method === 'POST') return route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { reported: true, message: 'Bedankt. Je melding is veilig doorgestuurd voor beoordeling.' } }) });
+    if (path === '/community/blocks' && method === 'GET') return ok({ blocks: blocks.map(item => ({ ...item })) });
+    if (path === '/community/blocks' && method === 'POST') { blocks.push({ public_slug: body.publicSlug, gamertag: 'Atlas Tester' }); return ok({ blocked: true }); }
+    if (/^\\/community\\/blocks\\/[A-Za-z0-9_-]{22}$/.test(path) && method === 'DELETE') { const index = blocks.findIndex(item => item.public_slug === path.split('/').pop()); if (index >= 0) blocks.splice(index, 1); return ok({ unblocked: index >= 0 }); }
     if (path === '/community/shares/mine') return ok({ shares: shares.map(item => ({ ...item })) });
     if (path === '/community/shares' && method === 'POST') {
       const item = { id: nextShareId++, title: body.title, status: 'pending', moderation_note: null };
@@ -45,7 +49,7 @@ const { chromium } = require('playwright');
     }
     if (path === '/profile/privacy' && method === 'PUT') return ok({ saved: true, visibility: body.visibility, statsVisibility: body.statsVisibility || [], slug });
     if (path === '/profile/share-link') return ok({ url: 'https://player-test.socialboost.nl/#/players?public=' + slug });
-    if (path === '/community/players' && method === 'GET') return ok({ players: [{ publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🦈', bio: 'Openbare testspeler', following: false, favorite: false, elite: true }], count: 1 });
+    if (path === '/community/players' && method === 'GET') return ok({ players: blocks.some(item => item.public_slug === slug) ? [] : [{ publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🦈', bio: 'Openbare testspeler', following: false, favorite: false, elite: true }], count: blocks.length ? 0 : 1 });
     if (path === '/community/follows' && method === 'POST') return ok({ following: true });
     if (/^\/community\/follows\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ following: false, changed: true });
     if (path === '/community/follows' && method === 'GET') return ok({ players: [] });
@@ -115,6 +119,15 @@ const { chromium } = require('playwright');
     await reportCard.locator('.community-report-form button[type="submit"]').click();
     await reportCard.getByText('veilig doorgestuurd voor beoordeling').waitFor({ state: 'visible' });
     assert(calls.some(call => call.method === 'POST' && call.path === '/community/reports' && call.body.reason === 'inappropriate' && call.body.publicSlug === slug), 'players must be able to report a public profile');
+
+    const blockButton = page.locator('#communityPlayerResults .community-player').first().getByRole('button', { name: 'Blokkeren' });
+    await blockButton.click();
+    await page.locator('#communityPlayerResults .community-player').first().getByRole('button', { name: 'Bevestig blokkeren' }).click();
+    await page.locator('#communityBlockedPlayers').getByText('Atlas Tester').waitFor({ state: 'visible' });
+    assert(calls.some(call => call.method === 'POST' && call.path === '/community/blocks' && call.body.publicSlug === slug), 'players must be able to block another public player');
+    await page.locator('#communityBlockedPlayers').getByRole('button', { name: 'Deblokkeren' }).click();
+    await page.locator('#communityBlockedPlayers').getByText('Je hebt momenteel geen spelers geblokkeerd.').waitFor({ state: 'visible' });
+    assert(calls.some(call => call.method === 'DELETE' && call.path === '/community/blocks/' + slug), 'players must be able to unblock a player');
 
 
     const discoverySelect = page.locator('#communityShareForm select[name="discovery"]');
