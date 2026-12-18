@@ -670,9 +670,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
  const closeCommunity=()=>{
   if(standaloneCommunity){
-   // Use the same-origin parent hash navigation used by navigateCommunity().
-   // The host page owns the application route; update that route directly.
-   window.parent.location.hash='#players';
+   // This document is the top-level Community page. Return to the app root;
+   // changing only the hash would leave the browser on ux-demo.html.
+   window.location.assign('/#/players');
    return;
   }
   if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
