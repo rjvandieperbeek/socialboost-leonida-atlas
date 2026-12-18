@@ -15,18 +15,20 @@ async function dismissStartupOverlays(page) {
  await page.evaluate(() => {
   // The host's first-visit panels are custom fixed overlays without consistent
   // dialog semantics. Remove only the fixed panel that contains each known title.
-  const removeFixedPanel = phrase => {
-   const leaf = [...document.querySelectorAll('body *')].find(element => element.children.length === 0 && element.textContent.trim().toUpperCase().includes(phrase));
-   let node = leaf;
+  const removePanelByText = phrase => {
+   const candidates = [...document.querySelectorAll('body *')]
+    .filter(element => element.children.length < 3 && (element.textContent || '').trim().toUpperCase().includes(phrase))
+    .sort((a,b) => (a.textContent || '').length - (b.textContent || '').length);
+   let node = candidates[0];
    while (node && node !== document.body) {
-    const style = getComputedStyle(node);
-    if (style.position === 'fixed' && style.zIndex !== 'auto') { node.remove(); return true; }
+    const rect = node.getBoundingClientRect();
+    if (rect.width >= 300 && rect.height >= 80) { node.remove(); return true; }
     node = node.parentElement;
    }
    return false;
   };
-  removeFixedPanel('THE GTA WIKI');
-  removeFixedPanel('SOCIALBOOST PRIVACY');
+  removePanelByText('THE GTA WIKI');
+  removePanelByText('SOCIALBOOST PRIVACY');
   document.querySelectorAll('dialog[open]').forEach(dialog => { try { dialog.close(); } catch { dialog.remove(); } });
   document.querySelectorAll('[role="dialog"],[aria-modal="true"]').forEach(element => element.remove());
  });
