@@ -67,6 +67,14 @@
     else body = '<div class="sb-ch-empty"><strong>' + (state.route === 'cheats' ? 'Nog geen bruikbare cheatcodes gevonden.' : state.route === 'saved' ? 'Je leeslijst is nog leeg.' : 'Geen items gevonden.') + '</strong><p>' + (state.route === 'saved' ? 'Bewaar een nieuwsbericht, glitch of video om het hier terug te vinden.' : 'Pas je zoekopdracht of filter aan. SocialBoost vult de feed automatisch aan.') + '</p></div>';
     const updatedAt = [state.newsUpdated,state.videosUpdated].filter(Boolean).sort().at(-1);
     root.innerHTML = '<main class="sb-content-hub"><nav class="sb-ch-breadcrumb"><a href="#players">Mijn Leonida</a><span>›</span><strong>SocialBoost Intel</strong></nav><header class="sb-ch-hero"><div class="sb-ch-hero-copy"><span class="sb-ch-kicker">SOCIALBOOST INTEL / ONAFHANKELIJK VAN GTA 6 HQ</span><h1>' + esc(headline) + '</h1><p>Een aparte SocialBoost-omgeving voor GTA VI-nieuws, video’s, glitches en communityontdekkingen. Bronnen en verificatiestatus zijn altijd zichtbaar.</p><div class="sb-ch-hero-meta"><span><i></i> Automatische dagelijkse update</span><span>' + unique.filter(item => item.sourceType === 'Official').length + ' officiële items</span><span>' + unique.filter(item => item.sourceType === 'Publisher').length + ' gamesmedia-items</span><span>' + state.videos.length + ' video’s & communitytips</span></div><div class="sb-ch-updated">Laatst bijgewerkt: ' + esc(formatUpdated(updatedAt)) + ' · feeds worden dagelijks vernieuwd</div></div><div class="sb-ch-hero-art" aria-hidden="true"><span>VI</span><i></i><b></b></div></header><aside class="sb-ch-separation" aria-label="Verschil tussen SocialBoost Intel en GTA 6 HQ"><div class="sb-ch-separation-copy"><span>APARTE SOCIALBOOST-OMGEVING</span><strong>Je bent nu in SocialBoost Intel — niet in GTA 6 HQ.</strong><p>Hier lees je onafhankelijke berichtgeving en bekijk je video’s en communitytips. Lezen of bewaren levert geen XP op. Je kaart, database, collectibles en XP blijven bij GTA 6 HQ.</p></div><div class="sb-ch-separation-links"><a href="#players">Terug naar Mijn Leonida</a><a href="#/map">Naar GTA 6 HQ-kaart ↗</a></div></aside>' + (state.route === 'content' ? featured() : '') + '<nav class="sb-ch-tabs" aria-label="Contentcategorieën">' + tab('content','Overzicht') + tab('news','Nieuws') + tab('glitches','Glitches') + tab('cheats','Cheats') + tab('videos','Video’s') + tab('saved','Leeslijst') + '</nav><section class="sb-ch-toolbar"><label class="sb-ch-search"><span aria-hidden="true">⌕</span><input id="sb-ch-search" type="search" value="' + esc(state.query) + '" placeholder="Zoek nieuws, glitches, voertuigen…" aria-label="Zoek in Content Hub"></label><a class="sb-ch-saved-shortcut" href="#/socialboost-saved">☆ Mijn Intel-leeslijst <b>' + readSaved().length + '</b></a></section><p class="sb-ch-storage-note">Je Intel-leeslijst wordt op dit apparaat bewaard. Synchronisatie met je SocialBoost-account is nog niet beschikbaar.</p>' + (['content','glitches','videos'].includes(state.route) ? '<div class="sb-ch-filters" aria-label="Filter content">' + filters + '</div>' : '') + '<div class="sb-ch-results"><strong>' + rows.length + ' items</strong><span>Nieuwste eerst · bron en datum zichtbaar</span></div>' + body + '<p class="sb-ch-disclaimer">SocialBoost verzamelt onafhankelijke berichtgeving en communityontdekkingen. Rockstar-aankondigingen zijn herkenbaar als officieel; redactionele artikelen en communitytips worden nooit als Rockstar-bevestiging gepresenteerd. Communitytips zijn onbevestigd totdat ze afzonderlijk zijn getest. SocialBoost Intel staat los van GTA 6 HQ. Lezen of bewaren levert geen XP op; je bestaande map-, collectible- en XP-voortgang blijft ongewijzigd.</p></main>';
+    // One delegated handler on the live root survives every innerHTML refresh.
+    root.onclick = event => {
+      const button = event.target?.closest?.('.sb-ch-filters [data-filter]');
+      const nextFilter = button?.dataset.filter;
+      if (!button || !root.contains(button) || !nextFilter || nextFilter === state.filter) return;
+      state.filter = nextFilter;
+      render(root);
+    };
     bind(root);
   };
   const bind = root => {
@@ -77,18 +85,6 @@
     root.querySelectorAll('.sb-ch-load-video').forEach(button => button.addEventListener('click', () => { const host = button.closest('.sb-ch-player'), id = host?.dataset.video; if (!host || !VALID_VIDEO_ID.test(id || '')) return; const frame = document.createElement('iframe'); frame.src = 'https://www.youtube-nocookie.com/embed/' + id; frame.title = host.dataset.title || 'GTA VI communityvideo'; frame.loading = 'lazy'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen = true; host.replaceChildren(frame); }));
     root.querySelector('.sb-ch-retry')?.addEventListener('click', () => { void load(root); });
   };
-  // Delegate from the document and resolve the root from the clicked control.
-  // This survives the host application's route/iframe content replacement.
-  document.addEventListener('click', event => {
-    const button = event.target instanceof Element ? event.target.closest('.sb-ch-filters [data-filter]') : null;
-    if (!button) return;
-    const root = button.closest('.sb-content-hub-root');
-    const nextFilter = button.dataset.filter;
-    if (!root || !root.isConnected || !nextFilter || nextFilter === state.filter) return;
-    state.filter = nextFilter;
-    render(root);
-  }, true);
-
   async function load(root) {
     state.loading = true; state.error = ''; render(root);
     try {
