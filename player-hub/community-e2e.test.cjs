@@ -67,7 +67,7 @@ const { chromium } = require('playwright');
     // Exercise Community as a top-level page: no iframe or cross-frame route handoff.
     const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(routeResponse.status(), 200, 'Community host route must load');
-    await page.waitForURL('**/ux-demo.html?v=20261218-community-v7&view=community', { timeout: 15000 });
+    await page.waitForURL('**/ux-demo.html?v=20261218-community-v8&view=community', { timeout: 15000 });
     assert.equal(await page.locator('iframe[title="Leonida Community"]').count(), 0, 'Community must not be nested in an iframe');
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await page.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
@@ -88,7 +88,7 @@ const { chromium } = require('playwright');
 
     // Exercise authenticated Community API flows on the actual standalone route.
     // The normal account CTA navigates to this route; it is not a modal launcher.
-    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v7&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v8&view=community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Standalone Community UX document must load');
     await page.waitForFunction(() => document.body.classList.contains('community-route'));
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
@@ -166,7 +166,7 @@ const { chromium } = require('playwright');
     await page.keyboard.press('Escape');
     await page.waitForURL('**/#/players', { timeout: 15000 });
     moderatorMode = true;
-    const moderatorResponse = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v7&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    const moderatorResponse = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v8&view=community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(moderatorResponse.status(), 200, 'Moderator Community page must load');
     await page.waitForFunction(() => document.body.classList.contains('community-route'));
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
