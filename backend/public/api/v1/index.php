@@ -1556,6 +1556,7 @@ if ($method === 'GET' && $path === '/api/v1/community/players') {
     $term = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
     if (mb_strlen($term, 'UTF-8') < 2) fail(400, 'PLAYER_SEARCH_TOO_SHORT', 'Vul minimaal 2 tekens van een gamertag in.');
     $q = $pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,
+          EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite,
           EXISTS(SELECT 1 FROM player_follows f WHERE f.follower_user_id=? AND f.followed_user_id=p.user_id) AS is_following,
           EXISTS(SELECT 1 FROM player_favorites v WHERE v.user_id=? AND v.favorite_user_id=p.user_id) AS is_favorite
         FROM player_profiles p
@@ -1579,6 +1580,7 @@ if ($method === 'GET' && $path === '/api/v1/community/players') {
         'gamertag' => $row['gamertag'],
         'avatar' => $row['avatar_key'],
         'bio' => $row['bio'],
+        'elite' => (bool)$row['is_elite'],
         'following' => (bool)$row['is_following'],
         'favorite' => (bool)$row['is_favorite']
     ], $q->fetchAll());
@@ -1600,7 +1602,9 @@ if ($method === 'GET' && preg_match('#^/api/v1/public-profiles/([A-Za-z0-9_-]{22
         $check->execute([(int)$viewer['id'],(int)$p['user_id'],(int)$viewer['id'],(int)$p['user_id']]);$stateSocial=$check->fetch() ?: [];
         $social['following']=(bool)($stateSocial['following'] ?? false);$social['favorite']=(bool)($stateSocial['favorite'] ?? false);
     }
-    $profile = ['gamertag'=>$p['gamertag'],'avatar'=>$p['avatar_key'],'bio'=>$p['bio'],'social'=>$social];
+    $eliteQ=$pdo->prepare("SELECT EXISTS(SELECT 1 FROM player_xp_events WHERE user_id=? AND event_type='elite_unlock' AND entity_type='elite_status' AND entity_id='leonida-elite')");
+    $eliteQ->execute([(int)$p['user_id']]);
+    $profile = ['gamertag'=>$p['gamertag'],'avatar'=>$p['avatar_key'],'bio'=>$p['bio'],'elite'=>(bool)$eliteQ->fetchColumn(),'social'=>$social];
     if ($visible) {
         $stateQ = $pdo->prepare('SELECT payload FROM player_progress WHERE user_id=? LIMIT 1');
         $stateQ->execute([$p['user_id']]);
@@ -1755,10 +1759,10 @@ if ($method === 'DELETE' && preg_match('#^/api/v1/community/follows/([A-Za-z0-9_
 if ($method === 'GET' && $path === '/api/v1/community/follows') {
     $user=requireUser($pdo); $kind=(string)($_GET['type'] ?? 'following');
     if($kind==='followers') {
-        $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.follower_user_id JOIN users u ON u.id=p.user_id WHERE f.followed_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
+        $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.follower_user_id JOIN users u ON u.id=p.user_id WHERE f.followed_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
         $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
     } else {
-        $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.followed_user_id JOIN users u ON u.id=p.user_id WHERE f.follower_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
+        $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.followed_user_id JOIN users u ON u.id=p.user_id WHERE f.follower_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
         $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
     }
     respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll(),'type'=>$kind]]);
@@ -1782,14 +1786,15 @@ if ($method === 'DELETE' && preg_match('#^/api/v1/community/favorites/([A-Za-z0-
 }
 if ($method === 'GET' && $path === '/api/v1/community/favorites') {
     $user=requireUser($pdo);
-    $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,f.created_at FROM player_favorites f JOIN player_profiles p ON p.user_id=f.favorite_user_id JOIN users u ON u.id=p.user_id WHERE f.user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
+    $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite,f.created_at FROM player_favorites f JOIN player_profiles p ON p.user_id=f.favorite_user_id JOIN users u ON u.id=p.user_id WHERE f.user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
     $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
     respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll()]]);
 }
 if ($method === 'GET' && $path === '/api/v1/community/feed') {
     $user=requireUser($pdo);
     $limit=max(1,min(30,(int)($_GET['limit'] ?? 20)));
-    $q=$pdo->prepare("SELECT s.id,s.title,s.resource_type,s.public_payload,s.created_at,p.public_slug,p.gamertag,p.avatar_key
+    $q=$pdo->prepare("SELECT s.id,s.title,s.resource_type,s.public_payload,s.created_at,p.public_slug,p.gamertag,p.avatar_key,
+        EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite
       FROM player_public_shares s
       JOIN player_follows f ON f.followed_user_id=s.owner_user_id AND f.follower_user_id=?
       JOIN player_profiles p ON p.user_id=s.owner_user_id AND p.visibility='public'
@@ -1800,7 +1805,7 @@ if ($method === 'GET' && $path === '/api/v1/community/feed') {
     $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
     $items=array_map(static function($row){
       $payload=json_decode((string)$row['public_payload'],true);
-      return ['id'=>(int)$row['id'],'title'=>$row['title'],'resourceType'=>$row['resource_type'],'items'=>is_array($payload['items'] ?? null)?$payload['items']:[],'createdAt'=>$row['created_at'],'player'=>['publicSlug'=>$row['public_slug'],'gamertag'=>$row['gamertag'],'avatar'=>$row['avatar_key']]];
+      return ['id'=>(int)$row['id'],'title'=>$row['title'],'resourceType'=>$row['resource_type'],'items'=>is_array($payload['items'] ?? null)?$payload['items']:[],'createdAt'=>$row['created_at'],'player'=>['publicSlug'=>$row['public_slug'],'gamertag'=>$row['gamertag'],'avatar'=>$row['avatar_key'],'elite'=>(bool)$row['is_elite']]];
     },$q->fetchAll());
     respond(200,['ok'=>true,'data'=>['items'=>$items,'count'=>count($items)]]);
 }
