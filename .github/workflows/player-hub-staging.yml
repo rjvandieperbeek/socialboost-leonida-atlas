@@ -58,6 +58,8 @@ jobs:
           node --check player-hub/leonida-plus-e2e.test.cjs
           test -s player-hub/content-hub-e2e.test.cjs
           node --check player-hub/content-hub-e2e.test.cjs
+          test -s player-hub/critical-routes-live-e2e.test.cjs
+          node --check player-hub/critical-routes-live-e2e.test.cjs
           node --check player-hub/socialboost-content.js
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
@@ -820,6 +822,11 @@ jobs:
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/content-hub-e2e.test.cjs
+
+      - name: Verify reported broken routes and live feeds on desktop and mobile
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/critical-routes-live-e2e.test.cjs
 
       - name: Exercise Leonida+ disabled and enabled research flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
