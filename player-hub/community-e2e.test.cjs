@@ -107,6 +107,8 @@ const { chromium } = require('playwright');
     await page.locator('#communityPlayerResults .community-player').waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#communityPlayerResults .community-player .sb-ph-elite-badge').count(), 1, 'server-verified Elite badge must appear on public player search results');
     assert.equal(await page.locator('#communityFeed .community-feed-item .sb-ph-elite-badge').count(), 1, 'server-verified Elite badge must appear in community feed items');
+    assert.equal(await page.locator('#communityPlayerResults .community-player .community-elite-badge').count(), 1, 'server-verified Elite badge must appear on public player search results');
+    assert.equal(await page.locator('#communityFeed .community-feed-item .community-elite-badge').count(), 1, 'server-verified Elite badge must appear in community feed items');
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Volgen' }).click();
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Favoriet' }).click();
 
