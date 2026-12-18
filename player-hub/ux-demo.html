@@ -391,7 +391,7 @@ body.community-route{min-height:100vh;background:#100e1a}body.community-route>he
 <div class="community-modal" id="communityModal" hidden>
  <section class="community-dialog" role="dialog" aria-modal="true" aria-labelledby="communityTitle">
   <button class="community-close" id="communityClose" type="button" aria-label="Community sluiten">×</button>
-  <a class="community-back" id="communityBack" href="/#players" target="_top">← Terug naar Mijn Leonida</a>
+  <a class="community-back" id="communityBack" href="/#/players" target="_top">← Terug naar Mijn Leonida</a>
    <div class="community-head"><div><span class="eyebrow">SOCIALBOOST / COMMUNITY</span><h2 id="communityTitle">Jouw plek in Leonida</h2><p>Beheer je openbare spelersprofiel, ontdek andere spelers en deel ontdekkingen. Je profiel blijft privé totdat jij het openbaar maakt.</p></div></div>
   <div class="community-grid">
    <form class="community-card" id="communityPrivacyForm"><h3>Mijn openbare profiel</h3><p>Je e-mailadres, privénotities en accountgegevens worden nooit getoond. Jij kiest welke statistieken zichtbaar zijn.</p>
@@ -667,7 +667,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const communityStatus=(id,text)=>{const node=$(id);if(node)node.textContent=text;};
  const navigateCommunity=()=>{try{window.parent.location.hash='#/community';}catch{window.location.href='/#/community';}};
  const closeCommunity=()=>{
-  if(standaloneCommunity){try{window.parent.location.hash='#players';}catch{window.location.href='/#/players';}return;}
+  if(standaloneCommunity){try{window.parent.location.assign('/#/players');}catch{window.location.assign('/#/players');}return;}
   if(communityModal)communityModal.hidden=true;modal.hidden=false;communityOpenButton?.focus();
  };
  const renderCommunityShares=async()=>{
