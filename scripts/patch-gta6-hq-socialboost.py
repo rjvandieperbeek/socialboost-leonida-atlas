@@ -15,6 +15,21 @@ args = parser.parse_args()
 root = Path(args.source)
 ui = root / "ui"
 
+# The approved GTA 6 HQ web shim normally handles every /api/* request locally.
+# SocialBoost's authenticated Player Hub API lives at /api/v1/* and must bypass
+# that desktop-only shim so the real same-origin PHP API can answer it.
+static_host_path = root / "web" / "static-host.js"
+static_host = static_host_path.read_text(encoding="utf-8")
+static_host_anchor = "    if (typeof url === 'string' && url.startsWith('/api/')) {"
+static_host_marker = "// SocialBoost Player Hub API passthrough"
+if static_host_marker not in static_host:
+    if static_host.count(static_host_anchor) != 1:
+        raise SystemExit("Cannot safely locate the GTA 6 HQ web API shim; refusing to build without the Player Hub API passthrough.")
+    passthrough = "    // SocialBoost Player Hub API passthrough: keep authenticated /api/v1 calls on the real PHP backend.\\n    if (typeof url === 'string' && url.startsWith('/api/v1/')) {\\n      return realFetch(input, init);\\n    }\\n"
+    static_host = static_host.replace(static_host_anchor, passthrough + static_host_anchor, 1)
+    static_host_path.write_text(static_host, encoding="utf-8")
+
+
 index_path = ui / "index.html"
 index = index_path.read_text(encoding="utf-8")
 
@@ -411,6 +426,14 @@ version = os.environ.get("GITHUB_SHA", "restore")
 for script in ("shell.js", "home.js", "more.js"):
     plain = f'<script src="/{script}"></script>'
     versioned = f'<script src="/{script}?v={version}"></script>'
+# The static-host shim is emitted by build_site.py with a relative URL and loads
+# before app.js. Version it separately so the API passthrough cannot be stale.
+plain_static_host = '<script src="static-host.js"></script>'
+versioned_static_host = f'<script src="static-host.js?v={version}"></script>'
+if versioned_static_host not in index:
+    if index.count(plain_static_host) != 1:
+        raise SystemExit("Expected one static-host.js script reference; refusing an incomplete API-shim cache-bust.")
+    index = index.replace(plain_static_host, versioned_static_host, 1)
     if versioned not in index:
         if index.count(plain) != 1:
             raise SystemExit(f"Expected one script reference for {script}; refusing an incomplete cache-bust.")
