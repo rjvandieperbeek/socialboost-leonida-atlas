@@ -160,6 +160,15 @@ async function installApiMocks(context, options, calls) {
         authenticated: true,
         progress: { xp: 2500, claimedMissions: 15, missionCategories: ['Challenges','Gidsen','Ontdekken'], eligible: true, unlocked: false }
       }, calls);
+      // The upstream GTA shell injects first-visit informational dialogs independently
+      // of the Player Hub. Prevent only those shell-owned overlays in this isolated app test.
+      await page.addInitScript(() => {
+        const originalShowModal = HTMLDialogElement.prototype.showModal;
+        HTMLDialogElement.prototype.showModal = function () {
+          if (this.matches('.spoiler-ask, .collab-note')) return;
+          return originalShowModal.call(this);
+        };
+      });
       await page.goto(STAGING_URL, { waitUntil: 'networkidle', timeout: 60000 });
       await page.locator('#sb-elite-claim').waitFor({ state: 'visible' });
       // The upstream shell may show several independent first-visit dialogs over the app.
