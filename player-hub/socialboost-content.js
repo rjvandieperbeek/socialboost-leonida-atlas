@@ -85,6 +85,17 @@
     root.querySelectorAll('.sb-ch-load-video').forEach(button => button.addEventListener('click', () => { const host = button.closest('.sb-ch-player'), id = host?.dataset.video; if (!host || !VALID_VIDEO_ID.test(id || '')) return; const frame = document.createElement('iframe'); frame.src = 'https://www.youtube-nocookie.com/embed/' + id; frame.title = host.dataset.title || 'GTA VI communityvideo'; frame.loading = 'lazy'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen = true; host.replaceChildren(frame); }));
     root.querySelector('.sb-ch-retry')?.addEventListener('click', () => { void load(root); });
   };
+  // Capture filters before host-level click handlers can intercept route content.
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('.sb-ch-filters [data-filter]') : null;
+    if (!button) return;
+    const root = button.closest('.sb-content-hub-root');
+    const nextFilter = button.dataset.filter;
+    if (!root || !root.isConnected || !nextFilter || nextFilter === state.filter) return;
+    state.filter = nextFilter;
+    render(root);
+  }, true);
+
   async function load(root) {
     state.loading = true; state.error = ''; render(root);
     try {
