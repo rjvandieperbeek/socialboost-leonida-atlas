@@ -87,6 +87,10 @@ async function installApiMocks(context, options, calls) {
       assert.match(body, /15 missies/);
       assert.match(body, /3 verschillende categorieën/);
       assert.match(body, /Eenmaal verdiend, altijd van jou/);
+      assert.match(body, /Permanente Leonida Elite-status op je account/);
+      assert.match(body, /Elite-badge op je openbare spelersprofiel/);
+      assert.match(body, /Elite-herkenning bij je Community-inzendingen/);
+      assert.doesNotMatch(body, /Extra uitdagingen en unieke rewards|Toegang tot Elite-uitdagingen/i);
       assert.match(body, /geen betaalde XP/i);
       assert.match(body, /GEEN ABONNEMENT/i);
       assert.doesNotMatch(body, /€7,99|Stripe|betaalgegevens|betaalmethoden/i);
