@@ -62,7 +62,7 @@ const { chromium } = require('playwright');
     // Exercise Community as a top-level page: no iframe or cross-frame route handoff.
     const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(routeResponse.status(), 200, 'Community host route must load');
-    await page.waitForURL('**/ux-demo.html?v=20261218-community-v4&view=community', { timeout: 15000 });
+    await page.waitForURL('**/ux-demo.html?v=20261218-community-v5&view=community', { timeout: 15000 });
     assert.equal(await page.locator('iframe[title="Leonida Community"]').count(), 0, 'Community must not be nested in an iframe');
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await page.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
@@ -81,13 +81,12 @@ const { chromium } = require('playwright');
       throw error;
     });
 
-    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?community-e2e=1', { waitUntil: 'networkidle', timeout: 60000 });
-    assert.equal(response.status(), 200, 'Mijn Leonida UX document must load');
-    await page.waitForFunction(() => typeof window.__sbOpenLeonidaAccount === 'function');
-    await page.evaluate(() => window.__sbOpenLeonidaAccount());
-    await page.locator('#communityOpenButton').waitFor({ state: 'visible', timeout: 10000 });
-    await page.locator('#communityOpenButton').click();
-    await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 10000 });
+    // Exercise authenticated Community API flows on the actual standalone route.
+    // The normal account CTA navigates to this route; it is not a modal launcher.
+    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v5&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    assert.equal(response.status(), 200, 'Standalone Community UX document must load');
+    await page.waitForFunction(() => document.body.classList.contains('community-route'));
+    await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#communityPlayerResults').waitFor({ state: 'visible' });
     await page.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('#communityAchievementPicker button').waitFor({ state: 'visible', timeout: 10000 });
