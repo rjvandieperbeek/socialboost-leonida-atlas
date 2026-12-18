@@ -30,6 +30,7 @@ const { chromium } = require('playwright');
     if (path === '/progression/missions') return ok({ daily: [], weekly: [] });
     if (path === '/profile' && method === 'GET') return ok({ profile: { gamertag: 'QA Player', avatar: '🎮', bio: 'Testprofiel', visibility: 'private', statsVisibility: [], elite: true } });
     if (path === '/progress') return ok({ progress: { discovered: ['locations/vice-city', 'locations/port-gellhorn'], 'trophies-earned': { 'first-steps': true } } });
+    if (path === '/community/reports' && method === 'POST') return route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { reported: true, message: 'Bedankt. Je melding is veilig doorgestuurd voor beoordeling.' } }) });
     if (path === '/community/shares/mine') return ok({ shares: shares.map(item => ({ ...item })) });
     if (path === '/community/shares' && method === 'POST') {
       const item = { id: nextShareId++, title: body.title, status: 'pending', moderation_note: null };
@@ -62,7 +63,7 @@ const { chromium } = require('playwright');
     // Exercise Community as a top-level page: no iframe or cross-frame route handoff.
     const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(routeResponse.status(), 200, 'Community host route must load');
-    await page.waitForURL('**/ux-demo.html?v=20261218-community-v6&view=community', { timeout: 15000 });
+    await page.waitForURL('**/ux-demo.html?v=20261218-community-v7&view=community', { timeout: 15000 });
     assert.equal(await page.locator('iframe[title="Leonida Community"]').count(), 0, 'Community must not be nested in an iframe');
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await page.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
@@ -83,7 +84,7 @@ const { chromium } = require('playwright');
 
     // Exercise authenticated Community API flows on the actual standalone route.
     // The normal account CTA navigates to this route; it is not a modal launcher.
-    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v6&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v7&view=community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Standalone Community UX document must load');
     await page.waitForFunction(() => document.body.classList.contains('community-route'));
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
@@ -107,6 +108,14 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#communityFeed .community-feed-item .community-elite-badge').count(), 1, 'server-verified Elite badge must appear in community feed items');
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Volgen' }).click();
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Favoriet' }).click();
+    const reportCard = page.locator('#communityPlayerResults .community-player').first();
+    await reportCard.getByRole('button', { name: 'Melden' }).click();
+    await reportCard.locator('.community-report-form select[name="reason"]').selectOption('inappropriate');
+    await reportCard.locator('.community-report-form textarea[name="details"]').fill('Testmelding voor moderatie.');
+    await reportCard.locator('.community-report-form button[type="submit"]').click();
+    await reportCard.getByText('veilig doorgestuurd voor beoordeling').waitFor({ state: 'visible' });
+    assert(calls.some(call => call.method === 'POST' && call.path === '/community/reports' && call.body.reason === 'inappropriate' && call.body.publicSlug === slug), 'players must be able to report a public profile');
+
 
     const discoverySelect = page.locator('#communityShareForm select[name="discovery"]');
     await page.waitForFunction(() => document.querySelectorAll('#communityShareForm select[name="discovery"] option').length >= 3);
@@ -144,7 +153,7 @@ const { chromium } = require('playwright');
     await page.keyboard.press('Escape');
     await page.waitForURL('**/#/players', { timeout: 15000 });
     moderatorMode = true;
-    const moderatorResponse = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v6&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    const moderatorResponse = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v7&view=community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(moderatorResponse.status(), 200, 'Moderator Community page must load');
     await page.waitForFunction(() => document.body.classList.contains('community-route'));
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
