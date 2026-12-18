@@ -62,7 +62,7 @@ const { chromium } = require('playwright');
     // Exercise Community as a top-level page: no iframe or cross-frame route handoff.
     const routeResponse = await page.goto('https://player-test.socialboost.nl/#/community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(routeResponse.status(), 200, 'Community host route must load');
-    await page.waitForURL('**/ux-demo.html?v=20261218-community-v5&view=community', { timeout: 15000 });
+    await page.waitForURL('**/ux-demo.html?v=20261218-community-v6&view=community', { timeout: 15000 });
     assert.equal(await page.locator('iframe[title="Leonida Community"]').count(), 0, 'Community must not be nested in an iframe');
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     assert.equal(await page.locator('body').evaluate(el => el.classList.contains('community-route')), true, 'Community route must use its dedicated page layout');
@@ -83,7 +83,7 @@ const { chromium } = require('playwright');
 
     // Exercise authenticated Community API flows on the actual standalone route.
     // The normal account CTA navigates to this route; it is not a modal launcher.
-    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v5&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v6&view=community', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Standalone Community UX document must load');
     await page.waitForFunction(() => document.body.classList.contains('community-route'));
     await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
@@ -137,18 +137,17 @@ const { chromium } = require('playwright');
     assert(calls.some(call => call.method === 'PUT' && call.path === '/profile/privacy'), 'privacy changes must be saved');
     assert(calls.filter(call => call.method !== 'GET').every(call => call.csrf === csrf), 'all write requests must include the CSRF token');
 
-    // Re-open the workspace after switching the mocked identity to a moderator.
-    // The moderation queue is intentionally hidden for non-moderators, so its refresh
-    // button cannot be clicked until the server-authorized moderator opens the workspace.
+    // Closing a standalone Community page must return to the application root.
+    // A moderator is a separate authenticated session, so re-enter the standalone
+    // route after switching the server-side mock identity instead of reopening a
+    // dashboard account modal inside the standalone document.
     await page.keyboard.press('Escape');
-    await page.locator('#communityModal').waitFor({ state: 'hidden' });
-    // Escape closes both the community overlay and its parent account dialog. Reopen
-    // the authenticated account panel before exercising the moderator-only entry point.
-    await page.evaluate(() => window.__sbOpenLeonidaAccount());
-    await page.locator('#communityOpenButton').waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForURL('**/#/players', { timeout: 15000 });
     moderatorMode = true;
-    await page.locator('#communityOpenButton').click();
-    await page.locator('#communityModal').waitFor({ state: 'visible' });
+    const moderatorResponse = await page.goto('https://player-test.socialboost.nl/ux-demo.html?v=20261218-community-v6&view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    assert.equal(moderatorResponse.status(), 200, 'Moderator Community page must load');
+    await page.waitForFunction(() => document.body.classList.contains('community-route'));
+    await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#communityModeration').waitFor({ state: 'visible' });
     await page.locator('#communityModerationQueue').getByText('Ongewenste inzending').waitFor({ state: 'visible' });
     await page.locator('#communityModerationQueue button').filter({ hasText: 'Goedkeuren' }).click();
@@ -159,7 +158,7 @@ const { chromium } = require('playwright');
     assert.equal(pageErrors.length, 0, 'community flow must not produce JavaScript errors: ' + pageErrors.join('; '));
 
     await page.keyboard.press('Escape');
-    await page.locator('#communityModal').waitFor({ state: 'hidden' });
+    await page.waitForURL('**/#/players', { timeout: 15000 });
     console.log(JSON.stringify({ passed: true, calls: calls.length, shareTypes: sharePosts.map(call => call.body.resourceType), pageErrors }, null, 2));
   } finally {
     await browser.close();
