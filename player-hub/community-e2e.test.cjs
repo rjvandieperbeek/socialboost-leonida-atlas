@@ -114,7 +114,16 @@ const { chromium } = require('playwright');
 
     await page.keyboard.press('Escape');
     await page.locator('#communityModal').waitFor({ state: 'hidden' });
-    console.log(JSON.stringify({ passed: true, calls: calls.length, shareTypes: sharePosts.map(call => call.body.resourceType), pageErrors }, null, 2));
+
+    // The documented direct community preview URL must open the same live workspace,
+    // not leave users on an inert page with non-functional controls.
+    const direct = await page.goto('https://player-test.socialboost.nl/ux-demo.html?view=community', { waitUntil: 'networkidle', timeout: 60000 });
+    assert.equal(direct.status(), 200, 'Direct community view must load');
+    await page.locator('#communityModal').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#communityPlayerResults').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await page.locator('#communityPrivacyStatus').innerText().then(text => text.length > 0), true, 'Direct community view must load the signed-in profile state');
+    assert.equal(pageErrors.length, 0, 'direct community view must not produce JavaScript errors: ' + pageErrors.join('; '));
+    console.log(JSON.stringify({ passed: true, directCommunityView: true, calls: calls.length, shareTypes: sharePosts.map(call => call.body.resourceType), pageErrors }, null, 2));
   } finally {
     await browser.close();
   }
