@@ -99,6 +99,8 @@ async function installApiMocks(context, options, calls) {
       }));
       assert.equal(await page.locator('#sb-elite-guest').isVisible(), true, 'Unauthenticated session should expose the free account CTA');
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
+      assert.equal(await page.locator('#sb-elite-next-title').innerText(), 'Verdien nog 700 XP');
+      assert.equal(await page.locator('#sb-elite-next-link').getAttribute('href'), '#/map');
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
       const desktop = await page.evaluate(() => {
         // Measure the Elite route itself. The shared GTA shell has an independent,
@@ -184,6 +186,8 @@ async function installApiMocks(context, options, calls) {
         return button && !button.disabled;
       }, { timeout: 15000 });
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), true);
+      assert.equal(await page.locator('#sb-elite-next-title').innerText(), 'Alle doelen behaald');
+      assert.equal(await page.locator('#sb-elite-next-link').getAttribute('href'), '#sb-elite-claim');
       const before = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: innerWidth, button: document.querySelector('#sb-elite-claim').getBoundingClientRect().height }));
       assert(before.width <= before.viewport, 'mobile Elite page must not overflow horizontally');
       assert(before.button >= 44, 'Elite claim target must be touch friendly');
