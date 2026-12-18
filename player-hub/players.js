@@ -2326,6 +2326,8 @@
         if(window.__sbCommunityRoutePending) {
           const status=document.getElementById('sb-ph-auth-status');
           if(status) status.textContent='Log in of maak gratis een account om de SocialBoost-community te gebruiken. Je kunt de rest van Mijn Leonida als gast blijven verkennen.';
+          const settings=document.getElementById('sb-ph-settings-panel');
+          if(settings) settings.open=true;
           document.getElementById('player-account')?.scrollIntoView({behavior:'auto',block:'center'});
         }
         return;
@@ -2350,6 +2352,8 @@
       if(!isAccountAuthenticated) {
         const status=document.getElementById('sb-ph-auth-status');
         if(status) status.textContent='Log in of maak gratis een account om de SocialBoost-community te gebruiken. Je profiel en XP-voortgang blijven van jou.';
+        const settings=document.getElementById('sb-ph-settings-panel');
+        if(settings) settings.open=true;
         document.getElementById('player-account')?.scrollIntoView({behavior:'smooth',block:'center'});
         document.querySelector('#sb-ph-auth-form [name="email"]')?.focus({preventScroll:true});
         return;
