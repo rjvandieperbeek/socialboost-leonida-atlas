@@ -728,10 +728,13 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('communityNav')?.addEventListener('click',navigateCommunity);
  $('communityDashboardOpen')?.addEventListener('click',navigateCommunity);
  $('communityBack')?.addEventListener('click',event=>{
-  // In the standalone Community route this is a real top-level link. Do not cancel
-  // its native target=_top navigation; the host router must receive the URL change.
-  if(standaloneCommunity)return;
   event.preventDefault();
+  if(standaloneCommunity){
+   // The Community page is embedded in the host SPA. Force a top-level navigation
+   // so the browser cannot leave the route trapped inside the iframe.
+   window.top.location.assign('/#/players');
+   return;
+  }
   closeCommunity();
  });
  $('communityClose')?.addEventListener('click',closeCommunity);
