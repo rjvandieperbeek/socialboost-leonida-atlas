@@ -52,6 +52,25 @@ async function openRoute(page, route) {
     assert.equal(players.bodyHasWikiModal, false, 'the dismissed collaborator modal must not remain visible');
     reports.push({ route: '/players', ...players });
 
+    // A direct Community URL must resolve to the live Mijn Leonida workspace.
+    // Guests should receive a clear free-account path, not a dead button or WASTED.
+    response = await openRoute(page, '/community');
+    await page.locator('#sb-ph-community-open').waitFor({ state: 'visible', timeout: 15000 });
+    const communityEntry = await page.evaluate(() => ({
+      url: location.href,
+      launchVisible: !document.getElementById('sb-ph-community-open')?.hidden,
+      accountFormVisible: !!document.querySelector('#sb-ph-auth-form:not([hidden])'),
+      authStatus: document.getElementById('sb-ph-auth-status')?.innerText || '',
+      wasted: /WASTED|That page does not exist/i.test(document.body.innerText)
+    }));
+    assert.equal(response?.status(), 200, 'Community route must return HTTP 200');
+    assert.equal(communityEntry.wasted, false, 'Community route must not show WASTED');
+    assert.equal(communityEntry.launchVisible, true, 'Community entry must be visible to guests and signed-in players');
+    assert.equal(communityEntry.accountFormVisible, true, 'Guests must see the free account path for community access');
+    await page.locator('#sb-ph-community-open').click();
+    assert.match(await page.locator('#sb-ph-auth-status').innerText(), /Log in of maak gratis een account/i, 'Guest click must explain the account requirement');
+    reports.push({ route: '/community', ...communityEntry });
+
     // The old Premium CTA target must resolve to the actual Premium page, not WASTED.
     response = await openRoute(page, '/sb-elite-how-title');
     await page.locator('.sb-premium-page').waitFor({ state: 'visible', timeout: 15000 });
