@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     if (path === '/session') return ok({ authenticated: true, csrfToken: csrf, user: { email: 'community-qa@example.test' }, googleClientId: '' });
     if (path === '/admin/users') return denied('OWNER_REQUIRED', 'Geen eigenaarstoegang.');
     if (path === '/progression/missions') return ok({ daily: [], weekly: [] });
-    if (path === '/profile' && method === 'GET') return ok({ profile: { gamertag: 'QA Player', avatar: '🎮', bio: 'Testprofiel', visibility: 'private', statsVisibility: [] } });
+    if (path === '/profile' && method === 'GET') return ok({ profile: { gamertag: 'QA Player', avatar: '🎮', bio: 'Testprofiel', visibility: 'private', statsVisibility: [], elite: true } });
     if (path === '/progress') return ok({ progress: { discovered: ['locations/vice-city', 'locations/port-gellhorn'], 'trophies-earned': { 'first-steps': true } } });
     if (path === '/community/shares/mine') return ok({ shares: shares.map(item => ({ ...item })) });
     if (path === '/community/shares' && method === 'POST') {
@@ -44,14 +44,14 @@ const { chromium } = require('playwright');
     }
     if (path === '/profile/privacy' && method === 'PUT') return ok({ saved: true, visibility: body.visibility, statsVisibility: body.statsVisibility || [], slug });
     if (path === '/profile/share-link') return ok({ url: 'https://player-test.socialboost.nl/#/players?public=' + slug });
-    if (path === '/community/players' && method === 'GET') return ok({ players: [{ publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🦈', bio: 'Openbare testspeler', following: false, favorite: false }], count: 1 });
+    if (path === '/community/players' && method === 'GET') return ok({ players: [{ publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🦈', bio: 'Openbare testspeler', following: false, favorite: false, elite: true }], count: 1 });
     if (path === '/community/follows' && method === 'POST') return ok({ following: true });
     if (/^\/community\/follows\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ following: false, changed: true });
     if (path === '/community/follows' && method === 'GET') return ok({ players: [] });
     if (path === '/community/favorites' && method === 'POST') return ok({ favorite: true });
     if (/^\/community\/favorites\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ favorite: false, changed: true });
     if (path === '/community/favorites' && method === 'GET') return ok({ players: [] });
-    if (path === '/community/feed') return ok({ items: [{ id: 1, title: 'Testontdekking', resourceType: 'discovery', items: [{ id: 'locations/vice-city', label: 'Vice City', category: 'Locatie' }], createdAt: '2026-12-12 20:00:00', player: { publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🎮' } }] });
+    if (path === '/community/feed') return ok({ items: [{ id: 1, title: 'Testontdekking', resourceType: 'discovery', items: [{ id: 'locations/vice-city', label: 'Vice City', category: 'Locatie' }], createdAt: '2026-12-12 20:00:00', player: { publicSlug: slug, gamertag: 'Atlas Tester', avatar: '🎮', elite: true } }] });
     if (path === '/community/moderation/queue') return moderatorMode ? ok({ shares: [{ id: 71, title: 'Ongewenste inzending', gamertag: 'Reported Player' }], reports: [{ id: 82, reason: 'Spam', status: 'pending', gamertag: 'Reported Player' }] }) : denied('MODERATOR_REQUIRED', 'Geen moderatorstoegang.');
     if (/^\/community\/moderation\/shares\/\d+$/.test(path) && method === 'POST') return ok({ moderated: true, status: body.decision === 'approve' ? 'approved' : 'rejected' });
     if (/^\/community\/moderation\/reports\/\d+$/.test(path) && method === 'POST') return ok({ updated: true, status: body.status });
@@ -105,6 +105,8 @@ const { chromium } = require('playwright');
     await page.locator('#communityPlayerSearch input[name="q"]').fill('Atlas');
     await page.locator('#communityPlayerSearch button[type="submit"]').click();
     await page.locator('#communityPlayerResults .community-player').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await page.locator('#communityPlayerResults .community-player .sb-ph-elite-badge').count(), 1, 'server-verified Elite badge must appear on public player search results');
+    assert.equal(await page.locator('#communityFeed .community-feed-item .sb-ph-elite-badge').count(), 1, 'server-verified Elite badge must appear in community feed items');
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Volgen' }).click();
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Favoriet' }).click();
 
