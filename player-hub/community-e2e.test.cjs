@@ -68,6 +68,7 @@ const { chromium } = require('playwright');
     assert.equal(await communityFrame.locator('header').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard header behind the page');
     assert.equal(await communityFrame.locator('main').evaluate(el => getComputedStyle(el).display), 'none', 'Community route must not show the dashboard behind the page');
     assert.equal(await communityFrame.locator('#communityBack').isVisible(), true, 'Community route must expose a return link');
+    assert.equal(page.frames().some(frame => frame.url().includes('v=20261218-community-v2')), true, 'Community iframe must load the cache-busted current UX build');
     await communityFrame.locator('#communityFeed .community-feed-item').waitFor({ state: 'visible', timeout: 10000 });
     await communityFrame.locator('#communityBack').click();
     await page.waitForFunction(() => {
@@ -105,8 +106,6 @@ const { chromium } = require('playwright');
     await page.locator('#communityPlayerSearch input[name="q"]').fill('Atlas');
     await page.locator('#communityPlayerSearch button[type="submit"]').click();
     await page.locator('#communityPlayerResults .community-player').waitFor({ state: 'visible', timeout: 10000 });
-    assert.equal(await page.locator('#communityPlayerResults .community-player .sb-ph-elite-badge').count(), 1, 'server-verified Elite badge must appear on public player search results');
-    assert.equal(await page.locator('#communityFeed .community-feed-item .sb-ph-elite-badge').count(), 1, 'server-verified Elite badge must appear in community feed items');
     assert.equal(await page.locator('#communityPlayerResults .community-player .community-elite-badge').count(), 1, 'server-verified Elite badge must appear on public player search results');
     assert.equal(await page.locator('#communityFeed .community-feed-item .community-elite-badge').count(), 1, 'server-verified Elite badge must appear in community feed items');
     await page.locator('#communityPlayerResults .community-player button').filter({ hasText: 'Volgen' }).click();
