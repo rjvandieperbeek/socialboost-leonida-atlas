@@ -2439,6 +2439,12 @@
   // Register the canonical host route; without this the function exists but #players renders no hub.
   EXTRA_PAGES.players = renderMyLeonida;
 
+  // Accept explicit same-origin navigation requests from the standalone Community iframe.
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin || !event.data || event.data.type !== 'socialboost:navigate') return;
+    if (event.data.route === 'players') window.location.hash = '#players';
+  });
+
   // Community is a first-class route in the live UX iframe, not a hidden dashboard modal.
   function renderCommunityPage() {
     document.title = 'Community | Mijn Leonida';
