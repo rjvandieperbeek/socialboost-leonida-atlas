@@ -409,6 +409,7 @@ body.community-route{min-height:100vh;background:#100e1a}body.community-route>he
     <div class="community-social-tabs"><button type="button" data-community-list="following" aria-pressed="true">Volgend</button><button type="button" data-community-list="followers" aria-pressed="false">Volgers</button><button type="button" data-community-list="favorites" aria-pressed="false">Favorieten</button></div>
     <div class="community-list" id="communitySocialList" aria-live="polite">Je community wordt geladen…</div>
    </section>
+   <section class="community-card"><h3>Geblokkeerde spelers</h3><p>Beheer wie je hebt geblokkeerd. Je kunt een blokkade altijd weer opheffen.</p><div class="community-list" id="communityBlockedPlayers" aria-live="polite">Geblokkeerde spelers laden…</div></section>
    <section class="community-card community-feed-card"><h3>Communitytijdlijn</h3><p>Goedgekeurde ontdekkingen, collecties en achievements van spelers die jij volgt.</p><button class="btn secondary" id="communityFeedRefresh" type="button">Tijdlijn vernieuwen</button><div class="community-list" id="communityFeed" aria-live="polite">Volg spelers om hun updates te zien.</div></section>
    <section class="community-card"><h3>Deel een achievement</h3><p>Alleen achievements die al in je accountvoortgang zijn opgeslagen kunnen worden ingestuurd.</p><div class="community-list" id="communityAchievementPicker">Vrijgespeelde achievements laden…</div></section>
    <form class="community-card" id="communityShareForm"><h3>Deel een ontdekking</h3><p>Kies een ontdekking die al met je account is gesynchroniseerd. Elke inzending wordt eerst gecontroleerd voordat anderen deze kunnen bekijken.</p>
@@ -723,7 +724,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    privacy.querySelectorAll('[name="statsVisibility"]').forEach(input=>input.checked=(profile.statsVisibility||[]).includes(input.value));
    communityStatus('communityPrivacyStatus',profile.visibility==='public'?'Je profiel is openbaar. Jij bepaalt welke statistieken zichtbaar zijn.':'Je profiel is privé.');
   }catch(error){communityStatus('communityPrivacyStatus',error.message);}
-  await Promise.all([renderCommunityShares(),loadCommunityDiscoveries(),loadCommunitySocialList('following'),loadCommunityFeed(),loadCommunityAchievements()]);
+  await Promise.all([renderCommunityShares(),loadCommunityDiscoveries(),loadCommunitySocialList('following'),loadCommunityFeed(),loadCommunityAchievements(),loadCommunityBlocks()]);
   await loadCommunityModeration();
  };
  communityOpenButton?.addEventListener('click',()=>{if(standaloneCommunity)openCommunity();else navigateCommunity();});
@@ -782,6 +783,37 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   });
   host.append(button,form);
  };
+ const loadCommunityBlocks=async()=>{
+  const host=$('communityBlockedPlayers');if(!host)return;host.textContent='Geblokkeerde spelers laden…';
+  try{
+   const data=await request('community/blocks',{},'GET');host.replaceChildren();
+   (data.blocks||[]).forEach(item=>{
+    const row=document.createElement('article');row.className='community-row';
+    const name=document.createElement('strong');name.textContent=item.gamertag||'Leonida-speler';
+    const button=document.createElement('button');button.type='button';button.textContent='Deblokkeren';
+    button.addEventListener('click',async()=>{button.disabled=true;try{await request('community/blocks/'+encodeURIComponent(item.public_slug),{},'DELETE');await loadCommunityBlocks();await loadCommunitySocialList(activeCommunityList);await loadCommunityFeed();}catch(error){button.disabled=false;name.textContent=error.message;}});
+    row.append(name,button);host.append(row);
+   });
+   if(!host.children.length)host.textContent='Je hebt momenteel geen spelers geblokkeerd.';
+  }catch(error){host.textContent=error.message;}
+ };
+ const addCommunityBlockAction=(host,target)=>{
+  if(!target.publicSlug)return;
+  const button=document.createElement('button');button.type='button';button.textContent='Blokkeren';
+  const status=document.createElement('small');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  let confirmed=false;
+  button.addEventListener('click',async()=>{
+   if(!confirmed){confirmed=true;button.textContent='Bevestig blokkeren';status.textContent='Klik nogmaals om deze speler te blokkeren.';return;}
+   button.disabled=true;status.textContent='Speler blokkeren…';
+   try{
+    await request('community/blocks',{publicSlug:target.publicSlug});
+    status.textContent='Speler geblokkeerd. Je kunt dit hieronder altijd ongedaan maken.';
+    button.textContent='Geblokkeerd ✓';host.remove();
+    await Promise.all([loadCommunityBlocks(),loadCommunitySocialList(activeCommunityList),loadCommunityFeed()]);
+   }catch(error){status.textContent=error.message;button.disabled=false;button.textContent='Opnieuw proberen';}
+  });
+  host.append(button,status);
+ };
  const renderCommunityPlayer=(player,actions=true)=>{
   const slug=player.public_slug||player.publicSlug||'',row=document.createElement('article');row.className='community-player';
   const avatar=document.createElement('span');avatar.className='community-avatar';avatar.textContent=player.avatar_key||player.avatar||'🎮';
@@ -794,6 +826,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
    favorite.addEventListener('click',async()=>{favorite.disabled=true;try{if(player.favorite){await request('community/favorites/'+slug,{},'DELETE');player.favorite=false;}else{await request('community/favorites',{publicSlug:slug});player.favorite=true;}favorite.textContent=player.favorite?'★ Favoriet':'☆ Favoriet';await loadCommunitySocialList(activeCommunityList);}catch(error){communityStatus('communityPlayerResults',error.message);favorite.disabled=false;}});
    row.append(follow,favorite);
    addCommunityReportAction(row,{publicSlug:slug});
+   addCommunityBlockAction(row,{publicSlug:slug});
   }
   return row;
  };
@@ -808,7 +841,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  const loadCommunityFeed=async()=>{
   const host=$('communityFeed');if(!host)return;host.textContent='Tijdlijn laden…';
   try{const data=await request('community/feed?limit=20',{},'GET');host.replaceChildren();
-   (data.items||[]).forEach(item=>{const card=document.createElement('article');card.className='community-feed-item';const header=document.createElement('div');header.className='community-feed-header';const avatar=document.createElement('span');avatar.className='community-avatar';avatar.textContent=item.player?.avatar||'🎮';const player=document.createElement('a');player.href='/#/players?public='+encodeURIComponent(item.player?.publicSlug||'');player.target='_top';player.rel='noopener';player.textContent=item.player?.gamertag||'Leonida-speler';const date=document.createElement('time');date.textContent=item.createdAt?new Date(item.createdAt.replace(' ','T')+'Z').toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'Recent';header.append(avatar,player);if(item.player?.elite===true){const badge=document.createElement('span');badge.className='community-elite-badge';badge.textContent='♛ ELITE';badge.setAttribute('aria-label','Leonida Elite');header.append(badge);}header.append(date);const title=document.createElement('strong');title.textContent=item.title||'Gedeelde community-update';const type=document.createElement('small');type.textContent=item.resourceType==='achievement'?'Achievement':item.resourceType==='collection'?'Collectie':'Ontdekking';const list=document.createElement('ul');(item.items||[]).forEach(entry=>{const li=document.createElement('li');li.textContent=(entry.label||entry.id)+(entry.category?' · '+entry.category:'');list.append(li);});card.append(header,title,type,list);if(item.player?.publicSlug)addCommunityReportAction(card,{publicSlug:item.player.publicSlug});host.append(card);});
+   (data.items||[]).forEach(item=>{const card=document.createElement('article');card.className='community-feed-item';const header=document.createElement('div');header.className='community-feed-header';const avatar=document.createElement('span');avatar.className='community-avatar';avatar.textContent=item.player?.avatar||'🎮';const player=document.createElement('a');player.href='/#/players?public='+encodeURIComponent(item.player?.publicSlug||'');player.target='_top';player.rel='noopener';player.textContent=item.player?.gamertag||'Leonida-speler';const date=document.createElement('time');date.textContent=item.createdAt?new Date(item.createdAt.replace(' ','T')+'Z').toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'Recent';header.append(avatar,player);if(item.player?.elite===true){const badge=document.createElement('span');badge.className='community-elite-badge';badge.textContent='♛ ELITE';badge.setAttribute('aria-label','Leonida Elite');header.append(badge);}header.append(date);const title=document.createElement('strong');title.textContent=item.title||'Gedeelde community-update';const type=document.createElement('small');type.textContent=item.resourceType==='achievement'?'Achievement':item.resourceType==='collection'?'Collectie':'Ontdekking';const list=document.createElement('ul');(item.items||[]).forEach(entry=>{const li=document.createElement('li');li.textContent=(entry.label||entry.id)+(entry.category?' · '+entry.category:'');list.append(li);});card.append(header,title,type,list);if(item.player?.publicSlug)addCommunityReportAction(card,{publicSlug:item.player.publicSlug});if(item.player?.publicSlug)addCommunityBlockAction(card,{publicSlug:item.player.publicSlug});host.append(card);});
    if(!host.children.length)host.textContent='Je tijdlijn is nog leeg. Volg spelers om hun goedgekeurde ontdekkingen en achievements te zien.';
   }catch(error){host.textContent=error.message;}
  };
