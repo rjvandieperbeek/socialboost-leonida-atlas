@@ -12,8 +12,15 @@ async function dismissVisibleFirstVisitPrompts(page) {
   // a successful test must prove that a visitor can actually reach the page.
   const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
   if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click();
-  const wikiContinue = page.getByRole('button', { name: /^continue$/i }).last();
-  if (await wikiContinue.isVisible().catch(() => false)) await wikiContinue.click();
+  // A second first-run panel (the spoiler/start-up choice) can appear after
+  // the collaborator panel closes. Complete each visible prompt just as a
+  // visitor would; never remove overlay elements from the DOM.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const continueButton = page.getByRole('button', { name: /^continue$/i }).last();
+    if (!(await continueButton.isVisible().catch(() => false))) break;
+    await continueButton.click();
+    await page.waitForTimeout(250);
+  }
   await page.waitForTimeout(300);
 }
 
@@ -98,8 +105,10 @@ async function openRoute(page, route) {
       cards: [...document.querySelectorAll('.sb-ch-grid .sb-ch-card')].map(card => ({
         title: card.querySelector('h3')?.innerText || '',
         category: card.querySelector('.sb-ch-category')?.innerText || '',
-        source: card.querySelector('.sb-ch-card-tags')?.innerText || ''
-      })).slice(0, 5),
+        source: card.querySelector('.sb-ch-card-tags')?.innerText || '',
+        publishedAt: card.querySelector('time')?.getAttribute('datetime') || ''
+      })).slice(0, 10),
+      latestPublishedAt: [...document.querySelectorAll('.sb-ch-grid .sb-ch-card time')].map(time => time.getAttribute('datetime')).filter(Boolean).sort().at(-1) || '',
       empty: document.querySelector('.sb-ch-empty')?.innerText || '',
       separation: !!document.querySelector('.sb-ch-separation')
     }));
@@ -121,6 +130,7 @@ async function openRoute(page, route) {
       featuredVideoTitle: document.querySelector('.sb-ch-featured-video h2')?.innerText || '',
       videoCards: document.querySelectorAll('.sb-ch-card .sb-ch-player').length,
       newsCards: document.querySelectorAll('.sb-ch-card').length,
+      latestPublishedAt: [...document.querySelectorAll('.sb-ch-card time')].map(time => time.getAttribute('datetime')).filter(Boolean).sort().at(-1) || '',
       updateText: document.querySelector('.sb-ch-updated')?.innerText || '',
       empty: document.querySelector('.sb-ch-empty')?.innerText || ''
     }));
