@@ -321,6 +321,32 @@ jobs:
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_leonida_plus.php" "$HOME/private/playerhub/migrations/006_leonida_plus.sql"'
 
+      - name: Verify the published SocialBoost news and video feeds
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          python - <<'PY'
+          import json, re, urllib.request
+          base = 'https://player-test.socialboost.nl/content/'
+          for name in ('socialboost_news.json', 'socialboost_videos.json'):
+              request = urllib.request.Request(base + name, headers={'Cache-Control': 'no-cache', 'Accept': 'application/json'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  if response.status != 200:
+                      raise SystemExit(f'{name}: HTTP {response.status}')
+                  payload = json.load(response)
+              items = payload.get('items')
+              if not isinstance(items, list) or not items:
+                  raise SystemExit(f'{name}: no published items')
+              if not payload.get('updatedAt'):
+                  raise SystemExit(f'{name}: updatedAt is missing')
+              if name == 'socialboost_videos.json':
+                  playable = [item for item in items if re.fullmatch(r'[A-Za-z0-9_-]{11}', str(item.get('videoId', '')))]
+                  if not playable:
+                      raise SystemExit('socialboost_videos.json: no valid YouTube video IDs')
+                  print(f'{name}: {len(items)} items, {len(playable)} playable video IDs, updated {payload["updatedAt"]}')
+              else:
+                  print(f'{name}: {len(items)} published news items, updated {payload["updatedAt"]}')
+          PY
+
       - name: Inspect the live staging page in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
