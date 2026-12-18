@@ -188,6 +188,9 @@ async function installApiMocks(context, options, calls) {
       assert(before.width <= before.viewport, 'mobile Elite page must not overflow horizontally');
       assert(before.button >= 44, 'Elite claim target must be touch friendly');
       await page.locator('#sb-elite-claim').click();
+      // The claim handler awaits the server and then re-renders the permanent unlocked state.
+      // Wait for that asynchronous UI update instead of asserting immediately after the click.
+      await page.waitForFunction(() => document.querySelector('#sb-elite-status-title')?.textContent?.trim() === 'LEONIDA ELITE · VRIJGESPEELD', { timeout: 10000 });
       assert.match(await page.locator('#sb-elite-status-title').innerText(), /LEONIDA ELITE · VRIJGESPEELD/);
       assert.match(await page.locator('#sb-elite-status-message').innerText(), /permanent verdiend/i);
       assert.equal(await page.locator('#sb-elite-claim').isVisible(), false);
