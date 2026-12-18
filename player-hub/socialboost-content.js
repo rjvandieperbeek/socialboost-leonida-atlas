@@ -70,21 +70,25 @@
     bind(root);
   };
   const bind = root => {
-    // Filter interaction is handled once at document level; do not bind handlers to
-    // buttons that are replaced by each render.
+    // Bind search, save and video actions to the current render. Filters are
+    // delegated from the document below so they survive host route replacements.
     root.querySelector('#sb-ch-search')?.addEventListener('input', event => { state.query = event.target.value; const cursor = event.target.selectionStart; render(root); const input = root.querySelector('#sb-ch-search'); input?.focus(); input?.setSelectionRange(cursor,cursor); });
-    // Bind filters to the current render root. This is more reliable than a
-    // document-level delegated listener when the host app swaps route content.
-    root.querySelectorAll('.sb-ch-filters [data-filter]').forEach(button => button.addEventListener('click', () => {
-      const nextFilter = button.dataset.filter;
-      if (!nextFilter || nextFilter === state.filter) return;
-      state.filter = nextFilter;
-      render(root);
-    }));
     root.querySelectorAll('[data-save-id]').forEach(button => button.addEventListener('click', () => { const id = button.dataset.saveId, old = readSaved(), next = old.includes(id) ? old.filter(item => item !== id) : [...old,id]; if (!saveSaved(next)) { button.textContent = 'Opslaan niet mogelijk'; return; } render(root); }));
     root.querySelectorAll('.sb-ch-load-video').forEach(button => button.addEventListener('click', () => { const host = button.closest('.sb-ch-player'), id = host?.dataset.video; if (!host || !VALID_VIDEO_ID.test(id || '')) return; const frame = document.createElement('iframe'); frame.src = 'https://www.youtube-nocookie.com/embed/' + id; frame.title = host.dataset.title || 'GTA VI communityvideo'; frame.loading = 'lazy'; frame.referrerPolicy = 'strict-origin-when-cross-origin'; frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'; frame.allowFullscreen = true; host.replaceChildren(frame); }));
     root.querySelector('.sb-ch-retry')?.addEventListener('click', () => { void load(root); });
   };
+  // Delegate from the document and resolve the root from the clicked control.
+  // This survives the host application's route/iframe content replacement.
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest('.sb-ch-filters [data-filter]') : null;
+    if (!button) return;
+    const root = button.closest('.sb-content-hub-root');
+    const nextFilter = button.dataset.filter;
+    if (!root || !root.isConnected || !nextFilter || nextFilter === state.filter) return;
+    state.filter = nextFilter;
+    render(root);
+  }, true);
+
   async function load(root) {
     state.loading = true; state.error = ''; render(root);
     try {
