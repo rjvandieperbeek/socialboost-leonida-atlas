@@ -2319,8 +2319,17 @@
     const refreshCommunityPanel = async () => {
       if(communityPanel) communityPanel.hidden=true;
       const communityLaunch=document.getElementById('sb-ph-community-open');
-      if(communityLaunch) communityLaunch.hidden=!isAccountAuthenticated;
-      if(!isAccountAuthenticated)return;
+      // Keep the community entry visible to guests too; clicking it guides them
+      // to the free account form instead of presenting a dead/hidden feature.
+      if(communityLaunch) communityLaunch.hidden=false;
+      if(!isAccountAuthenticated) {
+        if(window.__sbCommunityRoutePending) {
+          const status=document.getElementById('sb-ph-auth-status');
+          if(status) status.textContent='Log in of maak gratis een account om de SocialBoost-community te gebruiken. Je kunt de rest van Mijn Leonida als gast blijven verkennen.';
+          document.getElementById('player-account')?.scrollIntoView({behavior:'auto',block:'center'});
+        }
+        return;
+      }
       try {
         const profileData=await apiRequest('profile',null,'GET');
         const privacy=document.getElementById('sb-ph-privacy-form');
@@ -2331,8 +2340,22 @@
       const mod=document.getElementById('sb-ph-moderation-panel');
       try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; }
       catch(error){ if(mod)mod.hidden=true; }
+      if(window.__sbCommunityRoutePending && communityPanel) {
+        window.__sbCommunityRoutePending=false;
+        communityPanel.hidden=false;
+        document.getElementById('sb-ph-community-close')?.focus();
+      }
     };
-    const openCommunity=()=>{if(!isAccountAuthenticated)return;if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}};
+    const openCommunity=()=>{
+      if(!isAccountAuthenticated) {
+        const status=document.getElementById('sb-ph-auth-status');
+        if(status) status.textContent='Log in of maak gratis een account om de SocialBoost-community te gebruiken. Je profiel en XP-voortgang blijven van jou.';
+        document.getElementById('player-account')?.scrollIntoView({behavior:'smooth',block:'center'});
+        document.querySelector('#sb-ph-auth-form [name="email"]')?.focus({preventScroll:true});
+        return;
+      }
+      if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}
+    };
     const closeCommunity=()=>{if(communityPanel)communityPanel.hidden=true;document.getElementById('sb-ph-community-open')?.focus();};
     document.getElementById('sb-ph-community-open')?.addEventListener('click',openCommunity);
     document.getElementById('sb-ph-community-close')?.addEventListener('click',closeCommunity);
@@ -2568,9 +2591,17 @@
 
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
   function renderPlayers() { renderMyLeonida(); }
+  // Direct community links must never fall through to the upstream WASTED page.
+  // Signed-in players land in the live community workspace; guests are guided to
+  // the free account form and the workspace opens automatically after sign-in.
+  function renderCommunity() {
+    window.__sbCommunityRoutePending = true;
+    renderMyLeonida();
+  }
 
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
+  EXTRA_PAGES.community = renderCommunity;
   EXTRA_PAGES.premium = renderPremium;
   // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
   // A stale deep link must resolve to the Premium explanation, never WASTED.
@@ -2596,6 +2627,7 @@
     link.setAttribute('aria-label', label);
     if (route === 'premium') link.dataset.searchTerms = 'leonida plus premium abonnement voordelen gratis voorbereiden';
     if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
+    if (route === 'community') link.dataset.searchTerms = 'community spelers delen ontdekken volgen profiel achievements';
     const icon = route === 'socialboost-intel'
       ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
       : route === 'premium'
@@ -2622,6 +2654,7 @@
   if (primarySideGroup) {
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'premium', 'Leonida+ Premium');
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'socialboost-intel', 'SocialBoost Intel');
+    addPlayerHubLink(primarySideGroup, 'i side-ico', 'community', 'Community');
   }
 
   const menu = document.getElementById('nav-more-menu');
