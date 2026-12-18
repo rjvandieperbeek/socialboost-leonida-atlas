@@ -1765,7 +1765,8 @@ if ($method === 'GET' && $path === '/api/v1/community/follows') {
         $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite,f.created_at FROM player_follows f JOIN player_profiles p ON p.user_id=f.followed_user_id JOIN users u ON u.id=p.user_id WHERE f.follower_user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
         $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
     }
-    respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll(),'type'=>$kind]]);
+    $players=array_map(static function($row){$row['elite']=(bool)($row['is_elite']??false);unset($row['is_elite']);return $row;},$q->fetchAll());
+    respond(200,['ok'=>true,'data'=>['players'=>$players,'type'=>$kind]]);
 }
 if ($method === 'POST' && $path === '/api/v1/community/favorites') {
     requireCsrf(); $user=requireUser($pdo); $data=requestJson();
@@ -1788,7 +1789,8 @@ if ($method === 'GET' && $path === '/api/v1/community/favorites') {
     $user=requireUser($pdo);
     $q=$pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,p.bio,EXISTS(SELECT 1 FROM player_xp_events e WHERE e.user_id=p.user_id AND e.event_type='elite_unlock' AND e.entity_type='elite_status' AND e.entity_id='leonida-elite') AS is_elite,f.created_at FROM player_favorites f JOIN player_profiles p ON p.user_id=f.favorite_user_id JOIN users u ON u.id=p.user_id WHERE f.user_id=? AND p.visibility='public' AND u.status='active' AND u.email_verified_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?)) ORDER BY f.created_at DESC LIMIT 100");
     $q->execute([(int)$user['id'],(int)$user['id'],(int)$user['id']]);
-    respond(200,['ok'=>true,'data'=>['players'=>$q->fetchAll()]]);
+    $players=array_map(static function($row){$row['elite']=(bool)($row['is_elite']??false);unset($row['is_elite']);return $row;},$q->fetchAll());
+    respond(200,['ok'=>true,'data'=>['players'=>$players]]);
 }
 if ($method === 'GET' && $path === '/api/v1/community/feed') {
     $user=requireUser($pdo);
