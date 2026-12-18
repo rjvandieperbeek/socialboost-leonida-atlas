@@ -2572,6 +2572,9 @@
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.premium = renderPremium;
+  // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
+  // A stale deep link must resolve to the Premium explanation, never WASTED.
+  EXTRA_PAGES['sb-elite-how-title'] = renderPremium;
   // SocialBoost Intel has its own namespace. The dedicated Mijn Leonida
   // #/news entry is an intentional news-only entry point backed by the same
   // independent feed; it does not touch GTA 6 HQ map, saved data or XP.
