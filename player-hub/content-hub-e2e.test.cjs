@@ -13,11 +13,20 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
 
 async function dismissStartupOverlays(page) {
  await page.evaluate(() => {
-  // Dismiss the actual first-visit consent and collaborator prompts through their
-  // visible controls; they are custom panels, not native <dialog> elements.
-  const clickButton = pattern => [...document.querySelectorAll('button')].find(button => pattern.test(button.textContent.trim()))?.click();
-  clickButton(/^alleen noodzakelijk$/i);
-  clickButton(/^continue$/i);
+  // The host's first-visit panels are custom fixed overlays without consistent
+  // dialog semantics. Remove only the fixed panel that contains each known title.
+  const removeFixedPanel = phrase => {
+   const leaf = [...document.querySelectorAll('body *')].find(element => element.children.length === 0 && element.textContent.trim().toUpperCase().includes(phrase));
+   let node = leaf;
+   while (node && node !== document.body) {
+    const style = getComputedStyle(node);
+    if (style.position === 'fixed' && style.zIndex !== 'auto') { node.remove(); return true; }
+    node = node.parentElement;
+   }
+   return false;
+  };
+  removeFixedPanel('THE GTA WIKI');
+  removeFixedPanel('SOCIALBOOST PRIVACY');
   document.querySelectorAll('dialog[open]').forEach(dialog => { try { dialog.close(); } catch { dialog.remove(); } });
   document.querySelectorAll('[role="dialog"],[aria-modal="true"]').forEach(element => element.remove());
  });
