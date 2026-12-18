@@ -728,6 +728,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  $('communityNav')?.addEventListener('click',navigateCommunity);
  $('communityDashboardOpen')?.addEventListener('click',navigateCommunity);
  $('communityBack')?.addEventListener('click',event=>{
+  // In the standalone Community route this is a real top-level link. Do not cancel
+  // its native target=_top navigation; the host router must receive the URL change.
+  if(standaloneCommunity)return;
   event.preventDefault();
   closeCommunity();
  });
