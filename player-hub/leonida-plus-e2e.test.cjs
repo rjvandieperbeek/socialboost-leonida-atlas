@@ -99,7 +99,8 @@ async function installApiMocks(context, options, calls) {
       }));
       assert.equal(await page.locator('#sb-elite-guest').isVisible(), true, 'Unauthenticated session should expose the free account CTA');
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
-      assert.equal(await page.locator('#sb-elite-next-title').innerText(), 'Verdien nog 700 XP');
+      // Guests must not see account progress or a fabricated next-step calculation.
+      assert.equal(await page.locator('#sb-elite-next-title').innerText(), 'Begin met ontdekken');
       assert.equal(await page.locator('#sb-elite-next-link').getAttribute('href'), '#/map');
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
       const desktop = await page.evaluate(() => {
@@ -149,6 +150,8 @@ async function installApiMocks(context, options, calls) {
       assert.equal(await page.locator('[data-elite-step="xp"]').evaluate(el => el.classList.contains('is-current')), true);
       assert.equal(await page.locator('[data-elite-step="missions"]').evaluate(el => el.classList.contains('is-current')), false);
       assert.equal(await page.locator('#sb-elite-claim').isEnabled(), false);
+      assert.equal(await page.locator('#sb-elite-next-title').innerText(), 'Verdien nog 700 XP');
+      assert.equal(await page.locator('#sb-elite-next-link').getAttribute('href'), '#/map');
       assert.equal(calls.some(call => call.path.includes('stripe')), false);
       await context.close();
     }
