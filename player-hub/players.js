@@ -2560,7 +2560,7 @@
     if(window.SocialBoostContentHub) window.SocialBoostContentHub.render(root,route);
     else {
       let script=document.querySelector('script[data-socialboost-content]');
-      if(!script){script=document.createElement('script');script.dataset.socialboostContent='true';script.src='/socialboost-content.js?v=20261218-5';document.head.appendChild(script);}
+      if(!script){script=document.createElement('script');script.dataset.socialboostContent='true';script.src='/socialboost-content.js?v=20261218-6';document.head.appendChild(script);}
       script.addEventListener('load',()=>window.SocialBoostContentHub?.render(root,route),{once:true});
       script.addEventListener('error',()=>{root.innerHTML='<div class="sb-ch-empty is-error"><strong>Content Hub kon niet worden geladen.</strong><p>Ververs de pagina om opnieuw te proberen.</p></div>';},{once:true});
     }
