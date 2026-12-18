@@ -129,6 +129,8 @@ async function installApiMocks(page, enabled, calls) {
       assert.equal(response?.status(), 200, 'Local Premium test harness must load');
       await page.evaluate(() => { if (typeof window.EXTRA_PAGES?.premium !== 'function') throw new Error('Premium renderer was not registered from players.js'); window.EXTRA_PAGES.premium(); });
       await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
+      await page.evaluate(() => { if (typeof window.EXTRA_PAGES?.['sb-elite-how-title'] !== 'function') throw new Error('Legacy Leonida+ how-it-works deep link was not registered'); window.EXTRA_PAGES['sb-elite-how-title'](); });
+      await page.locator('#sb-premium-page').waitFor({ state: 'visible' });
       await dismissSpoilerPrompt(page);
       await page.waitForFunction(() => document.querySelector('#sb-plus-confirm-message')?.textContent.toLocaleLowerCase('nl').includes('onderzoeksfuncties'), { timeout: 10000 }).catch(async error => { const debug = await page.evaluate(() => ({ message: document.querySelector('#sb-plus-confirm-message')?.textContent || null, pageTitle: document.title, apiScripts: [...document.scripts].map(script => script.src).filter(Boolean) })); throw new Error('Disabled Leonida+ status did not render: ' + JSON.stringify({ debug, calls }) + ' | ' + error.message); });
       const disabledButtons = await page.locator('#sb-premium-research form button').evaluateAll(buttons => buttons.length > 0 && buttons.every(button => button.disabled));
