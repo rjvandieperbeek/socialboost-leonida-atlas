@@ -1,22 +1,6 @@
 {
-  "updatedAt": "2026-12-17T07:44:00+00:00",
+  "updatedAt": "2026-12-19T07:14:25+00:00",
   "items": [
-    {
-      "id": "https://www.youtube.com/watch?v=VcOVDulrmdc",
-      "title": "35 MORE Things I Learned in GTA 6 (400 Hours)",
-      "summary": "Caspahz toont ontdekkingen uit bijna 400 speeluren: zeldzame voertuigen, geheime spawns, unieke kleding en accessoires en verborgen Easter eggs. Communityvideo; controleer methodes zelf in-game.",
-      "publishedAt": "2026-12-16",
-      "category": "Rare Vehicles",
-      "gameMode": "Story Mode",
-      "topic": "Rare vehicles",
-      "source": "Caspahz YouTube",
-      "channelName": "Caspahz",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=VcOVDulrmdc",
-      "videoId": "VcOVDulrmdc",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/VcOVDulrmdc",
-      "verificationStatus": "Community • niet geverifieerd"
-    },
     {
       "id": "https://www.youtube.com/shorts/E8Cb99ODUyA",
       "title": "How To Get RARE CAR Penumbra FF 97 in GTA 6! (Fast & Furious Paul Walker Tribute)",
@@ -62,6 +46,38 @@
       "sourceUrl": "https://www.youtube.com/watch?v=6NXARXdx1e4",
       "videoId": "6NXARXdx1e4",
       "embedUrl": "https://www.youtube-nocookie.com/embed/6NXARXdx1e4",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
+    {
+      "id": "https://www.youtube.com/watch?v=VcOVDulrmdc",
+      "title": "35 MORE Things I Learned in GTA 6 (400 Hours)",
+      "summary": "Caspahz toont ontdekkingen uit bijna 400 speeluren: zeldzame voertuigen, geheime spawns, unieke kleding en accessoires en verborgen Easter eggs. Communityvideo; controleer methodes zelf in-game.",
+      "publishedAt": "2026-12-16",
+      "category": "Rare Vehicles",
+      "gameMode": "Story Mode",
+      "topic": "Rare vehicles",
+      "source": "Caspahz YouTube",
+      "channelName": "Caspahz",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=VcOVDulrmdc",
+      "videoId": "VcOVDulrmdc",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/VcOVDulrmdc",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
+    {
+      "id": "https://www.youtube.com/watch?v=l_rgf3dgol0",
+      "title": "GTA 6 - NEW Launch Glitch! (Working After Patch)",
+      "summary": "LaazrGaming toont een gemelde launch-glitch voor Jason en Lucia. Communityvideo; niet door Rockstar bevestigd en niet onafhankelijk getest. Controleer of de methode nog werkt na de huidige update.",
+      "publishedAt": "2026-12-16",
+      "category": "Glitches",
+      "gameMode": "Story Mode",
+      "topic": "Glitches",
+      "source": "LaazrGaming YouTube",
+      "channelName": "LaazrGaming",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=l_rgf3dgol0",
+      "videoId": "l_rgf3dgol0",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/l_rgf3dgol0",
       "verificationStatus": "Community • niet geverifieerd"
     },
     {
