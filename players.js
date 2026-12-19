@@ -1,3 +1,4 @@
+/* global window */
 /* SocialBoost Leonida — legacy route guard.
  *
  * The approved Player Hub is implemented and loaded from
