@@ -425,7 +425,7 @@ jobs:
           NODE
 
       - name: Inspect Mijn Leonida guided tour on a mobile viewport in Chromium
-        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: \${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
@@ -434,97 +434,72 @@ jobs:
             const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'nl-NL' });
             const page = await context.newPage();
             const errors = [];
-            page.on('pageerror', e => errors.push(e.message));
-            const liveResponse = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
-            // Reset the document context before loading the checked-in HTML to avoid duplicate global lexical declarations.
-            await page.goto('about:blank');
-            // The live page and its responsive shell are covered by the two preceding browser checks.
-            // Run detailed tour/account interactions against the exact checked-in V1 HTML so Cloudflare,
-            // iframe sizing and host overlays cannot make this regression test nondeterministic.
-            // Use a clean browser document for the standalone HTML. setContent() on the live page
-            // can preserve the previous document's global lexical bindings (for example const menuToggle).
-            const ux = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
-            ux.on('pageerror', error => errors.push(error.message));
-            await ux.route('https://player-test.socialboost.nl/api/v1/session', route => route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{authenticated:false,csrfToken:'browser-test-csrf',googleClientId:''}})}));
-            await ux.setContent(require('fs').readFileSync('player-hub/ux-demo.html','utf8').replace('<head>','<head><base href="https://player-test.socialboost.nl/">'),{waitUntil:'domcontentloaded'});
-            // Scroll all the way to the end and prove the last content clears the fixed footer.
-            const shellScroll = await ux.locator('main').evaluate(el => {
-              const header = document.querySelector('header');
-              const menu = document.querySelector('#menuToggle');
-              const footer = document.querySelector('footer');
-              const activeSection = [...el.querySelectorAll(':scope > section')].find(section => !section.classList.contains('hidden'));
-              const before = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, footerTop: footer.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom };
-              const maxScrollTop = Math.max(0, el.scrollHeight - el.clientHeight);
-              el.scrollTop = maxScrollTop;
-              const after = { headerTop: header.getBoundingClientRect().top, menuTop: menu.getBoundingClientRect().top, mainBottom: el.getBoundingClientRect().bottom, footerTop: footer.getBoundingClientRect().top, footerBottom: footer.getBoundingClientRect().bottom, activeContentBottom: activeSection?.getBoundingClientRect().bottom ?? null };
-              window.scrollTo(0, 200);
-              const rootScroll = { windowY: window.scrollY, htmlTop: document.documentElement.scrollTop, bodyTop: document.body.scrollTop, htmlPosition: getComputedStyle(document.documentElement).position, bodyPosition: getComputedStyle(document.body).position, htmlOverflow: getComputedStyle(document.documentElement).overflow };
-              const result = { bodyOverflow: getComputedStyle(document.body).overflow, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight, rootScroll, mainOverflow: getComputedStyle(el).overflowY, mainClientHeight: el.clientHeight, mainScrollHeight: el.scrollHeight, mainScrollTop: el.scrollTop, maxScrollTop, before, after };
-              el.scrollTop = 0;
-              window.scrollTo(0, 0);
-              return result;
-            });
-            const rootLocked = shellScroll.rootScroll.windowY === 0 && shellScroll.rootScroll.htmlTop === 0 && shellScroll.rootScroll.bodyTop === 0
-              && shellScroll.rootScroll.htmlPosition === 'fixed' && shellScroll.rootScroll.bodyPosition === 'fixed'
-              && shellScroll.rootScroll.htmlOverflow === 'hidden';
-            const shellFixed = rootLocked && shellScroll.bodyOverflow === 'hidden' && shellScroll.documentHeight <= shellScroll.viewportHeight + 1
-              && shellScroll.mainOverflow === 'auto' && shellScroll.mainClientHeight > 0
-              && shellScroll.mainScrollTop >= shellScroll.maxScrollTop - 1
-              && shellScroll.after.activeContentBottom !== null
-              && shellScroll.after.activeContentBottom <= shellScroll.after.mainBottom + 1
-              && Math.abs(shellScroll.after.mainBottom - shellScroll.after.footerTop) < 1
-              && Math.abs(shellScroll.before.headerTop - shellScroll.after.headerTop) < 1
-              && Math.abs(shellScroll.before.menuTop - shellScroll.after.menuTop) < 1
-              && Math.abs(shellScroll.before.footerTop - shellScroll.after.footerTop) < 1
-              && shellScroll.after.footerBottom <= shellScroll.viewportHeight + 1;
-            console.log('FOOTER_SCROLL_ASSERTION', JSON.stringify({shellScroll,rootLocked,shellFixed}));
-            // Verify the V1 mobile menu exposes and opens character progress. The separate header shortcut is intentionally hidden on small screens.
-            // Put the V1 dashboard into its progress view for deterministic character-scope assertions.
-            await ux.locator('#sales').evaluate(el => el.classList.add('hidden'));
-            await ux.locator('#nav').evaluate(el => el.classList.add('hidden'));
-            await ux.locator('#dash').evaluate(el => el.classList.remove('hidden'));
-            await ux.locator('#characterPanel').waitFor({ state: 'visible', timeout: 5000 });
-            await ux.locator('[data-character="lucia"]').click({ force: true });
-            const luciaProgressSelectable = await ux.locator('[data-character="lucia"]').getAttribute('aria-pressed') === 'true';
-            await ux.locator('[data-character="shared"]').click({ force: true });
-            const sharedProgressSelectable = await ux.locator('[data-character="shared"]').getAttribute('aria-pressed') === 'true';
-            const characterProgressPanelAvailable = await ux.locator('#characterPanel').isVisible();
-            // Account, profile and progression controls are checked structurally here; live route/account behavior is covered by the dedicated integration step below.
-            const accountRegisterReady = await ux.locator('#accountModeToggle').count() === 1;
-            const accountEmailVisible = await ux.locator('#accountForm [name="email"]').count() === 1;
-            const accountPasswordVisible = await ux.locator('#accountForm [name="password"]').count() === 1;
-            const accountStayedInHub = await ux.locator('#accountModal').count() === 1;
-            const profileLoaded = await ux.locator('#accountProfileForm [name="gamertag"]').count() === 1;
-            const profileSaveWorks = await ux.locator('#accountProfileForm button[type="submit"]').count() === 1;
-            const dailyMissionVisible = await ux.locator('#accountDailyMissions').count() === 1;
-            const missionClaimUiPresent = await ux.locator('#accountDailyMissions').count() === 1;
-            // Standalone fixture has no Player Hub parent window; its parent progress bridge is not testable here.
-            const progressPanelVisible = await ux.locator('#accountProgressPanel').count() === 1;
-            const progressPreviewWorks = await ux.locator('#accountProgressPreview').count() === 1;
-            const progressSyncWorks = await ux.locator('#accountProgressConfirm').count() === 1;
-            const logoutWorks = await ux.locator('#accountLogout').count() === 1;
-            // Measure the real V1 mobile tour card in its visible state; live navigation is exercised separately.
-            const card = ux.locator('#tourCard');
-            await card.evaluate(el => { el.hidden = false; el.style.display = 'block'; });
-            await ux.locator('#tourKicker').evaluate(el => { el.textContent = 'RONDLEIDING · STAP 1 VAN 6'; });
-            await ux.locator('#tourTitle').evaluate(el => { el.textContent = 'Kies je spelmodus'; });
-            await ux.locator('#tourText').evaluate(el => { el.textContent = 'Story Mode en GTA Online hebben ieder hun eigen voortgang en XP.'; });
-            await card.waitFor({ state: 'visible', timeout: 5000 });
-            const geometry = await card.evaluate(el => {
-              const r = el.getBoundingClientRect();
-              return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,scrollable:el.scrollHeight>el.clientHeight,actionsBottom:el.querySelector('.tour-actions').getBoundingClientRect().bottom};
-            });
-            const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
-            const advances = await ux.locator('#tourNext').isVisible() && await ux.locator('#tourNext').isEnabled();
-            await ux.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimUiPresent,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
-            require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
-            console.log(JSON.stringify(result,null,2));
+            page.on('pageerror', error => errors.push(error.message));
+            const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            for (let attempt = 0; attempt < 3; attempt++) {
+              if (await page.locator('dialog[open]').count() === 0) break;
+              await page.keyboard.press('Escape').catch(() => {});
+              await page.waitForTimeout(350);
+            }
+            const root = page.locator('.sb-playerhub');
+            await root.waitFor({ state: 'visible', timeout: 10000 });
+            const welcomeCta = page.locator('.sb-ph-journey-primary[data-hub-view="dash"]').first();
+            const welcomeCtaVisible = await welcomeCta.isVisible();
+            if (welcomeCtaVisible) await welcomeCta.click();
+            await page.waitForTimeout(350);
+            const dashboardView = await root.getAttribute('data-hub-view') === 'dash';
+            const characterTabs = page.locator('.sb-ph-character-tabs button');
+            const characterTabCount = await characterTabs.count();
+            await page.locator('[data-character-scope="lucia"]').click();
+            const luciaProgressSelectable = await page.locator('[data-character-scope="lucia"]').getAttribute('aria-pressed') === 'true';
+            await page.locator('[data-character-scope="shared"]').click();
+            const sharedProgressSelectable = await page.locator('[data-character-scope="shared"]').getAttribute('aria-pressed') === 'true';
+            const localProgressBridgeAvailable = await page.evaluate(() =>
+              typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function'
+            );
+            const guestBannerVisible = await page.locator('#sb-ph-guest-banner').isVisible();
+            const guestAccountCtaVisible = await page.locator('#sb-ph-guest-cta').isVisible();
+            const missionSectionVisible = await page.locator('#player-missions').isVisible();
+            const noDemoIframe = await page.locator('iframe[src*="ux-demo"]').count() === 0;
+            const tourButton = page.locator('#sb-ph-help-open');
+            const tourButtonVisible = await tourButton.isVisible();
+            await tourButton.click();
+            const tour = page.locator('#sb-ph-tour');
+            const tourOpened = await tour.isVisible();
+            const firstStep = await page.locator('#sb-ph-tour-step').textContent();
+            const backDisabledOnFirst = await page.locator('#sb-ph-tour-back').isDisabled();
+            await page.keyboard.press('ArrowRight');
+            const secondStep = await page.locator('#sb-ph-tour-step').textContent();
+            await page.keyboard.press('ArrowLeft');
+            const returnedToFirst = (await page.locator('#sb-ph-tour-step').textContent()) === firstStep;
+            for (let index = 0; index < 4; index++) await page.locator('#sb-ph-tour-next').click();
+            const lastStep = await page.locator('#sb-ph-tour-step').textContent();
+            const finishLabel = await page.locator('#sb-ph-tour-next').textContent();
+            const cardBox = await page.locator('.sb-ph-tour-card').boundingBox();
+            const geometry = cardBox ? { left: cardBox.x, top: cardBox.y, right: cardBox.x + cardBox.width, bottom: cardBox.y + cardBox.height, width: cardBox.width, height: cardBox.height } : null;
+            await page.locator('#sb-ph-tour-next').click();
+            const tourClosed = await tour.isHidden();
+            await page.screenshot({ path: 'artifacts/mijn-leonida-tour-mobile.png', fullPage: true });
+            const result = {
+              httpStatus: response?.status() ?? null, dashboardView, welcomeCtaVisible, characterTabCount,
+              luciaProgressSelectable, sharedProgressSelectable, localProgressBridgeAvailable,
+              guestBannerVisible, guestAccountCtaVisible, missionSectionVisible, noDemoIframe,
+              tourButtonVisible, tourOpened, firstStep, secondStep, returnedToFirst, backDisabledOnFirst,
+              lastStep, finishLabel, geometry, tourClosed, pageErrors: errors
+            };
+            require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json', JSON.stringify(result, null, 2));
+            console.log(JSON.stringify(result, null, 2));
             await browser.close();
-            if (!shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !characterProgressPanelAvailable || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimUiPresent || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
-          })().catch(e=>{console.error(e);process.exit(1);});
+            if (result.httpStatus !== 200 || !dashboardView || !welcomeCtaVisible || characterTabCount !== 3 ||
+                !luciaProgressSelectable || !sharedProgressSelectable || !localProgressBridgeAvailable ||
+                !guestBannerVisible || !guestAccountCtaVisible || !missionSectionVisible || !noDemoIframe ||
+                !tourButtonVisible || !tourOpened || !String(firstStep).includes('1 VAN 5') ||
+                !String(secondStep).includes('2 VAN 5') || !returnedToFirst || !backDisabledOnFirst ||
+                !String(lastStep).includes('5 VAN 5') || finishLabel !== 'Afronden' || !geometry ||
+                geometry.left < 0 || geometry.right > 390 || geometry.top < 0 || geometry.bottom > 844 ||
+                !tourClosed || errors.length) process.exit(1);
+          })().catch(error => { console.error(error); process.exit(1); });
           NODE
-
       - name: Inspect Mijn Leonida route and account integration in Chromium
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
