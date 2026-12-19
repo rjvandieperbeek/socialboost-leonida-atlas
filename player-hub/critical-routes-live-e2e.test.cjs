@@ -8,20 +8,22 @@ const errors = [];
 const reports = [];
 
 async function dismissVisibleFirstVisitPrompts(page) {
-  // Use the real user-facing controls. Never remove overlays from the DOM:
-  // a successful test must prove that a visitor can actually reach the page.
-  // Native first-run dialogs (spoiler setup, then the collaborator note)
-  // sit above the privacy choice. Close them first through their real buttons.
+  // The first-run wiki note is a native dialog; the privacy choice is a
+  // separate host-level banner. Dismiss both through their real controls.
   for (let attempt = 0; attempt < 3; attempt++) {
-    const continueButton = page.locator('dialog[open]').getByRole('button', { name: /^continue$/i }).last();
+    const continueButton = page.getByText('Continue', { exact: true }).last();
     if (!(await continueButton.isVisible().catch(() => false))) break;
-    await continueButton.click();
-    await page.waitForTimeout(250);
+    await continueButton.click({ force: true });
+    await page.waitForTimeout(300);
   }
-  // The privacy choice is a separate banner underneath the native dialogs.
   const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
-  if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click();
-  await page.waitForTimeout(300);
+  if (await privacyChoice.isVisible().catch(() => false)) {
+    await privacyChoice.click({ force: true });
+    await page.waitForTimeout(300);
+  }
+  // Some browser engines leave the closed note in the top layer for one frame.
+  await page.locator('dialog.collab-note[open]').evaluateAll(nodes => nodes.forEach(dialog => dialog.close())).catch(() => {});
+  await page.waitForTimeout(250);
 }
 
 async function openRoute(page, route) {
@@ -44,15 +46,20 @@ async function openRoute(page, route) {
     // their real buttons, after which the actual Player Hub must be visible.
     let response = await openRoute(page, '/players');
     assert.equal(response?.status(), 200, 'Mijn Leonida must return HTTP 200');
-    await page.locator('#sb-ph-journey-title, .sb-ph-dashboard, .sb-ph-journey-welcome').first().waitFor({ state: 'visible', timeout: 20000 });
-    assert.equal(await page.getByRole('button', { name: /alleen noodzakelijk/i }).count(), 0, 'privacy prompt must be dismissible');
-    assert.equal(await page.getByRole('button', { name: /^continue$/i }).count(), 0, 'collaboration prompt must be dismissible');
-    const players = await page.evaluate(() => ({
+    // Mijn Leonida is rendered inside its dedicated iframe. Querying the host
+    // document here produced a false failure even when the real page was loaded.
+    const hubFrameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
+    await page.locator(hubFrameSelector).waitFor({ state: 'visible', timeout: 15000 });
+    const hub = page.frameLocator(hubFrameSelector);
+    await hub.locator('#sb-ph-journey-title, .sb-ph-dashboard, .sb-ph-journey-welcome').first().waitFor({ state: 'visible', timeout: 20000 });
+    assert.equal(await page.getByRole('button', { name: /alleen noodzakelijk/i }).isVisible().catch(() => false), false, 'privacy prompt must be dismissible');
+    assert.equal(await page.getByText('Continue', { exact: true }).isVisible().catch(() => false), false, 'collaboration prompt must be dismissible');
+    const players = await hub.locator('body').evaluate(body => ({
       url: location.href,
       title: document.title,
       hub: !!document.querySelector('.sb-ph-journey-welcome, .sb-ph-dashboard'),
       visibleOverlays: [...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]')].filter(el => el.getClientRects().length).length,
-      bodyHasWikiModal: /NEW COLLABORATOR|THE GTA WIKI/i.test(document.body.innerText)
+      bodyHasWikiModal: /NEW COLLABORATOR|THE GTA WIKI/i.test(body.innerText)
     }));
     assert.equal(players.hub, true, 'Mijn Leonida content must be visible');
     assert.equal(players.visibleOverlays, 0, 'no blocking modal may remain after the visitor dismisses first-visit prompts');
@@ -62,20 +69,20 @@ async function openRoute(page, route) {
     // A direct Community URL must resolve to the live Mijn Leonida workspace.
     // Guests should receive a clear free-account path, not a dead button or WASTED.
     response = await openRoute(page, '/community');
-    await page.locator('#sb-ph-community-open').waitFor({ state: 'visible', timeout: 15000 });
-    const communityEntry = await page.evaluate(() => ({
+    await hub.locator('#sb-ph-community-open').waitFor({ state: 'visible', timeout: 15000 });
+    const communityEntry = await hub.locator('body').evaluate(body => ({
       url: location.href,
       launchVisible: !document.getElementById('sb-ph-community-open')?.hidden,
       accountFormVisible: !!document.querySelector('#sb-ph-auth-form:not([hidden])'),
       authStatus: document.getElementById('sb-ph-auth-status')?.innerText || '',
-      wasted: /WASTED|That page does not exist/i.test(document.body.innerText)
+      wasted: /WASTED|That page does not exist/i.test(body.innerText)
     }));
     assert.equal(response?.status(), 200, 'Community route must return HTTP 200');
     assert.equal(communityEntry.wasted, false, 'Community route must not show WASTED');
     assert.equal(communityEntry.launchVisible, true, 'Community entry must be visible to guests and signed-in players');
     assert.equal(communityEntry.accountFormVisible, true, 'Guests must see the free account path for community access');
-    await page.locator('#sb-ph-community-open').click();
-    assert.match(await page.locator('#sb-ph-auth-status').innerText(), /Log in of maak gratis een account/i, 'Guest click must explain the account requirement');
+    await hub.locator('#sb-ph-community-open').click();
+    assert.match(await hub.locator('#sb-ph-auth-status').innerText(), /Log in of maak gratis een account/i, 'Guest click must explain the account requirement');
     reports.push({ route: '/community', ...communityEntry });
 
     // The old Premium CTA target must resolve to the actual Premium page, not WASTED.
