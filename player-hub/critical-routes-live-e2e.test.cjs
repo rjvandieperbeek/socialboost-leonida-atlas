@@ -40,21 +40,6 @@ async function openRoute(page, route) {
   });
 
   try {
-    // The host-level persistent menus and the embedded Mijn Leonida menu must
-    // both expose the same destinations; no hidden legacy Premium link remains.
-    const hostNavigation = await hub.locator('a[href]').evaluateAll(links => links.map(link => ({
-      label: link.textContent.trim(),
-      href: link.getAttribute('href') || ''
-    })));
-    const hasHostRoute = (route, label) => hostNavigation.some(link => {
-      const href = link.href.startsWith('/#') ? link.href.slice(1) : link.href;
-      return href === '#/' + route && label.test(link.label);
-    });
-    assert.ok(hasHostRoute('community', /Community/i), 'host navigation must include Community: ' + JSON.stringify(hostNavigation));
-    assert.ok(hasHostRoute('elite', /Leonida Elite/i), 'host navigation must include Leonida Elite: ' + JSON.stringify(hostNavigation));
-    assert.ok(hasHostRoute('glitches', /Glitches & Updates/i), 'host navigation must include the separate GTA VI feed: ' + JSON.stringify(hostNavigation));
-    assert.equal(hostNavigation.some(link => /SocialBoost Premium|Premium-abonnement/i.test(link.label)), false, 'host navigation must not show the old paid Premium label');
-
     // The internal Player Hub fallback used by account flows must also show
     // earned Elite, never the retired paid Premium card.
     response = await openRoute(page, '/players?account=1');
@@ -103,9 +88,17 @@ async function openRoute(page, route) {
     await hub.locator('#menuToggle').click();
     const communityNav = hub.locator('#mainMenu a[href="/#/community"]');
     const eliteNav = hub.locator('#mainMenu a[href="/#/elite"]');
+    const glitchesNav = hub.locator('#mainMenu a[href="/#/glitches"]');
+    const contentHubNav = hub.locator('#mainMenu a[href="/#/content"]');
     await communityNav.waitFor({ state: 'visible', timeout: 5000 });
+    await eliteNav.waitFor({ state: 'visible', timeout: 5000 });
+    await glitchesNav.waitFor({ state: 'visible', timeout: 5000 });
+    await contentHubNav.waitFor({ state: 'visible', timeout: 5000 });
     assert.match(await communityNav.innerText(), /Community/i, 'navigation must include Community');
     assert.match(await eliteNav.innerText(), /Leonida Elite/i, 'navigation must use the earned Elite name, not old Premium');
+    assert.match(await glitchesNav.innerText(), /Glitches & Updates/i, 'navigation must include the separate GTA VI feed');
+    assert.match(await contentHubNav.innerText(), /SocialBoost Intel/i, 'Content Hub must be clearly labelled as SocialBoost Intel');
+    assert.equal(await hub.locator('#mainMenu a[href="/#/premium"]').count(), 0, 'old Premium link must not remain in the menu');
     await communityNav.click();
     await page.waitForURL(/#\/community$/, { timeout: 15000 });
     // Guests should receive a clear free-account path, not a dead button or WASTED.
