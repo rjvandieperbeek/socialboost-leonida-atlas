@@ -134,23 +134,33 @@ async function openRoute(page, route) {
     await hub.locator('#accountClose').click();
     reports.push({ route: '/community', ...communityEntry, guestAccountFlow: 'opened and closed with real controls' });
 
-    // The Premium route is the earned Elite experience, never an old subscription page.
+    // Both legacy Premium and current Elite routes must open the real gold Player Hub dashboard.
     response = await openRoute(page, '/elite');
-    await page.locator('.sb-elite-page').waitFor({ state: 'visible', timeout: 15000 });
-    const premium = await page.evaluate(() => ({
+    const eliteFrame = page.frames().find(frame => frame.url().includes('/ux-demo.html') && frame.url().includes('view=elite'));
+    assert.ok(eliteFrame, 'Elite must open its own Player Hub dashboard view');
+    await eliteFrame.waitForFunction(() => window.__sbUXDemoReady === true, null, { timeout: 10000 });
+    await eliteFrame.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 15000 });
+    const elite = await eliteFrame.evaluate(() => ({
       url: location.href,
       title: document.title,
-      heading: document.querySelector('.sb-elite-hero h1')?.innerText || '',
-      earnedStatus: /Verdien je status/i.test(document.body.innerText),
-      checkoutLinks: [...document.querySelectorAll('a,button')].filter(el => /stripe|checkout|betalen|abonnement/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length,
-      actions: [...document.querySelectorAll('.sb-elite-page a')].map(a => ({label:a.innerText.trim(),href:a.getAttribute('href')}))
+      dashboardVisible: !document.getElementById('dash').classList.contains('hidden'),
+      goldTheme: document.body.dataset.eliteDashboard === 'true',
+      progression: document.querySelector('.dashboard-progression')?.innerText || '',
+      rewardCards: document.querySelectorAll('#eliteRewardGrid .elite-reward-card').length,
+      checkoutLinks: [...document.querySelectorAll('#dash a,#dash button')].filter(el => /stripe|checkout|betalen|abonnement/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length,
+      actions: [...document.querySelectorAll('#dash a[href]')].map(a => ({label:a.innerText.trim(),href:a.getAttribute('href')}))
     }));
-    assert.equal(premium.earnedStatus, true, 'Premium route must explain earned Elite status');
-    assert.equal(premium.checkoutLinks, 0, 'Elite must not expose payment, subscription or checkout');
-    assert.ok(premium.actions.some(a => a.href === '#/progress'), 'Elite must link to the real progress page');
-    assert.ok(premium.actions.some(a => a.href === '#/map'), 'Elite must link to the map');
-    reports.push({ route: '/elite', ...premium });
-
+    assert.equal(elite.dashboardVisible, true, 'Elite must open directly on the player dashboard');
+    assert.equal(elite.goldTheme, true, 'Elite dashboard must use its gold identity');
+    assert.match(elite.progression, /Totale XP/);
+    assert.match(elite.progression, /Level/);
+    assert.match(elite.progression, /Dagen streak/);
+    assert.equal(elite.rewardCards, 15, 'all 15 free level rewards must be visible');
+    assert.equal(elite.checkoutLinks, 0, 'Elite must not expose payment, subscription or checkout');
+    assert.ok(elite.actions.some(a => a.href === '/#/map'), 'Elite must link to the map');
+    assert.ok(elite.actions.some(a => a.href === '/#/tracker'), 'Elite must link to collectibles');
+    assert.ok(elite.actions.some(a => a.href === '/#/saved'), 'Elite must link to the saved plan');
+    reports.push({ route: '/elite', ...elite });
     // The exact broken #/content route must open the Content Hub, with working filters and refresh.
     response = await openRoute(page, '/content');
     await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 20000 });
