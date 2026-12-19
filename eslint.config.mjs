@@ -47,6 +47,21 @@ export default tseslint.config(
     },
   },
   {
+    files: ['scripts/auto-content.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
+        MutationObserver: 'readonly',
+        CustomEvent: 'readonly',
+        location: 'readonly',
+      },
+    },
+  },
+  {
     files: ['player-hub/socialboost-content.js'],
     languageOptions: {
       globals: {
