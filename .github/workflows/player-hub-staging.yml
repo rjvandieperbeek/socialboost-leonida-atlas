@@ -104,6 +104,8 @@ jobs:
           grep -q "renderMyLeonida();" player-hub/players.js
           grep -q "window.__sbEliteRoutePending = true" player-hub/players.js
           grep -q "requestedWorkspace==='elite'" player-hub/ux-demo.html
+          grep -q 'id="eliteRewardGrid"' player-hub/ux-demo.html
+          grep -q "const ELITE_REWARDS" player-hub/ux-demo.html
           grep -q "EXTRA_PAGES.content" player-hub/players.js
           grep -q "EXTRA_PAGES.glitches" player-hub/players.js
           grep -q "SocialBoostGta6Content" player-hub/players.js
@@ -806,7 +808,9 @@ jobs:
               progression:document.querySelector('.dashboard-progression')?.innerText||'',
               links:[...document.querySelectorAll('#dash a[href]')].map(x=>({text:x.innerText,href:x.getAttribute('href')})),
               accountButton:!!document.getElementById('accountLink'),
-              missionPanel:!!document.getElementById('missionPanel')
+              missionPanel:!!document.getElementById('missionPanel'),
+              rewardCards:document.querySelectorAll('#eliteRewardGrid .elite-reward-card').length,
+              rewardCount:document.getElementById('eliteRewardCount')?.innerText||''
             }));
             const desktop=await inspect();
             await page.screenshot({path:'artifacts/leonida-elite-dashboard-desktop.png',fullPage:true});
@@ -822,6 +826,7 @@ jobs:
               savedPlan:desktop.links.some(x=>x.href==='/#/saved'),
               account:desktop.accountButton,
               missions:desktop.missionPanel,
+              rewardCatalog:desktop.rewardCards===15&&/\/ 15 vrijgespeeld/.test(desktop.rewardCount),
               noCheckout:!desktop.links.some(x=>/(stripe|checkout|payment|subscribe|premium)/i.test(x.href||'')),
               noOverflow:mobile.width<=mobile.viewport
             },errors};
