@@ -15,7 +15,6 @@ require_once $privateLibraryDir . '/ProgressionClaims.php';
  * Config is deliberately outside the web root: ~/private/playerhub/config.php
  * Routes: GET /api/v1/session, POST /api/v1/login, POST /api/v1/logout
  */
-const SB_ALLOWED_ORIGIN = 'https://player-test.socialboost.nl';
 const SB_SESSION_COOKIE = 'sbph_session';
 const SB_CSRF_COOKIE = 'sbph_csrf';
 const SB_SESSION_SECONDS = 2592000;
@@ -39,15 +38,44 @@ function csrfCookieOptions(int $expires): array {
     return ['expires' => $expires, 'path' => '/api/v1', 'secure' => true, 'httponly' => false, 'samesite' => 'Strict'];
 }
 
+function playerHubEnvironment(): ?array {
+    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $host = strtolower(preg_replace('/:\\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+    if (!$documentRoot) return null;
+    $root = basename($documentRoot);
+    if ($root === 'player-test.socialboost.nl' && $host === 'player-test.socialboost.nl') {
+        return [
+            'database' => 'sb_playerhub_test',
+            'canonical_origin' => 'https://player-test.socialboost.nl',
+            'allowed_origins' => ['https://player-test.socialboost.nl'],
+        ];
+    }
+    if ($root === 'socialboost.nl' && in_array($host, ['socialboost.nl', 'www.socialboost.nl'], true)) {
+        return [
+            'database' => 'sb_playerhub_prod',
+            'canonical_origin' => 'https://www.socialboost.nl',
+            'allowed_origins' => ['https://www.socialboost.nl', 'https://socialboost.nl'],
+        ];
+    }
+    return null;
+}
+function canonicalOrigin(): string {
+    $environment = playerHubEnvironment();
+    if (!$environment) fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
+    return (string)$environment['canonical_origin'];
+}
 function appConfig(): array {
     $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
-        fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
-    }
+    $environment = playerHubEnvironment();
+    if (!$documentRoot || !$environment) fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
     $configPath = dirname($documentRoot) . '/private/playerhub/config.php';
     if (!is_file($configPath)) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
     $config = require $configPath;
-    return is_array($config) ? $config : [];
+    if (!is_array($config)) fail(500, 'CONFIG_INVALID', 'API configuration is invalid.');
+    if (($config['db']['database'] ?? '') !== $environment['database']) {
+        fail(500, 'DATABASE_SCOPE_INVALID', 'API database scope check failed.');
+    }
+    return $config;
 }
 function smtpRead($socket, array $expected, string $stage = 'command'): bool {
     $response = '';
@@ -126,12 +154,12 @@ function sendSmtpEmail(string $email, string $subject, string $body, array $conf
     }
 }
 function sendVerificationEmail(string $email, string $token, array $config): bool {
-    $url = SB_ALLOWED_ORIGIN . '/#/players?account=verify&token=' . rawurlencode($token);
+    $url = canonicalOrigin() . '/#/players?account=verify&token=' . rawurlencode($token);
     $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
     return sendSmtpEmail($email, 'Bevestig je SocialBoost Player Hub-account', $body, $config);
 }
 function sendPasswordResetEmail(string $email, string $token, array $config): bool {
-    $url = SB_ALLOWED_ORIGIN . '/#/players?account=reset-password&token=' . rawurlencode($token);
+    $url = canonicalOrigin() . '/#/players?account=reset-password&token=' . rawurlencode($token);
     $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
     return sendSmtpEmail($email, 'Wachtwoord opnieuw instellen — SocialBoost Player Hub', $body, $config);
 }
@@ -146,16 +174,8 @@ function requireUser(PDO $pdo): array {
 function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
-    // The staging document root is a sibling of the private account directory.
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
-        fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
-    }
-    $configPath = dirname($documentRoot) . '/private/playerhub/config.php';
-    if (!is_file($configPath)) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
-    $config = require $configPath;
+    $config = appConfig();
     $d = $config['db'] ?? [];
-    if (($d['database'] ?? '') !== 'sb_playerhub_test') fail(500, 'DATABASE_SCOPE_INVALID', 'API database scope check failed.');
     try {
         $pdo = new PDO(
             'mysql:host=' . $d['host'] . ';port=' . $d['port'] . ';dbname=' . $d['database'] . ';charset=utf8mb4',
@@ -181,7 +201,10 @@ function db(): PDO {
 }
 function requireOrigin(): void {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    if ($origin !== SB_ALLOWED_ORIGIN) fail(403, 'ORIGIN_REJECTED', 'Request origin was not accepted.');
+    $environment = playerHubEnvironment();
+    if (!$environment || !in_array($origin, $environment['allowed_origins'], true)) {
+        fail(403, 'ORIGIN_REJECTED', 'Request origin was not accepted.');
+    }
 }
 function requireCsrf(): void {
     requireOrigin();
@@ -1550,7 +1573,7 @@ if ($method === 'POST' && $path === '/api/v1/profile/share-link') {
         $save = $pdo->prepare('UPDATE player_profiles SET public_slug=? WHERE user_id=? AND visibility=\'public\'');
         $save->execute([$slug,$user['id']]);
     }
-    respond(200, ['ok'=>true,'data'=>['slug'=>$slug,'url'=>SB_ALLOWED_ORIGIN . '/#/players?public=' . $slug]]);
+    respond(200, ['ok'=>true,'data'=>['slug'=>$slug,'url'=>canonicalOrigin() . '/#/players?public=' . $slug]]);
 }
 
 if ($method === 'PUT' && $path === '/api/v1/profile/privacy') {
@@ -1603,7 +1626,7 @@ if ($method === 'POST' && $path === '/api/v1/community/shares') {
     $token = bin2hex(random_bytes(32));
     $insert = $pdo->prepare("INSERT INTO player_public_shares (owner_user_id,share_token_hash,resource_type,resource_id,title,public_payload,status) VALUES (?,?,?,?,?,?,'pending')");
     $insert->execute([$user['id'],hash('sha256',$token),$clean['type'],$clean['resourceId'],$clean['title'],json_encode($clean['payload'],JSON_UNESCAPED_UNICODE)]);
-    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'shareUrl'=>SB_ALLOWED_ORIGIN . '/#/players?share=' . $token,'message'=>'Je inzending staat klaar voor moderatie.']]);
+    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'shareUrl'=>canonicalOrigin() . '/#/players?share=' . $token,'message'=>'Je inzending staat klaar voor moderatie.']]);
 }
 if ($method === 'GET' && preg_match('#^/api/v1/community/shares/([a-f0-9]{64})$#',$path,$m)) {
     $q = $pdo->prepare("SELECT s.title,s.resource_type,s.public_payload,p.gamertag FROM player_public_shares s JOIN users u ON u.id=s.owner_user_id JOIN player_profiles p ON p.user_id=s.owner_user_id WHERE s.share_token_hash=? AND s.status='approved' AND u.status='active' LIMIT 1");
