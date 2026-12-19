@@ -63,8 +63,11 @@ jobs:
           test -s scripts/test_gta6_updates.py
           test -s data/auto_news.json
           test -s data/auto_clips.json
+          python3 -m json.tool content/socialboost_news.json >/dev/null
+          python3 -m json.tool content/socialboost_videos.json >/dev/null
           python3 -m json.tool data/auto_news.json >/dev/null
           python3 -m json.tool data/auto_clips.json >/dev/null
+          python3 scripts/test_socialboost_content.py
           python3 scripts/test_gta6_updates.py
           node --check scripts/auto-content.js
           test -s player-hub/community-e2e.test.cjs
