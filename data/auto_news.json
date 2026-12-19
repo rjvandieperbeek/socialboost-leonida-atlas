@@ -2,22 +2,6 @@
   "updatedAt": "2026-12-19T07:14:25+00:00",
   "items": [
     {
-      "id": "https://www.rockstargames.com/newswire/article/178oa87k22o9k5/grand-theft-auto-vi-original-score-by-justice-out-now",
-      "title": "Grand Theft Auto VI: Original Score by Justice Out Now",
-      "summary": "Rockstar bevestigt dat de originele GTA VI-score van Justice, met 51 tracks, beschikbaar is via streamingdiensten en op cd en vinyl. Officiële soundtrackupdate; geen gameplay- of patchaankondiging.",
-      "publishedAt": "2026-12-11",
-      "category": "GTA VI News",
-      "source": "Rockstar Games Newswire",
-      "sourceType": "Official",
-      "sourceUrl": "https://www.rockstargames.com/newswire/article/178oa87k22o9k5/grand-theft-auto-vi-original-score-by-justice-out-now",
-      "videoId": "",
-      "embedUrl": "",
-      "gameMode": "Both / unverified",
-      "topic": "Soundtrack",
-      "verificationStatus": "Official source",
-      "channelName": "Rockstar Games"
-    },
-    {
       "id": "https://www.gta6zero.com/en/guides/gta-6-glitches-cars-weapons-wanted-level-and-map-what-works-in-december",
       "title": "GTA 6 glitches that work in December: the December 18 list and what is gone",
       "summary": "GTA6Zero vat op 18 december meldingen samen over glitches die na update 1.003.001 nog worden gerapporteerd en welke zijn gepatcht. De site vermeldt dat de methodes niet zelf zijn getest; dit is community-informatie en geen bevestiging van Rockstar.",
@@ -32,6 +16,22 @@
       "topic": "Glitches",
       "verificationStatus": "Community • niet geverifieerd",
       "channelName": "GTA6Zero"
+    },
+    {
+      "id": "https://www.rockstargames.com/newswire/article/178oa87k22o9k5/grand-theft-auto-vi-original-score-by-justice-out-now",
+      "title": "Grand Theft Auto VI: Original Score by Justice Out Now",
+      "summary": "Rockstar bevestigt dat de originele GTA VI-score van Justice, met 51 tracks, beschikbaar is via streamingdiensten en op cd en vinyl. Officiële soundtrackupdate; geen gameplay- of patchaankondiging.",
+      "publishedAt": "2026-12-11",
+      "category": "GTA VI News",
+      "source": "Rockstar Games Newswire",
+      "sourceType": "Official",
+      "sourceUrl": "https://www.rockstargames.com/newswire/article/178oa87k22o9k5/grand-theft-auto-vi-original-score-by-justice-out-now",
+      "videoId": "",
+      "embedUrl": "",
+      "gameMode": "Both / unverified",
+      "topic": "Soundtrack",
+      "verificationStatus": "Official source",
+      "channelName": "Rockstar Games"
     },
     {
       "id": "https://www.youtube.com/shorts/T95WGWkx7P0",
