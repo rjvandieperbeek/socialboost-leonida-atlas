@@ -53,7 +53,7 @@ async function openRoute(page, route) {
       link: card.querySelector('a')?.getAttribute('href') || ''
     }));
     assert.match(internalPlayerHub.title, /Verdien je status met XP/i);
-    assert.equal(internalPlayerHub.link, '#/elite');
+    assert.equal(internalPlayerHub.link, '#/premium');
     assert.doesNotMatch(internalPlayerHub.text, /SocialBoost Premium|Premium-abonnement|Stripe|checkout|advertentievrij/i);
     reports.push({ route: '/players?account=1', eliteCard: internalPlayerHub });
 
@@ -94,7 +94,7 @@ async function openRoute(page, route) {
     await hub.locator('#menuToggle[aria-expanded="true"]').waitFor({ state: 'visible', timeout: 5000 });
     await hub.locator('#mainMenu:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
     const communityNav = hub.locator('#mainMenu a[href="/#/community"]');
-    const eliteNav = hub.locator('#mainMenu a[href="/#/elite"]');
+    const eliteNav = hub.locator('#mainMenu a[href="/#/premium"]');
     const glitchesNav = hub.locator('#mainMenu a[href="/#/glitches"]');
     const contentHubNav = hub.locator('#mainMenu a[href="/#/content"]');
     await communityNav.waitFor({ state: 'visible', timeout: 5000 });
@@ -105,7 +105,7 @@ async function openRoute(page, route) {
     assert.match(await eliteNav.innerText(), /Leonida Elite/i, 'navigation must use the earned Elite name, not old Premium');
     assert.match(await glitchesNav.innerText(), /Glitches & Updates/i, 'navigation must include the separate GTA VI feed');
     assert.match(await contentHubNav.innerText(), /SocialBoost Intel/i, 'Content Hub must be clearly labelled as SocialBoost Intel');
-    assert.equal(await hub.locator('#mainMenu a[href="/#/premium"]').count(), 0, 'old Premium link must not remain in the menu');
+    assert.equal(await hub.locator('#mainMenu a[href="/#/premium"]').count(), 1, 'the old hash must resolve to the new earned Elite dashboard');
     await communityNav.click();
     await page.waitForURL(/#\/community$/, { timeout: 15000 });
     // Guests should receive a clear free-account path, not a dead button or WASTED.
@@ -135,7 +135,7 @@ async function openRoute(page, route) {
     reports.push({ route: '/community', ...communityEntry, guestAccountFlow: 'opened and closed with real controls' });
 
     // Both legacy Premium and current Elite routes must open the real gold Player Hub dashboard.
-    response = await openRoute(page, '/elite');
+    response = await openRoute(page, '/premium');
     const eliteIframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
     await eliteIframe.waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForFunction(() => {
@@ -166,7 +166,7 @@ async function openRoute(page, route) {
     assert.ok(elite.actions.some(a => a.href === '/#/map'), 'Elite must link to the map');
     assert.ok(elite.actions.some(a => a.href === '/#/tracker'), 'Elite must link to collectibles');
     assert.ok(elite.actions.some(a => a.href === '/#/saved'), 'Elite must link to the saved plan');
-    reports.push({ route: '/elite', ...elite });
+    reports.push({ route: '/premium', ...elite });
     // The exact broken #/content route must open the Content Hub, with working filters and refresh.
     response = await openRoute(page, '/content');
     await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 20000 });
@@ -306,7 +306,7 @@ async function openRoute(page, route) {
     const mobileHub = page.frameLocator(progressFrameSelector);
     await mobileHub.locator('#menuToggle').click();
     const mobileCommunityNav = mobileHub.locator('#mainMenu a[href="/#/community"]');
-    const mobileEliteNav = mobileHub.locator('#mainMenu a[href="/#/elite"]');
+    const mobileEliteNav = mobileHub.locator('#mainMenu a[href="/#/premium"]');
     const mobileGlitchesNav = mobileHub.locator('#mainMenu a[href="/#/glitches"]');
     await mobileCommunityNav.waitFor({ state: 'visible', timeout: 5000 });
     await mobileEliteNav.waitFor({ state: 'visible', timeout: 5000 });
