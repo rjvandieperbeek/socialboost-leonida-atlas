@@ -257,11 +257,11 @@ jobs:
             done
             echo "ROUTE_SCAN_BEGIN staging document root"
             echo "INDEX_SCRIPT_TAGS"
-            grep -nEi '<script[^>]+src=|<base|http-equiv' "$docroot/index.html" | head -50 || true
+            grep -nEi "<script[^>]+src=|<base|http-equiv" "$docroot/index.html" | head -50 || true
             echo "ROUTE_SOURCE_MATCHES"
             grep -R -nI -E "ux-demo|dashboard-fullscreen|location\\.href|location\\.assign|window\\.location|document\\.location|top\\.location|header[[:space:]]*\\([^)]*[Ll]ocation|Location:|http-equiv|serviceWorker|Response\\.redirect|clients\\.navigate" "$docroot" --exclude-dir=vendor --exclude='*.map' --exclude='*.min.js' 2>/dev/null | head -100 || true
             echo "SERVICE_WORKER_FILES"
-            find "$docroot" -maxdepth 4 -type f | grep -Ei 'service.?worker|(^|/)sw([.-]|$)|worker' | head -30 || true
+            find "$docroot" -maxdepth 4 -type f | grep -Ei "service.?worker|(^|/)sw([.-]|$)|worker" | head -30 || true
             find "$docroot" -maxdepth 3 -type f \( -name "*.html" -o -name "*.js" -o -name "*.php" -o -name ".htaccess" \) -print0 | xargs -0 grep -nEi "ux-demo|dashboard-fullscreen|location\.replace|location\.href|location\.assign|window\.location|document\.location|top\.location|header[[:space:]]*\([^)]*[Ll]ocation|Location:|http-equiv|serviceWorker\.register|clients\.navigate|Response\.redirect" 2>/dev/null | head -100 || true
             echo "ROUTE_SCAN_END staging document root"
             for name in MapIdentityAdapter.php ProgressionClaims.php; do
