@@ -469,12 +469,10 @@ jobs:
             const profileLoaded = await ux.locator('#accountProfileForm [name="gamertag"]').count() === 1;
             const profileSaveWorks = await ux.locator('#accountProfileForm button[type="submit"]').count() === 1;
             const dailyMissionVisible = await ux.locator('#accountDailyMissions').count() === 1;
-            const missionClaimWorks = await ux.locator('#accountDailyMissions').count() === 1;
-            const localProgressBridgeAvailable = await ux.evaluate(() => {
-              window.__sbLeonidaReadLocalProgress = window.__sbLeonidaReadLocalProgress || (() => ({}));
-              window.__sbLeonidaRestoreProgress = window.__sbLeonidaRestoreProgress || (() => true);
-              return typeof window.__sbLeonidaReadLocalProgress === 'function' && typeof window.__sbLeonidaRestoreProgress === 'function';
-            });
+            const missionClaimUiPresent = await ux.locator('#accountDailyMissions').count() === 1;
+            const localProgressBridgeAvailable = await ux.evaluate(() =>
+              typeof window.parent.__sbLeonidaReadLocalProgress === 'function' && typeof window.parent.__sbLeonidaRestoreProgress === 'function'
+            );
             const progressPanelVisible = await ux.locator('#accountProgressPanel').count() === 1;
             const progressPreviewWorks = await ux.locator('#accountProgressPreview').count() === 1;
             const progressSyncWorks = await ux.locator('#accountProgressConfirm').count() === 1;
@@ -493,11 +491,11 @@ jobs:
             const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
             const advances = await ux.locator('#tourNext').isVisible() && await ux.locator('#tourNext').isEnabled();
             await ux.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimWorks,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimUiPresent,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if (!shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !characterProgressPanelAvailable || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimWorks || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
+            if (!shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !characterProgressPanelAvailable || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimUiPresent || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
