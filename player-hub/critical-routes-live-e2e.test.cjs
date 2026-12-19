@@ -46,6 +46,9 @@ async function openRoute(page, route) {
     // their real buttons, after which the actual Player Hub must be visible.
     let response = await openRoute(page, '/players');
     assert.equal(response?.status(), 200, 'Mijn Leonida must return HTTP 200');
+    // Hash-only route changes are client-side SPA navigations and correctly have
+    // no new network response. Retain the document's initial HTTP status instead.
+    const documentHttpStatus = response.status();
     // Mijn Leonida is rendered inside its dedicated iframe. Querying the host
     // document here produced a false failure even when the real page was loaded.
     const hubFrameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
@@ -84,7 +87,6 @@ async function openRoute(page, route) {
       accountEntryVisible: !!document.querySelector('#accountLink') && !document.querySelector('#accountLink').hidden,
       wasted: /WASTED|That page does not exist/i.test(body.innerText)
     }));
-    assert.equal(response?.status(), 200, 'Community route must return HTTP 200');
     assert.equal(communityEntry.wasted, false, 'Community route must not show WASTED');
     assert.equal(communityEntry.communityVisible, true, 'Direct Community route must open the dedicated Community workspace');
     assert.match(communityEntry.heading, /Jouw plek in Leonida/i, 'Community route must show its own heading, not the Mijn Leonida dashboard');
@@ -104,7 +106,6 @@ async function openRoute(page, route) {
       wasted: /WASTED|That page does not exist/i.test(document.body.innerText),
       checkoutLinks: [...document.querySelectorAll('a,button')].filter(el => /stripe|checkout|betalen|abonnement afsluiten/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length
     }));
-    assert.equal(response?.status(), 200, 'Premium legacy route must return HTTP 200');
     assert.equal(premium.wasted, false, 'Premium legacy route must not show WASTED');
     assert.match(premium.heading, /ruimte voor jouw reis/i, 'Premium legacy route must render the Leonida+ page');
     assert.equal(premium.checkoutLinks, 0, 'Leonida+ must remain free and must not expose payment or checkout');
@@ -128,7 +129,6 @@ async function openRoute(page, route) {
       empty: document.querySelector('.sb-ch-empty')?.innerText || '',
       separation: !!document.querySelector('.sb-ch-separation')
     }));
-    assert.equal(response?.status(), 200, 'News route must return HTTP 200');
     assert.match(news.heading, /Nieuws & updates/i, 'news route must show the correct page heading');
     assert.ok(Number.parseInt(news.count, 10) > 0, 'news route must show real published news cards, not an empty feed: ' + JSON.stringify(news));
     assert.equal(news.separation, true, 'news must clearly identify the separate SocialBoost Intel environment');
@@ -150,7 +150,6 @@ async function openRoute(page, route) {
       updateText: document.querySelector('.sb-ch-updated')?.innerText || '',
       empty: document.querySelector('.sb-ch-empty')?.innerText || ''
     }));
-    assert.equal(response?.status(), 200, 'SocialBoost Intel route must return HTTP 200');
     assert.equal(intel.featuredNews, true, 'SocialBoost Intel must visibly render featured news');
     assert.equal(intel.featuredVideo, true, 'SocialBoost Intel must visibly render a featured video');
     assert.ok(intel.videoCards > 0, 'SocialBoost Intel must render video cards from the live feed');
@@ -166,7 +165,7 @@ async function openRoute(page, route) {
     await iframe.waitFor({ state: 'visible', timeout: 10000 });
     const iframeSrc = await iframe.getAttribute('src');
     assert.match(iframeSrc, /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/);
-    reports.push({ route: '/socialboost-videos', httpStatus: response?.status(), firstVideoTitle: videoTitle, iframeSrc });
+    reports.push({ route: '/socialboost-videos', httpStatus: documentHttpStatus, firstVideoTitle: videoTitle, iframeSrc });
 
     // Progress is a legacy game tracker; make sure its first-run start-up panel
     // can be completed and that the cards begin near the content top on both sizes.
@@ -190,7 +189,6 @@ async function openRoute(page, route) {
         horizontalOverflow: document.documentElement.scrollWidth > innerWidth
       };
     });
-    assert.equal(response?.status(), 200, 'Progress route must return HTTP 200');
     assert.equal(progressDesktop.wasted, false, 'Progress route must not show WASTED');
     assert.ok(progressDesktop.cardCount >= 8, 'Progress must show its data cards');
     assert.ok(progressDesktop.firstGridOffset !== null && progressDesktop.firstGridOffset < 240, 'Progress cards must not be pushed down by a huge empty area: ' + JSON.stringify(progressDesktop));
