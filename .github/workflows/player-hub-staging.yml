@@ -239,13 +239,20 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in players.js players.css ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
+            for rel in players.js players.css ux-demo.html index.html index.php .htaccess api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
                 echo "Backed up $rel"
               else
                 echo "No previous file to back up: $rel"
+              fi
+            done
+            for file in "$HOME/.htaccess" "$docroot/.htaccess" "$docroot/index.html" "$docroot/index.php"; do
+              if [ -f "$file" ]; then
+                echo "ROUTE_INSPECT_BEGIN $file"
+                grep -nEi 'ux-demo|dashboard-fullscreen|RewriteRule|RewriteCond|window.location|location.replace|http-equiv=.refresh' "$file" | head -20 || true
+                echo "ROUTE_INSPECT_END $file"
               fi
             done
             for name in MapIdentityAdapter.php ProgressionClaims.php; do
