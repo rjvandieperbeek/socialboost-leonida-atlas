@@ -60,9 +60,19 @@ jobs:
           node --check player-hub/content-hub-e2e.test.cjs
           test -s player-hub/critical-routes-live-e2e.test.cjs
           node --check player-hub/critical-routes-live-e2e.test.cjs
+          node --check player-hub/progress-route-e2e.test.cjs
           node --check player-hub/socialboost-content.js
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
+          grep -q "EXTRA_PAGES.elite = renderPremium" player-hub/players.js
+          grep -q "EXTRA_PAGES.progress = renderProgress" player-hub/players.js
+          grep -q "Leonida Elite" player-hub/ux-demo.html
+          grep -q 'href="/#/community"' player-hub/ux-demo.html
+          grep -q 'href="/#/elite"' player-hub/ux-demo.html
+          if grep -Eqi 'Leonida\\+ Premium|Leonida\\+ is een optioneel abonnement|Verder naar Stripe|abonnement afsluiten' player-hub/players.js player-hub/ux-demo.html; then
+            echo "Legacy paid Premium navigation or checkout copy must not ship."
+            exit 1
+          fi
           grep -q "Geen abonnement" player-hub/players.js
           grep -q "Verdien je status" player-hub/players.js
           grep -q "EXTRA_PAGES.content" player-hub/players.js
