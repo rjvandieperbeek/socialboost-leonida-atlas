@@ -121,10 +121,23 @@ try {
     }
     if (!$ready) throw new RuntimeException('Isolated local API server did not become ready.');
 
+    $stage = 'sessie-authenticatie controleren';
+    $sessionCheck = phase4ApiRequest($port, 'GET', '/api/v1/session', $sessionToken, $csrf);
+    if ($sessionCheck['status'] !== 200 || ($sessionCheck['body']['data']['authenticated'] ?? false) !== true) {
+        $sessionCode = (string)($sessionCheck['body']['error']['code'] ?? 'NO_JSON_ERROR');
+        error_log('Phase 4 API session diagnostic: HTTP ' . $sessionCheck['status'] . ' code ' . preg_replace('/[^A-Z0-9_]/', '', $sessionCode));
+        throw new RuntimeException('Real API test session was not authenticated.');
+    }
+
     $stage = 'openbare spelers zoeken';
     $playerSearch = phase4ApiRequest($port, 'GET', '/api/v1/community/players?q=Phase4Check', $sessionToken, $csrf);
     $searchRows = $playerSearch['body']['data']['players'] ?? [];
-    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'publicSlug'), true)) throw new RuntimeException('Real API public player search failed.');
+    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'publicSlug'), true)) {
+        $apiCode = (string)($playerSearch['body']['error']['code'] ?? 'NO_JSON_ERROR');
+        $apiMessage = (string)($playerSearch['body']['error']['message'] ?? 'No JSON error message');
+        error_log('Phase 4 public search diagnostic: HTTP ' . $playerSearch['status'] . ' code ' . preg_replace('/[^A-Z0-9_]/', '', $apiCode) . ' message ' . substr(preg_replace('/[\\r\\n]+/', ' ', $apiMessage), 0, 160));
+        throw new RuntimeException('Real API public player search failed.');
+    }
 
     $stage = 'speler blokkeren';
     $block = phase4ApiRequest($port, 'POST', '/api/v1/community/blocks', $sessionToken, $csrf, ['publicSlug' => $slug]);
