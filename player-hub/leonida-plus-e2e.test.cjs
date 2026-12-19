@@ -26,6 +26,7 @@ const path = require('node:path');
    await dashboardFrame.waitFor();
    const frameSrc=await dashboardFrame.getAttribute('src');
    assert.match(frameSrc,/ux-demo\\.html/,'Elite must load the full Player Hub dashboard');
+   assert.match(frameSrc,/view=elite/,'Elite must open directly on the player dashboard view');
    assert.equal(await page.locator('.sb-elite-page').count(),0,'the old static Premium explainer must not be rendered');
    const layout=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,frameWidth:document.querySelector('iframe')?.getBoundingClientRect().width||0}));
    assert.ok(layout.width<=layout.viewport,'Elite dashboard frame must not overflow on mobile');
