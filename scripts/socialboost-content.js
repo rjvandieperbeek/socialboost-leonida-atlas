@@ -20,7 +20,7 @@
     rejected: 'Afgewezen',
   }[String(value || '').toLowerCase()] || 'Rechtenstatus onbekend');
 
-  EXTRA_PAGES.content = async function renderSocialBoostContent(params) {
+  EXTRA_PAGES.content = async function renderSocialBoostContent(_a, _b, params) {
     const news = (state.wiki?.news || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const glitches = (state.wiki?.gameplay || [])
       .filter((entry) => /glitch|exploit|bug|duplication/i.test(String(entry.name || '') + ' ' + (entry.tags || []).join(' ')))
