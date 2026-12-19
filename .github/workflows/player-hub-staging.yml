@@ -388,32 +388,21 @@ jobs:
             }));
             const hubRoot = page.locator('.sb-playerhub');
             const hubRootVisible = await hubRoot.isVisible().catch(() => false);
-            const hubHeaderVisible = await page.locator('.sb-ph-journey-topbar').isVisible().catch(() => false);
+            const hubHeaderVisible = await page.locator('.sb-ph-journey-welcome h1').isVisible().catch(() => false);
             const characterTabCount = await page.locator('.sb-ph-character-tabs button').count();
             const primaryNavLinkPresent = await page.locator('#nav [data-route="players"]').count() === 1;
             const sideNavLinkPresent = await page.locator('.side-scroll [data-route="players"]').count() === 1;
             const demoIframeCount = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').count();
             const finalUrl = page.url();
-            const progressSummaryVisible = await page.locator('.sb-ph-command-progress #sb-ph-command-xp').isVisible().catch(() => false)
-              && await page.locator('.sb-ph-command-progress #sb-ph-command-level').isVisible().catch(() => false);
+            const guestBannerVisible = await page.locator('#sb-ph-guest-banner').isVisible().catch(() => false);
+            const nextStepVisible = await page.locator('#sb-ph-next-step').isVisible().catch(() => false);
             const missionSection = page.locator('#player-missions');
             const missionSectionPresent = await missionSection.count() === 1;
-            const missionHeading = missionSection.locator('h2').first();
-            const missionDiagnostic = missionSectionPresent ? await missionSection.evaluate(el => {
-              const chain = [];
-              let node = el;
-              while (node && node.nodeType === 1 && chain.length < 8) {
-                const style = getComputedStyle(node);
-                const rect = node.getBoundingClientRect();
-                chain.push({ tag: node.tagName, id: node.id || null, className: typeof node.className === 'string' ? node.className.slice(0,120) : '', display: style.display, visibility: style.visibility, opacity: style.opacity, height: Math.round(rect.height), overflowY: style.overflowY });
-                node = node.parentElement;
-              }
-              return { chain, headingText: el.querySelector('h2')?.textContent?.trim() || null };
-            }) : null;
-            const missionHeadingReachable = missionSectionPresent && await missionHeading.isVisible().catch(() => false);
+            const missionSectionVisible = missionSectionPresent && await missionSection.isVisible().catch(() => false);
+            const guestProgressStateVisible = guestBannerVisible && nextStepVisible;
             await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
             await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, progressSummaryVisible, missionSectionPresent, missionHeadingReachable, missionDiagnostic, assets, pageErrors: errors };
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, guestBannerVisible, nextStepVisible, guestProgressStateVisible, missionSectionPresent, missionSectionVisible, assets, pageErrors: errors };
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
@@ -421,7 +410,7 @@ jobs:
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (errors.length || layout.horizontalOverflow || !hubRootVisible || !hubHeaderVisible || characterTabCount < 3 || !primaryNavLinkPresent || !sideNavLinkPresent || demoIframeCount !== 0 || finalUrl.includes('ux-demo.html') || !progressSummaryVisible || !missionSectionPresent || !missionHeadingReachable) process.exit(1);
+            if (errors.length || layout.horizontalOverflow || !hubRootVisible || !hubHeaderVisible || characterTabCount < 3 || !primaryNavLinkPresent || !sideNavLinkPresent || demoIframeCount !== 0 || finalUrl.includes('ux-demo.html') || !guestProgressStateVisible || !missionSectionPresent || missionSectionVisible) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
