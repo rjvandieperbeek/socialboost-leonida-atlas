@@ -8,14 +8,19 @@ declare(strict_types=1);
 $home = rtrim((string)getenv('HOME'), '/');
 $configPath = $home . '/private/playerhub/config.php';
 $migrationPath = $argv[1] ?? '';
+$expectedDatabase = $argv[2] ?? 'sb_playerhub_test';
+if (!in_array($expectedDatabase, ['sb_playerhub_test', 'sb_playerhub_prod'], true)) {
+    fwrite(STDERR, "Phase 4 migration blocked: expected database is not allowlisted.\n");
+    exit(3);
+}
 if ($home === '' || !is_file($configPath) || !is_file($migrationPath)) {
     fwrite(STDERR, "Phase 4 migration blocked: required private config or migration file is missing.\n");
     exit(2);
 }
 $config = require $configPath;
 $db = is_array($config) ? ($config['db'] ?? []) : [];
-if (($db['database'] ?? '') !== 'sb_playerhub_test') {
-    fwrite(STDERR, "Phase 4 migration blocked: database scope is not sb_playerhub_test.\n");
+if (($db['database'] ?? '') !== $expectedDatabase) {
+    fwrite(STDERR, "Phase 4 migration blocked: database scope does not match the explicitly requested environment.\n");
     exit(3);
 }
 try {
