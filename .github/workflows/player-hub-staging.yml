@@ -239,7 +239,7 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in players.js players.css ux-demo.html index.html index.php .htaccess api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
+            for rel in players.js players.css player-hub/players.js player-hub/players.css ux-demo.html index.html index.php .htaccess api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
@@ -258,6 +258,7 @@ jobs:
             echo "ROUTE_SCAN_BEGIN staging document root"
             echo "INDEX_SCRIPT_TAGS"
             grep -nEi "<script[^>]+src=|<base|http-equiv" "$docroot/index.html" | head -50 || true
+            grep -nEi 'player-hub/players\\.(js|css)' "$docroot/index.html" | head -10 || true
             echo "ROUTE_SOURCE_MATCHES"
             grep -R -nI -E "ux-demo|dashboard-fullscreen|location\\.href|location\\.assign|window\\.location|document\\.location|top\\.location|header[[:space:]]*\\([^)]*[Ll]ocation|Location:|http-equiv|serviceWorker|Response\\.redirect|clients\\.navigate" "$docroot" --exclude-dir=vendor --exclude='*.map' --exclude='*.min.js' 2>/dev/null | head -100 || true
             echo "SERVICE_WORKER_FILES"
@@ -279,7 +280,9 @@ jobs:
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/backup_phase4_database.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/player-hub"'
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
       - name: Inspect the live staging page in Chromium
@@ -385,8 +388,12 @@ jobs:
             }));
             const hubRoot = page.locator('.sb-playerhub');
             const hubRootVisible = await hubRoot.isVisible().catch(() => false);
-            const hubHeaderVisible = await page.locator('.sb-ph-reference-header').isVisible().catch(() => false);
+            const hubHeaderVisible = await page.locator('.sb-ph-journey-topbar').isVisible().catch(() => false);
             const characterTabCount = await page.locator('.sb-ph-character-tabs button').count();
+            const primaryNavLinkPresent = await page.locator('#nav [data-route="players"]').count() === 1;
+            const sideNavLinkPresent = await page.locator('.side-scroll [data-route="players"]').count() === 1;
+            const demoIframeCount = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').count();
+            const finalUrl = page.url();
             const progressSummaryVisible = await page.locator('.sb-ph-command-progress #sb-ph-command-xp').isVisible().catch(() => false)
               && await page.locator('.sb-ph-command-progress #sb-ph-command-level').isVisible().catch(() => false);
             const missionSection = page.locator('#player-missions');
@@ -396,7 +403,7 @@ jobs:
             const missionHeadingReachable = missionSectionPresent && await missionHeading.isVisible().catch(() => false);
             await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
             await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, characterTabCount, progressSummaryVisible, missionSectionPresent, missionHeadingReachable, assets, pageErrors: errors };
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, progressSummaryVisible, missionSectionPresent, missionHeadingReachable, assets, pageErrors: errors };
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
@@ -404,7 +411,7 @@ jobs:
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (errors.length || layout.horizontalOverflow || !hubRootVisible || !hubHeaderVisible || characterTabCount < 3 || !progressSummaryVisible || !missionSectionPresent || !missionHeadingReachable) process.exit(1);
+            if (errors.length || layout.horizontalOverflow || !hubRootVisible || !hubHeaderVisible || characterTabCount < 3 || !primaryNavLinkPresent || !sideNavLinkPresent || demoIframeCount !== 0 || finalUrl.includes('ux-demo.html') || !progressSummaryVisible || !missionSectionPresent || !missionHeadingReachable) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
