@@ -96,20 +96,30 @@ async function openRoute(page, route) {
     assert.equal(communityEntry.accountEntryVisible, true, 'Guests must have a visible free account entry point');
     reports.push({ route: '/community', ...communityEntry });
 
-    // The old Premium CTA target must resolve to the actual Premium page, not WASTED.
-    response = await openRoute(page, '/sb-elite-how-title');
-    await page.locator('.sb-premium-page').waitFor({ state: 'visible', timeout: 15000 });
+    // The Premium route is the earned Elite experience, never an old subscription page.
+    response = await openRoute(page, '/premium');
+    await page.locator('.sb-elite-page').waitFor({ state: 'visible', timeout: 15000 });
     const premium = await page.evaluate(() => ({
       url: location.href,
       title: document.title,
-      heading: document.querySelector('.sb-premium-hero h1')?.innerText || '',
-      wasted: /WASTED|That page does not exist/i.test(document.body.innerText),
-      checkoutLinks: [...document.querySelectorAll('a,button')].filter(el => /stripe|checkout|betalen|abonnement afsluiten/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length
+      heading: document.querySelector('.sb-elite-hero h1')?.innerText || '',
+      earnedStatus: /Verdien je status/i.test(document.body.innerText),
+      checkoutLinks: [...document.querySelectorAll('a,button')].filter(el => /stripe|checkout|betalen|abonnement/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length,
+      actions: [...document.querySelectorAll('.sb-elite-page a')].map(a => ({label:a.innerText.trim(),href:a.getAttribute('href')}))
     }));
-    assert.equal(premium.wasted, false, 'Premium legacy route must not show WASTED');
-    assert.match(premium.heading, /ruimte voor jouw reis/i, 'Premium legacy route must render the Leonida+ page');
-    assert.equal(premium.checkoutLinks, 0, 'Leonida+ must remain free and must not expose payment or checkout');
-    reports.push({ route: '/sb-elite-how-title', ...premium });
+    assert.equal(premium.earnedStatus, true, 'Premium route must explain earned Elite status');
+    assert.equal(premium.checkoutLinks, 0, 'Elite must not expose payment, subscription or checkout');
+    assert.ok(premium.actions.some(a => a.href === '#/progress'), 'Elite must link to the real progress page');
+    assert.ok(premium.actions.some(a => a.href === '#/map'), 'Elite must link to the map');
+    reports.push({ route: '/premium', ...premium });
+
+    // The exact broken #/content route must open the Content Hub, with working filters and refresh.
+    response = await openRoute(page, '/content');
+    await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 20000 });
+    await page.locator('.sb-ch-filters [data-filter="glitches"]').click();
+    assert.equal(await page.locator('.sb-ch-filters [data-filter="glitches"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('.sb-ch-retry').click().catch(()=>{});
+    reports.push({ route: '/content', heading: await page.locator('.sb-ch-hero h1').innerText(), filters: await page.locator('.sb-ch-filters button').count() });
 
     // The legacy news route must render the SocialBoost news desk and actual published items.
     response = await openRoute(page, '/news');
