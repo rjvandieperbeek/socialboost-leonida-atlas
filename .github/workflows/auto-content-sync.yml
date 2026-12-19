@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: leonida-player-test-pipeline
+  group: socialboost-staging-publish
   cancel-in-progress: false
 
 jobs:
