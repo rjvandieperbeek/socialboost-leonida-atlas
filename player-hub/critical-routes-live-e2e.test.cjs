@@ -46,8 +46,14 @@ async function openRoute(page, route) {
       label: link.textContent.trim(),
       href: link.getAttribute('href') || ''
     })));
-    const hasHostRoute = (route, label) => hostNavigation.some(link =>
-      new RegExp('^/?#/' + route + '
+    const hasHostRoute = (route, label) => hostNavigation.some(link => {
+      const href = link.href.startsWith('/#') ? link.href.slice(1) : link.href;
+      return href === '#/' + route && label.test(link.label);
+    });
+    assert.ok(hasHostRoute('community', /Community/i), 'host navigation must include Community: ' + JSON.stringify(hostNavigation));
+    assert.ok(hasHostRoute('elite', /Leonida Elite/i), 'host navigation must include Leonida Elite: ' + JSON.stringify(hostNavigation));
+    assert.ok(hasHostRoute('glitches', /Glitches & Updates/i), 'host navigation must include the separate GTA VI feed: ' + JSON.stringify(hostNavigation));
+    assert.equal(hostNavigation.some(link => /SocialBoost Premium|Premium-abonnement/i.test(link.label)), false, 'host navigation must not show the old paid Premium label');
 
     // The internal Player Hub fallback used by account flows must also show
     // earned Elite, never the retired paid Premium card.
