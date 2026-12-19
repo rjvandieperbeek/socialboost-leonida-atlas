@@ -1,4 +1,3 @@
-/* global window, document, fetch, URL, URLSearchParams, MutationObserver, CustomEvent, location */
 /* SocialBoost Leonida — curated automatic GTA VI intel. */
 (() => {
  'use strict';
@@ -10,7 +9,7 @@
  const rowsOf=d=>Array.isArray(d)?d:(Array.isArray(d?.items)?d.items:[]);
  async function load(name){
   try{const r=await fetch('./data/'+name,{headers:{Accept:'application/json'},cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return rowsOf(await r.json());}
-  catch(_){try{const r=await fetch('./api/'+name,{headers:{Accept:'application/json'}});if(!r.ok)throw Error();return rowsOf(await r.json());}catch{return [];}}
+  catch(_){try{const r=await fetch('./api/'+name,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status,{cause:_});return rowsOf(await r.json());}catch{return [];}}
  }
  let clips=[],news=[],ready=false,activeView=null,activeParams=new URLSearchParams();
  const all=()=>{
