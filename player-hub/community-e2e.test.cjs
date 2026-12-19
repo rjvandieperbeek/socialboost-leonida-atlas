@@ -145,7 +145,26 @@ const { URL } = require('node:url');
 
     await page.keyboard.press('Escape');
     await page.locator('#communityModal').waitFor({ state: 'hidden' });
-    console.log(JSON.stringify({ passed: true, calls: calls.length, shareTypes: sharePosts.map(call => call.body.resourceType), pageErrors }, null, 2));
+
+    // Verify the same authenticated Community entry inside the native Player Hub, not only the UX demo.
+    const nativeResponse = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    assert.equal(nativeResponse?.status(), 200, 'native Player Hub must load for the authenticated Community test');
+    await page.locator('.sb-playerhub').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => document.body.classList.contains('sb-my-leonida-active'));
+    const consentChoice = page.getByText('Alleen noodzakelijk', { exact: true }).last();
+    if (await consentChoice.count() && await consentChoice.isVisible().catch(() => false)) {
+      await consentChoice.evaluate(element => element.click());
+    }
+    await page.locator('#sb-ph-command-community').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('#sb-ph-command-community').click();
+    await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('#sb-ph-community-feed').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await page.locator('#sb-ph-moderation-panel').evaluate(el => el.hidden), true, 'native Player Hub moderation must remain hidden for a non-moderator');
+    await page.locator('#sb-ph-community-close').click();
+    await page.locator('#sb-ph-community-tools').waitFor({ state: 'hidden', timeout: 5000 });
+    assert.equal(pageErrors.length, 0, 'native Player Hub Community must not produce JavaScript errors: ' + pageErrors.join('; '));
+
+    console.log(JSON.stringify({ passed: true, nativeCommunity: true, calls: calls.length, shareTypes: sharePosts.map(call => call.body.resourceType), pageErrors }, null, 2));
   } finally {
     await browser.close();
   }
