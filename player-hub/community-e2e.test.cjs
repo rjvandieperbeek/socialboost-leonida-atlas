@@ -4,7 +4,9 @@ const { URL } = require('node:url');
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // Block the host service worker so Playwright's API mocks also cover the native Player Hub.
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  const page = await context.newPage();
   const calls = [];
   const pageErrors = [];
   const shares = [];
@@ -48,6 +50,8 @@ const { URL } = require('node:url');
     if (path === '/community/follows' && method === 'POST') return ok({ following: true });
     if (/^\/community\/follows\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ following: false, changed: true });
     if (path === '/community/follows' && method === 'GET') return ok({ players: [] });
+    if (path === '/community/blocks' && method === 'GET') return ok({ blocks: [] });
+    if (/^\/community\/blocks\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ unblocked: true });
     if (path === '/community/favorites' && method === 'POST') return ok({ favorite: true });
     if (/^\/community\/favorites\/[A-Za-z0-9_-]+$/.test(path) && method === 'DELETE') return ok({ favorite: false, changed: true });
     if (path === '/community/favorites' && method === 'GET') return ok({ players: [] });
@@ -155,7 +159,14 @@ const { URL } = require('node:url');
     if (await consentChoice.count() && await consentChoice.isVisible().catch(() => false)) {
       await consentChoice.evaluate(element => element.click());
     }
-    await page.locator('#sb-ph-command-community').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => {
+      const link = document.getElementById('sb-ph-command-community');
+      return Boolean(link && !link.hidden);
+    }, null, { timeout: 15000 }).catch(async () => {
+      const status = await page.locator('#sb-ph-auth-status').innerText().catch(() => 'status ontbreekt');
+      const sessionCalls = calls.filter(call => call.path === '/session');
+      throw new Error('Native Community entry remained hidden. Account status: ' + status + '; mocked session calls: ' + JSON.stringify(sessionCalls));
+    });
     await page.locator('#sb-ph-command-community').click();
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#sb-ph-community-feed').waitFor({ state: 'visible', timeout: 10000 });
