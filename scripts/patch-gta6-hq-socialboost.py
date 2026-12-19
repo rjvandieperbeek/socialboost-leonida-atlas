@@ -312,6 +312,36 @@ if "/* The desktop sidebar is hidden on phones; keep Library and Online reachabl
     css += "\n" + mobile_css
 css_path.write_text(css, encoding="utf-8")
 
-print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
+# Add the SocialBoost Content hub without changing the upstream repository.
+content_nav_link = '''          <a href="#/content" data-route="content"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Content</a>'''
+if 'href="#/content" data-route="content"' not in index:
+    intel_anchor = '<a href="#/intel" data-route="intel">'
+    if index.count(intel_anchor) != 1:
+        raise SystemExit("Expected exactly one Intel navigation link; refusing to insert Content navigation.")
+    index = index.replace(intel_anchor, content_nav_link + "\n          " + intel_anchor, 1)
+
+content_css_tag = '  <link rel="stylesheet" href="socialboost-content.css">\n'
+if 'href="socialboost-content.css"' not in index:
+    if index.count("</head>") != 1:
+        raise SystemExit("Expected exactly one </head> while adding Content styles.")
+    index = index.replace("</head>", content_css_tag + "</head>", 1)
+
+content_script_tag = '<script src="socialboost-content.js"></script>'
+if content_script_tag not in index:
+    more_anchor = '<script src="more.js"></script>'
+    if index.count(more_anchor) != 1:
+        raise SystemExit("Expected exactly one more.js script tag; refusing to register Content route.")
+    index = index.replace(more_anchor, more_anchor + "\n    " + content_script_tag, 1)
+
+content_source_dir = Path(__file__).resolve().parent
+for filename in ("socialboost-content.js", "socialboost-content.css"):
+    source = content_source_dir / filename
+    if not source.is_file():
+        raise SystemExit(f"Missing SocialBoost Content source asset: {source}")
+    (ui / filename).write_bytes(source.read_bytes())
+
+index_path.write_text(index, encoding="utf-8")
+
+print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching, mobile game navigation and Content hub.")
 
 # Trigger production verification of the canonical www.socialboost.nl virtual host.
