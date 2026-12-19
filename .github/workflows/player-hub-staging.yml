@@ -249,7 +249,7 @@ jobs:
             for name in MapIdentityAdapter.php ProgressionClaims.php; do
               if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
             done
-            for name in apply_phase4_social_graph.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done
+            for name in backup_phase4_database.php apply_phase4_social_graph.php; do if [ -f "$HOME/private/playerhub/scripts/$name" ]; then cp -p "$HOME/private/playerhub/scripts/$name" "$backup/$name"; fi; done
             echo "Full Player Hub file backup created at $backup"'
 
       - name: Deploy Player Hub assets and progression API to staging only
