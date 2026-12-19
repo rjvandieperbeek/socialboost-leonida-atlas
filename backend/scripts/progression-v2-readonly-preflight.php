@@ -2,12 +2,16 @@
 declare(strict_types=1);
 
 /**
- * Read-only Player Hub staging schema inventory.
- * This script deliberately refuses every database except sb_playerhub_test.
+ * Read-only Player Hub schema inventory. Defaults to staging; production must be explicit.
  * It reads metadata only; it never reads player payloads or writes data.
  */
 
 $configPath = getenv('SB_PLAYERHUB_CONFIG') ?: '';
+$expectedDatabase = $argv[1] ?? 'sb_playerhub_test';
+if (!in_array($expectedDatabase, ['sb_playerhub_test', 'sb_playerhub_prod'], true)) {
+    fwrite(STDERR, "Preflight refused: expected database is not allowlisted.\n");
+    exit(2);
+}
 $realConfigPath = $configPath !== '' ? realpath($configPath) : false;
 if (!$realConfigPath || basename($realConfigPath) !== 'config.php'
     || basename(dirname($realConfigPath)) !== 'playerhub'
@@ -18,14 +22,14 @@ if (!$realConfigPath || basename($realConfigPath) !== 'config.php'
 
 $config = require $realConfigPath;
 $db = is_array($config) ? ($config['db'] ?? []) : [];
-if (($db['database'] ?? '') !== 'sb_playerhub_test') {
-    fwrite(STDERR, "Preflight refused: database scope is not sb_playerhub_test.\n");
+if (($db['database'] ?? '') !== $expectedDatabase) {
+    fwrite(STDERR, "Preflight refused: database scope does not match the explicitly requested environment.\n");
     exit(2);
 }
 
 try {
     $pdo = new PDO(
-        'mysql:host=' . (string)$db['host'] . ';port=' . (int)$db['port'] . ';dbname=sb_playerhub_test;charset=utf8mb4',
+        'mysql:host=' . (string)$db['host'] . ';port=' . (int)$db['port'] . ';dbname=' . $expectedDatabase . ';charset=utf8mb4',
         (string)$db['username'],
         (string)$db['password'],
         [
