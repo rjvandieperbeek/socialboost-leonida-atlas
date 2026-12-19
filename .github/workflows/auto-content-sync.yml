@@ -144,6 +144,9 @@ jobs:
           done
           echo "Checking SocialBoost integration markers"
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
+          grep -q 'socialboost-player-hub-css' site/index.html || { echo "::error::Player Hub stylesheet is not linked from site/index.html"; exit 1; }
+          grep -q 'socialboost-player-hub-js' site/index.html || { echo "::error::Player Hub JavaScript is not linked from site/index.html"; exit 1; }
+          grep -q 'EXTRA_PAGES.players = renderPlayers' ../socialboost-source/player-hub/players.js || { echo "::error::Player Hub route registration missing from source"; exit 1; }
           grep -q 'EXTRA_PAGES.glitches = function renderGlitches' site/more.js || { echo "::error::Native Glitches route registration missing"; exit 1; }
           grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
           grep -q 'SocialBoost quick route search' site/shell.js || { echo "::error::Ctrl+K quick search integration missing"; exit 1; }
