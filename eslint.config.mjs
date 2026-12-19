@@ -26,14 +26,37 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         require: 'readonly',
+        __dirname: 'readonly',
         window: 'readonly',
         document: 'readonly',
+        location: 'readonly',
+        innerWidth: 'readonly',
+        getComputedStyle: 'readonly',
+        localStorage: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
+        Element: 'readonly',
+        EXTRA_PAGES: 'readonly',
         console: 'readonly',
         process: 'readonly',
       },
     },
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
+  {
+    files: ['player-hub/socialboost-content.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        localStorage: 'readonly',
+        URL: 'readonly',
+        fetch: 'readonly',
+        Element: 'readonly',
+      },
     },
   },
   {
