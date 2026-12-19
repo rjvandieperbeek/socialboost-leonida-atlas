@@ -279,7 +279,7 @@
     const { counts, xp, totalCollectibles } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
-    const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
+    const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
     const safeXP = Math.max(0, Math.min(Number(xp) || 0, LEVEL_XP_TOTALS[49]));
     let levelIndex = 0;
     for (let i = 1; i < LEVEL_XP_TOTALS.length; i++) {
@@ -296,16 +296,13 @@
       {level:3,type:'accent',title:'Neon Pink',detail:'Profielaccent'},
       {level:5,type:'title',title:'Local',detail:'Rangtitel'},
       {level:7,type:'frame',title:'Vice',detail:'Profielkader'},
-      {level:9,type:'accent',title:'Ocean Drive',detail:'Gratis profielaccent'},
       {level:10,type:'badge',title:'Streetwise',detail:'Prestigebadge'},
-      {level:11,type:'badge',title:'Sunshine State',detail:'Gratis badge'},
       {level:13,type:'frame',title:'Neon Palm',detail:'Profielkader'},
-
       {level:15,type:'title',title:'Trailblazer',detail:'Rangtitel'},
       {level:18,type:'theme',title:'Sunset',detail:'Dashboardthema'},
       {level:20,type:'badge',title:'Veteran',detail:'Prestigebadge'},
       {level:25,type:'bundle',title:'Kingpin',detail:'Titel en profielkader'},
-      {level:30,type:'accent',title:'Vice Chrome',detail:'Gratis profielaccent'},
+      {level:30,type:'collection_capacity',title:'Extra collectiecapaciteit',detail:'Meer ruimte voor persoonlijke collecties'},
       {level:35,type:'badge',title:'Syndicate',detail:'Elite-onderscheiding'},
       {level:40,type:'theme',title:'Midnight',detail:'Dashboardthema'},
       {level:45,type:'title',title:'Mythic',detail:'Rangtitel'},
