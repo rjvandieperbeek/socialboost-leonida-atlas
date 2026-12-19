@@ -81,7 +81,7 @@ jobs:
           node --check player-hub/progress-route-e2e.test.cjs
           node --check player-hub/socialboost-content.js
           node --check player-hub/players.js
-          grep -q "EXTRA_PAGES.premium = renderElite" player-hub/players.js
+          grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q "EXTRA_PAGES.elite = renderElite" player-hub/players.js
           grep -q "EXTRA_PAGES.progress = renderProgress" player-hub/players.js
           if grep -Eq 'LeonidaPlus\.php|leonidaPlusHandle' backend/public/api/v1/index.php; then
@@ -95,6 +95,9 @@ jobs:
           grep -q 'communityGuestGate' player-hub/ux-demo.html
           grep -q 'communityGuestLogin' player-hub/ux-demo.html
           grep -q "requestedWorkspace==='progress'" player-hub/ux-demo.html
+          grep -q "requestedWorkspace==='premium'" player-hub/ux-demo.html
+          grep -q "Level 30" player-hub/ux-demo.html
+          grep -q "eliteInfoBarFill" player-hub/ux-demo.html
           grep -q 'EXTRA_PAGES.community = renderCommunity' player-hub/players.js
           if grep -Eqi 'Leonida\+ Premium|SocialBoost Premium|Premium-abonnement|advertentievrij ontdekken|Prijs en beschikbaarheid volgen|Verder naar Stripe|abonnement afsluiten' player-hub/players.js player-hub/ux-demo.html; then
             echo "Legacy paid Premium navigation or checkout copy must not ship."
