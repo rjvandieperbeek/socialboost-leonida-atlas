@@ -52,6 +52,20 @@ async function openRoute(page, route) {
     assert.equal(hostNavigation.some(link => /Premium/i.test(link.label)), false, 'host navigation must not show the old Premium label');
     assert.ok(hostNavigation.some(link => link.route === 'glitches' && /Glitches & Updates/i.test(link.label)), 'host navigation must include the separate GTA VI feed');
 
+    // The internal Player Hub fallback used by account flows must also show
+    // earned Elite, never the retired paid Premium card.
+    response = await openRoute(page, '/players?account=1');
+    await page.locator('.sb-ph-elite').waitFor({ state: 'visible', timeout: 15000 });
+    const internalPlayerHub = await page.locator('.sb-ph-elite').evaluate(card => ({
+      title: card.querySelector('h3')?.innerText || '',
+      text: card.innerText,
+      link: card.querySelector('a')?.getAttribute('href') || ''
+    }));
+    assert.match(internalPlayerHub.title, /Verdien je status met XP/i);
+    assert.equal(internalPlayerHub.link, '#/elite');
+    assert.doesNotMatch(internalPlayerHub.text, /Premium|abonnement|Stripe|checkout/i);
+    reports.push({ route: '/players?account=1', eliteCard: internalPlayerHub });
+
     // First visit: privacy and collaboration prompts must be dismissible through
     // their real buttons, after which the actual Player Hub must be visible.
     let response = await openRoute(page, '/players');
