@@ -60,6 +60,15 @@ const { URL } = require('node:url');
     return denied('UNEXPECTED_TEST_ROUTE', 'Onverwachte testaanvraag: ' + method + ' ' + path + url.search);
   });
 
+  // Fulfill session explicitly; the native Player Hub reads this before enabling account-only Community UI.
+  await page.route('**/api/v1/session*', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, data: { available: true, authenticated: true, csrfToken: csrf, user: { email: 'community-qa@example.test' }, googleClientId: '' } })
+    });
+  });
+
   try {
     const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?community-e2e=1', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Mijn Leonida UX document must load');
