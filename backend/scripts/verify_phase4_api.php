@@ -23,6 +23,10 @@ if (($db['database'] ?? '') !== 'sb_playerhub_test') {
 function phase4ApiRequest(int $port, string $method, string $path, string $sessionToken, string $csrf, ?array $payload = null): array {
     $headers = [
         'Accept: application/json',
+        // The isolated PHP server listens on loopback, but the API deliberately
+        // validates the staging hostname and document-root pair. Preserve that
+        // host scope in the test request instead of sending 127.0.0.1 as Host.
+        'Host: player-test.socialboost.nl',
         'Cookie: sbph_session=' . $sessionToken . '; sbph_csrf=' . $csrf
     ];
     $options = ['method' => $method, 'header' => implode("\r\n", $headers), 'ignore_errors' => true, 'timeout' => 12];
