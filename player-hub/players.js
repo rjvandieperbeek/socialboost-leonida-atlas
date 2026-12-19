@@ -263,7 +263,7 @@
     window.__sbEliteRoutePending = false;
     window.__sbCommunityRoutePending = false;
     window.__sbProgressRoutePending = false;
-    const target = '/ux-demo.html?v=20261219-dashboard-fullscreen' + (route ? '&view=' + route : '');
+    const target = '/ux-demo.html?v=20261219-dashboard-fullscreen-v2' + (route ? '&view=' + route : '');
     if (location.pathname !== '/ux-demo.html') {
       location.assign(target);
       return;
