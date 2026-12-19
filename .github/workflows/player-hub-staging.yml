@@ -7,6 +7,12 @@ on:
     paths:
       - 'player-hub/**'
       - 'content/**'
+      - 'data/auto_news.json'
+      - 'data/auto_clips.json'
+      - 'scripts/fetch_gta6_updates.py'
+      - 'scripts/test_gta6_updates.py'
+      - 'scripts/auto-content.js'
+      - 'scripts/auto-content.css'
       - 'scripts/fetch_socialboost_content.py'
       - 'scripts/test_socialboost_content.py'
       - '.github/workflows/socialboost-content-refresh.yml'
@@ -51,6 +57,16 @@ jobs:
           test -s player-hub/players.js
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
+          test -s scripts/auto-content.js
+          test -s scripts/auto-content.css
+          test -s scripts/fetch_gta6_updates.py
+          test -s scripts/test_gta6_updates.py
+          test -s data/auto_news.json
+          test -s data/auto_clips.json
+          python3 -m json.tool data/auto_news.json >/dev/null
+          python3 -m json.tool data/auto_clips.json >/dev/null
+          python3 scripts/test_gta6_updates.py
+          node --check scripts/auto-content.js
           test -s player-hub/community-e2e.test.cjs
           node --check player-hub/community-e2e.test.cjs
           test -s player-hub/leonida-plus-e2e.test.cjs
@@ -189,20 +205,23 @@ jobs:
 
       - name: Prepare isolated staging artifact
         run: |
-          mkdir -p dist/player-hub dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts dist/content
+          mkdir -p dist/player-hub dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts dist/content dist/data
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/player-hub/players.js
           cp player-hub/players.css dist/player-hub/players.css
           cp player-hub/socialboost-content.js dist/socialboost-content.js
           cp player-hub/ux-demo.html dist/ux-demo.html
           cp content/socialboost_news.json content/socialboost_videos.json dist/content/
+          cp data/auto_news.json data/auto_clips.json dist/data/
+          cp scripts/auto-content.js dist/auto-content.js
+          cp scripts/auto-content.css dist/auto-content.css
           cp backend/public/api/v1/index.php dist/api/v1/index.php
           cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php dist/lib/
           cp backend/database/migrations/005_phase4_social_graph.sql dist/migrations/
           cp backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum player-hub/players.js player-hub/players.css socialboost-content.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp content/socialboost_news.json content/socialboost_videos.json > SHA256SUMS)
+          (cd dist && sha256sum player-hub/players.js player-hub/players.css socialboost-content.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp content/socialboost_news.json content/socialboost_videos.json data/auto_news.json data/auto_clips.json auto-content.js auto-content.css > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -268,7 +287,7 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in player-hub/players.js player-hub/players.css socialboost-content.js ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp content/socialboost_news.json content/socialboost_videos.json; do
+            for rel in player-hub/players.js player-hub/players.css socialboost-content.js auto-content.js auto-content.css ux-demo.html api/v1/index.php assets/gta6-leonida-atlas/basemap.webp content/socialboost_news.json content/socialboost_videos.json data/auto_news.json data/auto_clips.json; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
@@ -291,10 +310,12 @@ jobs:
           rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php dist/scripts/verify_phase4_api.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/player-hub"'
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/player-hub" "$HOME/player-test.socialboost.nl/data"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/player-hub/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/socialboost-content.js dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/content/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/content/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/data/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/data/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/auto-content.js dist/auto-content.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
 
