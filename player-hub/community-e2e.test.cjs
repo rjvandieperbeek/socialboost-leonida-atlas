@@ -198,9 +198,13 @@ const { URL } = require('node:url');
         hasHub: Boolean(document.getElementById('sb-ph-help-open')),
         hasAuthStatus: Boolean(document.getElementById('sb-ph-auth-status')),
         hits: window.__nativeSessionMockHits || 0,
-        fetchIsMock: String(window.fetch).includes('__nativeSessionMockHits')
+        fetchIsMock: String(window.fetch).includes('__nativeSessionMockHits'),
+        mockHitsType: typeof window.__nativeSessionMockHits,
+        fetchHead: String(window.fetch).replace(/\s+/g, ' ').slice(0, 110),
+        sessionResourceEntries: performance.getEntriesByType('resource').filter(entry => entry.name.includes('/api/v1/session')).length,
+        scriptsLoaded: Array.from(document.scripts).map(script => (script.src || '').split('/').pop()).filter(Boolean).slice(-8)
       })).catch(error => ({ evaluateError: error.message }));
-      throw new Error('Native Player Hub never requested /api/v1/session. page: ' + JSON.stringify(info) + '; pageErrors: ' + JSON.stringify(pageErrors) + '; console: ' + JSON.stringify(nativeConsole.slice(0, 12)));
+      throw new Error('Native Player Hub never requested /api/v1/session. page: ' + JSON.stringify(info) + '; sessionCalls: ' + JSON.stringify(calls.filter(call => call.path === '/session')) + '; sessionResponses: ' + JSON.stringify(nativeSessionResponses) + '; pageErrors: ' + JSON.stringify(pageErrors) + '; console: ' + JSON.stringify(nativeConsole.slice(0, 12)));
     });
     await page.waitForFunction(() => document.body.classList.contains('sb-my-leonida-active'));
     const consentChoice = page.getByText('Alleen noodzakelijk', { exact: true }).last();
