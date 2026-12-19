@@ -90,6 +90,8 @@ jobs:
           grep -q "sb-ph-achievement-picker" player-hub/players.js
           grep -q "player_follows" backend/database/migrations/005_phase4_social_graph.sql
           grep -q "player_favorites" backend/database/migrations/005_phase4_social_graph.sql
+          grep -q "player_blocks" backend/database/migrations/005_phase4_social_graph.sql
+          grep -q "player_blocks" backend/scripts/verify_phase4_social_graph.php
           grep -q "id=\"communityModal\"" player-hub/ux-demo.html
           grep -q "id=\"communityPlayerSearch\"" player-hub/ux-demo.html
           grep -q "profile/privacy" player-hub/ux-demo.html
