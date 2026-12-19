@@ -100,8 +100,8 @@ jobs:
             echo "Legacy paid Premium navigation or checkout copy must not ship."
             exit 1
           fi
-          grep -q "Geen abonnement" player-hub/players.js
-          grep -q "Verdien je status" player-hub/players.js
+          grep -q "function renderElite()" player-hub/players.js
+          grep -q "renderMyLeonida();" player-hub/players.js
           grep -q "EXTRA_PAGES.content" player-hub/players.js
           grep -q "EXTRA_PAGES.glitches" player-hub/players.js
           grep -q "SocialBoostGta6Content" player-hub/players.js
@@ -112,9 +112,8 @@ jobs:
           grep -q "Zeldzame items" scripts/auto-content.js
           grep -q "GTA VI Nieuws" scripts/auto-content.js
           grep -q "/socialboost-content.js" player-hub/players.js
-          grep -q "Leonida Elite" player-hub/players.js
-          grep -q "Bekijk mijn voortgang en XP" player-hub/players.js
-          grep -q "Geen checkout of betaalmuur" player-hub/players.js
+          grep -q "Leonida Elite" player-hub/ux-demo.html
+          grep -q "EXTRA_PAGES.premium = renderElite" player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
