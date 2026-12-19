@@ -400,6 +400,12 @@ if "data-sb-auto-home-slot" not in home:
 
 print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, Ctrl+K and Home slot integrated.")
 
+# Remove the accidental literal backslash-n text injected by earlier patch revisions.
+index_path = ui / "index.html"
+index = index_path.read_text(encoding="utf-8")
+index = index.replace("\\\\n", "\\n").replace("\\\\n", "\\n")
+index = re.sub(r"(?m)^\\s*\\\\n\\s*$", "", index)
+index_path.write_text(index, encoding="utf-8")
 
 # Load the copied SocialBoost Player Hub assets in the exported website.
 # The files were previously copied by the deploy workflow but never referenced
