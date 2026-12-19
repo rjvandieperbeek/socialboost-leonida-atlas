@@ -15,6 +15,14 @@ const { chromium } = require('playwright');
         if (message.type() === 'error' && !message.text().includes('report-only Content Security Policy')) errors.push(message.text());
       });
       const response = await page.goto('https://player-test.socialboost.nl/#/progress', { waitUntil: 'networkidle', timeout: 60000 });
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const continueButton = page.getByText('Continue', { exact: true }).last();
+        if (!(await continueButton.isVisible().catch(() => false))) break;
+        await continueButton.click({ force: true });
+        await page.waitForTimeout(300);
+      }
+      const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
+      if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click({ force: true });
       assert.equal(response?.status(), 200, viewport.name + ': progress route must return HTTP 200');
       const frameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
       await page.locator(frameSelector).waitFor({ state: 'visible', timeout: 15000 });
