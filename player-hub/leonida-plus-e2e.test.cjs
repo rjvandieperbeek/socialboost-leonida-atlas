@@ -19,7 +19,7 @@ const path = require('node:path');
   for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
    const page=await browser.newPage({viewport});
    page.on('pageerror',e=>errors.push(e.message));
-   const response=await page.goto('http://127.0.0.1:'+server.address().port+'/#/elite',{waitUntil:'networkidle'});
+   const response=await page.goto('http://127.0.0.1:'+server.address().port+'/#/premium',{waitUntil:'networkidle'});
    assert.equal(response.status(),200);
    await page.evaluate(()=>{if(typeof EXTRA_PAGES.elite!=='function')throw new Error('Elite route is not registered');if(EXTRA_PAGES.premium!==EXTRA_PAGES.elite)throw new Error('Legacy premium alias must resolve to the same player dashboard');EXTRA_PAGES.elite();});
    const dashboardFrame=page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
