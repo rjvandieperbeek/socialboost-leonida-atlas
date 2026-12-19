@@ -102,6 +102,8 @@ jobs:
           fi
           grep -q "function renderElite()" player-hub/players.js
           grep -q "renderMyLeonida();" player-hub/players.js
+          grep -q "window.__sbEliteRoutePending = true" player-hub/players.js
+          grep -q "requestedWorkspace==='elite'" player-hub/ux-demo.html
           grep -q "EXTRA_PAGES.content" player-hub/players.js
           grep -q "EXTRA_PAGES.glitches" player-hub/players.js
           grep -q "SocialBoostGta6Content" player-hub/players.js
@@ -780,7 +782,7 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
-      - name: Inspect earned Leonida Elite page on desktop and mobile
+      - name: Inspect earned Leonida Elite player dashboard on desktop and mobile
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
@@ -791,20 +793,39 @@ jobs:
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
             const response=await page.goto('https://player-test.socialboost.nl/#/premium',{waitUntil:'networkidle',timeout:60000});
-            await page.locator('.sb-elite-page').waitFor({state:'visible',timeout:20000});
-            const inspect=async()=>page.evaluate(()=>({
+            const frameElement=page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
+            await frameElement.waitFor({state:'visible',timeout:20000});
+            const frame=page.frames().find(item=>item.url().includes('/ux-demo.html'));
+            if(!frame)throw new Error('Elite Player Hub iframe did not load.');
+            await frame.locator('#dash:not(.hidden)').waitFor({state:'visible',timeout:20000});
+            const inspect=async()=>frame.evaluate(()=>({
               width:document.documentElement.scrollWidth,viewport:innerWidth,
-              headline:document.querySelector('.sb-elite-hero h1')?.innerText||'',
-              body:document.body.innerText,eliteText:document.querySelector('.sb-elite-page')?.innerText||'',
-              buttons:[...document.querySelectorAll('.sb-elite-btn')].map(x=>({text:x.innerText,height:x.getBoundingClientRect().height,href:x.getAttribute('href')})),links:[...document.querySelectorAll('.sb-elite-page a')].map(x=>({text:x.innerText,href:x.getAttribute('href')}))
+              dashboardVisible:!document.getElementById('dash').classList.contains('hidden'),
+              goldTheme:document.body.dataset.eliteDashboard==='true',
+              heading:document.getElementById('dashboardWelcome')?.innerText||'',
+              progression:document.querySelector('.dashboard-progression')?.innerText||'',
+              links:[...document.querySelectorAll('#dash a[href]')].map(x=>({text:x.innerText,href:x.getAttribute('href')})),
+              accountButton:!!document.getElementById('accountLink'),
+              missionPanel:!!document.getElementById('missionPanel')
             }));
             const desktop=await inspect();
-            await page.screenshot({path:'artifacts/leonida-plus-after-desktop.png',fullPage:true});
+            await page.screenshot({path:'artifacts/leonida-elite-dashboard-desktop.png',fullPage:true});
             await page.setViewportSize({width:390,height:844});
             const mobile=await inspect();
-            await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title:await page.title(),desktop:{width:desktop.width,viewport:desktop.viewport,buttons:desktop.buttons},mobile:{width:mobile.width,viewport:mobile.viewport,buttons:mobile.buttons},checks:{headline:/Verdien je status/.test(desktop.headline),noSubscription:/Geen abonnement/.test(desktop.eliteText),noCheckout:!desktop.links.some(x=>/(stripe|checkout|payment|subscribe|abonnement-afsluiten)/i.test(x.href||'')),progress:desktop.buttons.some(x=>x.href==='#/progress'),map:desktop.buttons.some(x=>x.href==='#/map'),community:desktop.buttons.some(x=>x.href==='#/community'),touchTargets:mobile.buttons.every(x=>x.height>=44),noOverflow:mobile.width<=mobile.viewport},errors};
-            require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
+            await page.screenshot({path:'artifacts/leonida-elite-dashboard-mobile.png',fullPage:true});
+            const report={url:page.url(),status:response?.status()??null,title:await page.title(),desktop,mobile,checks:{
+              dashboardVisible:desktop.dashboardVisible&&mobile.dashboardVisible,
+              goldTheme:desktop.goldTheme&&mobile.goldTheme,
+              xpLevelStreak:/Totale XP/.test(desktop.progression)&&/Level/.test(desktop.progression)&&/Dagen streak/.test(desktop.progression),
+              map:desktop.links.some(x=>x.href==='/#/map'),
+              collectibles:desktop.links.some(x=>x.href==='/#/tracker'),
+              savedPlan:desktop.links.some(x=>x.href==='/#/saved'),
+              account:desktop.accountButton,
+              missions:desktop.missionPanel,
+              noCheckout:!desktop.links.some(x=>/(stripe|checkout|payment|subscribe|premium)/i.test(x.href||'')),
+              noOverflow:mobile.width<=mobile.viewport
+            },errors};
+            require('fs').writeFileSync('artifacts/leonida-elite-dashboard-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
             if((response&&response.status()>=400)||errors.length||Object.values(report.checks).some(v=>v!==true))process.exit(1);
