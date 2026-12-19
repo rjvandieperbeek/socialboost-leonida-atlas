@@ -263,8 +263,10 @@
       const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
       // Direct Community and Progress routes open their real workspace in the
       // same-origin UX iframe. A new asset version prevents stale mobile menu HTML.
-      const embeddedView = window.__sbCommunityRoutePending === true ? 'community'
+      const embeddedView = window.__sbEliteRoutePending === true ? 'elite'
+        : window.__sbCommunityRoutePending === true ? 'community'
         : window.__sbProgressRoutePending === true ? 'progress' : '';
+      window.__sbEliteRoutePending = false;
       window.__sbCommunityRoutePending = false;
       window.__sbProgressRoutePending = false;
       const frameSrc = '/ux-demo.html?v=20261219-community-elite-progress-v1'
@@ -2451,6 +2453,7 @@
   // Route aliases must reuse the complete Mijn Leonida experience so XP, levels,
   // missions, rewards, account controls and navigation always share one source.
   function renderElite() {
+    window.__sbEliteRoutePending = true;
     renderMyLeonida();
   }
 
