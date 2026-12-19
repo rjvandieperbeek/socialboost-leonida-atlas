@@ -5,6 +5,7 @@ This deliberately edits only the browser UI files used by the static web export.
 The upstream desktop application and its unrelated integrations are left untouched.
 """
 from pathlib import Path
+import os
 import argparse
 import re
 
@@ -315,3 +316,20 @@ css_path.write_text(css, encoding="utf-8")
 print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
 
 # Trigger production verification of the canonical www.socialboost.nl virtual host.
+
+# Load the SocialBoost Player Hub extension after the upstream application scripts.
+# The extension is packaged separately by the production root workflow.
+index_path = ui / "index.html"
+index_html = index_path.read_text(encoding="utf-8")
+asset_version = (os.environ.get("GITHUB_SHA") or "socialboost-release")[:12]
+player_hub_css = f'<link rel="stylesheet" href="/player-hub/players.css?v={asset_version}">'
+player_hub_js = f'<script src="/player-hub/players.js?v={asset_version}"></script>'
+if "/player-hub/players.css" not in index_html:
+    if "</head>" not in index_html:
+        raise SystemExit("Could not find </head> to load SocialBoost Player Hub styles.")
+    index_html = index_html.replace("</head>", f"  {player_hub_css}\\n</head>", 1)
+if "/player-hub/players.js" not in index_html:
+    if "</body>" not in index_html:
+        raise SystemExit("Could not find </body> to load SocialBoost Player Hub extension.")
+    index_html = index_html.replace("</body>", f"  {player_hub_js}\\n</body>", 1)
+index_path.write_text(index_html, encoding="utf-8")
