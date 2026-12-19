@@ -170,11 +170,13 @@ jobs:
 
       - name: Prepare isolated staging artifact
         run: |
-          mkdir -p dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts
+          mkdir -p dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts dist/scripts-content
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/players.js
           cp players.js dist/legacy-players.js
           cp player-hub/players.css dist/players.css
+          cp scripts/socialboost-content.js dist/scripts-content/socialboost-content.js
+          cp scripts/socialboost-content.css dist/scripts-content/socialboost-content.css
           cp player-hub/ux-demo.html dist/ux-demo.html
           cp backend/public/api/v1/index.php dist/api/v1/index.php
           cp backend/lib/MapIdentityAdapter.php backend/lib/ProgressionClaims.php dist/lib/
@@ -182,7 +184,7 @@ jobs:
           cp backend/scripts/backup_phase4_database.php backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css legacy-players.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/backup_phase4_database.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css legacy-players.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/backup_phase4_database.php scripts/apply_phase4_social_graph.php scripts-content/socialboost-content.js scripts-content/socialboost-content.css assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -295,9 +297,14 @@ jobs:
           sed -i "s|/player-hub/players.js?v=20261219-1|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.js?v=20261219-2|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.css?v=20261219-1|/player-hub/players.css?v=20261219-3|g; s|/player-hub/players.css?v=20261219-2|/player-hub/players.css?v=20261219-3|g" "$docroot/index.html";
           grep -qF "/player-hub/players.js?v=20261219-3" "$docroot/index.html";
           grep -qF "/player-hub/players.css?v=20261219-3" "$docroot/index.html";
+          if ! grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"; then sed -i '/player-hub\/players.js/a\  <script src="/scripts/socialboost-content.js?v=20261219-1"><\/script>' "$docroot/index.html"; fi
+          if ! grep -qF "/scripts/socialboost-content.css" "$docroot/index.html"; then sed -i '/player-hub\/players.css/a\  <link rel="stylesheet" href="/scripts/socialboost-content.css?v=20261219-1">' "$docroot/index.html"; fi
+          grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"
+          grep -qF "/scripts/socialboost-content.css" "$docroot/index.html";
           mkdir -p "$docroot/player-hub"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/legacy-players.js "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/players.js"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts-content/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/scripts/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
 
