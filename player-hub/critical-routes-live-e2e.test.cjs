@@ -21,8 +21,6 @@ async function dismissVisibleFirstVisitPrompts(page) {
     await privacyChoice.click({ force: true });
     await page.waitForTimeout(300);
   }
-  // Some browser engines leave the closed note in the top layer for one frame.
-  await page.locator('dialog.collab-note[open]').evaluateAll(nodes => nodes.forEach(dialog => dialog.close())).catch(() => {});
   await page.waitForTimeout(250);
 }
 
