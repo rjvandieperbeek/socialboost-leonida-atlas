@@ -261,13 +261,15 @@
       const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
       const frameMinHeight = mobileFrame ? '420px' : '520px';
       const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-      // The community route must open the real Community workspace inside the
-      // Player Hub iframe instead of silently reusing the Mijn Leonida dashboard.
-      const communityQuery = window.__sbCommunityRoutePending === true ? '&view=community' : '';
+      // Direct Community and Progress routes open their real workspace in the
+      // same-origin UX iframe. A new asset version prevents stale mobile menu HTML.
+      const embeddedView = window.__sbCommunityRoutePending === true ? 'community'
+        : window.__sbProgressRoutePending === true ? 'progress' : '';
       window.__sbCommunityRoutePending = false;
-      const frameSrc = '/ux-demo.html?v=20261212-gta-icon-pack-v2' + communityQuery;
+      window.__sbProgressRoutePending = false;
+      const frameSrc = '/ux-demo.html?v=20261219-community-elite-progress-v1'
+        + (embeddedView ? '&view=' + embeddedView : '');
       view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="'+frameSrc+'" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
-      return;
       return;
     }
     const { counts, xp, totalEntries, totalCollectibles } = getStats();
@@ -2534,10 +2536,17 @@
     window.__sbCommunityRoutePending = true;
     renderMyLeonida();
   }
+  function renderProgress() {
+    window.__sbProgressRoutePending = true;
+    renderMyLeonida();
+  }
 
   EXTRA_PAGES.myLeonida = renderMyLeonida;
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.community = renderCommunity;
+  EXTRA_PAGES.progress = renderProgress;
+  EXTRA_PAGES.elite = renderPremium;
+  // Keep the historic hash as an alias so existing bookmarks never break.
   EXTRA_PAGES.premium = renderPremium;
   EXTRA_PAGES.content = () => renderSocialBoostContent('content'); // Canonical direct route for the SocialBoost Intel overview; keep this route explicit.
   // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
@@ -2562,12 +2571,12 @@
     link.dataset.socialboostLink = route;
     link.title = label;
     link.setAttribute('aria-label', label);
-    if (route === 'premium') link.dataset.searchTerms = 'leonida plus premium abonnement voordelen gratis voorbereiden';
+    if (route === 'elite') link.dataset.searchTerms = 'leonida elite xp levels beloningen gratis verdienen';
     if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
     if (route === 'community') link.dataset.searchTerms = 'community spelers delen ontdekken volgen profiel achievements';
     const icon = route === 'socialboost-intel'
       ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
-      : route === 'premium'
+      : route === 'elite'
         ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
         : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
     link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg><span>' + label + '</span>';
@@ -2589,7 +2598,7 @@
   const sideNav = document.querySelector('.side-scroll');
   const primarySideGroup = sideNav?.querySelector('#side-links-0');
   if (primarySideGroup) {
-    addPlayerHubLink(primarySideGroup, 'i side-ico', 'premium', 'Leonida+ Premium');
+    addPlayerHubLink(primarySideGroup, 'i side-ico', 'elite', 'Leonida Elite');
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'socialboost-intel', 'SocialBoost Intel');
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'community', 'Community');
   }
@@ -2597,8 +2606,9 @@
   const menu = document.getElementById('nav-more-menu');
   if (menu) {
     if (!menu.querySelector('[data-route="players"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
-    addPlayerHubLink(menu, 'mega-icon', 'premium', 'Leonida+ Premium');
+    addPlayerHubLink(menu, 'mega-icon', 'elite', 'Leonida Elite');
     addPlayerHubLink(menu, 'mega-icon', 'socialboost-intel', 'SocialBoost Intel');
+    addPlayerHubLink(menu, 'mega-icon', 'community', 'Community');
   }
 })();
 
