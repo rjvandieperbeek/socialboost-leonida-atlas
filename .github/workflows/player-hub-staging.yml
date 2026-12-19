@@ -736,14 +736,14 @@ jobs:
               width:document.documentElement.scrollWidth,viewport:innerWidth,
               headline:document.querySelector('.sb-elite-hero h1')?.innerText||'',
               body:document.body.innerText,eliteText:document.querySelector('.sb-elite-page')?.innerText||'',
-              buttons:[...document.querySelectorAll('.sb-elite-btn')].map(x=>({text:x.innerText,height:x.getBoundingClientRect().height,href:x.getAttribute('href')}))
+              buttons:[...document.querySelectorAll('.sb-elite-btn')].map(x=>({text:x.innerText,height:x.getBoundingClientRect().height,href:x.getAttribute('href')})),links:[...document.querySelectorAll('.sb-elite-page a')].map(x=>({text:x.innerText,href:x.getAttribute('href')}))
             }));
             const desktop=await inspect();
             await page.screenshot({path:'artifacts/leonida-plus-after-desktop.png',fullPage:true});
             await page.setViewportSize({width:390,height:844});
             const mobile=await inspect();
             await page.screenshot({path:'artifacts/leonida-plus-after-mobile.png',fullPage:true});
-            const report={url:page.url(),status:response?.status()??null,title:await page.title(),desktop:{width:desktop.width,viewport:desktop.viewport,buttons:desktop.buttons},mobile:{width:mobile.width,viewport:mobile.viewport,buttons:mobile.buttons},checks:{headline:/Verdien je status/.test(desktop.headline),noSubscription:/Geen abonnement/.test(desktop.eliteText),noCheckout:!/(stripe|checkout|abonnement afsluiten)/i.test(desktop.eliteText),progress:desktop.buttons.some(x=>x.href==='#/progress'),map:desktop.buttons.some(x=>x.href==='#/map'),community:desktop.buttons.some(x=>x.href==='#/community'),touchTargets:mobile.buttons.every(x=>x.height>=44),noOverflow:mobile.width<=mobile.viewport},errors};
+            const report={url:page.url(),status:response?.status()??null,title:await page.title(),desktop:{width:desktop.width,viewport:desktop.viewport,buttons:desktop.buttons},mobile:{width:mobile.width,viewport:mobile.viewport,buttons:mobile.buttons},checks:{headline:/Verdien je status/.test(desktop.headline),noSubscription:/Geen abonnement/.test(desktop.eliteText),noCheckout:!desktop.links.some(x=>/(stripe|checkout|payment|subscribe|abonnement-afsluiten)/i.test(x.href||'')),progress:desktop.buttons.some(x=>x.href==='#/progress'),map:desktop.buttons.some(x=>x.href==='#/map'),community:desktop.buttons.some(x=>x.href==='#/community'),touchTargets:mobile.buttons.every(x=>x.height>=44),noOverflow:mobile.width<=mobile.viewport},errors};
             require('fs').writeFileSync('artifacts/leonida-plus-after-report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
