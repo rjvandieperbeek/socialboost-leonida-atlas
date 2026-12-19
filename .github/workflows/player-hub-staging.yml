@@ -65,6 +65,10 @@ jobs:
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q "EXTRA_PAGES.elite = renderPremium" player-hub/players.js
           grep -q "EXTRA_PAGES.progress = renderProgress" player-hub/players.js
+          if grep -Eq 'LeonidaPlus\.php|leonidaPlusHandle' backend/public/api/v1/index.php; then
+            echo "Legacy Leonida+ research endpoints must not be loaded by the Player Hub API."
+            exit 1
+          fi
           grep -q "Leonida Elite" player-hub/ux-demo.html
           grep -q 'href="/#/community"' player-hub/ux-demo.html
           grep -q 'href="/#/elite"' player-hub/ux-demo.html
@@ -181,7 +185,7 @@ jobs:
 
       - name: Prepare isolated staging artifact
         run: |
-          mkdir -p dist/player-hub dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/rollbacks dist/scripts dist/content
+          mkdir -p dist/player-hub dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts dist/content
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/player-hub/players.js
           cp player-hub/players.css dist/player-hub/players.css
@@ -281,7 +285,6 @@ jobs:
         run: |
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/migrations/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/migrations/"
-          rsync -av --itemize-changes -e "$SSH_CMD" dist/rollbacks/ "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/rollbacks/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/scripts/apply_phase4_social_graph.php dist/scripts/verify_phase4_social_graph.php dist/scripts/verify_phase4_api.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/scripts/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'mkdir -p "$HOME/player-test.socialboost.nl/player-hub"'
