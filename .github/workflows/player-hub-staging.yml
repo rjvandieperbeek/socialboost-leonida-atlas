@@ -45,6 +45,9 @@ jobs:
       - name: Validate Player Hub files
         run: |
           test -s player-hub/players.js
+          test -s players.js
+          ! grep -q 'ux-demo.html' players.js
+          grep -q '__sbLegacyPlayersShimLoaded' players.js
           test -s player-hub/players.css
           test -s player-hub/ux-demo.html
           test -s player-hub/community-e2e.test.cjs
@@ -165,6 +168,7 @@ jobs:
           mkdir -p dist/assets/gta6-leonida-atlas dist/api/v1 dist/lib dist/migrations dist/scripts
           test -s public/assets/gta6-leonida-atlas/basemap.webp
           cp player-hub/players.js dist/players.js
+          cp players.js dist/legacy-players.js
           cp player-hub/players.css dist/players.css
           cp player-hub/ux-demo.html dist/ux-demo.html
           cp backend/public/api/v1/index.php dist/api/v1/index.php
@@ -173,7 +177,7 @@ jobs:
           cp backend/scripts/backup_phase4_database.php backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
-          (cd dist && sha256sum players.js players.css ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/backup_phase4_database.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
+          (cd dist && sha256sum players.js players.css legacy-players.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/backup_phase4_database.php scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
           echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
@@ -287,6 +291,7 @@ jobs:
           grep -qF "/player-hub/players.js?v=20261219-3" "$docroot/index.html";
           grep -qF "/player-hub/players.css?v=20261219-3" "$docroot/index.html";
           mkdir -p "$docroot/player-hub"'
+          rsync -av --itemize-changes -e "$SSH_CMD" dist/legacy-players.js "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/players.js"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
@@ -351,6 +356,11 @@ jobs:
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
+            const nativeHub = await page.locator('.sb-playerhub').count();
+            const legacyHubFrame = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"], iframe[src*="ux-demo.html"]').count();
+            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, finalUrl: page.url() };
+            console.log('Native Player Hub design gate: ' + JSON.stringify(nativeHubReport));
+            if (nativeHub !== 1 || legacyHubFrame !== 0 || page.url().includes('ux-demo.html')) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
             if (errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
