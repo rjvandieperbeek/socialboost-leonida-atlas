@@ -2447,7 +2447,15 @@
   const MY_LEONIDA_SHELL_ROUTES = new Set(['#players', '#/players', '#/my-leonida', '#/premium']);
   function syncMyLeonidaShell() {
     const route = location.hash.split('?')[0];
-    document.body.classList.toggle('sb-my-leonida-active', MY_LEONIDA_SHELL_ROUTES.has(route));
+    const active = MY_LEONIDA_SHELL_ROUTES.has(route);
+    document.body.classList.toggle('sb-my-leonida-active', active);
+    if (active) {
+      const title = route === '#/premium' ? 'Premium / Elite | SocialBoost' : 'Mijn Leonida | SocialBoost';
+      document.title = title;
+      window.setTimeout(() => {
+        if (location.hash.split('?')[0] === route) document.title = title;
+      }, 850);
+    }
   }
   window.addEventListener('hashchange', syncMyLeonidaShell);
 
