@@ -106,6 +106,8 @@ async function openRoute(page, route) {
     // The route must open the dedicated Community workspace in the Player Hub
     // iframe, not merely render the Mijn Leonida dashboard underneath it.
     await hub.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
+    // Community checks the account session asynchronously after opening its modal.
+    await hub.locator('#communityGuestGate').waitFor({ state: 'visible', timeout: 10000 });
     const communityEntry = await hub.locator('body').evaluate(body => ({
       url: location.href,
       communityVisible: !document.getElementById('communityModal')?.hidden,
