@@ -5,7 +5,7 @@
   const dateLabel = (value) => {
     const raw = String(value || '').slice(0, 10);
     const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    return match ? ${match[3]}-${match[2]}-${match[1]} : 'Datum onbekend';
+    return match ? match[3] + '-' + match[2] + '-' + match[1] : 'Datum onbekend';
   };
   const confidenceLabel = (value) => ({
     official: 'Officieel',
@@ -23,7 +23,7 @@
   EXTRA_PAGES.content = async function renderSocialBoostContent(params) {
     const news = (state.wiki?.news || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const glitches = (state.wiki?.gameplay || [])
-      .filter((entry) => /glitch|exploit|bug|duplication/i.test(${entry.name || ''} ${(entry.tags || []).join(' ')}))
+      .filter((entry) => /glitch|exploit|bug|duplication/i.test(String(entry.name || '') + ' ' + (entry.tags || []).join(' ')))
       .sort((a, b) => String(b.verified || b.date || '').localeCompare(String(a.verified || a.date || '')))
       .slice(0, 4);
     const latestNews = news.slice(0, 4);
