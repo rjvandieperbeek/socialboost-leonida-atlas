@@ -283,6 +283,21 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .community-feed-item ul{display:grid;gap:5px;margin:9px 0 0;padding-left:18px;color:#b9b1c2;font-size:12px}
 .community-social-tabs button:focus-visible,.community-player>button:focus-visible{outline:2px solid #ff8fb2;outline-offset:2px}
 @media(max-width:650px){.community-player{align-items:flex-start;flex-wrap:wrap}.community-player>button{margin-left:48px}.community-feed-header{flex-wrap:wrap}}
+
+/* Leonida Elite opens the real player dashboard with a restrained gold identity. */
+body[data-elite-dashboard="true"] #dash .dashboard-progression-card,
+body[data-elite-dashboard="true"] #dash .progress,
+body[data-elite-dashboard="true"] #dash .panel {
+  border-color: rgba(242,196,78,.32);
+  background-image: linear-gradient(145deg,rgba(242,196,78,.075),transparent 68%);
+}
+body[data-elite-dashboard="true"] #dash .dashboard-progression-icon {
+  color:#ffd27b;
+  background:rgba(242,196,78,.13);
+}
+body[data-elite-dashboard="true"] #dash .pill {
+  border-color:rgba(242,196,78,.38);
+}
 </style></head><body>
 <header><div class="top"><a class="brand" href="#"><span class="logo">✦</span><span>MIJN LEONIDA<small>POWERED BY SOCIALBOOST</small></span></a><button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainMenu"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="menu"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button><button type="button" class="menu-toggle progress-quick" id="characterProgressQuick" aria-label="Voortgang Jason, Lucia en Shared"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Voortgang</span></button><div class="mode"><button id="story" class="active">Story</button><button id="online">Online <span class="soon">BINNENKORT</span></button></div><div class="spacer"></div><button class="searchbtn" id="searchOpen"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="search"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Zoek locaties, voertuigen…</span></button><span class="chip" id="user">Gastmodus</span><button class="btn primary" id="accountLink" type="button" aria-haspopup="dialog" aria-controls="accountModal" ><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="user-round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span>Inloggen / registreren</span></button><button class="tour-help" id="tourHelp" type="button" aria-haspopup="dialog" aria-expanded="false">? Start rondleiding</button></div><nav class="menu-panel" id="mainMenu" aria-label="Hoofdnavigatie" hidden><button type="button" class="menu-item" data-view="sales"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Start"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg><span>Start</span></button>
 <button type="button" class="menu-item" data-view="dash"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="Mijn overzicht"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg><span>Mijn overzicht</span></button>
@@ -735,6 +750,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  // The direct ?view=community preview is a supported entry point too. Open the
  // same authenticated workspace instead of showing an inert standalone mock.
  const requestedWorkspace = new URLSearchParams(window.location.search).get('view');
+ if(requestedWorkspace==='elite'){
+   document.body.dataset.eliteDashboard='true';
+   requestAnimationFrame(()=>view('dash'));
+ }
  if(requestedWorkspace==='community')void openCommunity();
  if(requestedWorkspace==='progress')requestAnimationFrame(()=>showCharacterProgress());
  $('communityClose')?.addEventListener('click',closeCommunity);
