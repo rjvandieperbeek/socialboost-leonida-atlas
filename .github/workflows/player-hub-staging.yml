@@ -250,7 +250,7 @@ jobs:
             docroot="$HOME/player-test.socialboost.nl"
             backup="$HOME/player-hub-deploy-backups/$(date -u +%Y%m%dT%H%M%SZ)"
             mkdir -p "$backup"
-            for rel in players.js players.css player-hub/players.js player-hub/players.css ux-demo.html index.html index.php .htaccess api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
+            for rel in players.js players.css player-hub/players.js player-hub/players.css scripts/socialboost-content.js scripts/socialboost-content.css ux-demo.html index.html index.php .htaccess api/v1/index.php assets/gta6-leonida-atlas/basemap.webp; do
               if [ -f "$docroot/$rel" ]; then
                 mkdir -p "$backup/$(dirname "$rel")"
                 cp -p "$docroot/$rel" "$backup/$rel"
