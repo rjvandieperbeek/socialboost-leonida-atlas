@@ -136,7 +136,12 @@ async function openRoute(page, route) {
 
     // Both legacy Premium and current Elite routes must open the real gold Player Hub dashboard.
     response = await openRoute(page, '/elite');
-    await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').waitFor({ state: 'visible', timeout: 15000 });
+    const eliteIframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
+    await eliteIframe.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('iframe[title="Mijn Leonida — nieuwe interface"]');
+      return !!frame && frame.src.includes('view=elite') && frame.contentWindow.location.href.includes('view=elite');
+    }, null, { timeout: 15000 });
     const eliteFrame = page.frames().find(frame => frame.url().includes('/ux-demo.html') && frame.url().includes('view=elite'));
     assert.ok(eliteFrame, 'Elite must open its own Player Hub dashboard view');
     await eliteFrame.waitForFunction(() => window.__sbUXDemoReady === true, null, { timeout: 10000 });
