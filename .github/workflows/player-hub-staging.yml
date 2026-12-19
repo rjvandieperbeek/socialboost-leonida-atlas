@@ -454,6 +454,14 @@ jobs:
               await page.keyboard.press('Escape').catch(() => {});
               await page.waitForTimeout(350);
             }
+            const consentBanner = page.locator('#sb-consent-banner');
+            const consentBannerVisible = await consentBanner.isVisible().catch(() => false);
+            const consentButtons = consentBannerVisible ? await consentBanner.locator('button').allTextContents() : [];
+            const necessaryOnlyButton = consentBanner.locator('button').filter({ hasText: /alleen noodzakelijk|noodzakelijk|weiger|afwijzen|reject|essential/i }).first();
+            if (await necessaryOnlyButton.isVisible().catch(() => false)) {
+              await necessaryOnlyButton.click({ force: true });
+              await page.waitForTimeout(250);
+            }
             const root = page.locator('.sb-playerhub');
             await root.waitFor({ state: 'visible', timeout: 10000 });
             const welcomeCta = page.locator('.sb-ph-journey-primary[data-hub-view="dash"]').first();
@@ -494,7 +502,7 @@ jobs:
             const tourClosed = await tour.isHidden();
             await page.screenshot({ path: 'artifacts/mijn-leonida-tour-mobile.png', fullPage: true });
             const result = {
-              httpStatus: response?.status() ?? null, dashboardView, welcomeCtaVisible, characterTabCount,
+              httpStatus: response?.status() ?? null, consentBannerVisible, consentButtons, dashboardView, welcomeCtaVisible, characterTabCount,
               luciaProgressSelectable, sharedProgressSelectable, localProgressBridgeAvailable,
               guestBannerVisible, guestAccountCtaVisible, missionSectionVisible, noDemoIframe,
               tourButtonVisible, tourOpened, firstStep, secondStep, returnedToFirst, backDisabledOnFirst,
