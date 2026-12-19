@@ -358,15 +358,17 @@ jobs:
             require('fs').writeFileSync('artifacts/player-hub-browser-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
+            const nativeHub = await page.locator('.sb-playerhub').count();
+            const legacyHubFrame = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"], iframe[src*="ux-demo.html"]').count();
+            const legacyLandingSections = await page.locator('.sb-ph-journey-welcome, .sb-ph-journey-benefits, .sb-ph-journey-how, .sb-ph-journey-modes').count();
+            const approvedTabs = await page.locator('.sb-ph-tabs a').allTextContents();
+            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, legacyLandingSections, approvedTabs, finalUrl: page.url() };
+            console.log('Approved Mijn Leonida design gate: ' + JSON.stringify(nativeHubReport));
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
-            const nativeHub = await page.locator('.sb-playerhub').count();
-            const legacyHubFrame = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"], iframe[src*="ux-demo.html"]').count();
-            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, finalUrl: page.url() };
-            console.log('Native Player Hub design gate: ' + JSON.stringify(nativeHubReport));
-            if (nativeHub !== 1 || legacyHubFrame !== 0 || page.url().includes('ux-demo.html')) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
+            if (nativeHub !== 1 || legacyHubFrame !== 0 || legacyLandingSections !== 0 || approvedTabs.length !== 3 || page.url().includes('ux-demo.html')) process.exit(1);
             if (errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
