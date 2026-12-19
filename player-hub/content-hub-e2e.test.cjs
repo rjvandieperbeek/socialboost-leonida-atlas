@@ -84,7 +84,7 @@ async function dismissStartupOverlays(page) {
        feedState: document.querySelector('.sb-ch-empty')?.innerText || null
      };
    });
-   throw new Error('Cheats filter diagnostic: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
+   throw new Error('Cheats filter diagnostic: ' + JSON.stringify(diagnostic) + ' | ' + error.message, { cause: error });
  }
  const cheatCards = page.locator('.sb-ch-grid > .sb-ch-card');
  const cheatSnapshot = await cheatCards.evaluateAll(cards => cards.map(card => ({title:card.querySelector('h3')?.textContent.trim(),category:card.querySelector('.sb-ch-category')?.textContent.trim()})));
