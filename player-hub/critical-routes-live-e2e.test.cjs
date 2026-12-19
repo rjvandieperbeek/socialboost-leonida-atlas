@@ -40,6 +40,7 @@ async function openRoute(page, route) {
   });
 
   try {
+    let response;
     // The internal Player Hub fallback used by account flows must also show
     // earned Elite, never the retired paid Premium card.
     response = await openRoute(page, '/players?account=1');
@@ -56,7 +57,7 @@ async function openRoute(page, route) {
 
     // First visit: privacy and collaboration prompts must be dismissible through
     // their real buttons, after which the actual Player Hub must be visible.
-    let response = await openRoute(page, '/players');
+    response = await openRoute(page, '/players');
     assert.equal(response?.status(), 200, 'Mijn Leonida must return HTTP 200');
     // Hash-only route changes are client-side SPA navigations and correctly have
     // no new network response. Retain the document's initial HTTP status instead.
