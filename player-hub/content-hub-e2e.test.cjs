@@ -12,26 +12,17 @@ const videos = {updatedAt:'2026-12-16T08:00:00Z',items:[
 ]};
 
 async function dismissStartupOverlays(page) {
- await page.evaluate(() => {
-  // The host's first-visit panels are custom fixed overlays without consistent
-  // dialog semantics. Remove only the fixed panel that contains each known title.
-  const removePanelByText = phrase => {
-   const candidates = [...document.querySelectorAll('body *')]
-    .filter(element => element.children.length < 3 && (element.textContent || '').trim().toUpperCase().includes(phrase))
-    .sort((a,b) => (a.textContent || '').length - (b.textContent || '').length);
-   let node = candidates[0];
-   while (node && node !== document.body) {
-    const rect = node.getBoundingClientRect();
-    if (rect.width >= 300 && rect.height >= 80) { node.remove(); return true; }
-    node = node.parentElement;
-   }
-   return false;
-  };
-  removePanelByText('THE GTA WIKI');
-  removePanelByText('SOCIALBOOST PRIVACY');
-  document.querySelectorAll('dialog[open]').forEach(dialog => { try { dialog.close(); } catch { dialog.remove(); } });
-  document.querySelectorAll('[role="dialog"],[aria-modal="true"]').forEach(element => element.remove());
- });
+ for (let attempt = 0; attempt < 3; attempt++) {
+  const continueButton = page.getByText('Continue', { exact: true }).last();
+  if (!(await continueButton.isVisible().catch(() => false))) break;
+  await continueButton.click({ force: true });
+  await page.waitForTimeout(300);
+ }
+ const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
+ if (await privacyChoice.isVisible().catch(() => false)) {
+  await privacyChoice.click({ force: true });
+  await page.waitForTimeout(300);
+ }
  await page.waitForTimeout(250);
 }
 (async()=>{
