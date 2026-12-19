@@ -585,7 +585,7 @@ jobs:
             if (welcomeCtaVisible) await welcomeCta.click();
             await page.waitForTimeout(350);
             const dashboardVisible = await root.getAttribute('data-hub-view') === 'dash';
-            const primaryNavLinkPresent = await page.locator('#nav [data-route="players"]').count() === 1;
+            const primaryNavLinkPresent = await page.locator('.sb-playerhub > .sb-ph-reference-header .sb-ph-reference-brand[href="#players"]').count() === 1;
             const sideNavLinkPresent = await page.locator('.side-scroll [data-route="players"]').count() === 1;
             const characterTabs = page.locator('.sb-ph-character-tabs button');
             const characterTabCount = await characterTabs.count();
