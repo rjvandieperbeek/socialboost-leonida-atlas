@@ -239,6 +239,7 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .community-head p{margin:0;color:#aaa3b8;line-height:1.55;font-size:13px}
 .community-close{position:absolute;right:16px;top:16px;width:42px;height:42px;border:1px solid #55445f;border-radius:12px;background:#29243a;color:white;font-size:22px}
 .community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.community-grid[hidden],.community-guest-gate[hidden]{display:none}.community-guest-gate{padding:24px;border:1px solid #55445f;border-radius:16px;background:linear-gradient(130deg,#211b2c,#191626)}.community-guest-gate h3{margin:0 0 8px;font-size:19px}.community-guest-gate p{color:#c6bdd1;line-height:1.6;font-size:13px}
 .community-card{min-width:0;padding:17px;border:1px solid #39334d;border-radius:16px;background:#191626}
 .community-card h3{margin:0 0 8px;font-size:16px}
 .community-card p{color:#aaa3b8;font-size:12px;line-height:1.6}
@@ -381,7 +382,13 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
  <section class="community-dialog" role="dialog" aria-modal="true" aria-labelledby="communityTitle">
   <button class="community-close" id="communityClose" type="button" aria-label="Community sluiten">×</button>
   <div class="community-head"><div><span class="eyebrow">SOCIALBOOST / COMMUNITY</span><h2 id="communityTitle">Jouw plek in Leonida</h2><p>Beheer je openbare spelersprofiel, ontdek andere spelers en deel ontdekkingen. Je profiel blijft privé totdat jij het openbaar maakt.</p></div></div>
-  <div class="community-grid">
+  <div class="community-guest-gate" id="communityGuestGate" hidden>
+   <h3>Word onderdeel van de community</h3>
+   <p>Een gratis SocialBoost-account is nodig om spelers te volgen, ontdekkingen te delen en je communityprofiel te beheren. Je kunt Leonida verder gewoon als gast verkennen.</p>
+   <button class="btn primary" type="button" id="communityGuestLogin">Gratis inloggen of account maken →</button>
+   <p class="community-status" id="communityGuestMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div class="community-grid" id="communityWorkspace" hidden>
    <form class="community-card" id="communityPrivacyForm"><h3>Mijn openbare profiel</h3><p>Je e-mailadres, privénotities en accountgegevens worden nooit getoond. Jij kiest welke statistieken zichtbaar zijn.</p>
     <fieldset><legend>Wie mag jouw profiel zien?</legend><label><input type="radio" name="visibility" value="private" checked> Alleen ik · privé</label><label><input type="radio" name="visibility" value="public"> Iedereen · openbaar</label></fieldset>
     <fieldset><legend>Toon op mijn profiel</legend><label><input type="checkbox" name="statsVisibility" value="level"> Level</label><label><input type="checkbox" name="statsVisibility" value="xp"> XP</label><label><input type="checkbox" name="statsVisibility" value="discoveries"> Ontdekkingen</label><label><input type="checkbox" name="statsVisibility" value="collectibles"> Collectibles</label><label><input type="checkbox" name="statsVisibility" value="trophies"> Trophies</label></fieldset>
@@ -688,6 +695,21 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  };
  const openCommunity=async()=>{
   modal.hidden=true;communityModal.hidden=false;$('communityClose')?.focus();
+  const gate=$('communityGuestGate'),workspace=$('communityWorkspace');
+  if(gate)gate.hidden=true;
+  if(workspace)workspace.hidden=true;
+  let sessionData;
+  try{sessionData=await session();}
+  catch(error){
+   if(gate)gate.hidden=false;
+   communityStatus('communityGuestMessage','Je accountstatus kon niet worden gecontroleerd. Probeer het opnieuw.');
+   return;
+  }
+  if(!sessionData.authenticated){
+   if(gate)gate.hidden=false;
+   return;
+  }
+  if(workspace)workspace.hidden=false;
   communityStatus('communityPrivacyStatus','Instellingen laden…');
   try{
    const data=await request('profile',{},'GET'),profile=data.profile||{};
@@ -701,6 +723,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   try{await request('community/moderation/queue',{},'GET');if(moderation)moderation.hidden=false;}catch{if(moderation)moderation.hidden=true;}
  };
  communityOpenButton?.addEventListener('click',openCommunity);
+ $('communityGuestLogin')?.addEventListener('click',()=>{
+  communityModal.hidden=true;
+  $('accountLink')?.click();
+ });
  // The direct ?view=community preview is a supported entry point too. Open the
  // same authenticated workspace instead of showing an inert standalone mock.
  const requestedWorkspace = new URLSearchParams(window.location.search).get('view');
