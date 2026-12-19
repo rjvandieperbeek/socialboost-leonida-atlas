@@ -168,7 +168,7 @@ const { URL } = require('node:url');
         const url = typeof input === 'string' ? input : (input && input.url) || '';
         if (url.includes('/api/v1/session')) {
           window.__nativeSessionMockHits += 1;
-          return new Response(JSON.stringify({
+          return new globalThis.Response(JSON.stringify({
             ok: true,
             data: { available: true, authenticated: true, csrfToken, user: { email: 'community-qa@example.test' }, googleClientId: '' }
           }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -182,11 +182,13 @@ const { URL } = require('node:url');
       nativeSessionResponses.push({ status: response.status(), body: await response.json().catch(() => null) });
     };
     page.on('response', captureNativeSession);
-    const nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(nativeResponse?.status(), 200, 'native Player Hub host page must load for the authenticated Community test');
-    // Set the route only after all application scripts have registered their route handlers.
-    await page.evaluate(() => { window.location.hash = '#players'; });
-    await page.locator('.sb-playerhub').waitFor({ state: 'visible', timeout: 15000 });
+    // Wait for the host scripts, then enter the native Player Hub so its route and account code initialize.
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { window.location.hash = '#/players'; });
+    await page.locator('#sb-ph-help-open').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => window.__nativeSessionMockHits > 0, null, { timeout: 15000 });
     await page.waitForFunction(() => document.body.classList.contains('sb-my-leonida-active'));
     const consentChoice = page.getByText('Alleen noodzakelijk', { exact: true }).last();
     if (await consentChoice.count() && await consentChoice.isVisible().catch(() => false)) {
