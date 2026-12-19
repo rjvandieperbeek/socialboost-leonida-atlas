@@ -116,10 +116,18 @@ async function openRoute(page, route) {
     // The exact broken #/content route must open the Content Hub, with working filters and refresh.
     response = await openRoute(page, '/content');
     await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 20000 });
-    await page.locator('.sb-ch-filters [data-filter="glitches"]').click();
-    assert.equal(await page.locator('.sb-ch-filters [data-filter="glitches"]').getAttribute('aria-pressed'), 'true');
-    await page.locator('.sb-ch-retry').click().catch(()=>{});
-    reports.push({ route: '/content', heading: await page.locator('.sb-ch-hero h1').innerText(), filters: await page.locator('.sb-ch-filters button').count() });
+    const glitchesFilter = page.locator('.sb-ch-filters [data-filter="glitches"]');
+    await glitchesFilter.click();
+    await page.waitForFunction(() => document.querySelector('.sb-ch-filters [data-filter="glitches"]')?.classList.contains('is-active'));
+    const contentReport = await page.evaluate(() => ({
+      heading: document.querySelector('.sb-ch-hero h1')?.innerText || '',
+      filters: document.querySelectorAll('.sb-ch-filters button').length,
+      activeFilter: document.querySelector('.sb-ch-filters [data-filter="glitches"]')?.classList.contains('is-active') === true,
+      resultsLabel: document.querySelector('.sb-ch-results strong')?.innerText || ''
+    }));
+    assert.equal(contentReport.activeFilter, true, 'Glitches filter must become active');
+    assert.ok(contentReport.filters >= 6, 'Content Hub must expose the expected working filters');
+    reports.push({ route: '/content', ...contentReport });
 
     // The legacy news route must render the SocialBoost news desk and actual published items.
     response = await openRoute(page, '/news');
