@@ -1,4 +1,4 @@
-/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL, requestAnimationFrame */
+/* global window, document, localStorage, UserStore, state, view, EXTRA_PAGES, AFTER_RENDER, IntersectionObserver, fetch, history, location, URLSearchParams, Blob, URL, requestAnimationFrame */
 (() => {
   'use strict';
   if (window.__sbPlayersLoaded) return;
@@ -2512,6 +2512,62 @@
       </main>`;
   }
 
+  let gta6AutoContentPromise = null;
+  function loadGta6AutoContent() {
+    if (window.SocialBoostAutoBoostContent) return Promise.resolve(window.SocialBoostAutoBoostContent);
+    if (window.SocialBoostAutoContent) return Promise.resolve(window.SocialBoostAutoContent);
+    if (gta6AutoContentPromise) return gta6AutoContentPromise;
+    if (!document.querySelector('link[data-sb-auto-content-css]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/auto-content.css?v=20261219-auto-feed-v1';
+      css.dataset.sbAutoContentCss = 'true';
+      document.head.appendChild(css);
+    }
+    gta6AutoContentPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = '/auto-content.js?v=20261219-auto-feed-v1';
+      script.async = true;
+      script.dataset.sbAutoContent = 'true';
+      script.onload = () => {
+        if (window.SocialBoostAutoContent) resolve(window.SocialBoostAutoContent);
+        else reject(new Error('De GTA VI-contentfeed kon niet worden gestart.'));
+      };
+      script.onerror = () => {
+        gta6AutoContentPromise = null;
+        reject(new Error('De GTA VI-contentfeed kon niet worden geladen.'));
+      };
+      document.head.appendChild(script);
+    });
+    return gta6AutoContentPromise;
+  }
+
+  function renderGta6Glitches(params) {
+    view.innerHTML = '<main class="sb-auto-page"><div class="sb-auto-empty"><strong>Glitches & Updates worden geladen…</strong><p>De aparte GTA VI-feed wordt opgehaald.</p></div></main>';
+    loadGta6AutoContent()
+      .then(api => api.render(view, params || new URLSearchParams(location.hash.split('?')[1] || '')))
+      .catch(error => {
+        view.innerHTML = '<main class="sb-auto-page"><div class="sb-auto-empty" role="alert"><strong>Glitches & Updates zijn tijdelijk niet beschikbaar.</strong><p>' + String(error.message || 'Probeer het later opnieuw.') + '</p></div></main>';
+      });
+  }
+
+  // The GTA VI homepage preview uses its own data/ feeds, separate from SocialBoost Intel.
+  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) {
+    AFTER_RENDER.push((page) => {
+      if (page !== 'home') return;
+      let slot = view.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'home-auto-content-slot';
+        slot.dataset.sbAutoHomeSlot = 'true';
+        const anchor = view.querySelector('.whats-new') || view.querySelector('.next-up') || view.querySelector('.play-along');
+        if (anchor) anchor.insertAdjacentElement('afterend', slot);
+        else view.appendChild(slot);
+      }
+      loadGta6AutoContent().catch(() => {});
+    });
+  }
+
   function renderSocialBoostContent(route='content') {
     document.title='SocialBoost Intel | GTA VI nieuws & ontdekkingen';
     const description=document.querySelector('meta[name="description"]');
@@ -2548,7 +2604,8 @@
   EXTRA_PAGES.elite = renderPremium;
   // Keep the historic hash as an alias so existing bookmarks never break.
   EXTRA_PAGES.premium = renderPremium;
-  EXTRA_PAGES.content = () => renderSocialBoostContent('content'); // Canonical direct route for the SocialBoost Intel overview; keep this route explicit.
+  EXTRA_PAGES.content = () => renderSocialBoostContent('content');
+  EXTRA_PAGES.glitches = (a, b, params) => renderGta6Glitches(params); // Canonical direct route for the SocialBoost Intel overview; keep this route explicit.
   // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
   // A stale deep link must resolve to the Premium explanation, never WASTED.
   EXTRA_PAGES['sb-elite-how-title'] = renderPremium;
@@ -2574,11 +2631,14 @@
     if (route === 'elite') link.dataset.searchTerms = 'leonida elite xp levels beloningen gratis verdienen';
     if (route === 'socialboost-intel') link.dataset.searchTerms = 'socialboost intel gta vi nieuws glitches cheats video ontdekkingen';
     if (route === 'community') link.dataset.searchTerms = 'community spelers delen ontdekken volgen profiel achievements';
+    if (route === 'glitches') link.dataset.searchTerms = 'gta vi glitches updates clips cheats rare vehicles';
     const icon = route === 'socialboost-intel'
       ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
       : route === 'elite'
         ? '<path d="m12 2 2.4 6.1L21 10.5l-6.6 2.4L12 19l-2.4-6.1L3 10.5l6.6-2.4L12 2Z"></path><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"></path>'
-        : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
+        : route === 'glitches'
+          ? '<path d="m12 2 2 7 7 3-7 3-2 7-2-7-7-3 7-3z"></path>'
+          : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
     link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg><span>' + label + '</span>';
     return link;
   };
@@ -2601,6 +2661,7 @@
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'elite', 'Leonida Elite');
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'socialboost-intel', 'SocialBoost Intel');
     addPlayerHubLink(primarySideGroup, 'i side-ico', 'community', 'Community');
+    addPlayerHubLink(primarySideGroup, 'i side-ico', 'glitches', 'Glitches & Updates');
   }
 
   const menu = document.getElementById('nav-more-menu');
@@ -2609,6 +2670,7 @@
     addPlayerHubLink(menu, 'mega-icon', 'elite', 'Leonida Elite');
     addPlayerHubLink(menu, 'mega-icon', 'socialboost-intel', 'SocialBoost Intel');
     addPlayerHubLink(menu, 'mega-icon', 'community', 'Community');
+    addPlayerHubLink(menu, 'mega-icon', 'glitches', 'Glitches & Updates');
   }
 })();
 
