@@ -112,6 +112,16 @@ jobs:
           curl --fail --silent --show-error --output /dev/null http://127.0.0.1:4615/api/health
           echo "Exporting static site"
           python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          echo "Installing the complete SocialBoost Player Hub extension into the integrated site"
+          mkdir -p site/player-hub
+          cp ../player-hub/players.js site/player-hub/players.js
+          cp ../player-hub/players.css site/player-hub/players.css
+          cp ../player-hub/socialboost-content.js site/socialboost-content.js
+          cp ../player-hub/ux-demo.html site/ux-demo.html
+          test -s site/player-hub/players.js
+          test -s site/player-hub/players.css
+          test -s site/socialboost-content.js
+          test -s site/ux-demo.html
           echo "Copying SocialBoost feeds"
           mkdir -p site/api site/data
           cp ../data/auto_clips.json site/api/auto_clips.json
