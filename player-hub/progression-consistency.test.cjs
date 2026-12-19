@@ -20,7 +20,7 @@ const expectedRanks = levels.map(item => item.title);
 const rankArray = source => {
   const match = source.match(/(?:\$ranks|LEVEL_RANKS)\s*=\s*(\[[^;]+\])/);
   assert.ok(match, 'rank array must be present');
-  return Function('return ' + match[1])();
+  return JSON.parse(match[1].replace(/'/g, '"'));
 };
 assert.deepEqual(rankArray(api), expectedRanks, 'API rank names must match the canonical progression file');
 assert.deepEqual(rankArray(players), expectedRanks, 'Player Hub rank names must match the canonical progression file');
@@ -29,8 +29,8 @@ const expectedTotals = levels.map(item => item.totalXpRequired);
 const apiTotals = api.match(/\$totals\s*=\s*(\[[^;]+\])/);
 const playerTotals = players.match(/const LEVEL_XP_TOTALS\s*=\s*(\[[^;]+\])/);
 assert.ok(apiTotals && playerTotals, 'API and Player Hub XP threshold arrays must exist');
-assert.deepEqual(Function('return ' + apiTotals[1])(), expectedTotals, 'API XP thresholds must match canonical progression');
-assert.deepEqual(Function('return ' + playerTotals[1])(), expectedTotals, 'Player Hub XP thresholds must match canonical progression');
+assert.deepEqual(JSON.parse(apiTotals[1]), expectedTotals, 'API XP thresholds must match canonical progression');
+assert.deepEqual(JSON.parse(playerTotals[1]), expectedTotals, 'Player Hub XP thresholds must match canonical progression');
 
 assert.match(ux, /target=13970/, 'Elite explainer must use the level 30 XP threshold');
 assert.doesNotMatch(ux, /target=14860|14\.860 XP tot level 30/, 'Elite explainer must not use the former level 31 threshold');
