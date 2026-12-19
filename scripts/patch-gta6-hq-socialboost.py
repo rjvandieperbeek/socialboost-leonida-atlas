@@ -395,7 +395,7 @@ if "data-sb-auto-home-slot" not in home:
     anchor = "    ${whatsNew()}"
     if home.count(anchor) != 1:
         raise SystemExit("Cannot locate the Home What's New section.")
-    home = home.replace(anchor, anchor + '\\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
+    home = home.replace(anchor, anchor + '\n    <div id="home-auto-content-slot" data-sb-auto-home-slot></div>', 1)
     home_path.write_text(home, encoding="utf-8")
 
 print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, Ctrl+K and Home slot integrated.")
@@ -406,8 +406,8 @@ print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, 
 # by index.html, leaving the browser on the upstream GTA 6 HQ shell.
 index_path = ui / "index.html"
 index = index_path.read_text(encoding="utf-8")
-player_css = '  <link id="socialboost-player-hub-css" rel="stylesheet" href="/player-hub/players.css?v=20261219-1">\\n'
-player_js = '  <script id="socialboost-player-hub-js" src="/player-hub/players.js?v=20261219-1"></script>\\n'
+player_css = '  <link id="socialboost-player-hub-css" rel="stylesheet" href="/player-hub/players.css?v=20261219-1">\n'
+player_js = '  <script id="socialboost-player-hub-js" src="/player-hub/players.js?v=20261219-1"></script>\n'
 if 'id="socialboost-player-hub-css"' not in index:
     if index.count("</head>") != 1:
         raise SystemExit("Expected exactly one </head> while installing Player Hub CSS.")
