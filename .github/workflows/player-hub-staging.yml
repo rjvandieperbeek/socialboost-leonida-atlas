@@ -553,6 +553,10 @@ jobs:
             const root = page.locator('.sb-playerhub');
             await root.waitFor({ state: 'visible', timeout: 15000 });
             const welcomeVisible = await page.locator('.sb-ph-journey-welcome h1').isVisible();
+            await page.locator('.sb-ph-journey-mode [data-mode="online"]').click();
+            const onlineSwitchWorks = await page.locator('.sb-ph-journey-mode [data-mode="online"]').getAttribute('aria-selected') === 'true';
+            await page.locator('.sb-ph-journey-mode [data-mode="story"]').click();
+            const storySwitchWorks = await page.locator('.sb-ph-journey-mode [data-mode="story"]').getAttribute('aria-selected') === 'true';
             const welcomeCta = page.locator('.sb-ph-journey-primary[data-hub-view="dash"]').first();
             const welcomeCtaVisible = await welcomeCta.isVisible();
             if (welcomeCtaVisible) await welcomeCta.click();
@@ -566,10 +570,6 @@ jobs:
             const luciaSwitchWorks = await page.locator('[data-character-scope="lucia"]').getAttribute('aria-pressed') === 'true';
             await page.locator('[data-character-scope="shared"]').click();
             const sharedSwitchWorks = await page.locator('[data-character-scope="shared"]').getAttribute('aria-pressed') === 'true';
-            await page.locator('.sb-ph-journey-mode [data-mode="online"]').click();
-            const onlineSwitchWorks = await page.locator('.sb-ph-journey-mode [data-mode="online"]').getAttribute('aria-selected') === 'true';
-            await page.locator('.sb-ph-journey-mode [data-mode="story"]').click();
-            const storySwitchWorks = await page.locator('.sb-ph-journey-mode [data-mode="story"]').getAttribute('aria-selected') === 'true';
             const tourButtonPresent = await page.locator('#sb-ph-help-open').count() === 1;
             const accountSectionPresent = await page.locator('#player-account').count() === 1;
             const accountFormPresent = await page.locator('#sb-ph-auth-form').count() === 1;
