@@ -160,6 +160,22 @@ const { URL } = require('node:url');
     await page.locator('#communityModal').waitFor({ state: 'hidden' });
 
     // Verify the same authenticated Community entry inside the native Player Hub, not only the UX demo.
+    // Mock session at the fetch layer before native app scripts run; this avoids route/service-worker timing differences.
+    await page.addInitScript((csrfToken) => {
+      window.__nativeSessionMockHits = 0;
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (url.includes('/api/v1/session')) {
+          window.__nativeSessionMockHits += 1;
+          return new Response(JSON.stringify({
+            ok: true,
+            data: { available: true, authenticated: true, csrfToken, user: { email: 'community-qa@example.test' }, googleClientId: '' }
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return originalFetch(input, init);
+      };
+    }, csrf);
     const nativeSessionResponses = [];
     const captureNativeSession = async response => {
       if (!response.url().includes('/api/v1/session')) return;
@@ -184,7 +200,8 @@ const { URL } = require('node:url');
       const authFormHidden = await page.locator('#sb-ph-auth-form').evaluate(el => el.hidden).catch(() => null);
       const signedInHidden = await page.locator('#sb-ph-signed-in').evaluate(el => el.hidden).catch(() => null);
       const sessionCalls = calls.filter(call => call.path === '/session');
-      throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
+      const sessionMockHits = await page.evaluate(() => window.__nativeSessionMockHits || 0);
+      throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; session mock hits: ' + sessionMockHits + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
     });
     await page.locator('#sb-ph-command-community').click();
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
