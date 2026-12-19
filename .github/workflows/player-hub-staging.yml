@@ -72,6 +72,10 @@ jobs:
           grep -q "Leonida Elite" player-hub/ux-demo.html
           grep -q 'href="/#/community"' player-hub/ux-demo.html
           grep -q 'href="/#/elite"' player-hub/ux-demo.html
+          grep -q 'communityGuestGate' player-hub/ux-demo.html
+          grep -q 'communityGuestLogin' player-hub/ux-demo.html
+          grep -q "requestedWorkspace==='progress'" player-hub/ux-demo.html
+          grep -q 'EXTRA_PAGES.community = renderCommunity' player-hub/players.js
           if grep -Eqi 'Leonida\+ Premium|Leonida\+ is een optioneel abonnement|Verder naar Stripe|abonnement afsluiten' player-hub/players.js player-hub/ux-demo.html; then
             echo "Legacy paid Premium navigation or checkout copy must not ship."
             exit 1
