@@ -69,20 +69,27 @@ async function openRoute(page, route) {
     // A direct Community URL must resolve to the live Mijn Leonida workspace.
     // Guests should receive a clear free-account path, not a dead button or WASTED.
     response = await openRoute(page, '/community');
-    await hub.locator('#sb-ph-community-open').waitFor({ state: 'visible', timeout: 15000 });
+    // The route must open the dedicated Community workspace in the Player Hub
+    // iframe, not merely render the Mijn Leonida dashboard underneath it.
+    await hub.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
     const communityEntry = await hub.locator('body').evaluate(body => ({
       url: location.href,
-      launchVisible: !document.getElementById('sb-ph-community-open')?.hidden,
-      accountFormVisible: !!document.querySelector('#sb-ph-auth-form:not([hidden])'),
-      authStatus: document.getElementById('sb-ph-auth-status')?.innerText || '',
+      communityVisible: !document.getElementById('communityModal')?.hidden,
+      heading: document.getElementById('communityTitle')?.innerText || '',
+      playerSearchVisible: !!document.querySelector('#communityPlayerSearch'),
+      feedVisible: !!document.querySelector('#communityFeed'),
+      shareFormVisible: !!document.querySelector('#communityShareForm'),
+      accountEntryVisible: !!document.querySelector('#accountLink') && !document.querySelector('#accountLink').hidden,
       wasted: /WASTED|That page does not exist/i.test(body.innerText)
     }));
     assert.equal(response?.status(), 200, 'Community route must return HTTP 200');
     assert.equal(communityEntry.wasted, false, 'Community route must not show WASTED');
-    assert.equal(communityEntry.launchVisible, true, 'Community entry must be visible to guests and signed-in players');
-    assert.equal(communityEntry.accountFormVisible, true, 'Guests must see the free account path for community access');
-    await hub.locator('#sb-ph-community-open').click();
-    assert.match(await hub.locator('#sb-ph-auth-status').innerText(), /Log in of maak gratis een account/i, 'Guest click must explain the account requirement');
+    assert.equal(communityEntry.communityVisible, true, 'Direct Community route must open the dedicated Community workspace');
+    assert.match(communityEntry.heading, /Jouw plek in Leonida/i, 'Community route must show its own heading, not the Mijn Leonida dashboard');
+    assert.equal(communityEntry.playerSearchVisible, true, 'Community must provide player discovery');
+    assert.equal(communityEntry.feedVisible, true, 'Community must provide the community timeline');
+    assert.equal(communityEntry.shareFormVisible, true, 'Community must provide moderated sharing');
+    assert.equal(communityEntry.accountEntryVisible, true, 'Guests must have a visible free account entry point');
     reports.push({ route: '/community', ...communityEntry });
 
     // The old Premium CTA target must resolve to the actual Premium page, not WASTED.
