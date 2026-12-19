@@ -41,7 +41,7 @@ assert.match(ux, /\\+25\\s+XP\\s+bonus/, 'Elite explainer must include the daily
 assert.match(ux, /\\+50\\s+XP/, 'Elite explainer must include the weekly mission completion bonus');
 assert.doesNotMatch(ux, /target=14860|14\.860\s+XP\s+tot\s+level\s+30/, 'Elite explainer must not use the former level 31 threshold');
 
-const rewardBlock = players.match(/const progressionRewards = \[([\s\S]*?)\n    \];/);
+const rewardBlock = players.match(/const progressionRewards = \[([\s\S]*?)\n[ ]{4}\];/);
 assert.ok(rewardBlock, 'Player Hub reward list must exist');
 const playerRewardLevels = [...rewardBlock[1].matchAll(/\{level:(\d+)/g)].map(match => Number(match[1]));
 assert.deepEqual(playerRewardLevels, progression.rewardCatalog.map(item => item.level), 'Player Hub rewards must match all 15 canonical reward levels');
