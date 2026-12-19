@@ -251,10 +251,13 @@ jobs:
             for file in "$HOME/.htaccess" "$docroot/.htaccess" "$docroot/index.html" "$docroot/index.php"; do
               if [ -f "$file" ]; then
                 echo "ROUTE_INSPECT_BEGIN $file"
-                grep -nEi "ux-demo|dashboard-fullscreen|RewriteRule|RewriteCond|window.location|location.replace|http-equiv=.refresh" "$file" | head -20 || true
+                grep -nEi "ux-demo|dashboard-fullscreen|RewriteRule|RewriteCond|window.location|location.replace|http-equiv=.refresh|<script[^>]+src=|<base" "$file" | head -30 || true
                 echo "ROUTE_INSPECT_END $file"
               fi
             done
+            echo "ROUTE_SCAN_BEGIN staging document root"
+            find "$docroot" -maxdepth 2 -type f \\( -name "*.html" -o -name "*.js" -o -name "*.php" -o -name ".htaccess" \\) -print0 | xargs -0 grep -nEi "ux-demo|dashboard-fullscreen|location\\.replace|window\\.location\\.href|document\\.location|http-equiv=.refresh" 2>/dev/null | head -60 || true
+            echo "ROUTE_SCAN_END staging document root"
             for name in MapIdentityAdapter.php ProgressionClaims.php; do
               if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
             done
