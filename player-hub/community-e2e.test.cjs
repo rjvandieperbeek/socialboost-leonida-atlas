@@ -219,5 +219,9 @@ const { URL } = require('node:url');
   }
 })().catch(error => {
   console.error(error);
+  // Surface the real failure as a readable GitHub Actions annotation (diagnostics only; the test still fails).
+  const detail = String((error && error.message) || error).slice(0, 3500)
+    .replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.log('::error title=Community E2E failure::' + detail);
   process.exit(1);
 });
