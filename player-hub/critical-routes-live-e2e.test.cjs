@@ -192,37 +192,45 @@ async function openRoute(page, route) {
     assert.match(iframeSrc, /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/);
     reports.push({ route: '/socialboost-videos', httpStatus: documentHttpStatus, firstVideoTitle: videoTitle, iframeSrc });
 
-    // Progress is a legacy game tracker; make sure its first-run start-up panel
-    // can be completed and that the cards begin near the content top on both sizes.
+    // Progress must open the real Jason, Lucia and Shared workspace inside
+    // the same UX iframe used by Mijn Leonida, not a stale legacy stat-grid page.
     response = await openRoute(page, '/progress');
-    const startContinue = page.getByRole('button', { name: /^continue$/i }).last();
-    if (await startContinue.isVisible().catch(() => false)) await startContinue.click();
-    await page.locator('.progress-page .stat-grid').first().waitFor({ state: 'visible', timeout: 15000 });
-    const progressDesktop = await page.evaluate(() => {
-      const root = document.querySelector('.progress-page');
-      const grid = root?.querySelector('.stat-grid');
-      const rootRect = root?.getBoundingClientRect();
-      const gridRect = grid?.getBoundingClientRect();
-      return {
-        url: location.href,
-        title: document.title,
-        heading: document.querySelector('h1')?.innerText || '',
-        firstGridOffset: rootRect && gridRect ? Math.round(gridRect.top - rootRect.top) : null,
-        cardCount: root?.querySelectorAll('.stat-card').length || 0,
-        gridCount: root?.querySelectorAll('.stat-grid').length || 0,
-        wasted: /WASTED|That page does not exist/i.test(document.body.innerText),
-        horizontalOverflow: document.documentElement.scrollWidth > innerWidth
-      };
-    });
-    assert.equal(progressDesktop.wasted, false, 'Progress route must not show WASTED');
-    assert.ok(progressDesktop.cardCount >= 8, 'Progress must show its data cards');
-    assert.ok(progressDesktop.firstGridOffset !== null && progressDesktop.firstGridOffset < 240, 'Progress cards must not be pushed down by a huge empty area: ' + JSON.stringify(progressDesktop));
-    assert.equal(progressDesktop.horizontalOverflow, false, 'Progress must not overflow horizontally');
+    const progressFrameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
+    await page.locator(progressFrameSelector).waitFor({ state: 'visible', timeout: 15000 });
+    const progressHub = page.frameLocator(progressFrameSelector);
+    await progressHub.locator('#characterPanel').waitFor({ state: 'visible', timeout: 20000 });
+    const progressDesktop = await progressHub.locator('#characterPanel').evaluate(panel => ({
+      url: location.href,
+      heading: panel.querySelector('h2')?.innerText || '',
+      characters: [...panel.querySelectorAll('.character-tab')].map(tab => tab.dataset.character),
+      selectedCharacter: panel.querySelector('.character-tab[aria-pressed="true"]')?.dataset.character || null,
+      horizontalOverflow: document.documentElement.scrollWidth > innerWidth
+    }));
+    assert.match(progressDesktop.heading, /Voortgang per personage/i);
+    assert.deepEqual(progressDesktop.characters, ['jason','lucia','shared']);
+    assert.equal(progressDesktop.selectedCharacter, 'jason');
+    assert.equal(progressDesktop.horizontalOverflow, false);
     reports.push({ route: '/progress', ...progressDesktop });
 
-    // Repeat the critical user-facing pages at mobile width in the same session.
+    // Verify the mobile menu itself, not just page width. The same canonical
+    // Community and Elite destinations must be visible and clickable on phones.
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const route of ['/players', '/sb-elite-how-title', '/news', '/socialboost-intel']) {
+    await openRoute(page, '/players');
+    const mobileHub = page.frameLocator(progressFrameSelector);
+    await mobileHub.locator('#menuToggle').click();
+    const mobileCommunityNav = mobileHub.locator('#mainMenu a[href="/#/community"]');
+    const mobileEliteNav = mobileHub.locator('#mainMenu a[href="/#/elite"]');
+    await mobileCommunityNav.waitFor({ state: 'visible', timeout: 5000 });
+    await mobileEliteNav.waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await mobileCommunityNav.innerText(), /Community/i);
+    assert.match(await mobileEliteNav.innerText(), /Leonida Elite/i);
+    await mobileCommunityNav.click();
+    await page.waitForURL(/#\/community$/, { timeout: 15000 });
+    await mobileHub.locator('#communityGuestGate').waitFor({ state: 'visible', timeout: 15000 });
+    reports.push({ route: '/community', viewport: 'mobile', navigation: 'Community and Leonida Elite links visible; Community opens free-account gate' });
+
+    // Repeat all critical user-facing destinations at mobile width in the same session.
+    for (const route of ['/players', '/elite', '/premium', '/community', '/progress', '/content', '/news', '/socialboost-intel', '/socialboost-glitches', '/socialboost-cheats', '/socialboost-videos', '/socialboost-saved']) {
       await openRoute(page, route);
       await page.waitForTimeout(250);
       const mobile = await page.evaluate(() => ({
@@ -233,6 +241,12 @@ async function openRoute(page, route) {
       }));
       assert.equal(mobile.horizontalOverflow, false, route + ' must not overflow on mobile: ' + JSON.stringify(mobile));
       assert.equal(mobile.visibleBlockingPrompts, 0, route + ' must not leave a blocking prompt after first-visit setup');
+      if (['/content','/news','/socialboost-intel','/socialboost-glitches','/socialboost-cheats','/socialboost-videos','/socialboost-saved'].includes(route)) {
+        await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 15000 });
+      }
+      if (route === '/community') {
+        await page.locator(progressFrameSelector).contentFrame().then(frame => frame.locator('#communityGuestGate').waitFor({state:'visible',timeout:15000}));
+      }
       reports.push({ route, viewport: 'mobile', ...mobile });
     }
 
