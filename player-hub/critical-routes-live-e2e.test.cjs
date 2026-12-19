@@ -71,9 +71,17 @@ async function openRoute(page, route) {
     assert.equal(players.bodyHasWikiModal, false, 'the dismissed collaborator modal must not remain visible');
     reports.push({ route: '/players', ...players });
 
-    // A direct Community URL must resolve to the live Mijn Leonida workspace.
+    // The mobile/desktop navigation must expose both Community and earned Elite,
+    // and the Community menu item must open the real workspace inside the iframe.
+    await hub.locator('#menuToggle').click();
+    const communityNav = hub.locator('#mainMenu a[href="/#/community"]');
+    const eliteNav = hub.locator('#mainMenu a[href="/#/premium"]');
+    await communityNav.waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await communityNav.innerText(), /Community/i, 'navigation must include Community');
+    assert.match(await eliteNav.innerText(), /Leonida Elite/i, 'navigation must use the earned Elite name, not old Premium');
+    await communityNav.click();
+    await page.waitForURL(/#\\/community$/, { timeout: 15000 });
     // Guests should receive a clear free-account path, not a dead button or WASTED.
-    response = await openRoute(page, '/community');
     // The route must open the dedicated Community workspace in the Player Hub
     // iframe, not merely render the Mijn Leonida dashboard underneath it.
     await hub.locator('#communityModal').waitFor({ state: 'visible', timeout: 15000 });
