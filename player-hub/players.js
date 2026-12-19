@@ -263,9 +263,11 @@
       const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
       // Direct Community and Progress routes open their real workspace in the
       // same-origin UX iframe. A new asset version prevents stale mobile menu HTML.
-      const embeddedView = window.__sbEliteRoutePending === true ? 'elite'
+      const embeddedView = window.__sbPremiumRoutePending === true ? 'premium'
+        : window.__sbEliteRoutePending === true ? 'elite'
         : window.__sbCommunityRoutePending === true ? 'community'
         : window.__sbProgressRoutePending === true ? 'progress' : '';
+      window.__sbPremiumRoutePending = false;
       window.__sbEliteRoutePending = false;
       window.__sbCommunityRoutePending = false;
       window.__sbProgressRoutePending = false;
@@ -2456,6 +2458,12 @@
     window.__sbEliteRoutePending = true;
     renderMyLeonida();
   }
+  // #/premium is the Leonida Elite explainer and live progression page.
+  // The actual gold player dashboard remains directly available at #/elite.
+  function renderPremium() {
+    window.__sbPremiumRoutePending = true;
+    renderMyLeonida();
+  }
 
   let gta6AutoContentPromise = null;
   function loadGta6AutoContent() {
@@ -2548,8 +2556,8 @@
   EXTRA_PAGES.community = renderCommunity;
   EXTRA_PAGES.progress = renderProgress;
   EXTRA_PAGES.elite = renderElite;
-  // Keep the historic hash as an alias so existing bookmarks never break.
-  EXTRA_PAGES.premium = renderElite;
+  // Premium is the explanation + live path to earning Elite; never a paid subscription.
+  EXTRA_PAGES.premium = renderPremium;
   EXTRA_PAGES.content = () => renderSocialBoostContent('content');
   EXTRA_PAGES.glitches = (a, b, params) => renderGta6Glitches(params); // Canonical direct route for the SocialBoost Intel overview; keep this route explicit.
   // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
