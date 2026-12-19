@@ -393,7 +393,7 @@ jobs:
             const primaryNavLinkPresent = await page.locator('#nav [data-route="players"]').count() === 1;
             const sideNavLinkPresent = await page.locator('.side-scroll [data-route="players"]').count() === 1;
             const demoIframeCount = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').count();
-            const welcomeCta = page.locator('a[data-hub-view="dash"]').first();
+            const welcomeCta = page.locator('.sb-ph-journey-primary[data-hub-view="dash"]').first();
             const welcomeCtaVisible = await welcomeCta.isVisible().catch(() => false);
             if (welcomeCtaVisible) {
               await welcomeCta.click();
@@ -408,10 +408,11 @@ jobs:
             const missionSectionPresent = await missionSection.count() === 1;
             const missionSectionVisible = missionSectionPresent && await missionSection.isVisible().catch(() => false);
             const missionClaimButtonsVisible = await page.locator('.sb-ph-mission-claim:visible').count() > 0;
-            const guestProgressStateVisible = guestBannerVisible && nextStepVisible && guestAccountCtaVisible && !missionClaimButtonsVisible;
+            const dashboardOverviewVisible = await page.locator('#player-overview').isVisible().catch(() => false);
+            const guestProgressStateVisible = dashboardOverviewVisible && guestBannerVisible && nextStepVisible && guestAccountCtaVisible && !missionClaimButtonsVisible;
             await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
             await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, welcomeCtaVisible, dashboardView, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, guestBannerVisible, nextStepVisible, guestAccountCtaVisible, guestProgressStateVisible, missionSectionPresent, missionSectionVisible, missionClaimButtonsVisible, assets, pageErrors: errors };
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, welcomeCtaVisible, dashboardView, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, guestBannerVisible, nextStepVisible, guestAccountCtaVisible, dashboardOverviewVisible, guestProgressStateVisible, missionSectionPresent, missionSectionVisible, missionClaimButtonsVisible, assets, pageErrors: errors };
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
@@ -419,7 +420,7 @@ jobs:
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (errors.length || layout.horizontalOverflow || !hubRootVisible || !hubHeaderVisible || !welcomeCtaVisible || !dashboardView || characterTabCount < 3 || !primaryNavLinkPresent || !sideNavLinkPresent || demoIframeCount !== 0 || finalUrl.includes('ux-demo.html') || !guestProgressStateVisible || !missionSectionPresent || missionSectionVisible) process.exit(1);
+            if (errors.length || layout.horizontalOverflow || !hubRootVisible || !hubHeaderVisible || !welcomeCtaVisible || !dashboardView || characterTabCount < 3 || !primaryNavLinkPresent || !sideNavLinkPresent || demoIframeCount !== 0 || finalUrl.includes('ux-demo.html') || !guestProgressStateVisible || !missionSectionPresent || !missionSectionVisible || missionClaimButtonsVisible) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
