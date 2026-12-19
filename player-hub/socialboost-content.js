@@ -1,3 +1,4 @@
+/* global window, document, localStorage, URL, fetch, Element */
 /* SocialBoost Content Hub — daily newsroom and community discoveries; isolated from XP/progression. */
 (() => {
   'use strict';
