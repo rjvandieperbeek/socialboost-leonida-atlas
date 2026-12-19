@@ -70,6 +70,9 @@ async function openRoute(page, route) {
     // The live iframe is the UX demo, whose canonical welcome heading differs
     // from the legacy inline dashboard selectors used by the old smoke test.
     await hub.getByRole('heading', { name: /Leonida ligt/i }).waitFor({ state: 'visible', timeout: 20000 });
+    const uxFrame = page.frames().find(frame => frame.url().includes('/ux-demo.html'));
+    assert.ok(uxFrame, 'Mijn Leonida UX iframe must be attached');
+    await uxFrame.waitForFunction(() => window.__sbUXDemoReady === true, null, { timeout: 10000 });
     assert.equal(await page.getByRole('button', { name: /alleen noodzakelijk/i }).isVisible().catch(() => false), false, 'privacy prompt must be dismissible');
     assert.equal(await page.getByText('Continue', { exact: true }).isVisible().catch(() => false), false, 'collaboration prompt must be dismissible');
     const players = await hub.locator('body').evaluate(body => ({
@@ -86,7 +89,10 @@ async function openRoute(page, route) {
 
     // The mobile/desktop navigation must expose both Community and earned Elite,
     // and the Community menu item must open the real workspace inside the iframe.
-    await hub.locator('#menuToggle').click();
+    const menuButton = hub.locator('#menuToggle');
+    if (await menuButton.getAttribute('aria-expanded') !== 'true') await menuButton.click();
+    await hub.locator('#menuToggle[aria-expanded="true"]').waitFor({ state: 'visible', timeout: 5000 });
+    await hub.locator('#mainMenu:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
     const communityNav = hub.locator('#mainMenu a[href="/#/community"]');
     const eliteNav = hub.locator('#mainMenu a[href="/#/elite"]');
     const glitchesNav = hub.locator('#mainMenu a[href="/#/glitches"]');
