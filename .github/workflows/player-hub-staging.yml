@@ -71,9 +71,9 @@ jobs:
             echo "Leonida+ must not change the existing users account schema."
             exit 1
           fi
-          grep -q "Ontdek SocialBoost Premium" player-hub/players.js
-          grep -q "sb-premium-page" player-hub/players.css
-          grep -q "XP, levels, streaks en achievements" player-hub/players.js
+          grep -q "Leonida Elite" player-hub/players.js
+          grep -q "Bekijk mijn voortgang en XP" player-hub/players.js
+          grep -q "Geen checkout of betaalmuur" player-hub/players.js
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
