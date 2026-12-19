@@ -978,7 +978,7 @@
       playerHubRoot.classList.toggle('sb-ph-navigation-open',open);
       navBackdrop.hidden=!open;
       navToggle?.setAttribute('aria-expanded',String(open));
-      if(open){document.getElementById('sb-ph-command-search')?.focus();navDrawer?.scrollTo({top:0,behavior:'instant'});}
+      if(open){navDrawer?.scrollTo({top:0,behavior:'instant'});}
       else navToggle?.focus();
     };
     navToggle?.addEventListener('click',()=>setNavigationOpen(!playerHubRoot.classList.contains('sb-ph-navigation-open')));
