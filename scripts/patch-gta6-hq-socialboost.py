@@ -328,12 +328,12 @@ if 'href="socialboost-content.css"' not in index:
 
 content_script_tag = '<script src="socialboost-content.js"></script>'
 if content_script_tag not in index:
-    more_anchor = '<script src="more.js"></script>'
-    if index.count(more_anchor) < 1:
-        raise SystemExit("Could not find the more.js script tag; refusing to register Content route.")
-    # Some pinned upstream snapshots contain a second more.js include. Register
-    # the SocialBoost module exactly once, immediately after the first include.
-    index = index.replace(more_anchor, more_anchor + "\\n    " + content_script_tag, 1)
+    # Upstream revisions may add query strings, attributes or defer to more.js.
+    # Match the actual script element instead of requiring one exact literal.
+    more_script = re.search(r'<script\\b[^>]*src=["\\'][^"\\']*more\\.js(?:\\?[^"\\']*)?["\\'][^>]*>\\s*</script>', index, flags=re.IGNORECASE)
+    if not more_script:
+        raise SystemExit("Could not find the more.js script element; refusing to register Content route.")
+    index = index[:more_script.end()] + "\\n    " + content_script_tag + index[more_script.end():]
 
 content_source_dir = Path(__file__).resolve().parent
 for filename in ("socialboost-content.js", "socialboost-content.css"):
