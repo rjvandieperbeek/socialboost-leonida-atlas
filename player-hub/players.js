@@ -2551,21 +2551,23 @@
   }
 
   // The GTA VI homepage preview uses its own data/ feeds, separate from SocialBoost Intel.
-  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) {
-    AFTER_RENDER.push((page) => {
-      if (page !== 'home') return;
-      let slot = view.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');
-      if (!slot) {
-        slot = document.createElement('div');
-        slot.id = 'home-auto-content-slot';
-        slot.dataset.sbAutoHomeSlot = 'true';
-        const anchor = view.querySelector('.whats-new') || view.querySelector('.next-up') || view.querySelector('.play-along');
-        if (anchor) anchor.insertAdjacentElement('afterend', slot);
-        else view.appendChild(slot);
-      }
-      loadGta6AutoContent().catch(() => {});
-    });
+  function mountGta6HomePreview() {
+    let slot = view.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.id = 'home-auto-content-slot';
+      slot.dataset.sbAutoHomeSlot = 'true';
+      const anchor = view.querySelector('.whats-new') || view.querySelector('.next-up') || view.querySelector('.play-along');
+      if (anchor) anchor.insertAdjacentElement('afterend', slot);
+      else view.appendChild(slot);
+    }
+    loadGta6AutoContent().catch(() => {});
   }
+  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) {
+    AFTER_RENDER.push((page) => { if (page === 'home') mountGta6HomePreview(); });
+  }
+  // The app can render Home before this extension script finishes loading.
+  if (document.body.dataset.page === 'home') requestAnimationFrame(mountGta6HomePreview);
 
   function renderSocialBoostContent(route='content') {
     document.title='SocialBoost Intel | GTA VI nieuws & ontdekkingen';
