@@ -929,7 +929,7 @@
           <div>
             <h3>Verdien je status met XP</h3>
             <p>Leonida Elite is geen abonnement. Ontdek locaties, voltooi missies, verzamel collectibles en bouw XP op. Je speelt beloningen vrij door levels te behalen; XP is niet te koop.</p>
-            <a class="sb-ph-elite-link" href="#/elite">Bekijk hoe je Elite wordt <span aria-hidden="true">→</span></a>
+            <a class="sb-ph-elite-link" href="#/premium">Bekijk hoe je Elite wordt <span aria-hidden="true">→</span></a>
             <span class="sb-ph-elite-note">Gratis voor iedereen · geen betalingen · jouw voortgang blijft van jou</span>
           </div>
         </section>
