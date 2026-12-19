@@ -42,7 +42,7 @@ async function openRoute(page, route) {
   try {
     // The host-level persistent menus and the embedded Mijn Leonida menu must
     // both expose the same destinations; no hidden legacy Premium link remains.
-    const hostNavigation = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map(link => ({
+    const hostNavigation = await hub.locator('a[href]').evaluateAll(links => links.map(link => ({
       label: link.textContent.trim(),
       href: link.getAttribute('href') || ''
     })));
