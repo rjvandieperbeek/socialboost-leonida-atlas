@@ -19,9 +19,9 @@ const path = require('node:path');
   for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
    const page=await browser.newPage({viewport});
    page.on('pageerror',e=>errors.push(e.message));
-   const response=await page.goto('http://127.0.0.1:'+server.address().port+'/#/premium',{waitUntil:'networkidle'});
+   const response=await page.goto('http://127.0.0.1:'+server.address().port+'/#/elite',{waitUntil:'networkidle'});
    assert.equal(response.status(),200);
-   await page.evaluate(()=>{if(typeof EXTRA_PAGES.premium!=='function')throw new Error('Elite route is not registered');EXTRA_PAGES.premium();});
+   await page.evaluate(()=>{if(typeof EXTRA_PAGES.elite!=='function')throw new Error('Elite route is not registered');if(EXTRA_PAGES.premium!==EXTRA_PAGES.elite)throw new Error('Legacy premium alias must resolve to the same earned Elite page');EXTRA_PAGES.elite();});
    await page.locator('.sb-elite-page').waitFor();
    assert.match(await page.locator('.sb-elite-hero h1').innerText(),/Verdien je status/);
    assert.match(await page.locator('.sb-elite-hero').innerText(),/Geen abonnement/);
