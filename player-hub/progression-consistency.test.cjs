@@ -15,6 +15,9 @@ assert.equal(elite?.title, 'Elite', 'level 30 must be the earned Elite rank');
 assert.equal(elite?.totalXpRequired, 13970, 'level 30 threshold must be the canonical XP threshold');
 assert.equal(progression.rewardCatalog.length, 15, 'the canonical free reward catalog must contain exactly 15 rewards');
 assert.ok(progression.rewardCatalog.every(item => item.tier === 'free'), 'all level rewards must remain free');
+assert.equal(progression.xp.actions.find(item => item.id === 'daily_login')?.xp, 5, 'daily login XP must be explained accurately');
+assert.equal(progression.xp.dailyMissionCompletionBonus, 25, 'daily mission completion bonus must match the canonical rules');
+assert.equal(progression.xp.weeklyCompletionBonus, 50, 'weekly mission completion bonus must match the canonical rules');
 
 const expectedRanks = levels.map(item => item.title);
 const rankArray = source => {
@@ -33,6 +36,9 @@ assert.deepEqual(JSON.parse(apiTotals[1]), expectedTotals, 'API XP thresholds mu
 assert.deepEqual(JSON.parse(playerTotals[1]), expectedTotals, 'Player Hub XP thresholds must match canonical progression');
 
 assert.match(ux, /target=13970/, 'Elite explainer must use the level 30 XP threshold');
+assert.match(ux, /Dagelijks inloggen/, 'Elite explainer must include daily login XP');
+assert.match(ux, /\+25 XP bonus/, 'Elite explainer must include the daily mission completion bonus');
+assert.match(ux, /\+50 XP/, 'Elite explainer must include the weekly mission completion bonus');
 assert.doesNotMatch(ux, /target=14860|14\.860 XP tot level 30/, 'Elite explainer must not use the former level 31 threshold');
 
 const rewardBlock = players.match(/const progressionRewards = \[([\s\S]*?)\n    \];/);
