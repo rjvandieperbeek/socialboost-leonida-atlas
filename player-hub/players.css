@@ -4043,3 +4043,27 @@
 .sb-ph-workspace-map{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:13px 17px;border-radius:12px;background:linear-gradient(110deg,#ed4f8d,#fa8a7c);color:#160e1b;font-weight:800;text-decoration:none}
 .sb-ph-journey-welcome,.sb-ph-journey-benefits,.sb-ph-journey-how,.sb-ph-journey-modes{display:none!important}
 @media(max-width:680px){.sb-ph-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px}.sb-ph-tabs a{justify-content:center;gap:6px;padding:0 5px;font-size:12px}.sb-ph-workspace-intro{align-items:flex-start;flex-direction:column;padding:20px}.sb-ph-workspace-map{width:100%;justify-content:center}}
+
+/* Mijn Leonida is a native SocialBoost workspace, not a page inside the retired GTA 6 HQ shell. */
+body.sb-my-leonida-active,
+body.sb-my-leonida-active.has-sidebar {
+  padding-left: 0 !important;
+}
+body.sb-my-leonida-active .topbar,
+body.sb-my-leonida-active #sidebar,
+body.sb-my-leonida-active #nav,
+body.sb-my-leonida-active #nav-more-menu,
+body.sb-my-leonida-active .announce,
+body.sb-my-leonida-active .rail,
+body.sb-my-leonida-active .community-band,
+body.sb-my-leonida-active footer.footer {
+  display: none !important;
+}
+body.sb-my-leonida-active main#view {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+body.sb-my-leonida-active .sb-ph-command-groups [hidden],
+body.sb-my-leonida-active .sb-ph-reference-nav-groups [hidden] {
+  display: none !important;
+}
