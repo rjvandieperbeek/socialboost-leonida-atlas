@@ -80,7 +80,7 @@ async function openRoute(page, route) {
     assert.match(await communityNav.innerText(), /Community/i, 'navigation must include Community');
     assert.match(await eliteNav.innerText(), /Leonida Elite/i, 'navigation must use the earned Elite name, not old Premium');
     await communityNav.click();
-    await page.waitForURL(/#\\/community$/, { timeout: 15000 });
+    await page.waitForURL(/#\/community$/, { timeout: 15000 });
     // Guests should receive a clear free-account path, not a dead button or WASTED.
     // The route must open the dedicated Community workspace in the Player Hub
     // iframe, not merely render the Mijn Leonida dashboard underneath it.
