@@ -351,6 +351,30 @@ jobs:
                   print(f'{name}: {len(items)} items, {len(playable)} playable video IDs, updated {payload["updatedAt"]}')
               else:
                   print(f'{name}: {len(items)} published news items, updated {payload["updatedAt"]}')
+          gta_base = 'https://player-test.socialboost.nl/data/'
+          for name in ('auto_news.json', 'auto_clips.json'):
+              request = urllib.request.Request(gta_base + name, headers={'Cache-Control': 'no-cache', 'Accept': 'application/json'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  if response.status != 200:
+                      raise SystemExit(f'{name}: HTTP {response.status}')
+                  payload = json.load(response)
+              items = payload.get('items')
+              if not isinstance(items, list) or not items:
+                  raise SystemExit(f'{name}: no published GTA VI items')
+              if not payload.get('updatedAt'):
+                  raise SystemExit(f'{name}: updatedAt is missing')
+              if name == 'auto_clips.json':
+                  playable = [item for item in items if re.fullmatch(r'[A-Za-z0-9_-]{11}', str(item.get('videoId', '')))]
+                  if not playable:
+                      raise SystemExit('auto_clips.json: no valid YouTube video IDs')
+                  print(f'{name}: {len(items)} GTA VI clips, {len(playable)} playable video IDs, updated {payload["updatedAt"]}')
+              else:
+                  print(f'{name}: {len(items)} GTA VI news items, updated {payload["updatedAt"]}')
+          for name in ('auto-content.js', 'auto-content.css'):
+              with urllib.request.urlopen('https://player-test.socialboost.nl/' + name, timeout=20) as response:
+                  if response.status != 200 or not response.read(64):
+                      raise SystemExit(f'{name}: missing or empty staging asset')
+                  print(f'{name}: HTTP 200')
           PY
 
       - name: Inspect the live staging page in Chromium
