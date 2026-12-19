@@ -348,6 +348,7 @@
             <section><h2>Voortgang</h2><a href="#players" data-scroll-target="player-overview">Overzicht</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#players" data-scroll-target="player-plan">Mijn plan</a><a href="#players" data-scroll-target="player-profile">Profiel & account</a></section>
             <section><h2>Database</h2><a href="#/map">Leonida-kaart</a><a href="#/wiki">Locaties & database</a><a href="#/tracker">Collectibles</a><a href="#/intel">Gidsen</a></section>
             <section><h2>Over de game</h2><a href="#/news">GTA-nieuws</a><a href="#/progress">Voortgang</a></section>
+            <section><h2>SocialBoost</h2><a href="#/content">Content Hub</a><a href="#/premium">Premium / Elite</a><a href="#players" data-open-community hidden>Community</a></section>
             <section><h2>GTA Online</h2><a class="is-soon" href="#players" data-hub-view="dash" data-hub-mode="online">Online overzicht <em>Binnenkort</em></a></section>
           </aside><div class="sb-ph-reference-nav-content">
             <article><span>01</span><div><h2>Ontdek Leonida</h2><p>Open de kaart en verken locaties. Je ontdekkingen worden bijgehouden in je SocialBoost-profiel.</p><a href="#/map">Open de kaart →</a></div></article>
@@ -412,7 +413,9 @@
                 <a href="#players" data-scroll-target="player-modes" data-search-terms="gta online online modus binnenkort"> <span>${icon('globe')}</span> Online <em>BINNENKORT</em></a>
               </section>
               <section class="sb-ph-command-group sb-ph-command-group-premium"><h3>SOCIALBOOST</h3>
-                <a href="#/premium" data-search-terms="premium abonnement extra functies advertentievrij socialboost"><span>${icon('sparkles')}</span> SocialBoost Premium <em>BINNENKORT</em></a>
+                <a href="#/content" data-search-terms="content hub nieuws videos clips glitches intel"><span>${icon('clapperboard')}</span> Content Hub</a>
+                <a href="#players" id="sb-ph-command-community" data-open-community data-search-terms="community spelers delen volgen moderatie" hidden><span>${icon('users')}</span> Community</a>
+                <a href="#/premium" data-search-terms="premium elite abonnement extra functies socialboost"><span>${icon('sparkles')}</span> Premium / Elite <em>BINNENKORT</em></a>
               </section>
             </nav>
           </div>
@@ -2282,6 +2285,7 @@
       if(communityPanel) communityPanel.hidden=true;
       const communityLaunch=document.getElementById('sb-ph-community-open');
       if(communityLaunch) communityLaunch.hidden=!isAccountAuthenticated;
+      document.querySelectorAll('[data-open-community]').forEach(link => { link.hidden = !isAccountAuthenticated; });
       if(!isAccountAuthenticated)return;
       try {
         const profileData=await apiRequest('profile',null,'GET');
@@ -2297,6 +2301,10 @@
     const openCommunity=()=>{if(!isAccountAuthenticated)return;if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}};
     const closeCommunity=()=>{if(communityPanel)communityPanel.hidden=true;document.getElementById('sb-ph-community-open')?.focus();};
     document.getElementById('sb-ph-community-open')?.addEventListener('click',openCommunity);
+    document.querySelectorAll('[data-open-community]').forEach(link => link.addEventListener('click',event => {
+      event.preventDefault();
+      document.getElementById('sb-ph-community-open')?.click();
+    }));
     document.getElementById('sb-ph-community-close')?.addEventListener('click',closeCommunity);
     communityPanel?.addEventListener('click',event=>{if(event.target===communityPanel)closeCommunity();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityPanel&&!communityPanel.hidden)closeCommunity();});
@@ -2434,12 +2442,24 @@
       </main>`;
   }
 
-  // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
-  function renderPlayers() { renderMyLeonida(); }
+  // Hide the retired GTA 6 HQ chrome only while the native Mijn Leonida / Premium experience is active.
+  // Map, wiki, tracker, intel and Content Hub keep the original shell when opened as separate routes.
+  const MY_LEONIDA_SHELL_ROUTES = new Set(['#players', '#/players', '#/my-leonida', '#/premium']);
+  function syncMyLeonidaShell() {
+    const route = location.hash.split('?')[0];
+    document.body.classList.toggle('sb-my-leonida-active', MY_LEONIDA_SHELL_ROUTES.has(route));
+  }
+  window.addEventListener('hashchange', syncMyLeonidaShell);
 
-  EXTRA_PAGES.myLeonida = renderMyLeonida;
+  // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
+  function renderPlayers() { renderMyLeonida(); syncMyLeonidaShell(); }
+  function renderMyLeonidaPage() { renderMyLeonida(); syncMyLeonidaShell(); }
+  function renderPremiumPage() { renderPremium(); syncMyLeonidaShell(); }
+
+  syncMyLeonidaShell();
+  EXTRA_PAGES.myLeonida = renderMyLeonidaPage;
   EXTRA_PAGES.players = renderPlayers;
-  EXTRA_PAGES.premium = renderPremium;
+  EXTRA_PAGES.premium = renderPremiumPage;
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
