@@ -87,20 +87,21 @@ async function openRoute(page, route) {
       url: location.href,
       communityVisible: !document.getElementById('communityModal')?.hidden,
       heading: document.getElementById('communityTitle')?.innerText || '',
-      playerSearchVisible: !!document.querySelector('#communityPlayerSearch'),
-      feedVisible: !!document.querySelector('#communityFeed'),
-      shareFormVisible: !!document.querySelector('#communityShareForm'),
+      guestGateVisible: !!document.getElementById('communityGuestGate') && !document.getElementById('communityGuestGate').hidden,
+      workspaceVisible: !!document.getElementById('communityWorkspace') && !document.getElementById('communityWorkspace').hidden,
       accountEntryVisible: !!document.querySelector('#accountLink') && !document.querySelector('#accountLink').hidden,
       wasted: /WASTED|That page does not exist/i.test(body.innerText)
     }));
     assert.equal(communityEntry.wasted, false, 'Community route must not show WASTED');
-    assert.equal(communityEntry.communityVisible, true, 'Direct Community route must open the dedicated Community workspace');
-    assert.match(communityEntry.heading, /Jouw plek in Leonida/i, 'Community route must show its own heading, not the Mijn Leonida dashboard');
-    assert.equal(communityEntry.playerSearchVisible, true, 'Community must provide player discovery');
-    assert.equal(communityEntry.feedVisible, true, 'Community must provide the community timeline');
-    assert.equal(communityEntry.shareFormVisible, true, 'Community must provide moderated sharing');
+    assert.equal(communityEntry.communityVisible, true, 'Direct Community route must open its own entry screen');
+    assert.match(communityEntry.heading, /Jouw plek in Leonida/i, 'Community route must show its own heading');
+    assert.equal(communityEntry.guestGateVisible, true, 'Guests must see the free-account gate');
+    assert.equal(communityEntry.workspaceVisible, false, 'Community actions must stay account-only');
     assert.equal(communityEntry.accountEntryVisible, true, 'Guests must have a visible free account entry point');
-    reports.push({ route: '/community', ...communityEntry });
+    await hub.locator('#communityGuestLogin').click();
+    await hub.locator('#accountModal').waitFor({ state: 'visible', timeout: 5000 });
+    await hub.locator('#accountClose').click();
+    reports.push({ route: '/community', ...communityEntry, guestAccountFlow: 'opened and closed with real controls' });
 
     // The Premium route is the earned Elite experience, never an old subscription page.
     response = await openRoute(page, '/elite');
