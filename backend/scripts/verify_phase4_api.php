@@ -108,7 +108,7 @@ try {
     $routerPath = tempnam(sys_get_temp_dir(), 'sbph-router-');
     $logPath = tempnam(sys_get_temp_dir(), 'sbph-api-log-');
     if (!$routerPath || !$logPath) throw new RuntimeException('Unable to create temporary API test files.');
-    $router = "<?php\n\$_SERVER['DOCUMENT_ROOT'] = " . var_export($docroot, true) . ";\n\$path = parse_url(\$_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';\nif (str_starts_with(\$path, '/api/v1/')) { require \$_SERVER['DOCUMENT_ROOT'] . '/api/v1/index.php'; return true; }\nreturn false;\n";
+    $router = "<?php\nif (!defined('SB_PLAYERHUB_TEST_DOCROOT')) define('SB_PLAYERHUB_TEST_DOCROOT', " . var_export($docroot, true) . ");\n\$_SERVER['DOCUMENT_ROOT'] = " . var_export($docroot, true) . ";\n\$path = parse_url(\$_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';\nif (str_starts_with(\$path, '/api/v1/')) { require \$_SERVER['DOCUMENT_ROOT'] . '/api/v1/index.php'; return true; }\nreturn false;\n";
     if (file_put_contents($routerPath, $router) === false) throw new RuntimeException('Unable to write temporary API router.');
 
     $descriptors = [0 => ['pipe', 'r'], 1 => ['file', $logPath, 'a'], 2 => ['file', $logPath, 'a']];
