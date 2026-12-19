@@ -1539,7 +1539,6 @@
         setupGoogleSignIn(result.data?.googleClientId || '590724305432-095o1g565fmp7311b6a8tp0bsni6ul0o.apps.googleusercontent.com');
         if (result.data?.authenticated) {
           isAccountAuthenticated = true;
-              refreshCommunityPanel();
           authStatus.textContent = 'Je account is gekoppeld. Je Mijn Leonida-profiel staat klaar.';
           authUser.textContent = result.data.user?.email || 'Je account';
           signedIn.hidden = false;
