@@ -166,7 +166,7 @@ const { URL } = require('node:url');
       nativeSessionResponses.push({ status: response.status(), body: await response.json().catch(() => null) });
     };
     page.on('response', captureNativeSession);
-    const nativeResponse = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const nativeResponse = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'domcontentloaded', timeout: 60000 });
     assert.equal(nativeResponse?.status(), 200, 'native Player Hub must load for the authenticated Community test');
     await page.locator('.sb-playerhub').waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForFunction(() => document.body.classList.contains('sb-my-leonida-active'));
