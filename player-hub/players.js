@@ -2447,68 +2447,11 @@
   }
 
 
-  // Leonida+ is an earned Elite journey: no subscription, checkout or real-money purchase.
+  // Leonida Elite is the earned player dashboard, not a separate marketing page.
+  // Route aliases must reuse the complete Mijn Leonida experience so XP, levels,
+  // missions, rewards, account controls and navigation always share one source.
   function renderElite() {
-    document.title = 'Leonida Elite | Verdien je status';
-    view.innerHTML = `
-      <main class="sb-elite-page">
-        <style>
-          .sb-elite-page{max-width:1120px;margin:0 auto;padding:24px 18px 56px;color:#f7f3f7}
-          .sb-elite-hero{position:relative;overflow:hidden;padding:clamp(26px,5vw,58px);border:1px solid #66502f;border-radius:24px;background:radial-gradient(ellipse at 85% 20%,#74502b66,transparent 42%),linear-gradient(125deg,#241a31,#151321 70%)}
-          .sb-elite-kicker{color:#ffd27b;font-size:11px;font-weight:900;letter-spacing:.18em}
-          .sb-elite-hero h1{max-width:720px;margin:14px 0;font-size:clamp(38px,7vw,68px);line-height:1.02;letter-spacing:-.045em}
-          .sb-elite-hero h1 em{color:#ffd27b;font-style:normal}
-          .sb-elite-lead{max-width:700px;color:#d0c8d8;font-size:16px;line-height:1.7}
-          .sb-elite-actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
-          .sb-elite-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:12px;background:linear-gradient(100deg,#ffd27b,#f4a84e);color:#211625;font-weight:900;text-decoration:none}
-          .sb-elite-btn.alt{background:#29243a;border:1px solid #51465d;color:#fff}
-          .sb-elite-note{color:#c6bdd1;font-size:12px}
-          .sb-elite-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
-          .sb-elite-card{padding:20px;border:1px solid #42384f;border-radius:17px;background:#191626}
-          .sb-elite-card .symbol{font-size:26px}.sb-elite-card h2{margin:10px 0 7px;font-size:18px}.sb-elite-card p{margin:0;color:#bdb5c9;font-size:13px;line-height:1.65}
-          .sb-elite-section{margin-top:34px}.sb-elite-section h2{font-size:25px;margin:0 0 8px}.sb-elite-section>p{color:#bdb5c9;line-height:1.65}
-          .sb-elite-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}
-          .sb-elite-step{padding:16px;border:1px solid #42384f;border-radius:14px;background:#191626}.sb-elite-step b{display:block;color:#ffd27b;font-size:12px;margin-bottom:8px}.sb-elite-step span{font-size:13px;color:#eee8f4}
-          .sb-elite-footer{margin-top:30px;padding:20px;border:1px solid #66502f;border-radius:17px;background:#211b2c}.sb-elite-footer p{color:#d0c8d8}
-          @media(max-width:760px){.sb-elite-grid{grid-template-columns:1fr}.sb-elite-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-          @media(max-width:420px){.sb-elite-steps{grid-template-columns:1fr}.sb-elite-actions{display:grid}.sb-elite-btn{width:100%}}
-        </style>
-        <a href="#players" class="sb-elite-note">← Terug naar Mijn Leonida</a>
-        <section class="sb-elite-hero">
-          <span class="sb-elite-kicker">SOCIALBOOST ✦ LEONIDA ELITE</span>
-          <h1>Geen abonnement.<br/><em>Verdien je status.</em></h1>
-          <p class="sb-elite-lead">Leonida Elite is de status die je vrijspeelt door te spelen, te ontdekken en missies te voltooien. Je verdient XP, stijgt in levels en ontgrendelt beloningen. Je hoeft nooit te betalen om mee te doen.</p>
-          <div class="sb-elite-actions">
-            <a class="sb-elite-btn" href="#/progress">Bekijk mijn voortgang en XP →</a>
-            <a class="sb-elite-btn alt" href="#players">Ga naar Mijn Leonida</a>
-          </div>
-          <p class="sb-elite-note">Gratis spelen blijft waardevol · XP is niet te koop · Geen checkout of betaalmuur</p>
-        </section>
-        <section class="sb-elite-section">
-          <h2>Hoe word je Elite?</h2>
-          <p>Elke stap in jouw reis telt. Je voortgang komt uit de bestaande XP-activiteiten van Mijn Leonida; Story Mode en GTA Online blijven gescheiden waar dat hoort.</p>
-          <div class="sb-elite-steps">
-            <div class="sb-elite-step"><b>01 · ONTDEK</b><span>Vind nieuwe locaties en bijzondere plekken in Leonida.</span></div>
-            <div class="sb-elite-step"><b>02 · VERZAMEL</b><span>Zoek collectibles en voltooi gidsstappen.</span></div>
-            <div class="sb-elite-step"><b>03 · VOLTOOI</b><span>Verdien achievements en rond uitdagingen af.</span></div>
-            <div class="sb-elite-step"><b>04 · STIJG</b><span>Bouw XP op, stijg in levels en speel rewards vrij.</span></div>
-          </div>
-        </section>
-        <section class="sb-elite-grid">
-          <article class="sb-elite-card"><span class="symbol">⚡</span><h2>XP die je verdient</h2><p>XP komt uit je eigen acties in de gamehub. Geen XP-pakketten, betaalde boosts of shortcuts.</p></article>
-          <article class="sb-elite-card"><span class="symbol">🏆</span><h2>Levels en beloningen</h2><p>Je levels laten je inzet zien. Vrijgespeelde rewards horen bij jouw account en jouw reis.</p></article>
-          <article class="sb-elite-card"><span class="symbol">🌴</span><h2>Gratis blijft compleet</h2><p>De kaart, community, basisvoortgang, missies en XP blijven toegankelijk. Elite is iets om te verdienen, geen reden om gratis spelers te beperken.</p></article>
-        </section>
-        <section class="sb-elite-footer">
-          <h2>Begin vandaag aan je volgende level.</h2>
-          <p>Open je voortgang, kies een volgende stap en blijf bouwen aan jouw eigen Leonida-verhaal.</p>
-          <div class="sb-elite-actions">
-            <a class="sb-elite-btn" href="#/progress">Mijn XP en levels bekijken →</a>
-            <a class="sb-elite-btn alt" href="#/map">Ontdek de kaart</a>
-            <a class="sb-elite-btn alt" href="#/community">Naar de community</a>
-          </div>
-        </section>
-      </main>`;
+    renderMyLeonida();
   }
 
   let gta6AutoContentPromise = null;
