@@ -300,6 +300,41 @@ body>main{flex:1 1 0;height:0;min-height:0;overflow-x:hidden;overflow-y:auto;ove
 .elite-reward-card.is-unlocked .elite-reward-status{color:#f3d37e}
 @media(max-width:700px){.elite-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.elite-rewards{padding:14px}}
 @media(max-width:420px){.elite-reward-grid{grid-template-columns:1fr}}
+/* Earned Leonida Elite explainer: premium route explains progression, never checkout. */
+#elite-info{max-width:1120px;margin:0 auto;padding:18px 0 64px}
+.elite-info-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid rgba(242,196,78,.35);border-radius:22px;background:radial-gradient(ellipse at 88% 8%,rgba(242,196,78,.17),transparent 38%),radial-gradient(ellipse at 5% 100%,rgba(139,59,234,.2),transparent 42%),linear-gradient(135deg,#211a2d,#0d0b14 76%)}
+.elite-info-kicker{color:#f4c66d;font-size:10px;font-weight:900;letter-spacing:.2em}
+.elite-info-hero h1{max-width:760px;margin:16px 0 12px;color:#fff;font-size:clamp(36px,6vw,64px);line-height:1;letter-spacing:-.045em}
+.elite-info-hero h1 em{color:#f4c66d;font-style:normal}
+.elite-info-hero>p{max-width:720px;color:#d4ccdc;font-size:15px;line-height:1.75}
+.elite-info-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.elite-info-actions .btn{min-height:44px}
+.elite-info-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.elite-info-stat{padding:16px;border:1px solid rgba(242,196,78,.25);border-radius:15px;background:linear-gradient(145deg,#1d1927,#12101a)}
+.elite-info-stat strong{display:block;color:#f4c66d;font-size:clamp(22px,4vw,32px);line-height:1.15}
+.elite-info-stat span{display:block;margin-top:5px;color:#b9b1c4;font-size:11px}
+.elite-info-card{margin-top:15px;padding:clamp(18px,3vw,26px);border:1px solid #393244;border-radius:17px;background:#15121e}
+.elite-info-card h2{margin:0 0 8px;color:#fff;font-size:22px}
+.elite-info-card>p{color:#bcb4c7;font-size:13px;line-height:1.7}
+.elite-info-bar{height:13px;overflow:hidden;margin:16px 0 8px;border:1px solid rgba(242,196,78,.25);border-radius:99px;background:#292333}
+.elite-info-bar span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d79a3d,#f7d88a);transition:width .35s ease}
+.elite-info-progress-meta{display:flex;justify-content:space-between;gap:10px;color:#c9c0d0;font-size:11px}
+.elite-info-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.elite-info-step{display:flex;gap:13px;padding:16px;border:1px solid #373044;border-radius:14px;background:#191622}
+.elite-info-step>i{display:grid;flex:0 0 34px;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(242,196,78,.12);color:#f4c66d;font-style:normal;font-weight:900}
+.elite-info-step h3{margin:0 0 5px;color:#fff;font-size:14px}
+.elite-info-step p{margin:0;color:#b9b1c4;font-size:12px;line-height:1.55}
+.elite-info-xp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.elite-info-xp div{padding:12px 9px;border:1px solid #383144;border-radius:11px;background:#1a1724;text-align:center}
+.elite-info-xp strong{display:block;color:#f4c66d;font-size:19px}
+.elite-info-xp span{display:block;margin-top:4px;color:#c1b9ca;font-size:10px;line-height:1.35}
+.elite-info-note{padding:14px 16px;border-left:3px solid #f4c66d;background:rgba(242,196,78,.07);color:#d2c9d8;font-size:12px;line-height:1.65}
+.elite-info-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.elite-info-reward{padding:13px;border:1px solid #383144;border-radius:12px;background:#191622}
+.elite-info-reward strong{display:block;color:#fff;font-size:12px}
+.elite-info-reward span{display:block;margin-top:5px;color:#f4c66d;font-size:10px;font-weight:800}
+@media(max-width:680px){#elite-info{padding:10px 0 40px}.elite-info-progress{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.elite-info-stat{padding:11px 8px}.elite-info-stat span{font-size:9px}.elite-info-steps{grid-template-columns:1fr}.elite-info-xp{grid-template-columns:repeat(3,minmax(0,1fr))}.elite-info-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.elite-info-hero{padding:23px 18px}.elite-info-hero>p{font-size:13px}}
+
 /* Leonida Elite opens the real player dashboard with a restrained gold identity. */
 body[data-elite-dashboard="true"] #dash .dashboard-progression-card,
 body[data-elite-dashboard="true"] #dash .progress,
@@ -335,7 +370,47 @@ body[data-elite-dashboard="true"] #dash .pill {
 <div class="section"><div><h2>Zo werkt het</h2><p>Je hoeft niet alles tegelijk te doen. Begin klein.</p></div></div><div class="steps"><div class="card"><div class="stepno">1</div><b>Maak je gratis save</b><p>Maak een account zodat je voortgang met je mee kan gaan.</p></div><div class="card"><div class="stepno">2</div><b>Kies je spelmodus</b><p>Begin met Story Mode. GTA Online blijft apart beschikbaar.</p></div><div class="card"><div class="stepno">3</div><b>Ontdek en vink af</b><p>Gebruik kaart en database. Verdien XP en kies je volgende stap.</p></div></div>
 <div class="section"><div><h2>Story én Online</h2><p>Je voortgang blijft per spelmodus gescheiden.</p></div></div><div class="cards"><div class="card"><span class="pill teal">BESCHIKBAAR</span><b>GTA Story Mode</b><p>Eigen voortgang, ontdekkingen en XP-scope. Jason, Lucia en Shared houden hun eigen ontdekkingsstatus.</p><p><button class="btn secondary" id="chooseStory">Bekijk Story</button></p></div><div class="card"><span class="pill orange">BINNENKORT</span><b>GTA Online</b><p>Een eigen modus met aparte pagina's, gegevens en XP-scope. Niet samengevoegd met Story.</p><p><button class="btn secondary" id="chooseOnline">Bekijk Online</button></p></div><div class="card"><span class="pill pink">JOUW KEUZE</span><b>Gast of account</b><p>Ook zonder account kun je kaart en database bekijken. Met een account bewaar je je voortgang.</p><p><a class="btn secondary" href="#account">Account openen</a></p></div></div>
 <div class="section"><div><h2>Jij houdt de controle</h2><p>Je profiel en bijdragen zijn standaard privé totdat je zelf kiest om iets te delen.</p></div></div><div class="panel muted">Je account- en privacyinstellingen blijven beschikbaar via Mijn account. Er worden geen fictieve XP-scores of demo-voortgang getoond.</div>
-</section><section id="dash" class="hidden"><div class="crumb">Mijn Leonida › Dashboard</div><h1 id="dashboardWelcome">Welkom terug, speler.</h1><span class="pill teal" id="accountLevelBadge">Accountvoortgang</span>
+</section><section id="elite-info" class="hidden">
+ <a class="crumb" href="#players">← Terug naar Mijn Leonida</a>
+ <div class="elite-info-hero">
+  <span class="elite-info-kicker">SOCIALBOOST ✦ LEONIDA ELITE</span>
+  <h1>Verdien jouw plek.<br><em>Word Leonida Elite.</em></h1>
+  <p>Leonida Elite koop je niet. Je verdient het door actief de wereld te ontdekken, collectibles te vinden, gidsen te volgen, trophies te behalen en challenges af te ronden. Elke geldige activiteit bouwt jouw SocialBoost XP op. Bereik level 30 en ontgrendel de Elite-rang.</p>
+  <div class="elite-info-actions"><a class="btn primary" href="#players" id="eliteInfoDashboard">Bekijk mijn voortgang →</a><a class="btn secondary" href="/#/map">Start met ontdekken</a></div>
+ </div>
+ <div class="elite-info-progress" aria-label="Jouw voortgang richting Elite">
+  <div class="elite-info-stat"><strong id="eliteInfoXp">0</strong><span>Jouw totale XP</span></div>
+  <div class="elite-info-stat"><strong id="eliteInfoLevel">Level 0</strong><span>Huidig level</span></div>
+  <div class="elite-info-stat"><strong id="eliteInfoRemaining">14.860</strong><span>XP tot Elite (level 30)</span></div>
+ </div>
+ <section class="elite-info-card">
+  <h2>Jouw route naar Elite</h2>
+  <p>Level 30 is de Elite-rang. Je voortgang hieronder wordt bijgewerkt met de XP en het level uit jouw account. Je hoeft niets te kopen of apart te activeren.</p>
+  <div class="elite-info-bar" role="progressbar" aria-label="Voortgang naar level 30" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="eliteInfoBar"><span id="eliteInfoBarFill"></span></div>
+  <div class="elite-info-progress-meta"><span id="eliteInfoProgressLabel">0% richting Elite</span><strong id="eliteInfoNext">Nog 14.860 XP tot level 30</strong></div>
+  <p class="elite-info-note" id="eliteInfoStatus">Log gratis in om XP te verdienen en je persoonlijke voortgang te bewaren. Gasten kunnen Leonida verkennen, maar verdienen en bewaren geen XP.</p>
+ </section>
+ <section class="elite-info-card">
+  <h2>Zo verdien je XP</h2><p>Je bouwt XP op door echte activiteiten binnen SocialBoost. Elke activiteit telt volgens vaste spelregels en kan niet eindeloos opnieuw worden geclaimd.</p>
+  <div class="elite-info-xp">
+   <div><strong>+10</strong><span>Nieuwe ontdekking</span></div><div><strong>+5</strong><span>Collectible registreren</span></div><div><strong>+5</strong><span>Gidsstap afronden</span></div><div><strong>+20</strong><span>Trophy behalen</span></div><div><strong>+10</strong><span>Challenge voltooien</span></div>
+  </div>
+  <div class="elite-info-steps">
+   <article class="elite-info-step"><i>01</i><div><h3>Maak gratis je account</h3><p>Je account koppelt je activiteiten aan één persoonlijke voortgang. Zonder account kun je wel rondkijken.</p></div></article>
+   <article class="elite-info-step"><i>02</i><div><h3>Ontdek de wereld</h3><p>Open de kaart en database. Registreer locaties en bijzondere vondsten die je ontdekt.</p></div></article>
+   <article class="elite-info-step"><i>03</i><div><h3>Voltooi activiteiten</h3><p>Werk collectibles, gidsstappen, trophies en challenges af om extra XP te verdienen.</p></div></article>
+   <article class="elite-info-step"><i>04</i><div><h3>Volg je level en beloningen</h3><p>Bekijk je XP, streak, volgende mijlpaal en vrijgespeelde rewards in Mijn overzicht.</p></div></article>
+  </div>
+ </section>
+ <section class="elite-info-card">
+  <h2>15 gratis levelbeloningen</h2><p>Onderweg speel je profielbadges, titels, accenten, kaders, thema’s en extra collectiecapaciteit vrij. De beloningen horen bij jouw level; ze zijn geen betaalde upgrades.</p>
+  <div class="elite-info-rewards">
+   <div class="elite-info-reward"><strong>Eerste Stap</strong><span>LEVEL 1</span></div><div class="elite-info-reward"><strong>Neon Pink</strong><span>LEVEL 3</span></div><div class="elite-info-reward"><strong>Local</strong><span>LEVEL 5</span></div><div class="elite-info-reward"><strong>Vice</strong><span>LEVEL 7</span></div><div class="elite-info-reward"><strong>Streetwise</strong><span>LEVEL 10</span></div><div class="elite-info-reward"><strong>Neon Palm</strong><span>LEVEL 13</span></div><div class="elite-info-reward"><strong>Trailblazer</strong><span>LEVEL 15</span></div><div class="elite-info-reward"><strong>Sunset</strong><span>LEVEL 18</span></div><div class="elite-info-reward"><strong>Veteran</strong><span>LEVEL 20</span></div><div class="elite-info-reward"><strong>Kingpin</strong><span>LEVEL 25</span></div><div class="elite-info-reward"><strong>Extra collectiecapaciteit</strong><span>LEVEL 30 · ELITE</span></div><div class="elite-info-reward"><strong>Syndicate</strong><span>LEVEL 35</span></div><div class="elite-info-reward"><strong>Midnight</strong><span>LEVEL 40</span></div><div class="elite-info-reward"><strong>Mythic</strong><span>LEVEL 45</span></div><div class="elite-info-reward"><strong>Leonida Legend</strong><span>LEVEL 50</span></div>
+  </div>
+  <div class="elite-info-actions"><a class="btn primary" href="#players">Open Mijn overzicht →</a><a class="btn secondary" href="/#/tracker">Bekijk collectibles</a><a class="btn secondary" href="/#/intel">Bekijk gidsen</a></div>
+ </section>
+</section>
+<section id="dash" class="hidden"><div class="crumb">Mijn Leonida › Dashboard</div><h1 id="dashboardWelcome">Welkom terug, speler.</h1><span class="pill teal" id="accountLevelBadge">Accountvoortgang</span>
 <div class="dashboard-progression" aria-label="Jouw XP, level en streak">
  <article class="dashboard-progression-card"><span class="dashboard-progression-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.8 6.1 6.7.8-4.9 4.5 1.3 6.6L12 16.7l-5.9 3.3 1.3-6.6L2.5 8.9l6.7-.8L12 2Z"/></svg></span><span><strong id="dashXp">—</strong><small>Totale XP</small></span></article>
  <article class="dashboard-progression-card"><span class="dashboard-progression-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8v4a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 0v5m-4 4h8m-7-4h6v4H9z"/></svg></span><span><strong id="dashLevel">—</strong><small>Level</small></span></article>
@@ -506,8 +581,14 @@ function applyProgression(p){
  if(Number.isFinite(Number(p.streakDays))){const value=String(p.streakDays);['homeStreak','accountStreak','dashStreak'].forEach(id=>{const el=$(id);if(el)el.textContent=value;});}
  if(p.rank){const badge=$('accountLevelBadge');if(badge)badge.textContent='LEVEL '+p.level+' · '+p.rank;const homeBadge=$('homeLevelBadge');if(homeBadge)homeBadge.textContent='LEVEL '+p.level+' · '+p.rank;}
  renderEliteRewards(Number(p.level)||0);
+ const total=Math.max(0,Number(p.totalXp)||0),level=Math.max(0,Number(p.level)||0),target=14860,percent=Math.min(100,Math.round(total/target*100)),remaining=Math.max(0,target-total);
+ const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ set('eliteInfoXp',total.toLocaleString('nl-NL'));set('eliteInfoLevel','Level '+level);set('eliteInfoRemaining',level>=30?'Behaald':remaining.toLocaleString('nl-NL'));
+ set('eliteInfoProgressLabel',level>=30?'100% · Elite bereikt':percent+'% richting Elite');set('eliteInfoNext',level>=30?'Je hebt de Elite-rang bereikt':'Nog '+remaining.toLocaleString('nl-NL')+' XP tot level 30');
+ const fill=$('eliteInfoBarFill'),bar=$('eliteInfoBar');if(fill)fill.style.width=percent+'%';if(bar)bar.setAttribute('aria-valuenow',String(percent));
+ set('eliteInfoStatus',level>=30?'Gefeliciteerd! Je hebt level 30 bereikt en bent Leonida Elite. Blijf spelen om de overige gratis levelbeloningen vrij te spelen.':'Je voortgang wordt automatisch bijgewerkt vanuit je account. XP is gratis te verdienen; er zijn geen betalingen of abonnementen.');
 }
-function setAccountButtonLabel(label){const button=$('accountLink');if(!button)return;const text=button.querySelector('span');if(text)text.textContent=label;button.setAttribute('aria-label',label);}let mode='story';function view(v){['sales','dash','nav'].forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==v)});document.querySelectorAll('.main-nav [data-view]').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const main=document.querySelector('main');if(main)main.scrollTo({top:0,behavior:'smooth'});}function setMode(m){mode=m;['story','online'].forEach(x=>$(x).classList.toggle('active',x===m));$('characterPanel').classList.toggle('online-mode',m==='online');document.querySelectorAll('[data-character]').forEach(x=>x.disabled=m==='online');updateCharacterStats();}function openSearch(){$('modal').classList.add('open');$('q').value='';filter();$('q').focus()}function filter(){let q=$('q').value.toLowerCase();document.querySelectorAll('.result').forEach(x=>x.style.display=x.dataset.q.includes(q)?'flex':'none')}function closeSearch(){$('modal').classList.remove('open')}$('story').onclick=()=>setMode('story');$('online').onclick=()=>setMode('online');$('chooseStory').onclick=()=>{setMode('story');view('dash')};$('chooseOnline').onclick=()=>{setMode('online');view('dash')};$('startAdventure').onclick=()=>view('dash');$('searchOpen').onclick=openSearch;$('searchClose').onclick=closeSearch;$('q').oninput=filter;$('modal').onclick=e=>{if(e.target===$('modal'))closeSearch()};$('onlineNav').onclick=e=>{e.preventDefault();setMode('online');view('dash')};document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href')||'';if(href.startsWith('/')&&a.target!=='_blank'){e.preventDefault();window.top.location.href=new URL(href,window.location.origin).href}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();openSearch()}});document.querySelectorAll('.main-nav [data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();view(a.dataset.view)}));
+function setAccountButtonLabel(label){const button=$('accountLink');if(!button)return;const text=button.querySelector('span');if(text)text.textContent=label;button.setAttribute('aria-label',label);}let mode='story';function view(v){['sales','dash','nav','elite-info'].forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==v)});document.querySelectorAll('.main-nav [data-view]').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const main=document.querySelector('main');if(main)main.scrollTo({top:0,behavior:'smooth'});}function setMode(m){mode=m;['story','online'].forEach(x=>$(x).classList.toggle('active',x===m));$('characterPanel').classList.toggle('online-mode',m==='online');document.querySelectorAll('[data-character]').forEach(x=>x.disabled=m==='online');updateCharacterStats();}function openSearch(){$('modal').classList.add('open');$('q').value='';filter();$('q').focus()}function filter(){let q=$('q').value.toLowerCase();document.querySelectorAll('.result').forEach(x=>x.style.display=x.dataset.q.includes(q)?'flex':'none')}function closeSearch(){$('modal').classList.remove('open')}$('story').onclick=()=>setMode('story');$('online').onclick=()=>setMode('online');$('chooseStory').onclick=()=>{setMode('story');view('dash')};$('chooseOnline').onclick=()=>{setMode('online');view('dash')};$('startAdventure').onclick=()=>view('dash');$('searchOpen').onclick=openSearch;$('searchClose').onclick=closeSearch;$('q').oninput=filter;$('modal').onclick=e=>{if(e.target===$('modal'))closeSearch()};$('onlineNav').onclick=e=>{e.preventDefault();setMode('online');view('dash')};document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const href=a.getAttribute('href')||'';if(href.startsWith('/')&&a.target!=='_blank'){e.preventDefault();window.top.location.href=new URL(href,window.location.origin).href}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();openSearch()}});document.querySelectorAll('.main-nav [data-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();view(a.dataset.view)}));
   const menuToggle = document.getElementById("menuToggle");
   const mainMenu = document.getElementById("mainMenu");
   const closeMainMenu = () => { if(mainMenu && menuToggle){mainMenu.hidden=true;menuToggle.setAttribute("aria-expanded","false");} };
@@ -814,6 +895,10 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  if(requestedWorkspace==='elite'){
    document.body.dataset.eliteDashboard='true';
    requestAnimationFrame(()=>view('dash'));
+ }
+ if(requestedWorkspace==='premium'){
+   document.body.dataset.eliteInfo='true';
+   requestAnimationFrame(()=>view('elite-info'));
  }
  if(requestedWorkspace==='community')void openCommunity();
  if(requestedWorkspace==='progress')requestAnimationFrame(()=>showCharacterProgress());
