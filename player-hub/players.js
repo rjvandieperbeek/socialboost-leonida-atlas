@@ -252,18 +252,6 @@
       });
       return { changed };
     };
-    // Render the supplied Mijn Leonida UX as the live staging experience.
-    // The existing account/profile implementation remains available via ?account=1.
-    if (publicParams.get('account') !== '1') {
-      const mobileFrame = window.matchMedia('(max-width: 700px)').matches;
-      const hostHeaderHeight = mobileFrame ? Math.ceil(document.querySelector('header')?.getBoundingClientRect().height || 52) : 150;
-      const availableFrameHeight = Math.max(420, Math.floor(window.innerHeight - hostHeaderHeight));
-      const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-      const frameMinHeight = mobileFrame ? '420px' : '520px';
-      const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261215-progress-premium-polish" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
-      return;
-    }
     const { counts, xp, totalCollectibles } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
