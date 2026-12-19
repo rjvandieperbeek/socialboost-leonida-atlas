@@ -442,6 +442,13 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             const response = await page.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            // First-visit cookie consent is a non-native dialog and can cover the tour trigger.
+            // Dismiss only the necessary-consent choice when it is present; do not bypass the UI with force clicks.
+            const consentChoice = page.getByText('Alleen noodzakelijk', { exact: true }).last();
+            if (await consentChoice.count() && await consentChoice.isVisible().catch(() => false)) {
+              await consentChoice.evaluate(element => element.click());
+              await page.waitForTimeout(400);
+            }
             for (let attempt = 0; attempt < 3; attempt++) {
               if (await page.locator('dialog[open]').count() === 0) break;
               await page.keyboard.press('Escape').catch(() => {});
