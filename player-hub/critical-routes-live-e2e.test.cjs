@@ -50,6 +50,7 @@ async function openRoute(page, route) {
     assert.ok(hostNavigation.some(link => link.route === 'community' && /Community/i.test(link.label)), 'host navigation must include Community');
     assert.ok(hostNavigation.some(link => link.route === 'elite' && /Leonida Elite/i.test(link.label)), 'host navigation must include Leonida Elite');
     assert.equal(hostNavigation.some(link => /Premium/i.test(link.label)), false, 'host navigation must not show the old Premium label');
+    assert.ok(hostNavigation.some(link => link.route === 'glitches' && /Glitches & Updates/i.test(link.label)), 'host navigation must include the separate GTA VI feed');
 
     // First visit: privacy and collaboration prompts must be dismissible through
     // their real buttons, after which the actual Player Hub must be visible.
@@ -223,6 +224,46 @@ async function openRoute(page, route) {
     assert.equal(progressDesktop.horizontalOverflow, false);
     reports.push({ route: '/progress', ...progressDesktop });
 
+    // GTA VI homepage/Glitches feed is a separate dataset from SocialBoost Intel.
+    response = await openRoute(page, '/glitches');
+    await page.getByRole('heading', { name: /Glitches & Updates/i }).waitFor({ state: 'visible', timeout: 20000 });
+    const gtaFeed = await page.locator('.sb-auto-page').evaluate(root => ({
+      title: root.querySelector('h1')?.innerText || '',
+      cards: root.querySelectorAll('.sb-auto-card').length,
+      filters: [...root.querySelectorAll('.sb-auto-filters a')].map(link => link.innerText.trim()),
+      videoButtons: root.querySelectorAll('.sb-auto-load-video').length,
+      iframesBeforeClick: root.querySelectorAll('iframe').length,
+      separationNote: root.querySelector('.sb-auto-disclaimer')?.innerText || ''
+    }));
+    assert.match(gtaFeed.title, /Glitches & Updates/i);
+    assert.ok(gtaFeed.cards > 0, 'GTA VI feed must render real items from data/auto_news.json and data/auto_clips.json');
+    assert.ok(gtaFeed.filters.includes('Zeldzame voertuigen') && gtaFeed.filters.includes('Zeldzame items') && gtaFeed.filters.includes('GTA VI Nieuws'));
+    assert.ok(gtaFeed.videoButtons > 0, 'GTA VI feed must expose video load controls');
+    assert.equal(gtaFeed.iframesBeforeClick, 0, 'third-party video iframe must not load before user click');
+    assert.match(gtaFeed.separationNote, /los van de SocialBoost Intel Content Hub/i);
+    await page.locator('.sb-auto-load-video').first().click();
+    const gtaIframe = page.locator('.sb-auto-player iframe').first();
+    await gtaIframe.waitFor({ state: 'visible', timeout: 10000 });
+    const gtaIframeSrc = await gtaIframe.getAttribute('src');
+    assert.match(gtaIframeSrc, /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/);
+    await page.locator('.sb-auto-filters a').filter({ hasText: 'GTA Online' }).click();
+    await page.locator('.sb-auto-notice').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await page.locator('.sb-auto-card').count(), 0, 'GTA Online must not show GTA V or unverified GTA VI methods');
+    reports.push({ route: '/glitches', ...gtaFeed, iframeSrc: gtaIframeSrc, gtaOnlineFilter: 'empty with release-status notice' });
+
+    // The homepage preview must mount the same separate feed after the native What's New strip.
+    await openRoute(page, '/');
+    await page.locator('#sb-auto-content-home').waitFor({ state: 'visible', timeout: 20000 });
+    const homeFeed = await page.locator('#sb-auto-content-home').evaluate(root => ({
+      heading: root.querySelector('h2')?.innerText || '',
+      items: root.querySelectorAll('.sb-auto-home-items a').length,
+      text: root.innerText
+    }));
+    assert.match(homeFeed.heading, /Glitches, Cheats & Updates/i);
+    assert.ok(homeFeed.items > 0, 'homepage preview must show items from the separate GTA VI feeds');
+    assert.match(homeFeed.text, /los van SocialBoost Intel/i);
+    reports.push({ route: '/', homeFeed });
+
     // Verify the mobile menu itself, not just page width. The same canonical
     // Community and Elite destinations must be visible and clickable on phones.
     await page.setViewportSize({ width: 390, height: 844 });
@@ -231,17 +272,20 @@ async function openRoute(page, route) {
     await mobileHub.locator('#menuToggle').click();
     const mobileCommunityNav = mobileHub.locator('#mainMenu a[href="/#/community"]');
     const mobileEliteNav = mobileHub.locator('#mainMenu a[href="/#/elite"]');
+    const mobileGlitchesNav = mobileHub.locator('#mainMenu a[href="/#/glitches"]');
     await mobileCommunityNav.waitFor({ state: 'visible', timeout: 5000 });
     await mobileEliteNav.waitFor({ state: 'visible', timeout: 5000 });
+    await mobileGlitchesNav.waitFor({ state: 'visible', timeout: 5000 });
     assert.match(await mobileCommunityNav.innerText(), /Community/i);
     assert.match(await mobileEliteNav.innerText(), /Leonida Elite/i);
+    assert.match(await mobileGlitchesNav.innerText(), /Glitches & Updates/i);
     await mobileCommunityNav.click();
     await page.waitForURL(/#\/community$/, { timeout: 15000 });
     await mobileHub.locator('#communityGuestGate').waitFor({ state: 'visible', timeout: 15000 });
     reports.push({ route: '/community', viewport: 'mobile', navigation: 'Community and Leonida Elite links visible; Community opens free-account gate' });
 
     // Repeat all critical user-facing destinations at mobile width in the same session.
-    for (const route of ['/players', '/elite', '/premium', '/community', '/progress', '/content', '/news', '/socialboost-intel', '/socialboost-glitches', '/socialboost-cheats', '/socialboost-videos', '/socialboost-saved']) {
+    for (const route of ['/players', '/elite', '/premium', '/community', '/progress', '/glitches', '/', '/content', '/news', '/socialboost-intel', '/socialboost-glitches', '/socialboost-cheats', '/socialboost-videos', '/socialboost-saved']) {
       await openRoute(page, route);
       await page.waitForTimeout(250);
       const mobile = await page.evaluate(() => ({
@@ -252,6 +296,8 @@ async function openRoute(page, route) {
       }));
       assert.equal(mobile.horizontalOverflow, false, route + ' must not overflow on mobile: ' + JSON.stringify(mobile));
       assert.equal(mobile.visibleBlockingPrompts, 0, route + ' must not leave a blocking prompt after first-visit setup');
+      if (route === '/glitches') await page.locator('.sb-auto-page').waitFor({ state: 'visible', timeout: 15000 });
+      if (route === '/') await page.locator('#sb-auto-content-home').waitFor({ state: 'visible', timeout: 15000 });
       if (['/content','/news','/socialboost-intel','/socialboost-glitches','/socialboost-cheats','/socialboost-videos','/socialboost-saved'].includes(route)) {
         await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 15000 });
       }
