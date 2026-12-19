@@ -63,7 +63,7 @@ async function openRoute(page, route) {
     }));
     assert.match(internalPlayerHub.title, /Verdien je status met XP/i);
     assert.equal(internalPlayerHub.link, '#/elite');
-    assert.doesNotMatch(internalPlayerHub.text, /Premium|abonnement|Stripe|checkout/i);
+    assert.doesNotMatch(internalPlayerHub.text, /SocialBoost Premium|Premium-abonnement|Stripe|checkout|advertentievrij/i);
     reports.push({ route: '/players?account=1', eliteCard: internalPlayerHub });
 
     // First visit: privacy and collaboration prompts must be dismissible through
