@@ -1,3 +1,4 @@
+/* global EXTRA_PAGES, view, state, pageHead, esc, entryLink, getJson, videoTile */
 /* SocialBoost Content hub: news, approved media and gameplay glitches. */
 (function registerSocialBoostContent() {
   if (typeof EXTRA_PAGES === 'undefined' || typeof view === 'undefined') return;
