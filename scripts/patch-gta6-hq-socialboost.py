@@ -327,9 +327,9 @@ player_hub_js = f'<script src="/player-hub/players.js?v={asset_version}"></scrip
 if "/player-hub/players.css" not in index_html:
     if "</head>" not in index_html:
         raise SystemExit("Could not find </head> to load SocialBoost Player Hub styles.")
-    index_html = index_html.replace("</head>", f"  {player_hub_css}\\n</head>", 1)
+    index_html = index_html.replace("</head>", f"  {player_hub_css}\n</head>", 1)
 if "/player-hub/players.js" not in index_html:
     if "</body>" not in index_html:
         raise SystemExit("Could not find </body> to load SocialBoost Player Hub extension.")
-    index_html = index_html.replace("</body>", f"  {player_hub_js}\\n</body>", 1)
+    index_html = index_html.replace("</body>", f"  {player_hub_js}\n</body>", 1)
 index_path.write_text(index_html, encoding="utf-8")
