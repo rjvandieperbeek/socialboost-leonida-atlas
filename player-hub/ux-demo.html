@@ -643,6 +643,9 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
   if(pr.ok){const x=await pr.json(),p=x.data?.profile||{};if(p.gamertag){$('user').textContent=p.gamertag;$('dashboardWelcome').textContent='Welkom terug, '+p.gamertag+'.';}}
   if(gr.ok){const x=await gr.json(),p=x.data||{};applyProgression(p);}
   await showAccountProfile();await loadMissions();say(label||'Je bent ingelogd.','success');
+  const reopenCommunity=window.__sbReopenCommunityAfterAuth===true;
+  window.__sbReopenCommunityAfterAuth=false;
+  if(reopenCommunity){close();void openCommunity();}
  }
  window.__sbOpenLeonidaAccount=open;
  $('accountLink').addEventListener('click',e=>{e.preventDefault();if(modal.hidden)open();});
@@ -724,6 +727,7 @@ if(progressResponse.ok){const payload=await progressResponse.json();scopedProgre
  };
  communityOpenButton?.addEventListener('click',openCommunity);
  $('communityGuestLogin')?.addEventListener('click',()=>{
+  window.__sbReopenCommunityAfterAuth=true;
   communityModal.hidden=true;
   $('accountLink')?.click();
  });
