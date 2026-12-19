@@ -42,6 +42,8 @@ jobs:
         run: pnpm lint
       - name: Run unit tests
         run: pnpm test:unit
+      - name: Verify Player Hub progression consistency
+        run: node player-hub/progression-consistency.test.cjs
       - name: Build
         run: pnpm build
       - name: Install browser test engines
