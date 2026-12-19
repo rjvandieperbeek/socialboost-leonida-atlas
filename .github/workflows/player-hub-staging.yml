@@ -280,7 +280,13 @@ jobs:
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/backup_phase4_database.php"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php "$HOME/private/playerhub/scripts/apply_phase4_social_graph.php" "$HOME/private/playerhub/migrations/005_phase4_social_graph.sql" && php "$HOME/private/playerhub/scripts/verify_phase4_social_graph.php" && php "$HOME/private/playerhub/scripts/verify_phase4_api.php"'
-          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; docroot="$HOME/player-test.socialboost.nl"; grep -qF "/player-hub/players.js?v=20261219-1" "$docroot/index.html"; grep -qF "/player-hub/players.css?v=20261219-1" "$docroot/index.html"; sed -i "s|/player-hub/players.js?v=20261219-1|/player-hub/players.js?v=20261219-2|g; s|/player-hub/players.css?v=20261219-1|/player-hub/players.css?v=20261219-2|g" "$docroot/index.html"; mkdir -p "$docroot/player-hub"'
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; docroot="$HOME/player-test.socialboost.nl";
+          grep -qF "/player-hub/players.js" "$docroot/index.html";
+          grep -qF "/player-hub/players.css" "$docroot/index.html";
+          sed -i -E "s|(/player-hub/players\.js\?v=)[^\" ]+|\\120261219-3|g; s|(/player-hub/players\.css\?v=)[^\" ]+|\\120261219-3|g" "$docroot/index.html";
+          grep -qF "/player-hub/players.js?v=20261219-3" "$docroot/index.html";
+          grep -qF "/player-hub/players.css?v=20261219-3" "$docroot/index.html";
+          mkdir -p "$docroot/player-hub"'
           rsync -av --itemize-changes -e "$SSH_CMD" dist/players.js dist/players.css "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/player-hub/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/ux-demo.html dist/assets "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
