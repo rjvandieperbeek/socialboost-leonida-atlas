@@ -2530,8 +2530,8 @@
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
   function renderPlayers() { renderMyLeonida(); }
   // Direct community links must never fall through to the upstream WASTED page.
-  // Signed-in players land in the live community workspace; guests are guided to
-  // the free account form and the workspace opens automatically after sign-in.
+  // Signed-in players land in the live workspace; guests see the free account gate
+  // and return to Community automatically after successful sign-in.
   function renderCommunity() {
     window.__sbCommunityRoutePending = true;
     renderMyLeonida();
