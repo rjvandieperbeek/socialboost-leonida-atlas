@@ -27,7 +27,7 @@ jobs:
       - name: Checkout SocialBoost branch
         uses: actions/checkout@v4
         with:
-          ref: feature/auto-gta6-content
+          ref: feature/socialboost-content-hub
           persist-credentials: true
 
       - name: Set up Python
@@ -57,7 +57,7 @@ jobs:
           git add data/auto_clips.json data/auto_news.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(content): refresh GTA VI clips and news"
-            git push origin HEAD:feature/auto-gta6-content
+            git push origin HEAD:feature/socialboost-content-hub
           else
             echo "No content metadata changes."
           fi
