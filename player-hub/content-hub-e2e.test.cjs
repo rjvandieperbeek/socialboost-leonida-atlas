@@ -69,7 +69,7 @@ async function dismissStartupOverlays(page) {
    }, null, {timeout:10000});
  } catch (error) {
    const diagnostic = await page.evaluate(() => {
-     const root = document.querySelector('.sb-content-hub');
+
      const button = document.querySelector('.sb-ch-filters [data-filter="cheats"]');
      return {
        filterHit,
