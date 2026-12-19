@@ -63,9 +63,10 @@ jobs:
           node --check player-hub/socialboost-content.js
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
-          grep -q "Meer ruimte voor" player-hub/players.js
-          grep -q "sb-plus-waitlist-form" player-hub/players.js
-          grep -q "aria-hidden=\"true\"" player-hub/players.js
+          grep -q "Geen abonnement" player-hub/players.js
+          grep -q "Verdien je status" player-hub/players.js
+          grep -q "EXTRA_PAGES.content" player-hub/players.js
+          grep -q "/socialboost-content.js" player-hub/players.js
           grep -q "leonida_plus_waitlist" backend/database/migrations/006_leonida_plus.sql
           if grep -Eqi 'ALTER TABLE users|tier ENUM' backend/database/migrations/006_leonida_plus.sql; then
             echo "Leonida+ must not change the existing users account schema."
