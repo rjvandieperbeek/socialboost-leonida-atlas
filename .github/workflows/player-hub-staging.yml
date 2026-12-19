@@ -797,7 +797,7 @@ jobs:
             const page = await browser.newPage({viewport:{width:1440,height:1100},locale:'nl-NL'});
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto('https://player-test.socialboost.nl/#/premium',{waitUntil:'networkidle',timeout:60000});
+            const response=await page.goto('https://player-test.socialboost.nl/#/elite',{waitUntil:'networkidle',timeout:60000});
             const frameElement=page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
             await frameElement.waitFor({state:'visible',timeout:20000});
             const frame=page.frames().find(item=>item.url().includes('/ux-demo.html'));
