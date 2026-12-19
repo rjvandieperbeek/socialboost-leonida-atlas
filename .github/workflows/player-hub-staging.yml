@@ -258,7 +258,7 @@ jobs:
             echo "ROUTE_SCAN_BEGIN staging document root"
             echo "INDEX_SCRIPT_TAGS"
             grep -nEi "<script[^>]+src=|<base|http-equiv" "$docroot/index.html" | head -50 || true
-            grep -nEi 'player-hub/players\\.(js|css)' "$docroot/index.html" | head -10 || true
+            grep -nEi "player-hub/players\\.(js|css)" "$docroot/index.html" | head -10 || true
             echo "ROUTE_SOURCE_MATCHES"
             grep -R -nI -E "ux-demo|dashboard-fullscreen|location\\.href|location\\.assign|window\\.location|document\\.location|top\\.location|header[[:space:]]*\\([^)]*[Ll]ocation|Location:|http-equiv|serviceWorker|Response\\.redirect|clients\\.navigate" "$docroot" --exclude-dir=vendor --exclude='*.map' --exclude='*.min.js' 2>/dev/null | head -100 || true
             echo "SERVICE_WORKER_FILES"
