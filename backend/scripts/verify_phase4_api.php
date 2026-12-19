@@ -16,9 +16,6 @@ if ($home === '' || basename($docroot) !== 'player-test.socialboost.nl' || !is_d
 $canonicalDocroot = realpath($docroot);
 echo 'Phase 4 API test document-root scope: ' . ($canonicalDocroot && basename($canonicalDocroot) === 'player-test.socialboost.nl' ? 'expected' : 'unexpected') . "\\n";
 if ($canonicalDocroot) $docroot = $canonicalDocroot;
-/*    fwrite(STDERR, "Phase 4 API verification blocked: staging paths or private config are missing.\n");
-    exit(2);
-}
 $config = require $configPath;
 $db = is_array($config) ? ($config['db'] ?? []) : [];
 if (($db['database'] ?? '') !== 'sb_playerhub_test') {
