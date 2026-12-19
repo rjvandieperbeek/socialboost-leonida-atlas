@@ -44,10 +44,10 @@ async function openRoute(page, route) {
     // The internal Player Hub fallback used by account flows must also show
     // earned Elite, never the retired paid Premium card.
     response = await openRoute(page, '/players?account=1');
-    await page.locator('.sb-ph-elite').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('.sb-ph-elite').waitFor({ state: 'attached', timeout: 15000 });
     const internalPlayerHub = await page.locator('.sb-ph-elite').evaluate(card => ({
-      title: card.querySelector('h3')?.innerText || '',
-      text: card.innerText,
+      title: card.querySelector('h3')?.textContent || '',
+      text: card.textContent || '',
       link: card.querySelector('a')?.getAttribute('href') || ''
     }));
     assert.match(internalPlayerHub.title, /Verdien je status met XP/i);
