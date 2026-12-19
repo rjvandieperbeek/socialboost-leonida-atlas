@@ -1,6 +1,9 @@
 name: GTA VI automatic content and player-test deploy
 
 on:
+  push:
+    branches:
+      - main
   # Scheduled workflows only run from the repository's default branch.
   # This default-branch copy always checks out and deploys the SocialBoost feature branch to player-test.
   schedule:
