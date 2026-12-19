@@ -40,7 +40,8 @@ function csrfCookieOptions(int $expires): array {
 }
 
 function appConfig(): array {
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $documentRootInput = defined('SB_PLAYERHUB_TEST_DOCROOT') ? SB_PLAYERHUB_TEST_DOCROOT : ($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $documentRoot = realpath($documentRootInput);
     if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
         fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
     }
@@ -147,7 +148,8 @@ function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
     // The staging document root is a sibling of the private account directory.
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $documentRootInput = defined('SB_PLAYERHUB_TEST_DOCROOT') ? SB_PLAYERHUB_TEST_DOCROOT : ($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $documentRoot = realpath($documentRootInput);
     if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
         fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
     }
