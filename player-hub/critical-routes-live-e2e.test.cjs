@@ -44,6 +44,8 @@ async function openRoute(page, route) {
     // The internal Player Hub fallback used by account flows must also show
     // earned Elite, never the retired paid Premium card.
     response = await openRoute(page, '/players?account=1');
+    const documentHttpStatus = response?.status() ?? null;
+    assert.equal(documentHttpStatus, 200, 'Player Hub document must return HTTP 200');
     await page.locator('.sb-ph-elite').waitFor({ state: 'attached', timeout: 15000 });
     const internalPlayerHub = await page.locator('.sb-ph-elite').evaluate(card => ({
       title: card.querySelector('h3')?.textContent || '',
@@ -58,10 +60,8 @@ async function openRoute(page, route) {
     // First visit: privacy and collaboration prompts must be dismissible through
     // their real buttons, after which the actual Player Hub must be visible.
     response = await openRoute(page, '/players');
-    assert.equal(response?.status(), 200, 'Mijn Leonida must return HTTP 200');
     // Hash-only route changes are client-side SPA navigations and correctly have
-    // no new network response. Retain the document's initial HTTP status instead.
-    const documentHttpStatus = response.status();
+    // no new network response. The initial document response was checked above.
     // Mijn Leonida is rendered inside its dedicated iframe. Querying the host
     // document here produced a false failure even when the real page was loaded.
     const hubFrameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
