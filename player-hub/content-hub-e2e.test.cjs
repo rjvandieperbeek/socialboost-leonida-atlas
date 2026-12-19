@@ -38,7 +38,7 @@ async function dismissStartupOverlays(page) {
  assert.equal(response?.status(),200);
  await page.locator('.sb-ch-featured-news').waitFor({state:'visible',timeout:15000});
  await page.locator('.sb-ch-featured-video').waitFor({state:'visible',timeout:15000});
- const currentIntelScript=await page.evaluate(()=>[...document.scripts].some(script=>script.src.includes('socialboost-content.js?v=20261218-6')));
+ const currentIntelScript=await page.evaluate(()=>[...document.scripts].some(script=>script.src.includes('socialboost-content.js?v=20261219-1')));
  assert.equal(currentIntelScript,true,'The browser must load the current cache-busted SocialBoost Intel client');
  assert.equal(await page.locator('.sb-content-hub').count(),1,'Content Hub must have exactly one root; nested duplicate roots break interactions');
  assert.equal(await page.locator('.sb-ch-featured').count(),1);
