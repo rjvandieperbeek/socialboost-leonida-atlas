@@ -256,7 +256,7 @@ jobs:
               fi
             done
             echo "ROUTE_SCAN_BEGIN staging document root"
-            find "$docroot" -maxdepth 2 -type f \\( -name "*.html" -o -name "*.js" -o -name "*.php" -o -name ".htaccess" \\) -print0 | xargs -0 grep -nEi "ux-demo|dashboard-fullscreen|location\\.replace|window\\.location\\.href|document\\.location|http-equiv=.refresh" 2>/dev/null | head -60 || true
+            find "$docroot" -maxdepth 2 -type f \( -name "*.html" -o -name "*.js" -o -name "*.php" -o -name ".htaccess" \) -print0 | xargs -0 grep -nEi "ux-demo|dashboard-fullscreen|location\.replace|window\\.location\.href|document\\.location|http-equiv=.refresh" 2>/dev/null | head -60 || true
             echo "ROUTE_SCAN_END staging document root"
             for name in MapIdentityAdapter.php ProgressionClaims.php; do
               if [ -f "$HOME/private/playerhub/lib/$name" ]; then cp -p "$HOME/private/playerhub/lib/$name" "$backup/$name"; echo "Backed up private library $name"; else echo "No previous private library to back up: $name"; fi
