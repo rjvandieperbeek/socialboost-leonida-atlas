@@ -919,16 +919,16 @@
           
         </section>
         <div class="sb-ph-section-heading">
-          <div><span class="sb-ph-eyebrow">HET VOLGENDE NIVEAU</span><h2>SocialBoost Premium</h2></div>
-          <span class="sb-ph-tag sb-ph-tag-gold">VOORBEELD</span>
+          <div><span class="sb-ph-eyebrow">HET VOLGENDE NIVEAU</span><h2>Leonida Elite</h2></div>
+          <span class="sb-ph-tag sb-ph-tag-gold">XP-BELONING</span>
         </div>
-        <section class="sb-ph-premium">
-          <div class="sb-ph-premium-icon">${icon("sparkle")}</div>
+        <section class="sb-ph-elite">
+          <div class="sb-ph-elite-icon">${icon("sparkle")}</div>
           <div>
-            <h3>Meer ruimte voor jouw Leonida-reis</h3>
-            <p>Haal meer uit jouw reis door Leonida met één uitgebreid Premium-abonnement. Denk aan advertentievrij ontdekken, diepere spelersinzichten en meer ruimte voor jouw eigen routes en collecties.</p>
-            <a class="sb-ph-premium-link" href="#/premium">Ontdek SocialBoost Premium <span aria-hidden="true">→</span></a>
-            <span class="sb-ph-coming">Binnenkort · Prijs en beschikbaarheid volgen · Betalen is nog niet mogelijk</span>
+            <h3>Verdien je status met XP</h3>
+            <p>Leonida Elite is geen abonnement. Ontdek locaties, voltooi missies, verzamel collectibles en bouw XP op. Je speelt beloningen vrij door levels te behalen; XP is niet te koop.</p>
+            <a class="sb-ph-elite-link" href="#/elite">Bekijk hoe je Elite wordt <span aria-hidden="true">→</span></a>
+            <span class="sb-ph-elite-note">Gratis voor iedereen · geen betalingen · jouw voortgang blijft van jou</span>
           </div>
         </section>
       </section>`;
@@ -2449,7 +2449,7 @@
 
 
   // Leonida+ is an earned Elite journey: no subscription, checkout or real-money purchase.
-  function renderPremium() {
+  function renderElite() {
     document.title = 'Leonida Elite | Verdien je status';
     view.innerHTML = `
       <main class="sb-elite-page">
@@ -2602,14 +2602,14 @@
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.community = renderCommunity;
   EXTRA_PAGES.progress = renderProgress;
-  EXTRA_PAGES.elite = renderPremium;
+  EXTRA_PAGES.elite = renderElite;
   // Keep the historic hash as an alias so existing bookmarks never break.
-  EXTRA_PAGES.premium = renderPremium;
+  EXTRA_PAGES.premium = renderElite;
   EXTRA_PAGES.content = () => renderSocialBoostContent('content');
   EXTRA_PAGES.glitches = (a, b, params) => renderGta6Glitches(params); // Canonical direct route for the SocialBoost Intel overview; keep this route explicit.
   // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
-  // A stale deep link must resolve to the Premium explanation, never WASTED.
-  EXTRA_PAGES['sb-elite-how-title'] = renderPremium;
+  // A stale deep link must resolve to the earned Elite explanation, never WASTED.
+  EXTRA_PAGES['sb-elite-how-title'] = renderElite;
   // SocialBoost Intel has its own namespace. The dedicated Mijn Leonida
   // #/news entry is an intentional news-only entry point backed by the same
   // independent feed; it does not touch GTA 6 HQ map, saved data or XP.
