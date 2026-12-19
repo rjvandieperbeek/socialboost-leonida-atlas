@@ -45,6 +45,11 @@ jobs:
       - name: Validate Player Hub files
         run: |
           test -s player-hub/players.js
+          test -s scripts/patch-gta6-hq-socialboost.py
+          test -s scripts/socialboost-content.js
+          test -s scripts/socialboost-content.css
+          python -m py_compile scripts/patch-gta6-hq-socialboost.py
+          node --check scripts/socialboost-content.js
           test -s players.js
           ! grep -q 'ux-demo.html' players.js
           grep -q '__sbLegacyPlayersShimLoaded' players.js
