@@ -2462,7 +2462,13 @@
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
   function renderPlayers() { renderMyLeonida(); syncMyLeonidaShell(); }
   function renderMyLeonidaPage() { renderMyLeonida(); syncMyLeonidaShell(); }
-  function renderPremiumPage() { renderPremium(); syncMyLeonidaShell(); }
+  function renderPremiumPage() {
+    renderPremium();
+    syncMyLeonidaShell();
+    window.setTimeout(() => {
+      if (location.hash.split('?')[0] === '#/premium') document.title = 'Premium / Elite | SocialBoost';
+    }, 1200);
+  }
 
   syncMyLeonidaShell();
   EXTRA_PAGES.myLeonida = renderMyLeonidaPage;
