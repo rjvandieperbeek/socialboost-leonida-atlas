@@ -399,3 +399,22 @@ if "data-sb-auto-home-slot" not in home:
     home_path.write_text(home, encoding="utf-8")
 
 print("SocialBoost Glitches route registered through EXTRA_PAGES; Browse, More, Ctrl+K and Home slot integrated.")
+
+
+# Load the copied SocialBoost Player Hub assets in the exported website.
+# The files were previously copied by the deploy workflow but never referenced
+# by index.html, leaving the browser on the upstream GTA 6 HQ shell.
+index_path = ui / "index.html"
+index = index_path.read_text(encoding="utf-8")
+player_css = '  <link id="socialboost-player-hub-css" rel="stylesheet" href="/player-hub/players.css?v=20261219-1">\\n'
+player_js = '  <script id="socialboost-player-hub-js" src="/player-hub/players.js?v=20261219-1"></script>\\n'
+if 'id="socialboost-player-hub-css"' not in index:
+    if index.count("</head>") != 1:
+        raise SystemExit("Expected exactly one </head> while installing Player Hub CSS.")
+    index = index.replace("</head>", player_css + "</head>", 1)
+if 'id="socialboost-player-hub-js"' not in index:
+    if index.count("</body>") != 1:
+        raise SystemExit("Expected exactly one </body> while installing Player Hub JavaScript.")
+    index = index.replace("</body>", player_js + "</body>", 1)
+index_path.write_text(index, encoding="utf-8")
+print("SocialBoost Player Hub CSS and JavaScript loaded by the exported site.")
