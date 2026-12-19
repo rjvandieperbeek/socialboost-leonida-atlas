@@ -283,7 +283,7 @@ jobs:
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; docroot="$HOME/player-test.socialboost.nl";
           grep -qF "/player-hub/players.js" "$docroot/index.html";
           grep -qF "/player-hub/players.css" "$docroot/index.html";
-          sed -i "s|/player-hub/players.js?v=20261219-1|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.css?v=20261219-1|/player-hub/players.css?v=20261219-3|g" "$docroot/index.html";
+          sed -i "s|/player-hub/players.js?v=20261219-1|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.js?v=20261219-2|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.css?v=20261219-1|/player-hub/players.css?v=20261219-3|g; s|/player-hub/players.css?v=20261219-2|/player-hub/players.css?v=20261219-3|g" "$docroot/index.html";
           grep -qF "/player-hub/players.js?v=20261219-3" "$docroot/index.html";
           grep -qF "/player-hub/players.css?v=20261219-3" "$docroot/index.html";
           mkdir -p "$docroot/player-hub"'
