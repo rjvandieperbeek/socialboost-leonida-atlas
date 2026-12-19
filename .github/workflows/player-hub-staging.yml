@@ -69,7 +69,7 @@ jobs:
           grep -q "Leonida Elite" player-hub/ux-demo.html
           grep -q 'href="/#/community"' player-hub/ux-demo.html
           grep -q 'href="/#/elite"' player-hub/ux-demo.html
-          if grep -Eqi 'Leonida\\+ Premium|Leonida\\+ is een optioneel abonnement|Verder naar Stripe|abonnement afsluiten' player-hub/players.js player-hub/ux-demo.html; then
+          if grep -Eqi 'Leonida\+ Premium|Leonida\+ is een optioneel abonnement|Verder naar Stripe|abonnement afsluiten' player-hub/players.js player-hub/ux-demo.html; then
             echo "Legacy paid Premium navigation or checkout copy must not ship."
             exit 1
           fi
