@@ -25,7 +25,7 @@ async function dismissVisibleFirstVisitPrompts(page) {
 }
 
 async function openRoute(page, route) {
-  const response = await page.goto(BASE + '#' + route, { waitUntil: 'networkidle', timeout: 60000 });
+  const response = await page.goto(BASE + '#' + route, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await dismissVisibleFirstVisitPrompts(page);
   return response;
 }
