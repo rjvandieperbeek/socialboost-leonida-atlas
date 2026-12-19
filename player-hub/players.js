@@ -2514,7 +2514,6 @@
 
   let gta6AutoContentPromise = null;
   function loadGta6AutoContent() {
-    if (window.SocialBoostAutoBoostContent) return Promise.resolve(window.SocialBoostAutoBoostContent);
     if (window.SocialBoostAutoContent) return Promise.resolve(window.SocialBoostAutoContent);
     if (gta6AutoContentPromise) return gta6AutoContentPromise;
     if (!document.querySelector('link[data-sb-auto-content-css]')) {
