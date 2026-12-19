@@ -446,7 +446,7 @@ jobs:
           NODE
 
       - name: Inspect Mijn Leonida guided tour on a mobile viewport in Chromium
-        if: \${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
@@ -537,7 +537,7 @@ jobs:
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
       - name: Inspect Mijn Leonida route and account integration in Chromium
-        if: \${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
@@ -646,7 +646,7 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
       - name: Inspect Progress, Premium and Content routes on staging
-        if: \${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
           const { chromium } = require('playwright');
@@ -661,8 +661,28 @@ jobs:
             for (const route of routes) {
               errors.length = 0;
               const response = await page.goto('https://player-test.socialboost.nl/#/' + route, { waitUntil: 'domcontentloaded', timeout: 45000 });
-              await page.waitForTimeout(1200);
+              await page.waitForTimeout(900);
+              if (route === 'content') {
+                await page.waitForSelector('#sb-content-videos .sb-content-video-card', { timeout: 10000 }).catch(() => {});
+              }
               const bodyText = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+              let contentNewsCount = 0, contentVideoCount = 0, contentGlitchCount = 0;
+              let contentFilterCount = 0, contentNavPresent = false, contentFilterWorks = false, contentQueryFilterWorks = false;
+              if (route === 'content') {
+                contentNewsCount = await page.locator('.sb-content-news-card').count();
+                contentVideoCount = await page.locator('.sb-content-video-card').count();
+                contentGlitchCount = await page.locator('.sb-content-glitch-card').count();
+                contentFilterCount = await page.locator('[data-content-filter]').count();
+                contentNavPresent = await page.locator('#nav [data-route="content"]').count() === 1;
+                await page.locator('[data-content-filter="glitches"]').click();
+                contentFilterWorks = await page.locator('[data-content-filter="glitches"]').getAttribute('aria-pressed') === 'true'
+                  && await page.locator('[data-content-section="news"]').isHidden()
+                  && await page.locator('[data-content-section="glitches"]').isVisible();
+                await page.locator('[data-content-filter="all"]').click();
+                await page.goto('https://player-test.socialboost.nl/#/content?filter=glitches', { waitUntil: 'domcontentloaded', timeout: 45000 });
+                await page.waitForSelector('.sb-content-hero', { timeout: 10000 });
+                contentQueryFilterWorks = await page.locator('[data-content-filter="glitches"]').getAttribute('aria-pressed') === 'true';
+              }
               const report = {
                 route,
                 httpStatus: response?.status() ?? null,
@@ -677,6 +697,8 @@ jobs:
                 emptyPanels: await page.locator('.panel:empty,.card:empty,[data-panel]:empty,.stat-card:empty').count(),
                 stripeLinksOrForms: await page.locator('a[href*="stripe"],form[action*="stripe"]').count(),
                 checkoutWords: await page.getByText(/checkout|afrekenen|betalen|abonneren/i).count(),
+                contentNewsCount, contentVideoCount, contentGlitchCount, contentFilterCount,
+                contentNavPresent, contentFilterWorks, contentQueryFilterWorks,
                 pageErrors: [...errors]
               };
               reports.push(report);
@@ -685,7 +707,9 @@ jobs:
             require('fs').writeFileSync('artifacts/staging-route-audit.json', JSON.stringify(reports, null, 2));
             console.log(JSON.stringify(reports, null, 2));
             await browser.close();
-            if (reports.some(r => r.httpStatus !== 200 || r.pageErrors.length)) process.exit(1);
+            if (reports.some(r => (r.httpStatus !== null && r.httpStatus !== 200) || r.pageErrors.length || r.notFound || r.busted || r.bodyLength < 300
+              || (r.route === 'premium' && (r.stripeLinksOrForms > 0 || r.checkoutWords > 0))
+              || (r.route === 'content' && (!r.contentNavPresent || r.contentNewsCount < 1 || r.contentVideoCount < 1 || r.contentGlitchCount < 1 || r.contentFilterCount !== 4 || !r.contentFilterWorks || !r.contentQueryFilterWorks)))) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
       - name: Exercise authenticated Phase 4 community flows with mocked API
