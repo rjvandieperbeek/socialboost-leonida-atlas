@@ -369,6 +369,8 @@ jobs:
             const legacyHubFrame = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"], iframe[src*="ux-demo.html"]').count();
             const legacyLandingSections = await page.locator('.sb-ph-journey-welcome, .sb-ph-journey-benefits, .sb-ph-journey-how, .sb-ph-journey-modes').count();
             const approvedTabs = await page.locator('.sb-ph-tabs a').allTextContents();
+            await page.waitForFunction(() => document.title === 'Mijn Leonida | SocialBoost', null, { timeout: 10000 });
+            const pageTitle = await page.title();
             const shellModeActive = await page.locator('body').evaluate(el => el.classList.contains('sb-my-leonida-active'));
             const legacyShellVisible = await page.locator('header.topbar, #sidebar, .rail, .community-band, footer.footer').evaluateAll(nodes => nodes.some(el => {
               const rect = el.getBoundingClientRect();
@@ -381,13 +383,13 @@ jobs:
             const requiredNavTargets = ['#/map', '#/wiki', '#/tracker', '#/intel', '#/progress', '#/content', '#/premium'];
             const playerHubNavTargets = await page.locator('.sb-ph-command-groups a[href]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
             const missingNavTargets = requiredNavTargets.filter(target => !playerHubNavTargets.includes(target));
-            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, legacyLandingSections, approvedTabs, shellModeActive, legacyShellVisible, contentHubNavPresent, communityNavPresent, communityNavHiddenForGuest, playerHubNavTargets, missingNavTargets, finalUrl: page.url() };
+            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, legacyLandingSections, approvedTabs, pageTitle, shellModeActive, legacyShellVisible, contentHubNavPresent, communityNavPresent, communityNavHiddenForGuest, playerHubNavTargets, missingNavTargets, finalUrl: page.url() };
             console.log('Approved Mijn Leonida design gate: ' + JSON.stringify(nativeHubReport));
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (nativeHub !== 1 || legacyHubFrame !== 0 || legacyLandingSections !== 0 || approvedTabs.length !== 3 || !shellModeActive || legacyShellVisible || !contentHubNavPresent || !communityNavPresent || !communityNavHiddenForGuest || missingNavTargets.length || page.url().includes('ux-demo.html')) process.exit(1);
+            if (nativeHub !== 1 || legacyHubFrame !== 0 || legacyLandingSections !== 0 || approvedTabs.length !== 3 || pageTitle !== 'Mijn Leonida | SocialBoost' || !shellModeActive || legacyShellVisible || !contentHubNavPresent || !communityNavPresent || !communityNavHiddenForGuest || missingNavTargets.length || page.url().includes('ux-demo.html')) process.exit(1);
             if (errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
@@ -749,7 +751,7 @@ jobs:
             console.log(JSON.stringify(reports, null, 2));
             await browser.close();
             if (reports.some(r => (r.httpStatus !== null && r.httpStatus !== 200) || r.pageErrors.length || r.notFound || r.busted || r.bodyLength < 300
-              || (r.route === 'premium' && (r.stripeLinksOrForms > 0 || r.checkoutWords > 0))
+              || (r.route === 'premium' && (r.stripeLinksOrForms > 0 || r.checkoutWords > 0 || r.title !== 'Premium / Elite | SocialBoost'))
               || (r.route === 'content' && (!r.contentRouteRendered || r.contentNewsCount < 1 || r.contentVideoCount < 1 || r.contentGlitchCount < 1 || r.contentFilterCount !== 4 || !r.contentFilterWorks || !r.contentQueryFilterWorks)))) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
