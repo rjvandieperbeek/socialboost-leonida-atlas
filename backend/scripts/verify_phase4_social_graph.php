@@ -32,7 +32,7 @@ try {
         ]
     );
 
-    foreach (['player_follows', 'player_favorites'] as $table) {
+    foreach (['player_follows', 'player_favorites', 'player_blocks'] as $table) {
         $pdo->query('SELECT * FROM ' . $table . ' LIMIT 0');
     }
 
@@ -72,6 +72,17 @@ try {
         $favoriteDelete->execute([$userA, $userB]);
         $favoriteCheck->execute([$userA, $userB]);
         if ((int)$favoriteCheck->fetchColumn() !== 0) throw new RuntimeException('Favorite delete/read round-trip failed.');
+
+        $blockInsert = $pdo->prepare('INSERT INTO player_blocks (blocker_user_id, blocked_user_id) VALUES (?, ?)');
+        $blockInsert->execute([$userA, $userB]);
+        $blockCheck = $pdo->prepare('SELECT COUNT(*) FROM player_blocks WHERE blocker_user_id=? AND blocked_user_id=?');
+        $blockCheck->execute([$userA, $userB]);
+        if ((int)$blockCheck->fetchColumn() !== 1) throw new RuntimeException('Block insert/read round-trip failed.');
+
+        $blockDelete = $pdo->prepare('DELETE FROM player_blocks WHERE blocker_user_id=? AND blocked_user_id=?');
+        $blockDelete->execute([$userA, $userB]);
+        $blockCheck->execute([$userA, $userB]);
+        if ((int)$blockCheck->fetchColumn() !== 0) throw new RuntimeException('Block delete/read round-trip failed.');
     } finally {
         if ($pdo->inTransaction()) $pdo->rollBack();
     }
@@ -80,7 +91,7 @@ try {
     $verifyRollback->execute([$emailA, $emailB]);
     if ((int)$verifyRollback->fetchColumn() !== 0) throw new RuntimeException('Temporary test users were not rolled back.');
 
-    echo "Phase 4 staging database round-trip passed: follows and favorites insert/read/delete verified; all temporary rows rolled back.\n";
+    echo "Phase 4 staging database round-trip passed: follows, favorites and blocks insert/read/delete verified; all temporary rows rolled back.\n";
 } catch (Throwable $error) {
     if ($pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();
     error_log('Phase 4 staging DB verification failed: ' . get_class($error));
