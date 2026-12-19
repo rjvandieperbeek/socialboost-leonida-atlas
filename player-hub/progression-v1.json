@@ -258,116 +258,117 @@
       },
       {
         "level": 32,
-        "title": "Phantom",
+        "title": "Ghost",
         "totalXpRequired": 15780,
         "band": 4
       },
       {
         "level": 33,
-        "title": "Night Runner",
+        "title": "Phantom",
         "totalXpRequired": 16730,
         "band": 4
       },
       {
         "level": 34,
-        "title": "Syndicate",
+        "title": "Night Runner",
         "totalXpRequired": 17700,
         "band": 4
       },
       {
         "level": 35,
-        "title": "Executive",
+        "title": "Syndicate",
         "totalXpRequired": 18700,
         "band": 4
       },
       {
         "level": 36,
-        "title": "Architect",
+        "title": "Executive",
         "totalXpRequired": 19730,
         "band": 4
       },
       {
         "level": 37,
-        "title": "Legend",
+        "title": "Architect",
         "totalXpRequired": 20780,
         "band": 4
       },
       {
         "level": 38,
-        "title": "Icon",
+        "title": "Legend",
         "totalXpRequired": 21860,
         "band": 4
       },
       {
         "level": 39,
-        "title": "Dominator",
+        "title": "Icon",
         "totalXpRequired": 22970,
         "band": 4
       },
       {
         "level": 40,
-        "title": "Untouchable",
+        "title": "Dominator",
         "totalXpRequired": 24110,
         "band": 4
       },
       {
         "level": 41,
-        "title": "Overlord",
+        "title": "Untouchable",
         "totalXpRequired": 25270,
         "band": 5
       },
       {
         "level": 42,
-        "title": "Magnate",
+        "title": "Overlord",
         "totalXpRequired": 26460,
         "band": 5
       },
       {
         "level": 43,
-        "title": "Warlord",
+        "title": "Magnate",
         "totalXpRequired": 27680,
         "band": 5
       },
       {
         "level": 44,
-        "title": "Mythic",
+        "title": "Warlord",
         "totalXpRequired": 28930,
         "band": 5
       },
       {
         "level": 45,
-        "title": "Immortal",
+        "title": "Mythic",
         "totalXpRequired": 30200,
         "band": 5
       },
       {
         "level": 46,
-        "title": "Apex",
+        "title": "Immortal",
         "totalXpRequired": 31500,
         "band": 5
       },
       {
         "level": 47,
-        "title": "Grandmaster",
+        "title": "Apex",
         "totalXpRequired": 32830,
         "band": 5
       },
       {
         "level": 48,
-        "title": "Iconic",
+        "title": "Grandmaster",
         "totalXpRequired": 34180,
         "band": 5
       },
       {
         "level": 49,
-        "title": "Leonida Legend",
+        "title": "Iconic",
         "totalXpRequired": 35560,
         "band": 5
       },
       {
         "level": 50,
         "totalXpRequired": 36970,
-        "band": 5
+        "band": 5,
+        "title": "Leonida Legend"
       }
     ]
   },
