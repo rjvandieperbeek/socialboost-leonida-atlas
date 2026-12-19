@@ -9,7 +9,6 @@ $privateLibraryDir = defined('SB_PLAYERHUB_TESTING')
     : dirname(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') . '/private/playerhub/lib';
 require_once $privateLibraryDir . '/MapIdentityAdapter.php';
 require_once $privateLibraryDir . '/ProgressionClaims.php';
-require_once $privateLibraryDir . '/LeonidaPlus.php';
 
 /*
  * SocialBoost Player Hub API — staging foundation.
@@ -737,7 +736,6 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = routePath();
 $pdo = db();
 $config = appConfig();
-leonidaPlusHandle($pdo, $config, $method, $path);
 
 if ($method === 'GET' && $path === '/api/v1/session') {
     $csrf = $_COOKIE[SB_CSRF_COOKIE] ?? '';
