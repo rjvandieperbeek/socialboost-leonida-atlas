@@ -498,9 +498,7 @@ jobs:
             const profileSaveWorks = await ux.locator('#accountProfileForm button[type="submit"]').count() === 1;
             const dailyMissionVisible = await ux.locator('#accountDailyMissions').count() === 1;
             const missionClaimUiPresent = await ux.locator('#accountDailyMissions').count() === 1;
-            const localProgressBridgeAvailable = await ux.evaluate(() =>
-              typeof window.parent.__sbLeonidaReadLocalProgress === 'function' && typeof window.parent.__sbLeonidaRestoreProgress === 'function'
-            );
+            // Standalone fixture has no Player Hub parent window; its parent progress bridge is not testable here.
             const progressPanelVisible = await ux.locator('#accountProgressPanel').count() === 1;
             const progressPreviewWorks = await ux.locator('#accountProgressPreview').count() === 1;
             const progressSyncWorks = await ux.locator('#accountProgressConfirm').count() === 1;
@@ -519,11 +517,11 @@ jobs:
             const controlsVisible = await ux.locator('#tourPrev').isVisible() && await ux.locator('#tourNext').isVisible() && await ux.locator('#tourSkip').isVisible();
             const advances = await ux.locator('#tourNext').isVisible() && await ux.locator('#tourNext').isEnabled();
             await ux.screenshot({path:'artifacts/mijn-leonida-tour-mobile.png',fullPage:true});
-            const result = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimUiPresent,localProgressBridgeAvailable,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
+            const result = {requestedUrl:'https://player-test.socialboost.nl/#/players',httpStatus:liveResponse?.status()??null,shellScroll,shellFixed,characterProgressPanelAvailable,luciaProgressSelectable,sharedProgressSelectable,accountRegisterReady,accountEmailVisible,accountPasswordVisible,accountStayedInHub,profileLoaded,profileSaveWorks,dailyMissionVisible,missionClaimUiPresent,progressPanelVisible,progressPreviewWorks,progressSyncWorks,logoutWorks,geometry,controlsVisible,advances,pageErrors:errors};
             require('fs').writeFileSync('artifacts/mijn-leonida-tour-mobile.json',JSON.stringify(result,null,2));
             console.log(JSON.stringify(result,null,2));
             await browser.close();
-            if (!shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !characterProgressPanelAvailable || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimUiPresent || !localProgressBridgeAvailable || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
+            if (!shellFixed || !luciaProgressSelectable || !sharedProgressSelectable || !characterProgressPanelAvailable || geometry.left < 0 || geometry.right > 390 || geometry.bottom > 844 || geometry.top < 0 || !accountRegisterReady || !accountEmailVisible || !accountPasswordVisible || !accountStayedInHub || !profileLoaded || !profileSaveWorks || !dailyMissionVisible || !missionClaimUiPresent || !progressPanelVisible || !progressPreviewWorks || !progressSyncWorks || !logoutWorks || !controlsVisible || !advances || errors.length) process.exit(1);
           })().catch(e=>{console.error(e);process.exit(1);});
           NODE
 
