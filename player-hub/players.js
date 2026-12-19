@@ -333,34 +333,15 @@
           <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
-        <section class="sb-ph-journey-welcome" aria-labelledby="sb-ph-journey-title">
-          <div class="sb-ph-journey-copy"><span class="sb-ph-journey-eyebrow">SOCIALBOOST / JOUW PERSOONLIJKE GTA VI-HUB</span><h1 id="sb-ph-journey-title">Leonida ligt<br><span>aan je voeten.</span></h1>
-            <p>Elke ontdekking brengt je verder. Kies je verhaal, verken de wereld en bouw aan jouw eigen Leonida-profiel. Van de eerste locatie tot 100% completion: jouw reis begint hier.</p>
-            <div class="sb-ph-journey-actions"><a class="sb-ph-journey-primary" href="#players" data-hub-view="dash" data-scroll-target="player-overview">Start jouw avontuur <span aria-hidden="true">↗</span></a><a class="sb-ph-journey-secondary" href="#/map">Eerst de wereld verkennen →</a></div>
-            <div class="sb-ph-journey-note"><i></i> STORY MODE & GTA ONLINE · IEDER HUN EIGEN VOORTGANG</div><p class="sb-ph-journey-privacy">Gratis beginnen. Ook als gast kun je direct ontdekken. Je houdt controle over je gegevens.</p>
-          </div>
-          <div class="sb-ph-journey-art" aria-hidden="true"><span class="sb-ph-journey-sun"></span><span class="sb-ph-journey-palm">${icon('globe')}</span><span class="sb-ph-journey-city">VICE<br>CITY</span><span class="sb-ph-journey-water"></span></div>
-        </section>
-        <section class="sb-ph-journey-benefits" aria-label="Wat je met Mijn Leonida kunt doen">
-          <article><span>${icon('map')}</span><strong>Ontdek de wereld</strong><p>Verken de Leonida-kaart en houd je ontdekkingen bij.</p></article>
-          <article><span>${icon('trophy')}</span><strong>Houd voortgang bij</strong><p>Vink locaties, collectibles en doelen af.</p></article>
-          <article><span>${icon('star')}</span><strong>Verdien XP en levels</strong><p>Groei met echte, bevestigde activiteiten door 50 levels.</p></article>
-          <article><span>${icon('compass')}</span><strong>Maak je eigen plan</strong><p>Bewaar interessante plekken en bepaal je volgende stap.</p></article>
-          <article><span>${icon('book')}</span><strong>Doorzoek de database</strong><p>Vind informatie over locaties, voertuigen, personages en meer.</p></article>
-          <article><span>${icon('user')}</span><strong>Bouw je profiel</strong><p>Bundel je reis, statistieken en ontdekkingen in één profiel.</p></article>
-        </section>
-        <section class="sb-ph-journey-how" aria-label="Zo werkt Mijn Leonida">
-          <div class="sb-ph-journey-how-intro"><span class="sb-ph-journey-eyebrow">JOUW REIS, JOUW REGELS</span><h2>Van eerste ontdekking<br>naar Leonida-expert.</h2><p>Geen losse lijstjes. Eén plek om de wereld te verkennen, je voortgang te volgen en je volgende ontdekking te plannen.</p></div>
-          <div class="sb-ph-journey-how-steps">
-            <article><span>01</span><div><strong>Kies jouw verhaal</strong><p>Start met Story Mode en wissel tussen Jason, Lucia en Shared.</p></div></article>
-            <article><span>02</span><div><strong>Ontdek en registreer</strong><p>Gebruik de kaart, database en gidsen. Jij bepaalt wat je hebt gevonden.</p></div></article>
-            <article><span>03</span><div><strong>Zie je reis groeien</strong><p>Je echte voortgang en XP worden bijgewerkt op basis van bevestigde acties.</p></div></article>
-          </div>
-        </section>
-        <section class="sb-ph-journey-modes" aria-label="Story Mode en GTA Online">
-          <article class="is-live"><span>${icon('clapperboard')}</span><div><strong>GTA VI Story Mode</strong><p>Jason, Lucia en Shared met eigen ontdekkingsstatus. Je account-XP wordt binnen Story Mode maar één keer per kaartitem beloond.</p><em>VOORBEREIDING BESCHIKBAAR</em></div></article>
-          <article class="is-soon"><span>${icon('globe')}</span><div><strong>GTA Online</strong><p>Een afzonderlijke modus met een eigen voortgangsscope. De Online-ervaring wordt later geactiveerd.</p><em>BINNENKORT</em></div></article>
-        </section>
+        <nav class="sb-ph-tabs" aria-label="Mijn Leonida onderdelen">
+          <a class="is-active" href="#players" data-scroll-target="player-overview" aria-current="page"><span>${icon('activity')}</span>Vandaag</a>
+          <a href="#players" data-scroll-target="player-missions"><span>${icon('route')}</span>Mijn reis</a>
+          <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span>Profiel</a>
+        </nav>
+        <div class="sb-ph-workspace-intro">
+          <div><span class="sb-ph-journey-eyebrow">SOCIALBOOST · MIJN LEONIDA</span><h1>Jouw voortgang. <em>Jouw volgende stap.</em></h1><p>Alles wat je ontdekt, verdient en bewaart op één plek.</p></div>
+          <a href="#/map" class="sb-ph-workspace-map">${icon('map')"} Open Leonida-kaart</a>
+        </div>
         <div class="sb-ph-xp-toast" id="sb-ph-xp-toast" role="status" aria-live="polite" hidden></div>\n        <section class="sb-ph-reference-nav" id="sb-ph-reference-nav" hidden>
           <div class="sb-ph-reference-nav-head"><div><span class="sb-ph-journey-eyebrow">MIJN LEONIDA / DATABASE</span><h1>Vind precies wat je zoekt.</h1><p>Je voortgang, de Leonida-database en alle onderdelen van jouw avontuur op één plek.</p></div><button type="button" class="sb-ph-reference-back" data-hub-view="dash">Terug naar mijn overzicht</button></div>
           <div class="sb-ph-reference-nav-grid"><aside class="sb-ph-reference-nav-groups">
