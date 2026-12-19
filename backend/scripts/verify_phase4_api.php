@@ -126,6 +126,19 @@ try {
     $searchRows = $playerSearch['body']['data']['players'] ?? [];
     if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'publicSlug'), true)) throw new RuntimeException('Real API public player search failed.');
 
+    $stage = 'speler blokkeren';
+    $block = phase4ApiRequest($port, 'POST', '/api/v1/community/blocks', $sessionToken, $csrf, ['publicSlug' => $slug]);
+    if ($block['status'] !== 200 || ($block['body']['data']['blocked'] ?? false) !== true) throw new RuntimeException('Real API block creation failed.');
+
+    $stage = 'blokkeerlijst lezen';
+    $blocks = phase4ApiRequest($port, 'GET', '/api/v1/community/blocks', $sessionToken, $csrf);
+    $blockRows = $blocks['body']['data']['blocks'] ?? [];
+    if ($blocks['status'] !== 200 || !in_array($slug, array_column($blockRows, 'public_slug'), true)) throw new RuntimeException('Real API block list did not return the saved profile.');
+
+    $stage = 'speler deblokkeren';
+    $unblock = phase4ApiRequest($port, 'DELETE', '/api/v1/community/blocks/' . $slug, $sessionToken, $csrf);
+    if ($unblock['status'] !== 200 || ($unblock['body']['data']['unblocked'] ?? false) !== true) throw new RuntimeException('Real API block removal failed.');
+
     $stage = 'profielprivacy opslaan';
     $privacy = phase4ApiRequest($port, 'PUT', '/api/v1/profile/privacy', $sessionToken, $csrf, ['visibility' => 'public', 'statsVisibility' => ['xp', 'discoveries']]);
     if ($privacy['status'] !== 200 || ($privacy['body']['data']['saved'] ?? false) !== true) throw new RuntimeException('Real API profile privacy update failed.');
@@ -190,7 +203,7 @@ try {
     }
     if (($revokedRow['status'] ?? '') !== 'revoked') throw new RuntimeException('Real API revoked share status was not persisted.');
 
-    echo "Phase 4 staging API integration passed: player search, profile privacy, follow/favorite create-list-delete and collection submit-list-revoke verified against MySQL.\n";
+    echo "Phase 4 staging API integration passed: player search, block/unblock, profile privacy, follow/favorite create-list-delete and collection submit-list-revoke verified against MySQL.\n";
 } catch (Throwable $error) {
     error_log('Phase 4 staging API integration failed at ' . $stage . ': ' . get_class($error));
     fwrite(STDERR, 'Phase 4 staging API integration failed at ' . $stage . ". No credentials or SQL details were printed.\\n");
