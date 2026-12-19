@@ -566,10 +566,10 @@ jobs:
             const luciaSwitchWorks = await page.locator('[data-character-scope="lucia"]').getAttribute('aria-pressed') === 'true';
             await page.locator('[data-character-scope="shared"]').click();
             const sharedSwitchWorks = await page.locator('[data-character-scope="shared"]').getAttribute('aria-pressed') === 'true';
-            await page.locator('#sb-ph-mode-online-tab').click();
-            const onlineSwitchWorks = await page.locator('#sb-ph-mode-online-tab').getAttribute('aria-selected') === 'true';
-            await page.locator('#sb-ph-mode-story-tab').click();
-            const storySwitchWorks = await page.locator('#sb-ph-mode-story-tab').getAttribute('aria-selected') === 'true';
+            await page.locator('.sb-ph-journey-mode [data-mode="online"]').click();
+            const onlineSwitchWorks = await page.locator('.sb-ph-journey-mode [data-mode="online"]').getAttribute('aria-selected') === 'true';
+            await page.locator('.sb-ph-journey-mode [data-mode="story"]').click();
+            const storySwitchWorks = await page.locator('.sb-ph-journey-mode [data-mode="story"]').getAttribute('aria-selected') === 'true';
             const tourButtonPresent = await page.locator('#sb-ph-help-open').count() === 1;
             const accountSectionPresent = await page.locator('#player-account').count() === 1;
             const accountFormPresent = await page.locator('#sb-ph-auth-form').count() === 1;
