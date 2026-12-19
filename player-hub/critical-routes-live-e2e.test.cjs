@@ -159,7 +159,7 @@ async function openRoute(page, route) {
     assert.match(premium.heading, /Word Leonida Elite/i);
     assert.match(premium.copy, /Level 30/i);
     assert.equal(premium.progress, true, 'Premium must show live progression toward Elite');
-    assert.deepEqual(premium.xpActions, ['+10','+5','+5','+20','+10']);
+    assert.deepEqual(premium.xpActions, ['+10','+5','+5','+20','+10','+5']);
     assert.equal(premium.steps, 4, 'the route to Elite must be explained in four clear steps');
     assert.equal(premium.rewards, 15, 'all 15 free rewards must be explained');
     assert.equal(premium.dashboardLink, '/#/elite', 'the explainer must link to the gold dashboard');
