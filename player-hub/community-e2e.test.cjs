@@ -27,7 +27,7 @@ const { URL } = require('node:url');
     const ok = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data }) });
     const denied = (code, message) => route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ ok: false, error: { code, message } }) });
 
-    if (path === '/session') return ok({ authenticated: true, csrfToken: csrf, user: { email: 'community-qa@example.test' }, googleClientId: '' });
+    if (path === '/session') return ok({ available: true, authenticated: true, csrfToken: csrf, user: { email: 'community-qa@example.test' }, googleClientId: '' });
     if (path === '/admin/users') return denied('OWNER_REQUIRED', 'Geen eigenaarstoegang.');
     if (path === '/progression/missions') return ok({ daily: [], weekly: [] });
     if (path === '/profile' && method === 'GET') return ok({ profile: { gamertag: 'QA Player', avatar: '🎮', bio: 'Testprofiel', visibility: 'private', statsVisibility: [] } });
@@ -151,6 +151,12 @@ const { URL } = require('node:url');
     await page.locator('#communityModal').waitFor({ state: 'hidden' });
 
     // Verify the same authenticated Community entry inside the native Player Hub, not only the UX demo.
+    const nativeSessionResponses = [];
+    const captureNativeSession = async response => {
+      if (!response.url().includes('/api/v1/session')) return;
+      nativeSessionResponses.push({ status: response.status(), body: await response.json().catch(() => null) });
+    };
+    page.on('response', captureNativeSession);
     const nativeResponse = await page.goto('https://player-test.socialboost.nl/#players', { waitUntil: 'domcontentloaded', timeout: 60000 });
     assert.equal(nativeResponse?.status(), 200, 'native Player Hub must load for the authenticated Community test');
     await page.locator('.sb-playerhub').waitFor({ state: 'visible', timeout: 15000 });
@@ -164,8 +170,10 @@ const { URL } = require('node:url');
       return Boolean(link && !link.hidden);
     }, null, { timeout: 15000 }).catch(async () => {
       const status = await page.locator('#sb-ph-auth-status').innerText().catch(() => 'status ontbreekt');
+      const authFormHidden = await page.locator('#sb-ph-auth-form').evaluate(el => el.hidden).catch(() => null);
+      const signedInHidden = await page.locator('#sb-ph-signed-in').evaluate(el => el.hidden).catch(() => null);
       const sessionCalls = calls.filter(call => call.path === '/session');
-      throw new Error('Native Community entry remained hidden. Account status: ' + status + '; mocked session calls: ' + JSON.stringify(sessionCalls));
+      throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
     });
     await page.locator('#sb-ph-command-community').click();
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
