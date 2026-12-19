@@ -24,11 +24,8 @@ const { chromium } = require('playwright');
       const privacyChoice = page.getByRole('button', { name: /alleen noodzakelijk/i }).first();
       if (await privacyChoice.isVisible().catch(() => false)) await privacyChoice.click({ force: true });
       assert.equal(response?.status(), 200, viewport.name + ': progress route must return HTTP 200');
-      const frameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
-      await page.locator(frameSelector).waitFor({ state: 'visible', timeout: 15000 });
-      const hub = page.frameLocator(frameSelector);
-      await hub.locator('#characterPanel').waitFor({ state: 'visible', timeout: 20000 });
-      const report = await hub.locator('#characterPanel').evaluate(panel => {
+      await page.locator('#characterPanel').waitFor({ state: 'visible', timeout: 20000 });
+      const report = await page.locator('#characterPanel').evaluate(panel => {
         const tabs = [...panel.querySelectorAll('.character-tab')];
         return {
           heading: panel.querySelector('h2')?.textContent?.trim() || '',
