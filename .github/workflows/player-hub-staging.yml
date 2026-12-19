@@ -378,13 +378,16 @@ jobs:
             const contentHubNavPresent = await page.locator('.sb-ph-command-groups a[href="#/content"], .sb-ph-reference-nav-groups a[href="#/content"]').count() >= 1;
             const communityNavPresent = await page.locator('#sb-ph-command-community').count() === 1;
             const communityNavHiddenForGuest = communityNavPresent && await page.locator('#sb-ph-command-community').isHidden();
-            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, legacyLandingSections, approvedTabs, shellModeActive, legacyShellVisible, contentHubNavPresent, communityNavPresent, communityNavHiddenForGuest, finalUrl: page.url() };
+            const requiredNavTargets = ['#/map', '#/wiki', '#/tracker', '#/intel', '#/progress', '#/content', '#/premium'];
+            const playerHubNavTargets = await page.locator('.sb-ph-command-groups a[href]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+            const missingNavTargets = requiredNavTargets.filter(target => !playerHubNavTargets.includes(target));
+            const nativeHubReport = { nativeHubRoots: nativeHub, legacyHubFrames: legacyHubFrame, legacyLandingSections, approvedTabs, shellModeActive, legacyShellVisible, contentHubNavPresent, communityNavPresent, communityNavHiddenForGuest, playerHubNavTargets, missingNavTargets, finalUrl: page.url() };
             console.log('Approved Mijn Leonida design gate: ' + JSON.stringify(nativeHubReport));
             await browser.close();
             if ((response && response.status() >= 400) || !documentReady) process.exit(1);
             if (!assets.some(a => a.url.includes('players.js') && a.status < 400)) process.exit(1);
             if (!assets.some(a => a.url.includes('players.css') && a.status < 400)) process.exit(1);
-            if (nativeHub !== 1 || legacyHubFrame !== 0 || legacyLandingSections !== 0 || approvedTabs.length !== 3 || !shellModeActive || legacyShellVisible || !contentHubNavPresent || !communityNavPresent || !communityNavHiddenForGuest || page.url().includes('ux-demo.html')) process.exit(1);
+            if (nativeHub !== 1 || legacyHubFrame !== 0 || legacyLandingSections !== 0 || approvedTabs.length !== 3 || !shellModeActive || legacyShellVisible || !contentHubNavPresent || !communityNavPresent || !communityNavHiddenForGuest || missingNavTargets.length || page.url().includes('ux-demo.html')) process.exit(1);
             if (errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
@@ -674,7 +677,7 @@ jobs:
             const page = await context.newPage();
             const errors = [];
             page.on('pageerror', e => errors.push(e.message));
-            const routes = ['progress', 'premium', 'content'];
+            const routes = ['map', 'wiki', 'tracker', 'intel', 'progress', 'premium', 'content'];
             const reports = [];
             for (const route of routes) {
               errors.length = 0;
