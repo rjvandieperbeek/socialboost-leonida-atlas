@@ -51,13 +51,15 @@ async function openRoute(page, route) {
     const hubFrameSelector = 'iframe[title="Mijn Leonida — nieuwe interface"]';
     await page.locator(hubFrameSelector).waitFor({ state: 'visible', timeout: 15000 });
     const hub = page.frameLocator(hubFrameSelector);
-    await hub.locator('#sb-ph-journey-title, .sb-ph-dashboard, .sb-ph-journey-welcome').first().waitFor({ state: 'visible', timeout: 20000 });
+    // The live iframe is the UX demo, whose canonical welcome heading differs
+    // from the legacy inline dashboard selectors used by the old smoke test.
+    await hub.getByRole('heading', { name: /Leonida ligt/i }).waitFor({ state: 'visible', timeout: 20000 });
     assert.equal(await page.getByRole('button', { name: /alleen noodzakelijk/i }).isVisible().catch(() => false), false, 'privacy prompt must be dismissible');
     assert.equal(await page.getByText('Continue', { exact: true }).isVisible().catch(() => false), false, 'collaboration prompt must be dismissible');
     const players = await hub.locator('body').evaluate(body => ({
       url: location.href,
       title: document.title,
-      hub: !!document.querySelector('.sb-ph-journey-welcome, .sb-ph-dashboard'),
+      hub: /Leonida ligt/i.test(body.innerText),
       visibleOverlays: [...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"]')].filter(el => el.getClientRects().length).length,
       bodyHasWikiModal: /NEW COLLABORATOR|THE GTA WIKI/i.test(body.innerText)
     }));
