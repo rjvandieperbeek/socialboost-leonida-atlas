@@ -2539,7 +2539,7 @@
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.community = renderCommunity;
   EXTRA_PAGES.premium = renderPremium;
-  EXTRA_PAGES.content = () => renderSocialBoostContent('content'); // Canonical direct route for the SocialBoost Intel overview.
+  EXTRA_PAGES.content = () => renderSocialBoostContent('content'); // Canonical direct route for the SocialBoost Intel overview; keep this route explicit.
   // Backward-compatible target for the old Leonida+ "Hoe werkt het?" anchor.
   // A stale deep link must resolve to the Premium explanation, never WASTED.
   EXTRA_PAGES['sb-elite-how-title'] = renderPremium;
