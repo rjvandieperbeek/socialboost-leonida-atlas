@@ -297,8 +297,8 @@ jobs:
           sed -i "s|/player-hub/players.js?v=20261219-1|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.js?v=20261219-2|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.css?v=20261219-1|/player-hub/players.css?v=20261219-3|g; s|/player-hub/players.css?v=20261219-2|/player-hub/players.css?v=20261219-3|g" "$docroot/index.html";
           grep -qF "/player-hub/players.js?v=20261219-3" "$docroot/index.html";
           grep -qF "/player-hub/players.css?v=20261219-3" "$docroot/index.html";
-          if ! grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"; then sed -i '/player-hub\/players.js/a\  <script src="/scripts/socialboost-content.js?v=20261219-1"><\/script>' "$docroot/index.html"; fi
-          if ! grep -qF "/scripts/socialboost-content.css" "$docroot/index.html"; then sed -i '/player-hub\/players.css/a\  <link rel="stylesheet" href="/scripts/socialboost-content.css?v=20261219-1">' "$docroot/index.html"; fi
+          if ! grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"; then sed -i "/player-hub\\/players.js/a\\  <script src=\\\"/scripts/socialboost-content.js?v=20261219-1\\\"><\\/script>" "$docroot/index.html"; fi
+          if ! grep -qF "/scripts/socialboost-content.css" "$docroot/index.html"; then sed -i "/player-hub\\/players.css/a\\  <link rel=\\\"stylesheet\\\" href=\\\"/scripts/socialboost-content.css?v=20261219-1\\\">" "$docroot/index.html"; fi
           grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"
           grep -qF "/scripts/socialboost-content.css" "$docroot/index.html";
           mkdir -p "$docroot/player-hub"'
