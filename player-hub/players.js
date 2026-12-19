@@ -271,7 +271,7 @@
       window.__sbEliteRoutePending = false;
       window.__sbCommunityRoutePending = false;
       window.__sbProgressRoutePending = false;
-      const frameSrc = '/ux-demo.html?v=20261219-community-elite-progress-v1'
+      const frameSrc = '/ux-demo.html?v=20261219-elite-explainer-v2'
         + (embeddedView ? '&view=' + embeddedView : '');
       view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="'+frameSrc+'" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
