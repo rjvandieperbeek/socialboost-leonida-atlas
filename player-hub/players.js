@@ -252,13 +252,22 @@
       });
       return { changed };
     };
-    // Render the live Player Hub directly inside the GTA 6 HQ host.
-    // The full dashboard is implemented below in this file; do not iframe the
-    // standalone UX prototype, which caused the clipped dashboard and empty panels.
+    // Route to the complete, previously agreed Player Hub dashboard.
+    // The rich 3-tab implementation lives in ux-demo.html; load it as a
+    // full-page document, not inside the GTA 6 HQ content column.
+    const route = window.__sbPremiumRoutePending ? 'premium'
+      : window.__sbEliteRoutePending ? 'elite'
+      : window.__sbCommunityRoutePending ? 'community'
+      : window.__sbProgressRoutePending ? 'progress' : '';
     window.__sbPremiumRoutePending = false;
     window.__sbEliteRoutePending = false;
     window.__sbCommunityRoutePending = false;
     window.__sbProgressRoutePending = false;
+    const target = '/ux-demo.html?v=20261219-dashboard-fullscreen' + (route ? '&view=' + route : '');
+    if (location.pathname !== '/ux-demo.html') {
+      location.assign(target);
+      return;
+    }
     const { counts, xp, totalCollectibles } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
