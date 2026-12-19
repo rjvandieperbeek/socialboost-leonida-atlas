@@ -245,7 +245,7 @@ async function openRoute(page, route) {
         await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 15000 });
       }
       if (route === '/community') {
-        await page.locator(progressFrameSelector).contentFrame().then(frame => frame.locator('#communityGuestGate').waitFor({state:'visible',timeout:15000}));
+        await mobileHub.locator('#communityGuestGate').waitFor({ state: 'visible', timeout: 15000 });
       }
       reports.push({ route, viewport: 'mobile', ...mobile });
     }
