@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-18T22:39:19.116059+00:00",
+  "updatedAt": "2026-12-19T06:55:10.028491+00:00",
   "items": [
+    {
+      "id": "https://kotaku.com/gta-6s-rubber-banding-problem-has-ruined-racing-for-me-2001010852",
+      "title": "GTA 6′s Rubber-Banding Problem Has Ruined Racing For Me",
+      "summary": "Rockstar auto-know better, but GTA 6 ’s races suck",
+      "publishedAt": "2026-12-18T23:00:46+00:00",
+      "category": "GTA VI News",
+      "topic": "Discovery",
+      "source": "Kotaku",
+      "channelName": "Kotaku",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://kotaku.com/gta-6s-rubber-banding-problem-has-ruined-racing-for-me-2001010852",
+      "verificationStatus": "Redactionele berichtgeving · externe uitgever",
+      "gameMode": "Niet bevestigd",
+      "videoId": ""
+    },
     {
       "id": "https://www.gamesradar.com/games/grand-theft-auto/hacker-turns-gta-6s-in-game-console-into-a-real-ps2-emulator-so-jason-can-play-grand-theft-auto-vice-city-stories/",
       "title": "Hacker turns GTA 6's in-game console into a real PS2 emulator so Jason can play Vice City Stories",
@@ -1485,21 +1500,6 @@
       "verificationStatus": "Officiële bron",
       "gameMode": "Niet bevestigd",
       "videoId": "_yl5ELcmugI"
-    },
-    {
-      "id": "https://www.youtube.com/shorts/AvBcfBrBl60",
-      "title": "Grand Theft Auto VI: The Festival",
-      "summary": "Open de oorspronkelijke publicatie voor de volledige berichtgeving.",
-      "publishedAt": "2026-11-10T12:59:01+00:00",
-      "category": "GTA VI News",
-      "topic": "Discovery",
-      "source": "Rockstar Games YouTube",
-      "channelName": "Rockstar Games YouTube",
-      "sourceType": "Official",
-      "sourceUrl": "https://www.youtube.com/shorts/AvBcfBrBl60",
-      "verificationStatus": "Officiële bron",
-      "gameMode": "Niet bevestigd",
-      "videoId": "AvBcfBrBl60"
     }
   ]
 }
