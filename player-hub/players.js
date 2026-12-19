@@ -272,7 +272,7 @@
       view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="'+frameSrc+'" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
     }
-    const { counts, xp, totalEntries, totalCollectibles } = getStats();
+    const { counts, xp, totalCollectibles } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
     const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
@@ -1121,7 +1121,7 @@
         const first = commandLinks.find(link => !link.hidden); if (first) { event.preventDefault(); first.focus(); }
       }
     });
-    commandLinks.forEach((link,index) => link.addEventListener('keydown', event => {
+    commandLinks.forEach((link,_index) => link.addEventListener('keydown', event => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       const visible = commandLinks.filter(item => !item.hidden); const current=visible.indexOf(link);
       const next=visible[current+(event.key==='ArrowDown'?1:-1)]; if(next){event.preventDefault();next.focus();}
@@ -1520,7 +1520,6 @@
           auto_select: false,
           callback: async (response) => {
             if (!response?.credential) { authMessage.textContent = 'Inloggen met Google is geannuleerd. Probeer het opnieuw.'; return; }
-            const button = wrap.querySelector('iframe') || target;
             wrap.setAttribute('aria-busy', 'true');
             try {
               const data = await apiRequest('google-login', { credential: response.credential });
@@ -2348,7 +2347,7 @@
       } catch(error) { communityMessage('sb-ph-community-privacy-message',error.message); }
       const mod=document.getElementById('sb-ph-moderation-panel');
       try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; }
-      catch(error){ if(mod)mod.hidden=true; }
+      catch { if(mod)mod.hidden=true; }
       if(window.__sbCommunityRoutePending && communityPanel) {
         window.__sbCommunityRoutePending=false;
         communityPanel.hidden=false;
