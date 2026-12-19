@@ -10,9 +10,12 @@ $home = rtrim((string)getenv('HOME'), '/');
 $docroot = $home . '/player-test.socialboost.nl';
 $configPath = $home . '/private/playerhub/config.php';
 if ($home === '' || basename($docroot) !== 'player-test.socialboost.nl' || !is_dir($docroot) || !is_file($configPath)) {
-    fwrite(STDERR, "Phase 4 API verification blocked: staging paths or private config are missing.\n");
+    fwrite(STDERR, "Phase 4 API verification blocked: staging paths or private config are missing.\\n");
     exit(2);
 }
+$canonicalDocroot = realpath($docroot);
+echo 'Phase 4 API test document-root scope: ' . ($canonicalDocroot && basename($canonicalDocroot) === 'player-test.socialboost.nl' ? 'expected' : 'unexpected') . "\\n";
+if ($canonicalDocroot) $docroot = $canonicalDocroot;
 $config = require $configPath;
 $db = is_array($config) ? ($config['db'] ?? []) : [];
 if (($db['database'] ?? '') !== 'sb_playerhub_test') {
@@ -105,7 +108,7 @@ try {
     $routerPath = tempnam(sys_get_temp_dir(), 'sbph-router-');
     $logPath = tempnam(sys_get_temp_dir(), 'sbph-api-log-');
     if (!$routerPath || !$logPath) throw new RuntimeException('Unable to create temporary API test files.');
-    $router = "<?php\n\$path = parse_url(\$_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';\nif (str_starts_with(\$path, '/api/v1/')) { require \$_SERVER['DOCUMENT_ROOT'] . '/api/v1/index.php'; return true; }\nreturn false;\n";
+    $router = "<?php\nif (!defined('SB_PLAYERHUB_TEST_DOCROOT')) define('SB_PLAYERHUB_TEST_DOCROOT', " . var_export($docroot, true) . ");\n\$_SERVER['DOCUMENT_ROOT'] = " . var_export($docroot, true) . ";\n\$path = parse_url(\$_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';\nif (str_starts_with(\$path, '/api/v1/')) { require \$_SERVER['DOCUMENT_ROOT'] . '/api/v1/index.php'; return true; }\nreturn false;\n";
     if (file_put_contents($routerPath, $router) === false) throw new RuntimeException('Unable to write temporary API router.');
 
     $descriptors = [0 => ['pipe', 'r'], 1 => ['file', $logPath, 'a'], 2 => ['file', $logPath, 'a']];
@@ -121,10 +124,36 @@ try {
     }
     if (!$ready) throw new RuntimeException('Isolated local API server did not become ready.');
 
+    $stage = 'sessie-authenticatie controleren';
+    $sessionCheck = phase4ApiRequest($port, 'GET', '/api/v1/session', $sessionToken, $csrf);
+    if ($sessionCheck['status'] !== 200 || ($sessionCheck['body']['data']['authenticated'] ?? false) !== true) {
+        $sessionCode = (string)($sessionCheck['body']['error']['code'] ?? 'NO_JSON_ERROR');
+        error_log('Phase 4 API session diagnostic: HTTP ' . $sessionCheck['status'] . ' code ' . preg_replace('/[^A-Z0-9_]/', '', $sessionCode));
+        throw new RuntimeException('Real API test session was not authenticated.');
+    }
+
     $stage = 'openbare spelers zoeken';
     $playerSearch = phase4ApiRequest($port, 'GET', '/api/v1/community/players?q=Phase4Check', $sessionToken, $csrf);
     $searchRows = $playerSearch['body']['data']['players'] ?? [];
-    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'publicSlug'), true)) throw new RuntimeException('Real API public player search failed.');
+    if ($playerSearch['status'] !== 200 || !in_array($slug, array_column($searchRows, 'publicSlug'), true)) {
+        $apiCode = (string)($playerSearch['body']['error']['code'] ?? 'NO_JSON_ERROR');
+        $apiMessage = (string)($playerSearch['body']['error']['message'] ?? 'No JSON error message');
+        error_log('Phase 4 public search diagnostic: HTTP ' . $playerSearch['status'] . ' code ' . preg_replace('/[^A-Z0-9_]/', '', $apiCode) . ' message ' . substr(preg_replace('/[\\r\\n]+/', ' ', $apiMessage), 0, 160));
+        throw new RuntimeException('Real API public player search failed.');
+    }
+
+    $stage = 'speler blokkeren';
+    $block = phase4ApiRequest($port, 'POST', '/api/v1/community/blocks', $sessionToken, $csrf, ['publicSlug' => $slug]);
+    if ($block['status'] !== 200 || ($block['body']['data']['blocked'] ?? false) !== true) throw new RuntimeException('Real API block creation failed.');
+
+    $stage = 'blokkeerlijst lezen';
+    $blocks = phase4ApiRequest($port, 'GET', '/api/v1/community/blocks', $sessionToken, $csrf);
+    $blockRows = $blocks['body']['data']['blocks'] ?? [];
+    if ($blocks['status'] !== 200 || !in_array($slug, array_column($blockRows, 'public_slug'), true)) throw new RuntimeException('Real API block list did not return the saved profile.');
+
+    $stage = 'speler deblokkeren';
+    $unblock = phase4ApiRequest($port, 'DELETE', '/api/v1/community/blocks/' . $slug, $sessionToken, $csrf);
+    if ($unblock['status'] !== 200 || ($unblock['body']['data']['unblocked'] ?? false) !== true) throw new RuntimeException('Real API block removal failed.');
 
     $stage = 'profielprivacy opslaan';
     $privacy = phase4ApiRequest($port, 'PUT', '/api/v1/profile/privacy', $sessionToken, $csrf, ['visibility' => 'public', 'statsVisibility' => ['xp', 'discoveries']]);
@@ -190,7 +219,7 @@ try {
     }
     if (($revokedRow['status'] ?? '') !== 'revoked') throw new RuntimeException('Real API revoked share status was not persisted.');
 
-    echo "Phase 4 staging API integration passed: player search, profile privacy, follow/favorite create-list-delete and collection submit-list-revoke verified against MySQL.\n";
+    echo "Phase 4 staging API integration passed: player search, block/unblock, profile privacy, follow/favorite create-list-delete and collection submit-list-revoke verified against MySQL.\n";
 } catch (Throwable $error) {
     error_log('Phase 4 staging API integration failed at ' . $stage . ': ' . get_class($error));
     fwrite(STDERR, 'Phase 4 staging API integration failed at ' . $stage . ". No credentials or SQL details were printed.\\n");

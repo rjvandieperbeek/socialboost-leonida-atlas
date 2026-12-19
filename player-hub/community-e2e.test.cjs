@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { URL } = require('node:url');
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -18,7 +19,7 @@ const { chromium } = require('playwright');
     const path = url.pathname.replace('/api/v1', '');
     const method = request.method();
     let body = {};
-    try { body = request.postDataJSON() || {}; } catch {}
+    try { body = request.postDataJSON() || {}; } catch { /* Requests without JSON bodies are expected. */ }
     calls.push({ method, path, search: url.search, body, csrf: request.headers()['x-csrf-token'] || '' });
 
     const ok = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data }) });
@@ -58,6 +59,36 @@ const { chromium } = require('playwright');
   try {
     const response = await page.goto('https://player-test.socialboost.nl/ux-demo.html?community-e2e=1', { waitUntil: 'networkidle', timeout: 60000 });
     assert.equal(response.status(), 200, 'Mijn Leonida UX document must load');
+    await page.locator('#menuToggle').click();
+    const premiumNavigationLink = page.locator('#mainMenu a.menu-premium');
+    assert.equal(await premiumNavigationLink.count(), 1, 'SocialBoost Premium must be present in the main navigation');
+    assert.equal(await premiumNavigationLink.getAttribute('href'), '/#/premium', 'Premium navigation must use the existing Premium route');
+    await page.locator('#mainMenu button[data-view="dash"]').click();
+    await page.locator('#characterPanel').waitFor({ state: 'visible', timeout: 10000 });
+    const dashboardVisuals = await page.evaluate(() => {
+      const panel = document.getElementById('characterPanel');
+      const badge = panel.querySelector('.character-head > .pill');
+      const progressionIcon = document.querySelector('#dash .dashboard-progression-icon svg');
+      const hero = document.querySelector('.hero');
+      const badgeRect = badge.getBoundingClientRect();
+      const iconRect = progressionIcon.getBoundingClientRect();
+      return {
+        panelWidth: panel.clientWidth,
+        panelScrollWidth: panel.scrollWidth,
+        badgeWidth: badgeRect.width,
+        badgeHeight: badgeRect.height,
+        progressionIconWidth: iconRect.width,
+        progressionIconHeight: iconRect.height,
+        progressionIconFill: hero.ownerDocument.defaultView.getComputedStyle(progressionIcon).fill,
+        heroDecoration: hero.ownerDocument.defaultView.getComputedStyle(hero, '::after').content
+      };
+    });
+    assert(dashboardVisuals.panelScrollWidth <= dashboardVisuals.panelWidth + 1, 'character progress panel must not overflow horizontally');
+    assert(dashboardVisuals.badgeWidth <= 160 && dashboardVisuals.badgeHeight <= 42, 'Story Mode must render as a compact aligned badge, not an oversized circle');
+    assert(dashboardVisuals.progressionIconWidth <= 28 && dashboardVisuals.progressionIconHeight <= 28, 'XP, level and streak icons must remain compact on desktop and mobile');
+    assert.equal(dashboardVisuals.progressionIconFill, 'none', 'progression icons must use the Leonida outline style, not default black SVG fills');
+    assert.equal(dashboardVisuals.heroDecoration, '""', 'dashboard hero must not render a fallback emoji silhouette');
+
     await page.waitForFunction(() => typeof window.__sbOpenLeonidaAccount === 'function');
     await page.evaluate(() => window.__sbOpenLeonidaAccount());
     await page.locator('#communityOpenButton').waitFor({ state: 'visible', timeout: 10000 });
