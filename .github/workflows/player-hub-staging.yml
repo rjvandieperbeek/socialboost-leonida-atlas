@@ -685,6 +685,9 @@ jobs:
               errors.length = 0;
               const response = await page.goto('https://player-test.socialboost.nl/#/' + route, { waitUntil: 'domcontentloaded', timeout: 45000 });
               await page.waitForTimeout(900);
+              if (route === 'premium') {
+                await page.waitForFunction(() => document.title === 'Premium / Elite | SocialBoost', null, { timeout: 10000 }).catch(() => {});
+              }
               if (route === 'content') {
                 await page.waitForSelector('#sb-content-videos .sb-content-video-card', { timeout: 10000 }).catch(() => {});
               }
