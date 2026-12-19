@@ -569,10 +569,10 @@ jobs:
             }
             const root = page.locator('.sb-playerhub');
             await root.waitFor({ state: 'visible', timeout: 15000 });
-            const welcomeVisible = await page.locator('.sb-ph-journey-welcome h1').isVisible();
-            const storyModeCardPresent = await page.locator('.sb-ph-journey-modes article').filter({ hasText: /Story Mode/i }).count() === 1;
-            const onlineModeCardPresent = await page.locator('.sb-ph-journey-modes article').filter({ hasText: /GTA Online/i }).count() === 1;
-            const onlineComingSoon = await page.locator('.sb-ph-journey-modes article.is-soon').filter({ hasText: /Binnenkort/i }).count() === 1;
+            const welcomeVisible = await page.locator('.sb-ph-workspace-intro h1').isVisible();
+            const storyModeCardPresent = await page.locator('.sb-ph-journey-mode button[data-mode="story"]').count() === 1;
+            const onlineModeCardPresent = await page.locator('.sb-ph-journey-mode button[data-mode="online"]').count() === 1;
+            const onlineComingSoon = await page.locator('.sb-ph-journey-mode button[data-mode="online"] em').filter({ hasText: /Binnenkort/i }).count() === 1;
             const welcomeCta = page.locator('.sb-ph-workspace-map').first();
             const welcomeCtaVisible = await welcomeCta.isVisible();
             if (welcomeCtaVisible) await welcomeCta.click();
