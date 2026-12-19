@@ -37,8 +37,8 @@ assert.deepEqual(JSON.parse(playerTotals[1]), expectedTotals, 'Player Hub XP thr
 
 assert.match(ux, /target=13970/, 'Elite explainer must use the level 30 XP threshold');
 assert.match(ux, /Dagelijks inloggen/, 'Elite explainer must include daily login XP');
-assert.match(ux, /\\+25\\s+XP\\s+bonus/, 'Elite explainer must include the daily mission completion bonus');
-assert.match(ux, /\\+50\\s+XP/, 'Elite explainer must include the weekly mission completion bonus');
+assert.match(ux, /\+25\s+XP\s+bonus/, 'Elite explainer must include the daily mission completion bonus');
+assert.match(ux, /\+50\s+XP/, 'Elite explainer must include the weekly mission completion bonus');
 assert.doesNotMatch(ux, /target=14860|14\.860\s+XP\s+tot\s+level\s+30/, 'Elite explainer must not use the former level 31 threshold');
 
 const rewardBlock = players.match(/const progressionRewards = \[([\s\S]*?)\n[ ]{4}\];/);
