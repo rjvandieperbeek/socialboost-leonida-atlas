@@ -40,6 +40,17 @@ async function openRoute(page, route) {
   });
 
   try {
+    // The host-level persistent menus and the embedded Mijn Leonida menu must
+    // both expose the same destinations; no hidden legacy Premium link remains.
+    const hostNavigation = await page.evaluate(() => [...document.querySelectorAll('[data-socialboost-link]')].map(link => ({
+      route: link.dataset.socialboostLink,
+      label: link.innerText.trim(),
+      href: link.getAttribute('href')
+    })));
+    assert.ok(hostNavigation.some(link => link.route === 'community' && /Community/i.test(link.label)), 'host navigation must include Community');
+    assert.ok(hostNavigation.some(link => link.route === 'elite' && /Leonida Elite/i.test(link.label)), 'host navigation must include Leonida Elite');
+    assert.equal(hostNavigation.some(link => /Premium/i.test(link.label)), false, 'host navigation must not show the old Premium label');
+
     // First visit: privacy and collaboration prompts must be dismissible through
     // their real buttons, after which the actual Player Hub must be visible.
     let response = await openRoute(page, '/players');
