@@ -4029,3 +4029,17 @@
   .sb-playerhub .sb-ph-character-tabs button{min-height:62px}
   .sb-playerhub .sb-ph-journey-modes{grid-template-columns:1fr}
 }
+
+
+/* Approved Mijn Leonida workspace: compact three-tab navigation, no legacy landing hero. */
+.sb-ph-tabs{display:flex;align-items:center;gap:8px;margin:0 0 22px;padding:8px;border:1px solid var(--sb-ph-border,rgba(255,255,255,.1));border-radius:16px;background:rgba(15,13,25,.72);width:max-content;max-width:100%}
+.sb-ph-tabs a{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:11px;color:var(--sb-ph-muted,#b9b3c5);font-weight:750;text-decoration:none}
+.sb-ph-tabs a span{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center}
+.sb-ph-tabs a.is-active,.sb-ph-tabs a:hover{color:#fff;background:linear-gradient(110deg,rgba(235,62,126,.25),rgba(112,82,171,.2));box-shadow:inset 0 0 0 1px rgba(238,82,145,.35)}
+.sb-ph-workspace-intro{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 22px;padding:26px 30px;border:1px solid rgba(238,82,145,.2);border-radius:20px;background:radial-gradient(circle at 85% 20%,rgba(226,75,132,.13),transparent 35%),linear-gradient(135deg,#171423,#211a2d)}
+.sb-ph-workspace-intro h1{margin:8px 0;font-size:clamp(26px,3vw,42px);line-height:1.08;letter-spacing:-.04em}
+.sb-ph-workspace-intro h1 em{font-style:normal;color:#f36b9c}
+.sb-ph-workspace-intro p{margin:0;color:#bdb7c8}
+.sb-ph-workspace-map{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:13px 17px;border-radius:12px;background:linear-gradient(110deg,#ed4f8d,#fa8a7c);color:#160e1b;font-weight:800;text-decoration:none}
+.sb-ph-journey-welcome,.sb-ph-journey-benefits,.sb-ph-journey-how,.sb-ph-journey-modes{display:none!important}
+@media(max-width:680px){.sb-ph-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px}.sb-ph-tabs a{justify-content:center;gap:6px;padding:0 5px;font-size:12px}.sb-ph-workspace-intro{align-items:flex-start;flex-direction:column;padding:20px}.sb-ph-workspace-map{width:100%;justify-content:center}}
