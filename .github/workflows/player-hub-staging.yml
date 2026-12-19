@@ -630,6 +630,49 @@ jobs:
               sessionResponse.status() >= 400 || sessionPayload.ok !== true || mobile.horizontalOverflow || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+      - name: Inspect Progress, Premium and Content routes on staging
+        if: \${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'nl-NL' });
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            const routes = ['progress', 'premium', 'content'];
+            const reports = [];
+            for (const route of routes) {
+              errors.length = 0;
+              const response = await page.goto('https://player-test.socialboost.nl/#/' + route, { waitUntil: 'domcontentloaded', timeout: 45000 });
+              await page.waitForTimeout(1200);
+              const bodyText = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+              const report = {
+                route,
+                httpStatus: response?.status() ?? null,
+                finalUrl: page.url(),
+                title: await page.title(),
+                headings: await page.locator('h1,h2').allTextContents(),
+                bodyText: bodyText.slice(0, 1800),
+                bodyLength: bodyText.length,
+                mainVisible: await page.locator('main').first().isVisible().catch(() => false),
+                notFound: /pagina niet gevonden|page not found|404|route not found/i.test(bodyText),
+                busted: /busted|could not be loaded|kon niet worden geladen/i.test(bodyText),
+                emptyPanels: await page.locator('.panel:empty,.card:empty,[data-panel]:empty,.stat-card:empty').count(),
+                stripeLinksOrForms: await page.locator('a[href*="stripe"],form[action*="stripe"]').count(),
+                checkoutWords: await page.getByText(/checkout|afrekenen|betalen|abonneren/i).count(),
+                pageErrors: [...errors]
+              };
+              reports.push(report);
+              await page.screenshot({ path: 'artifacts/route-' + route + '.png', fullPage: true }).catch(() => {});
+            }
+            require('fs').writeFileSync('artifacts/staging-route-audit.json', JSON.stringify(reports, null, 2));
+            console.log(JSON.stringify(reports, null, 2));
+            await browser.close();
+            if (reports.some(r => r.httpStatus !== 200 || r.pageErrors.length)) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
