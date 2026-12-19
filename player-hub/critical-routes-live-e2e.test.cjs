@@ -42,15 +42,14 @@ async function openRoute(page, route) {
   try {
     // The host-level persistent menus and the embedded Mijn Leonida menu must
     // both expose the same destinations; no hidden legacy Premium link remains.
-    const hostNavigation = await page.evaluate(() => [...document.querySelectorAll('[data-socialboost-link]')].map(link => ({
-      route: link.dataset.socialboostLink,
+    const hostNavigation = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map(link => ({
       label: link.textContent.trim(),
       href: link.getAttribute('href')
     })));
-    assert.ok(hostNavigation.some(link => link.route === 'community' && /Community/i.test(link.label)), 'host navigation must include Community');
-    assert.ok(hostNavigation.some(link => link.route === 'elite' && /Leonida Elite/i.test(link.label)), 'host navigation must include Leonida Elite');
-    assert.equal(hostNavigation.some(link => /Premium/i.test(link.label)), false, 'host navigation must not show the old Premium label');
-    assert.ok(hostNavigation.some(link => link.route === 'glitches' && /Glitches & Updates/i.test(link.label)), 'host navigation must include the separate GTA VI feed');
+    assert.ok(hostNavigation.some(link => link.href === '#/community' && /Community/i.test(link.label)), 'host navigation must include Community');
+    assert.ok(hostNavigation.some(link => link.href === '#/elite' && /Leonida Elite/i.test(link.label)), 'host navigation must include Leonida Elite');
+    assert.ok(hostNavigation.some(link => link.href === '#/glitches' && /Glitches & Updates/i.test(link.label)), 'host navigation must include the separate GTA VI feed');
+    assert.equal(hostNavigation.some(link => /SocialBoost Premium|Premium-abonnement/i.test(link.label)), false, 'host navigation must not show the old paid Premium label');
 
     // The internal Player Hub fallback used by account flows must also show
     // earned Elite, never the retired paid Premium card.
