@@ -99,6 +99,14 @@ jobs:
           grep -q "Geen abonnement" player-hub/players.js
           grep -q "Verdien je status" player-hub/players.js
           grep -q "EXTRA_PAGES.content" player-hub/players.js
+          grep -q "EXTRA_PAGES.glitches" player-hub/players.js
+          grep -q "SocialBoostGta6Content" player-hub/players.js
+          grep -q "SocialBoostGta6Content" scripts/auto-content.js
+          grep -q "GTA VI-homepagefeed" scripts/auto-content.js
+          grep -q "los van de SocialBoost Intel Content Hub" scripts/auto-content.js
+          grep -q "Zeldzame voertuigen" scripts/auto-content.js
+          grep -q "Zeldzame items" scripts/auto-content.js
+          grep -q "GTA VI Nieuws" scripts/auto-content.js
           grep -q "/socialboost-content.js" player-hub/players.js
           grep -q "Leonida Elite" player-hub/players.js
           grep -q "Bekijk mijn voortgang en XP" player-hub/players.js
@@ -223,7 +231,7 @@ jobs:
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
           (cd dist && sha256sum player-hub/players.js player-hub/players.css socialboost-content.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/apply_phase4_social_graph.php assets/gta6-leonida-atlas/basemap.webp content/socialboost_news.json content/socialboost_videos.json data/auto_news.json data/auto_clips.json auto-content.js auto-content.css > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
-          echo "Artifact contains only Player Hub assets, the Leonida basemap and checksum manifest."
+          echo "Artifact contains Player Hub, separate SocialBoost Intel and GTA VI feeds, the Leonida basemap and checksum manifest."
           tar -tzf player-hub-staging.tar.gz
 
       - name: Upload staging artifact
@@ -319,7 +327,7 @@ jobs:
           rsync -av --itemize-changes -e "$SSH_CMD" dist/lib/MapIdentityAdapter.php dist/lib/ProgressionClaims.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/private/playerhub/lib/"
           rsync -av --itemize-changes -e "$SSH_CMD" dist/api/v1/index.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:~/player-test.socialboost.nl/api/v1/"
 
-      - name: Verify the published SocialBoost news and video feeds
+      - name: Verify the published SocialBoost Intel and GTA VI feeds
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
           python - <<'PY'
