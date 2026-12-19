@@ -261,7 +261,12 @@
       const frameHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
       const frameMinHeight = mobileFrame ? '420px' : '520px';
       const frameMaxHeight = mobileFrame ? availableFrameHeight + 'px' : 'calc(100dvh - 150px)';
-      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="/ux-demo.html?v=20261212-gta-icon-pack-v2" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
+      // The community route must open the real Community workspace inside the
+      // Player Hub iframe instead of silently reusing the Mijn Leonida dashboard.
+      const communityQuery = window.__sbCommunityRoutePending === true ? '&view=community' : '';
+      window.__sbCommunityRoutePending = false;
+      const frameSrc = '/ux-demo.html?v=20261212-gta-icon-pack-v2' + communityQuery;
+      view.innerHTML = '<iframe title="Mijn Leonida — nieuwe interface" src="'+frameSrc+'" style="display:block;width:100%;height:'+frameHeight+';min-height:'+frameMinHeight+';max-height:'+frameMaxHeight+';border:0;background:#100e1a;overflow:hidden" loading="eager"></iframe>';
       return;
       return;
     }
