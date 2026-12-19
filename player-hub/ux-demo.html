@@ -381,13 +381,13 @@ body[data-elite-dashboard="true"] #dash .pill {
  <div class="elite-info-progress" aria-label="Jouw voortgang richting Elite">
   <div class="elite-info-stat"><strong id="eliteInfoXp">0</strong><span>Jouw totale XP</span></div>
   <div class="elite-info-stat"><strong id="eliteInfoLevel">Level 0</strong><span>Huidig level</span></div>
-  <div class="elite-info-stat"><strong id="eliteInfoRemaining">14.860</strong><span>XP tot Elite (level 30)</span></div>
+  <div class="elite-info-stat"><strong id="eliteInfoRemaining">13.970</strong><span>XP tot Elite (level 30)</span></div>
  </div>
  <section class="elite-info-card">
   <h2>Jouw route naar Elite</h2>
   <p>Level 30 is de Elite-rang. Je voortgang hieronder wordt bijgewerkt met de XP en het level uit jouw account. Je hoeft niets te kopen of apart te activeren.</p>
   <div class="elite-info-bar" role="progressbar" aria-label="Voortgang naar level 30" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="eliteInfoBar"><span id="eliteInfoBarFill"></span></div>
-  <div class="elite-info-progress-meta"><span id="eliteInfoProgressLabel">0% richting Elite</span><strong id="eliteInfoNext">Nog 14.860 XP tot level 30</strong></div>
+  <div class="elite-info-progress-meta"><span id="eliteInfoProgressLabel">0% richting Elite</span><strong id="eliteInfoNext">Nog 13.970 XP tot level 30</strong></div>
   <p class="elite-info-note" id="eliteInfoStatus">Log gratis in om XP te verdienen en je persoonlijke voortgang te bewaren. Gasten kunnen Leonida verkennen, maar verdienen en bewaren geen XP.</p>
  </section>
  <section class="elite-info-card">
@@ -581,7 +581,7 @@ function applyProgression(p){
  if(Number.isFinite(Number(p.streakDays))){const value=String(p.streakDays);['homeStreak','accountStreak','dashStreak'].forEach(id=>{const el=$(id);if(el)el.textContent=value;});}
  if(p.rank){const badge=$('accountLevelBadge');if(badge)badge.textContent='LEVEL '+p.level+' · '+p.rank;const homeBadge=$('homeLevelBadge');if(homeBadge)homeBadge.textContent='LEVEL '+p.level+' · '+p.rank;}
  renderEliteRewards(Number(p.level)||0);
- const total=Math.max(0,Number(p.totalXp)||0),level=Math.max(0,Number(p.level)||0),target=14860,percent=Math.min(100,Math.round(total/target*100)),remaining=Math.max(0,target-total);
+ const total=Math.max(0,Number(p.totalXp)||0),level=Math.max(0,Number(p.level)||0),target=13970,percent=Math.min(100,Math.round(total/target*100)),remaining=Math.max(0,target-total);
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
  set('eliteInfoXp',total.toLocaleString('nl-NL'));set('eliteInfoLevel','Level '+level);set('eliteInfoRemaining',level>=30?'Behaald':remaining.toLocaleString('nl-NL'));
  set('eliteInfoProgressLabel',level>=30?'100% · Elite bereikt':percent+'% richting Elite');set('eliteInfoNext',level>=30?'Je hebt de Elite-rang bereikt':'Nog '+remaining.toLocaleString('nl-NL')+' XP tot level 30');
