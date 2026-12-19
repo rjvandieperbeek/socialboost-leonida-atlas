@@ -125,6 +125,7 @@ jobs:
           cp ../socialboost-source/player-hub/players.css site/player-hub/players.css
           cp ../socialboost-source/player-hub/socialboost-content.js site/socialboost-content.js
           cp ../socialboost-source/player-hub/ux-demo.html site/ux-demo.html
+          mkdir -p site/content
           cp ../socialboost-source/content/socialboost_news.json site/content/socialboost_news.json
           cp ../socialboost-source/content/socialboost_videos.json site/content/socialboost_videos.json
           test -s site/player-hub/players.js
