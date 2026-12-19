@@ -44,7 +44,7 @@ async function openRoute(page, route) {
     // both expose the same destinations; no hidden legacy Premium link remains.
     const hostNavigation = await page.evaluate(() => [...document.querySelectorAll('[data-socialboost-link]')].map(link => ({
       route: link.dataset.socialboostLink,
-      label: link.innerText.trim(),
+      label: link.textContent.trim(),
       href: link.getAttribute('href')
     })));
     assert.ok(hostNavigation.some(link => link.route === 'community' && /Community/i.test(link.label)), 'host navigation must include Community');
