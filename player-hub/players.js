@@ -2514,7 +2514,7 @@
 
   let gta6AutoContentPromise = null;
   function loadGta6AutoContent() {
-    if (window.SocialBoostAutoContent) return Promise.resolve(window.SocialBoostAutoContent);
+    if (window.SocialBoostGta6Content) return Promise.resolve(window.SocialBoostGta6Content);
     if (gta6AutoContentPromise) return gta6AutoContentPromise;
     if (!document.querySelector('link[data-sb-auto-content-css]')) {
       const css = document.createElement('link');
@@ -2529,7 +2529,7 @@
       script.async = true;
       script.dataset.sbAutoContent = 'true';
       script.onload = () => {
-        if (window.SocialBoostAutoContent) resolve(window.SocialBoostAutoContent);
+        if (window.SocialBoostGta6Content) resolve(window.SocialBoostGta6Content);
         else reject(new Error('De GTA VI-contentfeed kon niet worden gestart.'));
       };
       script.onerror = () => {
