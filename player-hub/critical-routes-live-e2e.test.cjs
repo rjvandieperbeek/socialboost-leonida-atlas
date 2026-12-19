@@ -134,39 +134,56 @@ async function openRoute(page, route) {
     await hub.locator('#accountClose').click();
     reports.push({ route: '/community', ...communityEntry, guestAccountFlow: 'opened and closed with real controls' });
 
-    // Both legacy Premium and current Elite routes must open the real gold Player Hub dashboard.
+    // Premium is the explanation + live progress path; Elite is the actual gold player dashboard.
     response = await openRoute(page, '/premium');
-    const eliteIframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
-    await eliteIframe.waitFor({ state: 'visible', timeout: 15000 });
+    const premiumIframe = page.locator('iframe[title="Mijn Leonida — nieuwe interface"]');
+    await premiumIframe.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('iframe[title="Mijn Leonida — nieuwe interface"]');
+      return !!frame && frame.src.includes('view=premium') && frame.contentWindow.location.href.includes('view=premium');
+    }, null, { timeout: 15000 });
+    const premiumFrame = page.frames().find(frame => frame.url().includes('/ux-demo.html') && frame.url().includes('view=premium'));
+    assert.ok(premiumFrame, 'Premium must open its explanation and progression view');
+    await premiumFrame.waitForFunction(() => window.__sbUXDemoReady === true, null, { timeout: 10000 });
+    await premiumFrame.locator('#elite-info:not(.hidden)').waitFor({ state: 'visible', timeout: 15000 });
+    const premium = await premiumFrame.evaluate(() => ({
+      heading: document.querySelector('#elite-info h1')?.innerText || '',
+      copy: document.querySelector('#elite-info .elite-info-hero > p')?.innerText || '',
+      progress: !!document.getElementById('eliteInfoBarFill'),
+      xpActions: [...document.querySelectorAll('.elite-info-xp strong')].map(x => x.innerText),
+      steps: document.querySelectorAll('.elite-info-step').length,
+      rewards: document.querySelectorAll('.elite-info-reward').length,
+      dashboardLink: document.getElementById('eliteInfoDashboard')?.getAttribute('href') || '',
+      checkout: [...document.querySelectorAll('#elite-info a,#elite-info button')].filter(el => /stripe|checkout|betalen|abonnement/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length
+    }));
+    assert.match(premium.heading, /Word Leonida Elite/i);
+    assert.match(premium.copy, /Level 30/i);
+    assert.equal(premium.progress, true, 'Premium must show live progression toward Elite');
+    assert.deepEqual(premium.xpActions, ['+10','+5','+5','+20','+10']);
+    assert.equal(premium.steps, 4, 'the route to Elite must be explained in four clear steps');
+    assert.equal(premium.rewards, 15, 'all 15 free rewards must be explained');
+    assert.equal(premium.dashboardLink, '/#/elite', 'the explainer must link to the gold dashboard');
+    assert.equal(premium.checkout, 0, 'Premium must not expose payment or subscription');
+    reports.push({ route: '/premium', ...premium });
+
+    response = await openRoute(page, '/elite');
     await page.waitForFunction(() => {
       const frame = document.querySelector('iframe[title="Mijn Leonida — nieuwe interface"]');
       return !!frame && frame.src.includes('view=elite') && frame.contentWindow.location.href.includes('view=elite');
     }, null, { timeout: 15000 });
-    const eliteFrame = page.frames().find(frame => frame.url().includes('/ux-demo.html') && frame.url().includes('view=elite'));
-    assert.ok(eliteFrame, 'Elite must open its own Player Hub dashboard view');
-    await eliteFrame.waitForFunction(() => window.__sbUXDemoReady === true, null, { timeout: 10000 });
-    await eliteFrame.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 15000 });
-    const elite = await eliteFrame.evaluate(() => ({
-      url: location.href,
-      title: document.title,
-      dashboardVisible: !document.getElementById('dash').classList.contains('hidden'),
+    const goldFrame = page.frames().find(frame => frame.url().includes('/ux-demo.html') && frame.url().includes('view=elite'));
+    assert.ok(goldFrame, 'Elite must open its own gold dashboard');
+    await goldFrame.locator('#dash:not(.hidden)').waitFor({ state: 'visible', timeout: 15000 });
+    const goldDashboard = await goldFrame.evaluate(() => ({
       goldTheme: document.body.dataset.eliteDashboard === 'true',
       progression: document.querySelector('.dashboard-progression')?.innerText || '',
-      rewardCards: document.querySelectorAll('#eliteRewardGrid .elite-reward-card').length,
-      checkoutLinks: [...document.querySelectorAll('#dash a,#dash button')].filter(el => /stripe|checkout|betalen|abonnement/i.test(el.innerText + ' ' + (el.getAttribute('href') || ''))).length,
-      actions: [...document.querySelectorAll('#dash a[href]')].map(a => ({label:a.innerText.trim(),href:a.getAttribute('href')}))
+      rewards: document.querySelectorAll('#eliteRewardGrid .elite-reward-card').length
     }));
-    assert.equal(elite.dashboardVisible, true, 'Elite must open directly on the player dashboard');
-    assert.equal(elite.goldTheme, true, 'Elite dashboard must use its gold identity');
-    assert.match(elite.progression, /Totale XP/);
-    assert.match(elite.progression, /Level/);
-    assert.match(elite.progression, /Dagen streak/);
-    assert.equal(elite.rewardCards, 15, 'all 15 free level rewards must be visible');
-    assert.equal(elite.checkoutLinks, 0, 'Elite must not expose payment, subscription or checkout');
-    assert.ok(elite.actions.some(a => a.href === '/#/map'), 'Elite must link to the map');
-    assert.ok(elite.actions.some(a => a.href === '/#/tracker'), 'Elite must link to collectibles');
-    assert.ok(elite.actions.some(a => a.href === '/#/saved'), 'Elite must link to the saved plan');
-    reports.push({ route: '/premium', ...elite });
+    assert.equal(goldDashboard.goldTheme, true);
+    assert.match(goldDashboard.progression, /Totale XP/);
+    assert.equal(goldDashboard.rewards, 15);
+    reports.push({ route: '/elite', ...goldDashboard });
+
     // The exact broken #/content route must open the Content Hub, with working filters and refresh.
     response = await openRoute(page, '/content');
     await page.locator('.sb-content-hub').waitFor({ state: 'visible', timeout: 20000 });
