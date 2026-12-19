@@ -678,12 +678,21 @@ jobs:
               let contentNewsCount = 0, contentVideoCount = 0, contentGlitchCount = 0;
               let contentFilterCount = 0, contentNavPresent = false, contentFilterWorks = false, contentQueryFilterWorks = false;
               if (route === 'content') {
-                // The first-visit spoiler/privacy dialog can cover the feed filters.
-                // Dismiss it through the documented keyboard interaction before testing filters.
+                // First-visit overlays can sit above the Content Hub filters. Dismiss each
+                // known host dialog before interaction checks so the test measures the route,
+                // not an unrelated top-layer collaboration notice.
                 const introDialog = page.locator('dialog.spoiler-ask[open]');
                 if (await introDialog.count()) {
                   await page.keyboard.press('Escape');
                   await introDialog.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+                }
+                const collaborationDialog = page.locator('dialog.collab-note[open]');
+                if (await collaborationDialog.count()) {
+                  await collaborationDialog.evaluateAll(dialogs => dialogs.forEach(dialog => dialog.close()));
+                  await collaborationDialog.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+                }
+                if (await page.locator('dialog[open]').count()) {
+                  throw new Error('A first-visit dialog still blocks the Content Hub filter controls.');
                 }
                 contentNewsCount = await page.locator('.sb-content-news-card').count();
                 contentVideoCount = await page.locator('.sb-content-video-card').count();
