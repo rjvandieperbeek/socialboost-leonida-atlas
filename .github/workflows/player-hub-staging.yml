@@ -318,7 +318,7 @@ jobs:
               await browser.close();
               process.exit(0);
             }
-            const startupButton = page.getByText(/^Continue$|^Doorgaan$/i).first();
+            const startupButton = page.locator('button, a, [role=button]').filter({ hasText: /continue|doorgaan/i }).first();
             const startupPromptVisible = await startupButton.isVisible().catch(() => false);
             if (startupPromptVisible) {
               await startupButton.click({ force: true }).catch(() => {});
@@ -373,7 +373,7 @@ jobs:
               await browser.close();
               process.exit(0);
             }
-            const continueButton = page.getByText(/^Continue$|^Doorgaan$/i).first();
+            const continueButton = page.locator('button, a, [role=button]').filter({ hasText: /continue|doorgaan/i }).first();
             const startupPromptVisible = await continueButton.isVisible().catch(() => false);
             if (startupPromptVisible) {
               await continueButton.click({ force: true }).catch(() => {});
@@ -399,11 +399,21 @@ jobs:
             const missionSection = page.locator('#player-missions');
             const missionSectionPresent = await missionSection.count() === 1;
             const missionHeading = missionSection.locator('h2').first();
-            if (missionSectionPresent) await missionHeading.scrollIntoViewIfNeeded();
+            const missionDiagnostic = missionSectionPresent ? await missionSection.evaluate(el => {
+              const chain = [];
+              let node = el;
+              while (node && node.nodeType === 1 && chain.length < 8) {
+                const style = getComputedStyle(node);
+                const rect = node.getBoundingClientRect();
+                chain.push({ tag: node.tagName, id: node.id || null, className: typeof node.className === 'string' ? node.className.slice(0,120) : '', display: style.display, visibility: style.visibility, opacity: style.opacity, height: Math.round(rect.height), overflowY: style.overflowY });
+                node = node.parentElement;
+              }
+              return { chain, headingText: el.querySelector('h2')?.textContent?.trim() || null };
+            }) : null;
             const missionHeadingReachable = missionSectionPresent && await missionHeading.isVisible().catch(() => false);
             await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
             await page.screenshot({ path: 'artifacts/player-hub-players-mobile.png', fullPage: true });
-            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, progressSummaryVisible, missionSectionPresent, missionHeadingReachable, assets, pageErrors: errors };
+            const report = { requestedUrl: 'https://player-test.socialboost.nl/#/players', httpStatus: response ? response.status() : null, startupPromptVisible, layout, hubRootVisible, hubHeaderVisible, characterTabCount, primaryNavLinkPresent, sideNavLinkPresent, demoIframeCount, finalUrl, progressSummaryVisible, missionSectionPresent, missionHeadingReachable, missionDiagnostic, assets, pageErrors: errors };
             require('fs').writeFileSync('artifacts/player-hub-mobile-report.json', JSON.stringify(report, null, 2));
             console.log(JSON.stringify(report, null, 2));
             const documentReady = await page.evaluate(() => document.readyState === 'complete');
