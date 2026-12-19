@@ -75,7 +75,7 @@ async function openRoute(page, route) {
     // and the Community menu item must open the real workspace inside the iframe.
     await hub.locator('#menuToggle').click();
     const communityNav = hub.locator('#mainMenu a[href="/#/community"]');
-    const eliteNav = hub.locator('#mainMenu a[href="/#/premium"]');
+    const eliteNav = hub.locator('#mainMenu a[href="/#/elite"]');
     await communityNav.waitFor({ state: 'visible', timeout: 5000 });
     assert.match(await communityNav.innerText(), /Community/i, 'navigation must include Community');
     assert.match(await eliteNav.innerText(), /Leonida Elite/i, 'navigation must use the earned Elite name, not old Premium');
@@ -105,7 +105,7 @@ async function openRoute(page, route) {
     reports.push({ route: '/community', ...communityEntry });
 
     // The Premium route is the earned Elite experience, never an old subscription page.
-    response = await openRoute(page, '/premium');
+    response = await openRoute(page, '/elite');
     await page.locator('.sb-elite-page').waitFor({ state: 'visible', timeout: 15000 });
     const premium = await page.evaluate(() => ({
       url: location.href,
@@ -119,7 +119,7 @@ async function openRoute(page, route) {
     assert.equal(premium.checkoutLinks, 0, 'Elite must not expose payment, subscription or checkout');
     assert.ok(premium.actions.some(a => a.href === '#/progress'), 'Elite must link to the real progress page');
     assert.ok(premium.actions.some(a => a.href === '#/map'), 'Elite must link to the map');
-    reports.push({ route: '/premium', ...premium });
+    reports.push({ route: '/elite', ...premium });
 
     // The exact broken #/content route must open the Content Hub, with working filters and refresh.
     response = await openRoute(page, '/content');
