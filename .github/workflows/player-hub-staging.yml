@@ -251,7 +251,7 @@ jobs:
             for file in "$HOME/.htaccess" "$docroot/.htaccess" "$docroot/index.html" "$docroot/index.php"; do
               if [ -f "$file" ]; then
                 echo "ROUTE_INSPECT_BEGIN $file"
-                grep -nEi 'ux-demo|dashboard-fullscreen|RewriteRule|RewriteCond|window.location|location.replace|http-equiv=.refresh' "$file" | head -20 || true
+                grep -nEi "ux-demo|dashboard-fullscreen|RewriteRule|RewriteCond|window.location|location.replace|http-equiv=.refresh" "$file" | head -20 || true
                 echo "ROUTE_INSPECT_END $file"
               fi
             done
