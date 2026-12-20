@@ -3,27 +3,17 @@ name: GTA VI automatic content and player-test deploy
 on:
   push:
     branches:
-      - feature/auto-gta6-content
-    paths:
-      - scripts/fetch_gta6_updates.py
-      - scripts/test_gta6_updates.py
-      - scripts/patch-gta6-hq-socialboost.py
-      - scripts/inject-gta6-auto-content.py
-      - scripts/auto-content.js
-      - scripts/auto-content.css
-      - scripts/inject-gta6-auto-content.py
-      - data/auto_clips.json
-      - data/auto_news.json
-      - .github/workflows/auto-content-sync.yml
+      - main
+  # Scheduled workflows only run from the repository's default branch.
+  # This default-branch copy always checks out and deploys the SocialBoost feature branch to player-test.
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
-
 permissions:
   contents: write
 
 concurrency:
-  group: leonida-player-test-pipeline
+  group: socialboost-staging-publish
   cancel-in-progress: false
 
 jobs:
@@ -42,6 +32,20 @@ jobs:
         with:
           ref: feature/auto-gta6-content
           persist-credentials: true
+
+      - name: Checkout current SocialBoost Player Hub source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/socialboost-content-hub
+          path: socialboost-source
+          persist-credentials: false
+
+      - name: Checkout current Player Hub UI (redesign branch)
+        uses: actions/checkout@v4
+        with:
+          ref: player-hub/progress-premium-polish
+          path: socialboost-ui
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -122,6 +126,20 @@ jobs:
           curl --fail --silent --show-error --output /dev/null http://127.0.0.1:4615/api/health
           echo "Exporting static site"
           python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+          echo "Installing the complete SocialBoost Player Hub extension into the integrated site"
+          mkdir -p site/player-hub
+          cp ../socialboost-ui/player-hub/players.js site/player-hub/players.js
+          cp ../socialboost-ui/player-hub/players.css site/player-hub/players.css
+          cp ../socialboost-ui/scripts/socialboost-content.js site/socialboost-content.js
+          cp ../socialboost-ui/scripts/socialboost-content.css site/socialboost-content.css
+          cp ../socialboost-ui/player-hub/ux-demo.html site/ux-demo.html
+          mkdir -p site/content
+          cp ../socialboost-source/content/socialboost_news.json site/content/socialboost_news.json
+          cp ../socialboost-source/content/socialboost_videos.json site/content/socialboost_videos.json
+          test -s site/player-hub/players.js
+          test -s site/player-hub/players.css
+          test -s site/socialboost-content.js
+          test -s site/ux-demo.html
           echo "Copying SocialBoost feeds"
           mkdir -p site/api site/data
           cp ../data/auto_clips.json site/api/auto_clips.json
@@ -134,6 +152,9 @@ jobs:
           done
           echo "Checking SocialBoost integration markers"
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
+          grep -q 'socialboost-player-hub-css' site/index.html || { echo "::error::Player Hub stylesheet is not linked from site/index.html"; exit 1; }
+          grep -q 'socialboost-player-hub-js' site/index.html || { echo "::error::Player Hub JavaScript is not linked from site/index.html"; exit 1; }
+          grep -q 'EXTRA_PAGES.players = renderPlayers' ../socialboost-ui/player-hub/players.js || { echo "::error::Player Hub route registration missing from source"; exit 1; }
           grep -q 'EXTRA_PAGES.glitches = function renderGlitches' site/more.js || { echo "::error::Native Glitches route registration missing"; exit 1; }
           grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
           grep -q 'SocialBoost quick route search' site/shell.js || { echo "::error::Ctrl+K quick search integration missing"; exit 1; }
@@ -151,6 +172,13 @@ jobs:
           python3 -m json.tool site/api/auto_clips.json >/dev/null
           python3 -m json.tool site/api/auto_news.json >/dev/null
           echo "Static site validation completed successfully."
+
+      - name: Clean URLs without hash (build time, staging only)
+        run: |
+          python3 socialboost-ui/scripts/clean-urls.py gta6-hq-source/site --base /
+          mv gta6-hq-source/site/.htaccess clean-urls.htaccess
+          grep -q 'id="sb-clean-urls"' gta6-hq-source/site/index.html || { echo "::error::Clean URL runtime missing from index.html"; exit 1; }
+          for file in gta6-hq-source/site/app.js gta6-hq-source/site/shell.js gta6-hq-source/site/more.js gta6-hq-source/site/home.js; do node --check "$file" || { echo "::error::Clean URL transform broke $file"; exit 1; }; done
 
       - name: Upload staging build artifact
         uses: actions/upload-artifact@v4
@@ -181,8 +209,16 @@ jobs:
           SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
           SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
         run: |
-          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'set -eu; root="$HOME/player-test.socialboost.nl"; backup="$HOME/private/socialboost-backups/player-test-auto-content-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup"; for f in index.html styles.css app.js home.js intel.js media.js shell.js auto-content.js auto-content.css api/auto_clips.json api/auto_news.json data/auto_clips.json data/auto_news.json more.js; do if [ -f "$root/$f" ]; then mkdir -p "$backup/$(dirname "$f")"; cp -p "$root/$f" "$backup/$f"; fi; done; echo "Backup: $backup"'
-          rsync -az --partial --itemize-changes -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" gta6-hq-source/site/ "$SSH_USER@$SSH_HOST:~/player-test.socialboost.nl/"
+          ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$SSH_USER@$SSH_HOST" 'set -eu; root="$HOME/player-test.socialboost.nl"; backup="$HOME/private/socialboost-backups/player-test-auto-content-$(date -u +%Y%m%dT%H%M%SZ)"; mkdir -p "$backup"; for f in index.html styles.css app.js home.js intel.js media.js shell.js auto-content.js auto-content.css api/auto_clips.json api/auto_news.json data/auto_clips.json data/auto_news.json more.js .htaccess; do if [ -f "$root/$f" ]; then mkdir -p "$backup/$(dirname "$f")"; cp -p "$root/$f" "$backup/$f"; fi; done; echo "Backup: $backup"'
+          rsync -az --partial --itemize-changes --exclude=/.htaccess -e "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" gta6-hq-source/site/ "$SSH_USER@$SSH_HOST:~/player-test.socialboost.nl/"
+          SSHO="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          rsync -az -e "ssh $SSHO" clean-urls.htaccess "$SSH_USER@$SSH_HOST:~/sb-clean-urls.htaccess"
+          ssh $SSHO "$SSH_USER@$SSH_HOST" 'set -eu; f="$HOME/player-test.socialboost.nl/.htaccess"; touch "$f"; cp -p "$f" "$f.bak-before-clean-urls"; sed -i "/# BEGIN SocialBoost clean urls/,/# END SocialBoost clean urls/d" "$f"; { echo "# BEGIN SocialBoost clean urls"; cat "$HOME/sb-clean-urls.htaccess"; echo "# END SocialBoost clean urls"; cat "$f"; } > "$f.new"; mv "$f.new" "$f"; echo ".htaccess updated (backup: .htaccess.bak-before-clean-urls)"'
+          if ! { curl --fail --silent --show-error "https://player-test.socialboost.nl/players?deploy-check=$GITHUB_SHA" | grep -q 'id="sb-clean-urls"' && curl --fail --silent --show-error "https://player-test.socialboost.nl/glitches?deploy-check=$GITHUB_SHA" | grep -q 'id="sb-clean-urls"' && curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null; }; then
+            echo "::error::Clean URL check failed; restoring previous .htaccess"
+            ssh $SSHO "$SSH_USER@$SSH_HOST" 'f="$HOME/player-test.socialboost.nl/.htaccess"; cp -p "$f.bak-before-clean-urls" "$f"'
+            exit 1
+          fi
           curl --fail --silent --show-error "https://player-test.socialboost.nl/auto-content.js?deploy-check=$GITHUB_SHA" | grep -q 'youtube-nocookie.com/embed/'
           curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
           curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_news.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null
