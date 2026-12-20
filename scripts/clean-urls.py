@@ -55,22 +55,11 @@ HTACCESS = """# SocialBoost clean URLs: serve real files as-is, send every other
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
-RewriteCond %{HTTP:Accept-Encoding} gzip
-RewriteCond %{REQUEST_URI} ^/(api|data)/[^/]+\\.json$
-RewriteCond %{REQUEST_FILENAME}.gz -f
-RewriteRule ^(.+)\\.json$ $1.json.gz [L]
 RewriteCond %{REQUEST_URI} !^/(api|backend)/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_URI} !\\.[A-Za-z0-9]{1,6}$
 RewriteRule ^ index.html [L]
-</IfModule>
-<IfModule mod_headers.c>
-<FilesMatch "\\.json\\.gz$">
-ForceType application/json
-Header set Content-Encoding gzip
-Header append Vary Accept-Encoding
-</FilesMatch>
 </IfModule>
 <IfModule mod_deflate.c>
 AddOutputFilterByType DEFLATE application/json application/javascript text/css text/html image/svg+xml
