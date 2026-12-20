@@ -760,6 +760,14 @@ jobs:
               || (r.route === 'content' && (!r.contentRouteRendered || r.contentNewsCount < 1 || r.contentVideoCount < 1 || r.contentGlitchCount < 1 || r.contentFilterCount !== 4 || !r.contentFilterWorks || !r.contentQueryFilterWorks)))) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+      - name: Probe hash-change freeze on staging (diagnostic, non-blocking)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          for mode in none no-playersjs no-playerscss no-content no-3p; do
+            NODE_PATH=/tmp/playerhub-browser/node_modules timeout 50 node player-hub/hash-freeze-probe.cjs $mode || true
+          done
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
@@ -769,14 +777,6 @@ jobs:
             echo "::warning::Community E2E attempt 1 failed; retrying once with a fresh browser."
             NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
           }
-      - name: Probe hash-change freeze on staging (diagnostic, non-blocking)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 6
-        run: |
-          for mode in map-blockimg players-blockimg; do
-            NODE_PATH=/tmp/playerhub-browser/node_modules timeout 60 node player-hub/hash-freeze-probe.cjs $mode || true
-          done
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}
