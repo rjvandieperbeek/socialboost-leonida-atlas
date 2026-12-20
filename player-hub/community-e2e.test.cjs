@@ -13,7 +13,7 @@ const { URL } = require('node:url');
   page.on('console', message => { if (message.type() === 'error') progress.push(Date.now() + ' console.error ' + message.text().slice(0, 160)); });
   const watchdog = setTimeout(async () => {
     setTimeout(() => { console.error('DIAGNOSTIC WATCHDOG: hard exit (browser unresponsive to CDP)'); process.exit(1); }, 25000).unref();
-    console.error('DIAGNOSTIC WATCHDOG: test stalled for 180s. Last events:', JSON.stringify(progress.slice(-15)));
+    console.error('DIAGNOSTIC WATCHDOG: test stalled for 180s. Last events:', JSON.stringify(progress.filter(e => !/console.error/.test(e)).slice(-8)));
     try {
       const cdp = await context.newCDPSession(page);
       const paused = new Promise(resolve => cdp.on('Debugger.paused', event => resolve(event.callFrames.slice(0, 12).map(frame => (frame.functionName || '(anon)') + ' ' + frame.url.split('/').slice(-2).join('/') + ':' + (frame.location.lineNumber + 1) + ':' + frame.location.columnNumber))));
@@ -225,9 +225,13 @@ const { URL } = require('node:url');
     }
     assert.equal(nativeResponse?.status(), 200, 'native Player Hub host page must load for the authenticated Community test');
     // Wait for the host scripts, then enter the native Player Hub so its route and account code initialize.
+    progress.push('step L228');
     await page.waitForTimeout(500);
+    progress.push('step L229');
     await page.evaluate(() => { window.location.hash = '#/players'; });
+    progress.push('step L230');
     await page.locator('#sb-ph-help-open').waitFor({ state: 'visible', timeout: 15000 });
+    progress.push('step L231');
     await page.waitForFunction(() => window.__nativeSessionMockHits > 0, null, { timeout: 15000 }).catch(async () => {
       const info = await page.evaluate(() => ({
         hash: window.location.hash,
@@ -244,11 +248,13 @@ const { URL } = require('node:url');
       })).catch(error => ({ evaluateError: error.message }));
       throw new Error('Native Player Hub never requested /api/v1/session. page: ' + JSON.stringify(info) + '; sessionCalls: ' + JSON.stringify(calls.filter(call => call.path === '/session')) + '; sessionResponses: ' + JSON.stringify(nativeSessionResponses) + '; pageErrors: ' + JSON.stringify(pageErrors) + '; console: ' + JSON.stringify(nativeConsole.slice(0, 12)));
     });
+    progress.push('step L247');
     await page.waitForFunction(() => document.body.classList.contains('sb-my-leonida-active'));
     const consentChoice = page.getByText('Alleen noodzakelijk', { exact: true }).last();
     if (await consentChoice.count() && await consentChoice.isVisible().catch(() => false)) {
       await consentChoice.evaluate(element => element.click());
     }
+    progress.push('step L252');
     await page.waitForFunction(() => {
       const link = document.getElementById('sb-ph-command-community');
       return Boolean(link && !link.hidden);
@@ -261,11 +267,16 @@ const { URL } = require('node:url');
       throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; session mock hits: ' + sessionMockHits + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
     });
     // On a phone Community is one of the five fixed places in the bottom navigation: tap it the way a player does.
+    progress.push('step L264');
     await page.locator('#sb-ph-bottomnav [data-bottomnav-community]').click();
+    progress.push('step L265');
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
+    progress.push('step L266');
     await page.locator('#sb-ph-community-feed').waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#sb-ph-moderation-panel').evaluate(el => el.hidden), true, 'native Player Hub moderation must remain hidden for a non-moderator');
+    progress.push('step L268');
     await page.locator('#sb-ph-community-close').click();
+    progress.push('step L269');
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'hidden', timeout: 5000 });
     assert.equal(pageErrors.length, 0, 'native Player Hub Community must not produce JavaScript errors: ' + pageErrors.join('; '));
 
