@@ -22,6 +22,16 @@ FEEDS=[
  {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCqheS9rd4_nojHk3H-FR2XQ","source":"DPJ YouTube","official":False},
  {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UClBnxUXbfpnwZjchDz52B7Q","source":"Caspahz YouTube","official":False},
  {"url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCVN3n-YXSQtYu1x2mtZFWfg","source":"LaazrGaming YouTube","official":False},
+
+ {"url":"https://feeds.feedburner.com/ign/games-all","source":"IGN","official":False,"news":True},
+ {"url":"https://www.gamespot.com/feeds/news/","source":"GameSpot","official":False,"news":True},
+ {"url":"https://www.eurogamer.net/feed","source":"Eurogamer","official":False,"news":True},
+ {"url":"https://www.videogameschronicle.com/feed/","source":"Video Games Chronicle","official":False,"news":True},
+ {"url":"https://www.pcgamer.com/rss/","source":"PC Gamer","official":False,"news":True},
+ {"url":"https://www.polygon.com/rss/index.xml","source":"Polygon","official":False,"news":True},
+ {"url":"https://kotaku.com/rss","source":"Kotaku","official":False,"news":True},
+ {"url":"https://www.gamesradar.com/rss/","source":"GamesRadar","official":False,"news":True},
+ {"url":"https://www.gematsu.com/feed","source":"Gematsu","official":False,"news":True},
 ]
 def get(url:str,accept:str="*/*")->bytes:
  req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":accept})
@@ -82,7 +92,7 @@ def write_merge(path:Path,incoming:list[dict[str,Any]],keys:tuple[str,...])->int
    for f,v in item.items():
     if f not in merged[k] or merged[k][f] in (None,""):merged[k][f]=v
  for x in merged.values():
-  x.setdefault("verificationStatus","Officiële bron" if x.get("sourceType")=="Official" else "Community • niet geverifieerd")
+  x.setdefault("verificationStatus","Officiële bron" if x.get("sourceType")=="Official" else ("Nieuwsbron" if x.get("sourceType")=="Publisher" else "Community • niet geverifieerd"))
  values=sorted((x for x in merged.values() if recent(date_iso(x.get("publishedAt")))),key=lambda x:x.get("publishedAt",""),reverse=True)[:MAX_ITEMS]
  tmp=path.with_suffix(".tmp"); tmp.write_text(json.dumps({"updatedAt":datetime.now(timezone.utc).isoformat(),"items":values},ensure_ascii=False,indent=2)+"\n",encoding="utf-8"); tmp.replace(path)
  return len(values)
@@ -117,7 +127,7 @@ def youtube(key:str)->list[dict[str,Any]]:
    verification="Officiële bron" if official else "Community • niet geverifieerd"
    out.append({"videoId":vid,"title":title,"summary":re.sub(r"\s+"," ",desc)[:240],"channelName":channel,"publishedAt":pub,"category":actual,"gameMode":game_mode(hay),"topic":topic(hay),"source":source,"sourceType":"Official" if official else "Community","sourceUrl":f"https://www.youtube.com/watch?v={vid}","embedUrl":f"https://www.youtube-nocookie.com/embed/{vid}","verificationStatus":verification})
  return out
-def rss(raw:bytes,source:str,official:bool)->list[dict[str,Any]]:
+def rss(raw:bytes,source:str,official:bool,news:bool=False)->list[dict[str,Any]]:
  """Parse RSS 2.0 or Atom without relying on default namespace prefixes."""
  try:root=ET.fromstring(raw)
  except ET.ParseError:return []
@@ -146,12 +156,12 @@ def rss(raw:bytes,source:str,official:bool)->list[dict[str,Any]]:
   pub=value(e,"pubDate","published","updated","date")
   plain=re.sub(r"<[^>]*>"," ",desc); text_value=title+" "+plain
   if not relevant(text_value):continue
-  cat=category(text_value,"GTA VI News" if official else None)
+  cat=category(text_value,"GTA VI News" if (official or news) else None)
   if not cat or cat=="GTA Online":continue
   date=date_iso(pub)
   if not date or not recent(date):continue
   video=value(e,"videoId")
-  out.append({"id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),"summary":html.unescape(re.sub(r"\\s+"," ",plain)).strip()[:260],"publishedAt":date,"category":cat,"gameMode":game_mode(text_value),"topic":topic(text_value),"source":source,"channelName":source.replace(" YouTube",""),"sourceType":"Official" if official else "Community","sourceUrl":url,**({"videoId":video,"embedUrl":f"https://www.youtube-nocookie.com/embed/{video}"} if video else {})})
+  out.append({"id":url,"title":html.unescape(re.sub(r"<[^>]*>"," ",title)).strip(),"summary":html.unescape(re.sub(r"\\s+"," ",plain)).strip()[:260],"publishedAt":date,"category":cat,"gameMode":game_mode(text_value),"topic":topic(text_value),"source":source,"channelName":source.replace(" YouTube",""),"sourceType":"Official" if official else ("Publisher" if news else "Community"),"sourceUrl":url,**({"videoId":video,"embedUrl":f"https://www.youtube-nocookie.com/embed/{video}"} if video else {})})
  return out
 
 def main()->int:
@@ -163,8 +173,8 @@ def main()->int:
   else:print("YOUTUBE_API_KEY ontbreekt; YouTube-zoekactie overgeslagen.",file=sys.stderr)
   for f in FEEDS:
    try:
-    feed_items=rss(get(f["url"],"application/rss+xml, application/atom+xml, application/xml"),f["source"],f["official"])
-    if f["official"]:articles.extend(feed_items)
+    feed_items=rss(get(f["url"],"application/rss+xml, application/atom+xml, application/xml"),f["source"],f["official"],f.get("news",False))
+    if f["official"] or f.get("news"):articles.extend(feed_items)
     else:vids.extend(feed_items)
    except Exception as e:print(f"Feed {f['source']} unavailable: {e}",file=sys.stderr)
  a_count=write_merge(DATA/"auto_clips.json",vids,("videoId","sourceUrl"));b_count=write_merge(DATA/"auto_news.json",articles,("id","sourceUrl"))
