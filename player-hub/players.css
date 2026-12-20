@@ -4190,3 +4190,6 @@ body.sb-my-leonida-active .sb-playerhub .sb-ph-character-tabs button small,body.
 }
 /* Premium has no content yet: do not show a heading without a section. */
 .sb-playerhub .sb-ph-section-heading[data-screen-block="profile"]:not(#player-profile):not(#sb-x){display:none!important}
+/* First-steps checklist stays on Vandaag, but compact. */
+body.sb-my-leonida-active .sb-playerhub .sb-ph-onboarding{padding:16px 18px}
+body.sb-my-leonida-active .sb-playerhub .sb-ph-onboarding-head p{display:none}

@@ -2414,8 +2414,8 @@
       const root = document.querySelector('.sb-playerhub');
       if (!root) return;
       const BLOCKS = {
-        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-reward-teaser', '.sb-ph-character-choice', '#sb-ph-guest-banner', '#player-missions'],
-        journey: ['#player-overview', '#sb-ph-map-progress', '.sb-ph-map-feature', '#player-rewards'],
+        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-reward-teaser', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
+        journey: ['#sb-ph-map-progress', '.sb-ph-map-feature', '#player-rewards'],
         profile: ['#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
       Object.entries(BLOCKS).forEach(([name, selectors]) => selectors.forEach(sel => root.querySelectorAll(sel).forEach(el => { el.dataset.screenBlock = name; })));
