@@ -4067,3 +4067,9 @@ body.sb-my-leonida-active .sb-ph-command-groups [hidden],
 body.sb-my-leonida-active .sb-ph-reference-nav-groups [hidden] {
   display: none !important;
 }
+
+/* Community dialog: a real modal on every viewport. It used to be an inline section, so on phones the sticky
+   Mijn Leonida header (z-index 10001) covered its close button. Keep it above the header and the navigation drawer. */
+.sb-playerhub .sb-ph-community:not([hidden]){position:fixed;inset:0;z-index:10050;margin:0;border-radius:0;border:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(64px + env(safe-area-inset-top,0px)) clamp(14px,4vw,28px) calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#121c25,#0a0f16)}
+.sb-playerhub .sb-ph-community:not([hidden])>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.sb-playerhub .sb-ph-community:not([hidden]) .sb-ph-community-close{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:10051}
