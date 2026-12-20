@@ -6,6 +6,8 @@ The upstream desktop application and its unrelated integrations are left untouch
 """
 from pathlib import Path
 import argparse
+import datetime as _dt
+ASSET_VERSION = _dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d%H%M')
 import re
 
 parser = argparse.ArgumentParser()
@@ -412,8 +414,8 @@ index_path.write_text(index, encoding="utf-8")
 # by index.html, leaving the browser on the upstream GTA 6 HQ shell.
 index_path = ui / "index.html"
 index = index_path.read_text(encoding="utf-8")
-player_css = '  <link id="socialboost-player-hub-css" rel="stylesheet" href="/player-hub/players.css?v=20261219-1">\n'
-player_js = '  <script id="socialboost-player-hub-js" src="/player-hub/players.js?v=20261219-1"></script>\n'
+player_css = '  <link id="socialboost-player-hub-css" rel="stylesheet" href="/player-hub/players.css?v=' + ASSET_VERSION + '">\n'
+player_js = '  <script id="socialboost-player-hub-js" src="/player-hub/players.js?v=' + ASSET_VERSION + '"></script>\n'
 if 'id="socialboost-player-hub-css"' not in index:
     if index.count("</head>") != 1:
         raise SystemExit("Expected exactly one </head> while installing Player Hub CSS.")
