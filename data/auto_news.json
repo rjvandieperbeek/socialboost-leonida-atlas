@@ -1,21 +1,4 @@
 {
-  "updatedAt": "2026-12-19T11:53:21.084931+00:00",
-  "items": [
-    {
-      "id": "https://www.youtube.com/shorts/T95WGWkx7P0",
-      "title": "Grand Theft Auto VI Now Available",
-      "summary": "",
-      "publishedAt": "2026-11-19T13:59:56+00:00",
-      "category": "GTA VI News",
-      "source": "Rockstar Games YouTube",
-      "sourceType": "Official",
-      "sourceUrl": "https://www.youtube.com/shorts/T95WGWkx7P0",
-      "videoId": "T95WGWkx7P0",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/T95WGWkx7P0",
-      "gameMode": "Both / unverified",
-      "topic": "Discovery",
-      "verificationStatus": "Official source",
-      "channelName": "Rockstar Games"
-    }
-  ]
+  "updatedAt": "2026-12-20T10:12:24.948139+00:00",
+  "items": []
 }
