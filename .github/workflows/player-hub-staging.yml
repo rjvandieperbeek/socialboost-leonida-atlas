@@ -774,7 +774,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         run: |
-          for mode in players-blockimg players-allimg map-blockimg glitches-blockimg; do
+          for mode in map-blockimg players-blockimg; do
             NODE_PATH=/tmp/playerhub-browser/node_modules timeout 60 node player-hub/hash-freeze-probe.cjs $mode || true
           done
 

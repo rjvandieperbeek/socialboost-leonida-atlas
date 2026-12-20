@@ -15,7 +15,7 @@ const BLOCK = !MODE.endsWith('-allimg');
   page.on('crash', () => console.log('PROBE page crashed'));
   const cdp = await context.newCDPSession(page);
   cdp.on('Tracing.dataCollected', ({ value }) => { for (const e of value) events.push(e); });
-  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', categories: 'devtools.timeline,v8.execute,disabled-by-default-devtools.timeline' }).catch(error => console.log('PROBE trace start failed', error.message));
+  await cdp.send('Tracing.start', { transferMode: 'ReturnAsStream', categories: 'devtools.timeline,v8.execute,disabled-by-default-devtools.timeline' }).catch(error => console.log('PROBE trace start failed', error.message));
   await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForTimeout(4000);
   const t0 = Date.now();
@@ -26,6 +26,17 @@ const BLOCK = !MODE.endsWith('-allimg');
   console.log('PROBE', result, Date.now() - t0, 'ms');
   if (String(result).startsWith('FROZEN')) {
     try { console.log('PROBE cpu', execSync("top -bn1 | head -14 | cut -c1-160").toString()); } catch { /* ignore */ }
+    try {
+      const done = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve));
+      cdp.send('Tracing.end').catch(() => {});
+      const complete = await Promise.race([done, new Promise(resolve => setTimeout(() => resolve(null), 20000))]);
+      if (complete && complete.stream) {
+        let text = '';
+        for (let i = 0; i < 400; i += 1) { const chunk = await cdp.send('IO.read', { handle: complete.stream, size: 1000000 }); text += chunk.data; if (chunk.eof) break; }
+        const parsed = JSON.parse(text.replace(/,\s*\]\s*\}?\s*$/, ']}').replace(/^\{?"traceEvents":/, '{"traceEvents":') || '{}');
+        for (const e of (parsed.traceEvents || parsed)) events.push(e);
+      } else console.log('PROBE trace did not complete');
+    } catch (error) { console.log('PROBE trace read failed', error.message.slice(0, 120)); }
     const totals = new Map();
     for (const e of events) if (e.dur) totals.set(e.name, (totals.get(e.name) || 0) + e.dur / 1000);
     console.log('PROBE trace events', events.length, 'top by ms', JSON.stringify([...totals].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([n, v]) => n + ':' + Math.round(v))));
