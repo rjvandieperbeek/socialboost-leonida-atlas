@@ -4109,3 +4109,9 @@ body.sb-my-leonida-active .sb-ph-reference-nav-groups [hidden] {
 }
 @media (max-width:340px){.sb-playerhub .sb-ph-bottomnav b{font-size:10px}}
 body.sb-my-leonida-active .sb-ph-reference-account{flex:0 0 auto}
+
+/* One bottom navigation only: the five-place Mijn Leonida bar replaces the older mobile bar; the help button sits above it. */
+@media (max-width:820px){
+  body.sb-my-leonida-active .sb-playerhub .sb-ph-mobile-nav{display:none!important}
+  body.sb-my-leonida-active .sb-playerhub .sb-ph-help-button{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;right:12px!important;z-index:9980}
+}
