@@ -12,7 +12,7 @@ import argparse, pathlib, re, sys
 
 RUNTIME = r"""<script id="sb-clean-urls">(function(){
   var BASE=%BASE%;
-  var ALIASES={players:1,premium:1,'my-leonida':1};
+  var ALIASES={players:1,premium:1,'my-leonida':1,glitches:1,clips:1,content:1,intel:1,media:1,map:1,community:1,trophies:1,tracker:1,manual:1,challenges:1,progress:1,'socialboost-intel':1,'socialboost-news':1,'socialboost-glitches':1,'socialboost-cheats':1,'socialboost-videos':1};
   function fromHash(h){h=String(h==null?'':h);
     if(h.charAt(0)==='/'&&h.charAt(1)!=='/')return h; // already a clean path
     if(h.charAt(0)!=='#')return null;
