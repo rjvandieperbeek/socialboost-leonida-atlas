@@ -7,10 +7,13 @@
   // The hosted GTA 6 HQ build ships static-host.js, which replaces window.fetch and answers every URL that
   // starts with '/api/' itself (404 for anything unknown). The SocialBoost account/community API lives under
   // /api/v1 on the real backend, so request it with an absolute same-origin URL that the shim leaves alone.
+  // Route access that works for hash URLs (/#/players) and for clean URLs (/players) when the SBR runtime is present.
+  const sbLoc = (window.SBR && window.SBR.loc) || window.location;
+  const sbCleanState = () => { if (window.SBR) window.SBR.state('#/players'); else history.replaceState(null, '', window.location.pathname + '#players'); };
   const sbFetch = (path, init) => fetch(new URL(path, window.location.origin).href, init);
 
   // Canonical Player Hub route is #players. Normalize legacy links so old bookmarks and emails keep working.
-  if (['#/my-leonida', '#/players'].includes(location.hash)) location.hash = '#players';
+  if (!window.SBR && ['#/my-leonida', '#/players'].includes(location.hash)) location.hash = '#players';
 
   const PROFILE_KEY = 'socialboost-player-profile-v1';
   const DEFAULT_BIO = 'Jouw reis door Leonida begint hier.';
@@ -158,7 +161,7 @@
 
   function renderMyLeonida() {
     window.__sbRenderCount = (window.__sbRenderCount || 0) + 1;
-    const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
+    const publicParams = new URLSearchParams(sbLoc.hash.split('?')[1] || '');
     const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
     const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
     if (publicProfileMatch || publicShareMatch) {
@@ -1835,7 +1838,7 @@
           resetForm.hidden = true;
           authForm.hidden = false;
           authMessage.textContent = 'Je wachtwoord is bijgewerkt. Log nu in met je nieuwe wachtwoord.';
-          history.replaceState(null, '', location.pathname + '#players');
+          sbCleanState();
         } else {
           const email = String(resetForm.elements.email.value || '').trim();
           const data = await apiRequest('forgot-password', { email });
@@ -1845,7 +1848,7 @@
         resetMessage.textContent = error.message;
       } finally { button.disabled = false; }
     });
-    const accountParams = new URLSearchParams(location.hash.split('?')[1] || location.search.slice(1));
+    const accountParams = new URLSearchParams(sbLoc.hash.split('?')[1] || location.search.slice(1));
     const resetToken = accountParams.get('token');
 
     document.getElementById('sb-ph-cloud-save')?.addEventListener('click', async () => {
@@ -2208,7 +2211,7 @@
         }
         authMessage.classList.remove('is-error','is-success');
         authMessage.textContent = '';
-        history.replaceState(null, '', location.pathname + '#players');
+        sbCleanState();
       } catch (error) {
         authStatus.textContent = 'Verificatie niet afgerond';
         if (verifySuccess) {
@@ -2641,18 +2644,19 @@
   // Map, wiki, tracker, intel and Content Hub keep the original shell when opened as separate routes.
   const MY_LEONIDA_SHELL_ROUTES = new Set(['#players', '#/players', '#/my-leonida', '#/premium']);
   function syncMyLeonidaShell() {
-    const route = location.hash.split('?')[0];
+    const route = sbLoc.hash.split('?')[0];
     const active = MY_LEONIDA_SHELL_ROUTES.has(route);
     document.body.classList.toggle('sb-my-leonida-active', active);
     if (active) {
       const title = route === '#/premium' ? 'Premium / Elite | SocialBoost' : 'Mijn Leonida | SocialBoost';
       document.title = title;
       window.setTimeout(() => {
-        if (location.hash.split('?')[0] === route) document.title = title;
+        if (sbLoc.hash.split('?')[0] === route) document.title = title;
       }, 850);
     }
   }
   window.addEventListener('hashchange', syncMyLeonidaShell);
+  window.addEventListener('sbroute', syncMyLeonidaShell);
 
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
   function renderPlayers() { renderMyLeonida(); syncMyLeonidaShell(); }
@@ -2661,7 +2665,7 @@
     renderPremium();
     syncMyLeonidaShell();
     window.setTimeout(() => {
-      if (location.hash.split('?')[0] === '#/premium') document.title = 'Premium / Elite | SocialBoost';
+      if (sbLoc.hash.split('?')[0] === '#/premium') document.title = 'Premium / Elite | SocialBoost';
     }, 1200);
   }
 
