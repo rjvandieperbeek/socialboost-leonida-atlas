@@ -366,20 +366,20 @@
     ];
 
     view.innerHTML = `
-      <section class="sb-playerhub" data-hub-view="dash">
+      <section class="sb-playerhub" data-hub-view="dash" data-screen="today">
         <div class="sb-ph-journey-topbar">
           <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">${icon('sparkle')}</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
           <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
         <nav class="sb-ph-tabs" aria-label="Mijn Leonida onderdelen">
-          <a class="is-active" href="#players" data-scroll-target="player-overview" aria-current="page"><span>${icon('activity')}</span>Vandaag</a>
-          <a href="#players" data-scroll-target="player-missions"><span>${icon('route')}</span>Mijn reis</a>
-          <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span>Profiel</a>
+          <a class="is-active" href="#players" data-screen-go="today" aria-current="page"><span>${icon('activity')}</span>Vandaag</a>
+          <a href="#players" data-screen-go="journey"><span>${icon('route')}</span>Mijn reis</a>
+          <a href="#players" data-screen-go="profile"><span>${icon('user')}</span>Profiel</a>
         </nav>
         <nav class="sb-ph-bottomnav" id="sb-ph-bottomnav" aria-label="Mijn Leonida hoofdmenu">
-          <a href="#players" data-scroll-target="player-overview" data-bottomnav="today" aria-current="page"><span>${icon('activity')}</span><b>Vandaag</b></a>
-          <a href="#players" data-scroll-target="player-missions" data-bottomnav="journey"><span>${icon('route')}</span><b>Mijn reis</b></a>
+          <a href="#players" data-screen-go="today" data-bottomnav="today" aria-current="page"><span>${icon('activity')}</span><b>Vandaag</b></a>
+          <a href="#players" data-screen-go="journey" data-bottomnav="journey"><span>${icon('route')}</span><b>Mijn reis</b></a>
           <a href="#/map" data-bottomnav="discover"><span>${icon('map')}</span><b>Ontdek</b></a>
           <a href="#/glitches" data-bottomnav="clips"><span>${icon('clapperboard')}</span><b>Clips</b></a>
           <button type="button" data-bottomnav="community" data-bottomnav-community><span>${icon('users')}</span><b>Community</b></button>
@@ -405,6 +405,22 @@
         <section class="sb-ph-next-step" id="sb-ph-next-step" aria-labelledby="sb-ph-next-step-title">
           <div><span class="sb-ph-eyebrow">JOUW AANBEVOLEN ACTIE</span><h2 id="sb-ph-next-step-title">Beste volgende stap</h2><p id="sb-ph-next-step-copy">Kies een activiteit en verdien XP voor je SocialBoost-profiel.</p></div>
           <a class="sb-ph-button sb-ph-next-step-cta" id="sb-ph-next-step-cta" href="#player-missions">Bekijk dagmissies <span>+XP →</span></a>
+        </section>
+        <section class="sb-ph-actions" id="sb-ph-actions" aria-labelledby="sb-ph-actions-title">
+          <div class="sb-ph-actions-head"><span class="sb-ph-eyebrow">WAT KUN JE DOEN</span><h2 id="sb-ph-actions-title">Verdien XP in Leonida</h2><p>Kies een activiteit. Elke actie levert eenmalig XP op en telt direct mee voor je level.</p></div>
+          <div class="sb-ph-actions-grid">
+            <a class="sb-ph-action" href="#/map"><span class="sb-ph-action-icon">${icon('map')}</span><strong>Ontdek op de kaart</strong><small>Vind locaties en registreer ze</small><em>+10 XP</em></a>
+            <a class="sb-ph-action" href="#/tracker"><span class="sb-ph-action-icon">${icon('gem')}</span><strong>Verzamel collectibles</strong><small>Vink af wat je gevonden hebt</small><em>+5 XP</em></a>
+            <a class="sb-ph-action" href="#/manual"><span class="sb-ph-action-icon">${icon('book')}</span><strong>Volg een gids</strong><small>Rond stappen af in de Field Manual</small><em>+5 XP</em></a>
+            <a class="sb-ph-action" href="#/trophies"><span class="sb-ph-action-icon">${icon('trophy')}</span><strong>Behaal trophies</strong><small>Werk je prestaties af</small><em>+20 XP</em></a>
+            <a class="sb-ph-action" href="#/challenges"><span class="sb-ph-action-icon">${icon('flame')}</span><strong>Voltooi uitdagingen</strong><small>Dagelijkse en vaste challenges</small><em>+10 XP</em></a>
+            <a class="sb-ph-action" href="#/glitches"><span class="sb-ph-action-icon">${icon('clapperboard')}</span><strong>Glitches &amp; Clips</strong><small>Bekijk wat spelers vinden</small><em>Kijken</em></a>
+          </div>
+        </section>
+        <section class="sb-ph-reward-teaser" id="sb-ph-reward-teaser" aria-label="Volgende beloning">
+          <span class="sb-ph-reward-teaser-icon">${icon('gift')}</span>
+          <div><span class="sb-ph-eyebrow" id="sb-ph-teaser-label">${nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD'}</span><strong id="sb-ph-teaser-title">${nextReward ? nextReward.title : 'Leonida Legend'}</strong></div>
+          <a class="sb-ph-teaser-link" href="#players" data-screen-go="journey">Alle beloningen →</a>
         </section>
         <div class="sb-ph-workspace-intro">
           <div><span class="sb-ph-journey-eyebrow">SOCIALBOOST · MIJN LEONIDA</span><h1>Jouw voortgang. <em>Jouw volgende stap.</em></h1><p>Alles wat je ontdekt, verdient en bewaart op één plek.</p></div>
@@ -1167,17 +1183,18 @@
     setCharacterScope(activeCharacterScope);
 
     const tourCards = [
-      {title:'1. Kies Story Mode',copy:'Begin met Story Mode. GTA Online krijgt een eigen voortgangsscope en blijft zichtbaar als binnenkort, zodat je voortgang nooit door elkaar loopt.',target:'.sb-ph-reference-header'},
-      {title:'2. Kies Jason, Lucia of Shared',copy:'Je ontdekkingen per personage blijven apart zichtbaar. Hetzelfde kaartitem levert binnen één account en spelmodus maar één keer XP op.',target:'[data-character-scope]'},
-      {title:'3. Verken de kaart',copy:'Open de kaart, kies een locatie en registreer een nieuwe ontdekking. Je ziet daarna je bijgewerkte ontdekkingen en voortgang.',target:'.sb-ph-map-feature'},
-      {title:'4. Volg missies en beloningen',copy:'Dagelijkse en wekelijkse missies, levels en beloningen helpen je om stap voor stap verder te komen. Alleen echte serverbevestigde voortgang telt mee.',target:'#player-missions'},
-      {title:'5. Bewaar je Leonida-profiel',copy:'Je kunt beginnen als gast. Met een gratis account bewaar en synchroniseer je je profiel en voortgang. Je GTA-savegame wordt niet automatisch uitgelezen.',target:'#player-profile'}
+      {title:'1. Kies Story Mode',copy:'Begin met Story Mode. GTA Online krijgt een eigen voortgangsscope en blijft zichtbaar als binnenkort, zodat je voortgang nooit door elkaar loopt.',target:'.sb-ph-reference-header',screen:'today'},
+      {title:'2. Kies Jason, Lucia of Shared',copy:'Je ontdekkingen per personage blijven apart zichtbaar. Hetzelfde kaartitem levert binnen één account en spelmodus maar één keer XP op.',target:'[data-character-scope]',screen:'today'},
+      {title:'3. Verken de kaart',copy:'Open de kaart, kies een locatie en registreer een nieuwe ontdekking. Je ziet daarna je bijgewerkte ontdekkingen en voortgang.',target:'.sb-ph-map-feature',screen:'journey'},
+      {title:'4. Volg missies en beloningen',copy:'Dagelijkse en wekelijkse missies, levels en beloningen helpen je om stap voor stap verder te komen. Alleen echte serverbevestigde voortgang telt mee.',target:'#player-missions',screen:'today'},
+      {title:'5. Bewaar je Leonida-profiel',copy:'Je kunt beginnen als gast. Met een gratis account bewaar en synchroniseer je je profiel en voortgang. Je GTA-savegame wordt niet automatisch uitgelezen.',target:'#player-profile',screen:'profile'}
     ];
     let tourIndex = 0;
     const tour = document.getElementById('sb-ph-tour');
     const positionTourSpotlight = () => {
       const card=tourCards[tourIndex], spotlight=document.getElementById('sb-ph-tour-spotlight');
       if(!spotlight||!tour||tour.hidden)return;
+      if(card.screen&&window.__sbSetScreen)window.__sbSetScreen(card.screen,{scroll:false});
       const target=card.target?document.querySelector(card.target):null;
       if(!target){spotlight.hidden=true;return;}
       target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
@@ -1309,6 +1326,9 @@
       if (meta[0]) meta[0].textContent = rank;
       const nextReward = progressionRewards.find(item => item.level > level) || null;
       if (meta[1]) meta[1].textContent = nextReward ? nextReward.title : 'Leonida Legend';
+      const tTitle = document.getElementById('sb-ph-teaser-title'), tLabel = document.getElementById('sb-ph-teaser-label');
+      if (tTitle) tTitle.textContent = nextReward ? nextReward.title : 'Leonida Legend';
+      if (tLabel) tLabel.textContent = nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD';
       const metaLabel = document.querySelector('.sb-ph-progression-next > span');
       if (metaLabel) metaLabel.textContent = nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD';
       const rewardCount = document.querySelector('.sb-ph-rewards-count');
@@ -2387,24 +2407,47 @@
     // Bottom navigation: Community opens the panel for signed-in players and points guests to the account form.
     document.querySelectorAll('[data-bottomnav-community]').forEach(button => button.addEventListener('click', () => {
       if (isAccountAuthenticated) openCommunity();
-      else document.getElementById('player-account')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else { window.__sbSetScreen?.('profile', { scroll: false }); document.getElementById('player-account')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }));
-    // "You are here": the bottom bar follows the section that is on screen.
+    // Three screens in one hub: Vandaag, Mijn reis, Profiel. The progress hero stays on all of them.
     (() => {
-      const items = [...document.querySelectorAll('#sb-ph-bottomnav [data-bottomnav]')];
-      const missions = document.getElementById('player-missions');
-      if (!items.length || !missions) return;
-      let ticking = false;
-      const mark = () => {
-        ticking = false;
-        const key = missions.getBoundingClientRect().top < window.innerHeight * 0.45 ? 'journey' : 'today';
-        items.forEach(item => {
-          if (item.dataset.bottomnav === key) item.setAttribute('aria-current', 'page');
-          else item.removeAttribute('aria-current');
-        });
+      const root = document.querySelector('.sb-playerhub');
+      if (!root) return;
+      const BLOCKS = {
+        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-reward-teaser', '.sb-ph-character-choice', '#sb-ph-guest-banner', '#player-missions'],
+        journey: ['#player-overview', '#sb-ph-map-progress', '.sb-ph-map-feature', '#player-rewards'],
+        profile: ['#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
-      window.addEventListener('scroll', () => { if (!ticking) { ticking = true; window.requestAnimationFrame(mark); } }, { passive: true });
-      mark();
+      Object.entries(BLOCKS).forEach(([name, selectors]) => selectors.forEach(sel => root.querySelectorAll(sel).forEach(el => { el.dataset.screenBlock = name; })));
+      const profileCard = document.getElementById('sb-ph-profile-form')?.closest('.sb-ph-card');
+      if (profileCard) profileCard.dataset.screenBlock = 'profile';
+      const premiumHeading = [...root.querySelectorAll('.sb-ph-section-heading')].find(el => /SocialBoost Premium/.test(el.textContent));
+      if (premiumHeading) premiumHeading.dataset.screenBlock = 'profile';
+      const screenOf = el => el?.closest('[data-screen-block]')?.dataset.screenBlock || null;
+      const setScreen = (name, options = {}) => {
+        if (!BLOCKS[name]) name = 'today';
+        root.dataset.screen = name;
+        document.querySelectorAll('.sb-ph-tabs [data-screen-go]').forEach(item => {
+          const on = item.dataset.screenGo === name;
+          item.classList.toggle('is-active', on);
+          if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+        });
+        document.querySelectorAll('#sb-ph-bottomnav [data-bottomnav]').forEach(item => {
+          if (item.dataset.bottomnav === name) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
+        });
+        if (options.scroll !== false) root.scrollIntoView({ behavior: 'auto', block: 'start' });
+      };
+      window.__sbSetScreen = setScreen;
+      document.addEventListener('click', event => {
+        const go = event.target.closest('[data-screen-go]');
+        if (go && root.contains(go) || go && document.getElementById('sb-ph-bottomnav')?.contains(go)) { event.preventDefault(); setScreen(go.dataset.screenGo); return; }
+        const link = event.target.closest('[data-scroll-target]');
+        if (!link) return;
+        const target = document.getElementById(link.dataset.scrollTarget);
+        const needed = screenOf(target);
+        if (needed && needed !== root.dataset.screen) setScreen(needed, { scroll: false });
+      }, true);
+      setScreen('today', { scroll: false });
     })();
     communityPanel?.addEventListener('click',event=>{if(event.target===communityPanel)closeCommunity();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityPanel&&!communityPanel.hidden)closeCommunity();});

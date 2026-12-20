@@ -4139,3 +4139,54 @@ body.sb-my-leonida-active .sb-playerhub .sb-ph-workspace-intro>div{position:abso
 @media (max-width:820px){
   body.sb-my-leonida-active #sb-ph-tour .sb-ph-tour-card{margin-bottom:max(12px,env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 24px);overflow-y:auto}
 }
+
+/* ===== Mijn Leonida: three screens (Vandaag / Mijn reis / Profiel). The progress hero stays on every screen. ===== */
+.sb-playerhub[data-screen="today"] [data-screen-block="journey"]:not(#sb-x):not(#sb-y),
+.sb-playerhub[data-screen="today"] [data-screen-block="profile"]:not(#sb-x):not(#sb-y),
+.sb-playerhub[data-screen="journey"] [data-screen-block="today"]:not(#sb-x):not(#sb-y),
+.sb-playerhub[data-screen="journey"] [data-screen-block="profile"]:not(#sb-x):not(#sb-y),
+.sb-playerhub[data-screen="profile"] [data-screen-block="today"]:not(#sb-x):not(#sb-y),
+.sb-playerhub[data-screen="profile"] [data-screen-block="journey"]:not(#sb-x):not(#sb-y){display:none!important}
+/* The old in-page command centre is replaced by the HQ sidebar and the bottom bar. */
+body.sb-my-leonida-active .sb-playerhub .sb-ph-command{display:none!important}
+/* Character choice: keep the tabs, drop the long explanations. */
+body.sb-my-leonida-active .sb-playerhub .sb-ph-character-rule{display:none}
+
+/* Quick actions: what can I do, and what does it give me */
+.sb-playerhub .sb-ph-actions{margin:0 0 20px;padding:20px;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:linear-gradient(180deg,#1e1527,#17151c)}
+.sb-playerhub .sb-ph-actions-head h2{margin:6px 0 4px;font:800 clamp(24px,5vw,32px)/1.05 Archivo,system-ui,sans-serif;font-stretch:75%;letter-spacing:-.02em;color:#f7f3f8}
+.sb-playerhub .sb-ph-actions-head p{margin:0 0 16px;color:#d2cad9;font-size:14px;line-height:1.5}
+.sb-playerhub .sb-ph-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sb-playerhub .sb-ph-action{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 14px 16px;border:1px solid rgba(170,163,177,.22);border-radius:4px;background:#271238;color:#f7f3f8;text-decoration:none;transition:border-color .15s,transform .15s,background .15s}
+.sb-playerhub .sb-ph-action:hover,.sb-playerhub .sb-ph-action:focus-visible{border-color:#f17ab5;background:#2b1052;transform:translateY(-2px)}
+.sb-playerhub .sb-ph-action-icon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:8px;border-radius:4px;background:linear-gradient(135deg,#f7a13c,#ee3f7c 55%,#7c3fd6);color:#190d27}
+.sb-playerhub .sb-ph-action-icon svg{width:20px;height:20px}
+.sb-playerhub .sb-ph-action strong{font-size:15px;font-weight:800;line-height:1.2}
+.sb-playerhub .sb-ph-action small{color:#aaa3b1;font-size:12px;line-height:1.35}
+.sb-playerhub .sb-ph-action em{position:absolute;top:12px;right:12px;padding:3px 7px;border-radius:2px;background:rgba(99,220,235,.12);color:#63dceb;font:800 11px/1 Archivo,system-ui,sans-serif;font-style:normal;letter-spacing:.04em}
+@media (min-width:760px){.sb-playerhub .sb-ph-actions-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Next reward teaser */
+.sb-playerhub .sb-ph-reward-teaser{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:14px 16px;border:1px solid rgba(255,177,110,.35);border-radius:4px;background:linear-gradient(110deg,rgba(255,177,110,.1),#1e1527)}
+.sb-playerhub .sb-ph-reward-teaser>div{flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sb-playerhub .sb-ph-reward-teaser strong{font:800 20px/1.1 Archivo,system-ui,sans-serif;color:#f7f3f8}
+.sb-playerhub .sb-ph-reward-teaser-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:4px;background:#ffb16e;color:#190d27}
+.sb-playerhub .sb-ph-reward-teaser-icon svg{width:22px;height:22px}
+.sb-playerhub .sb-ph-teaser-link{color:#ffb16e;font-weight:800;font-size:13px;text-decoration:none}
+.sb-playerhub .sb-ph-teaser-link:hover{text-decoration:underline}
+
+/* Compact character choice and tighter action tiles on phones */
+body.sb-my-leonida-active .sb-playerhub .sb-ph-character-choice{padding:14px 16px}
+body.sb-my-leonida-active .sb-playerhub .sb-ph-character-choice p:not(.sb-ph-character-active-count){display:none}
+body.sb-my-leonida-active .sb-playerhub .sb-ph-character-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.sb-my-leonida-active .sb-playerhub .sb-ph-character-tabs button{min-width:0;padding:10px 6px}
+body.sb-my-leonida-active .sb-playerhub .sb-ph-character-tabs button small,body.sb-my-leonida-active .sb-playerhub .sb-ph-character-tabs button span+span{display:none}
+@media (max-width:520px){
+  .sb-playerhub .sb-ph-actions{padding:16px}
+  .sb-playerhub .sb-ph-action{padding:12px 12px 14px}
+  .sb-playerhub .sb-ph-action small{display:none}
+  .sb-playerhub .sb-ph-action-icon{width:34px;height:34px;margin-bottom:6px}
+  .sb-playerhub .sb-ph-action strong{font-size:14px}
+}
+/* Premium has no content yet: do not show a heading without a section. */
+.sb-playerhub .sb-ph-section-heading[data-screen-block="profile"]:not(#player-profile):not(#sb-x){display:none!important}
