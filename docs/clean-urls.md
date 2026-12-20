@@ -8,7 +8,7 @@ GTA 6 HQ routes with `location.hash`. `scripts/clean-urls.py <ui-dir> [--base /]
 What it does
 - Rewrites `location.hash`, `location.replace`, `history.replaceState` and `hashchange` in the built JS to a small runtime (`SBR`, inlined in `index.html`).
 - Adds `<base href>` and an `.htaccess` that sends non-file, non-API paths to `index.html`.
-- Old links (`/#/map`, `/#players`, reset-password mails) are redirected in the browser to the clean path.
+- Links handled by the app itself (preventDefault) keep working because the click listener runs in the bubble phase. Old links (`/#/map`, `/#players`, reset-password mails) are redirected in the browser to the clean path.
 - `players.js` works with both modes (it uses `window.SBR` when present).
 
 Before using it on a real host

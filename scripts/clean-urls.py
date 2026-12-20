@@ -48,7 +48,7 @@ RUNTIME = r"""<script id="sb-clean-urls">(function(){
     // In-page anchor: with a <base> tag the browser would leave the page, so scroll to it ourselves.
     var id=decodeURIComponent(href.slice(1));if(!id)return;e.preventDefault();
     var el=document.getElementById(id);if(el){el.scrollIntoView({block:'start'});try{el.focus({preventScroll:true});}catch(_){}}
-  },true);
+  },false);
 })();</script>"""
 
 HTACCESS = """# SocialBoost clean URLs: serve real files as-is, send every other non-API path to the app shell.
