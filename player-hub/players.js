@@ -1250,8 +1250,8 @@
       document.getElementById('sb-ph-tour-next').textContent = tourIndex === tourCards.length - 1 ? 'Afronden' : 'Volgende';
       requestAnimationFrame(positionTourSpotlight);
     };
-    const closeTour = () => { if(tour) tour.hidden=true; try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch { /* The help button remains available when storage is disabled. */ } document.getElementById('sb-ph-help-open')?.focus(); };
-    const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.getElementById('sb-ph-tour-next')?.focus(); };
+    const closeTour = () => { if(tour) tour.hidden=true; document.body.classList.remove('sb-tour-open'); try{localStorage.setItem('sb-ph-tour-seen-v1','1');}catch { /* The help button remains available when storage is disabled. */ } document.getElementById('sb-ph-help-open')?.focus(); };
+    const openTour = () => { tourIndex=0; renderTour(); if(tour) tour.hidden=false; document.body.classList.add('sb-tour-open'); document.getElementById('sb-ph-tour-next')?.focus(); };
     document.getElementById('sb-ph-help-open')?.addEventListener('click',openTour);
     document.getElementById('sb-ph-reference-tour')?.addEventListener('click',openTour);
     document.querySelector('[data-mobile-search]')?.addEventListener('click',()=>{globalSearch?.focus();globalSearch?.scrollIntoView({behavior:'smooth',block:'center'});});

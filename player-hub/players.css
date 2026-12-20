@@ -3253,7 +3253,7 @@
 
 /* Mobile overflow guard: the Player Hub must never widen the SocialBoost document. */
 @media(max-width:760px){
-  html:has(.sb-playerhub),body:has(.sb-playerhub){max-width:100%;overflow-x:clip!important}
+  html,body.sb-my-leonida-active{max-width:100%;overflow-x:clip!important}
   .sb-playerhub{width:100%;max-width:100%;min-width:0;overflow-x:clip}
   .sb-playerhub .sb-ph-map-feature,
   .sb-playerhub .sb-ph-map-feature-visual,
@@ -4116,7 +4116,7 @@ body.sb-my-leonida-active .sb-ph-reference-account{flex:0 0 auto}
   body.sb-my-leonida-active .sb-playerhub .sb-ph-help-button{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;right:12px!important;z-index:9980}
 }
 /* While the guided tour is open it owns the bottom of the screen. */
-body:has(#sb-ph-tour:not([hidden])) .sb-ph-bottomnav{display:none!important}
+body.sb-tour-open .sb-ph-bottomnav{display:none!important}
 
 /* Mijn Leonida inside the HQ shell: compact header, no duplicate banner, so progress is visible immediately. */
 body.sb-my-leonida-active .sb-playerhub .sb-ph-reference-tour,
