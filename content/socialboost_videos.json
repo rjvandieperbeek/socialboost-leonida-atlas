@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-20T17:54:47.863867+00:00",
+  "updatedAt": "2026-12-20T20:34:24.884196+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=hJ5I0p5lKno",
+      "title": "GTA 6 - NEW Free Unlimited Weapons Glitch! (Working After Patch)",
+      "summary": "Geen beschrijving toegevoegd. Bekijk de oorspronkelijke video; deze tip is nog niet onafhankelijk getest.",
+      "publishedAt": "2026-12-20T18:58:33+00:00",
+      "category": "Glitches",
+      "topic": "Discovery",
+      "source": "LaazrGaming YouTube",
+      "channelName": "LaazrGaming YouTube",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=hJ5I0p5lKno",
+      "verificationStatus": "Community · niet geverifieerd",
+      "gameMode": "Niet bevestigd",
+      "videoId": "hJ5I0p5lKno"
+    },
     {
       "id": "https://www.youtube.com/watch?v=WvNj7eWx024",
       "title": "GTA 6 - NEW Lucia Invisible Glitch! (Working After Patch)",
@@ -1548,22 +1563,6 @@
       "verificationStatus": "Community · niet geverifieerd",
       "gameMode": "Niet bevestigd",
       "videoId": "N-FMQeQ4Ue0"
-    },
-    {
-      "id": "https://www.youtube.com/watch?v=XfqOHvuCf9M",
-      "title": "GTA 6 New MAJOR UPDATE! (New Patch Notes) | GTA VI Title Update 1.003",
-      "summary": "GTA 6 New MAJOR UPDATE Revealed! Rockstar just released a massive new update for GTA 6! Everything You Need to Know ...",
-      "publishedAt": "2026-11-30T12:00:14+00:00",
-      "category": "Patches",
-      "gameMode": "Niet bevestigd",
-      "topic": "Discovery",
-      "source": "YouTube community",
-      "channelName": "MoreSwagg",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=XfqOHvuCf9M",
-      "videoId": "XfqOHvuCf9M",
-      "verificationStatus": "Community · niet geverifieerd",
-      "status": "Niet onafhankelijk getest"
     }
   ]
 }
