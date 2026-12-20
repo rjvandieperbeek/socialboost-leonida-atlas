@@ -176,6 +176,9 @@ jobs:
         run: |
           python3 socialboost-ui/scripts/clean-urls.py gta6-hq-source/site --base /
           mv gta6-hq-source/site/.htaccess clean-urls.htaccess
+          # Pre-compress the large JSON data files (wiki is 5 MB): mobile connections fail on the raw file.
+          find gta6-hq-source/site/api gta6-hq-source/site/data -maxdepth 1 -name '*.json' -size +100k -exec gzip -9 -k -f {} \; 2>/dev/null || true
+          ls -la gta6-hq-source/site/api | head -20
           grep -q 'id="sb-clean-urls"' gta6-hq-source/site/index.html || { echo "::error::Clean URL runtime missing from index.html"; exit 1; }
           for file in gta6-hq-source/site/app.js gta6-hq-source/site/shell.js gta6-hq-source/site/more.js gta6-hq-source/site/home.js; do node --check "$file" || { echo "::error::Clean URL transform broke $file"; exit 1; }; done
 
@@ -213,7 +216,7 @@ jobs:
           SSHO="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           rsync -az -e "ssh $SSHO" clean-urls.htaccess "$SSH_USER@$SSH_HOST:~/sb-clean-urls.htaccess"
           ssh $SSHO "$SSH_USER@$SSH_HOST" 'set -eu; f="$HOME/player-test.socialboost.nl/.htaccess"; touch "$f"; cp -p "$f" "$f.bak-before-clean-urls"; sed -i "/# BEGIN SocialBoost clean urls/,/# END SocialBoost clean urls/d" "$f"; { echo "# BEGIN SocialBoost clean urls"; cat "$HOME/sb-clean-urls.htaccess"; echo "# END SocialBoost clean urls"; cat "$f"; } > "$f.new"; mv "$f.new" "$f"; echo ".htaccess updated (backup: .htaccess.bak-before-clean-urls)"'
-          if ! { curl --fail --silent --show-error "https://player-test.socialboost.nl/players?deploy-check=$GITHUB_SHA" | grep -q 'id="sb-clean-urls"' && curl --fail --silent --show-error "https://player-test.socialboost.nl/glitches?deploy-check=$GITHUB_SHA" | grep -q 'id="sb-clean-urls"' && curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null; }; then
+          if ! { curl --fail --silent --show-error "https://player-test.socialboost.nl/players?deploy-check=$GITHUB_SHA" | grep -q 'id="sb-clean-urls"' && curl --fail --silent --show-error "https://player-test.socialboost.nl/glitches?deploy-check=$GITHUB_SHA" | grep -q 'id="sb-clean-urls"' && curl --fail --silent --show-error "https://player-test.socialboost.nl/api/auto_clips.json?deploy-check=$GITHUB_SHA" | python3 -m json.tool >/dev/null && curl --fail --silent --show-error --compressed -H 'Accept-Encoding: gzip' "https://player-test.socialboost.nl/api/wiki.json?deploy-check=$GITHUB_SHA" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("categories")' && curl --fail --silent --show-error "https://player-test.socialboost.nl/api/wiki.json?deploy-check=$GITHUB_SHA" | python3 -c 'import json,sys; json.load(sys.stdin)'; }; then
             echo "::error::Clean URL check failed; restoring previous .htaccess"
             ssh $SSHO "$SSH_USER@$SSH_HOST" 'f="$HOME/player-test.socialboost.nl/.htaccess"; cp -p "$f.bak-before-clean-urls" "$f"'
             exit 1
