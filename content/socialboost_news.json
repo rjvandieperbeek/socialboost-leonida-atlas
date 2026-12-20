@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-19T20:15:17.344451+00:00",
+  "updatedAt": "2026-12-20T10:47:30.270119+00:00",
   "items": [
+    {
+      "id": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124",
+      "title": "Newly Discovered GTA 6 Glitch Lets You Keep And Customize The Tank",
+      "summary": "With the aid of an SUV and a pile of tires, a now-viral clip shows players how they can register a war machine as if it were any other vehicle",
+      "publishedAt": "2026-12-19T20:30:31+00:00",
+      "category": "Glitches",
+      "topic": "Discovery",
+      "source": "Kotaku",
+      "channelName": "Kotaku",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124",
+      "verificationStatus": "Redactionele berichtgeving · externe uitgever",
+      "gameMode": "Niet bevestigd",
+      "videoId": ""
+    },
     {
       "id": "https://kotaku.com/gta-6s-rubber-banding-problem-has-ruined-racing-for-me-2001010852",
       "title": "GTA 6′s Rubber-Banding Problem Has Ruined Racing For Me",
@@ -1485,21 +1500,6 @@
       "verificationStatus": "Officiële bron",
       "gameMode": "Niet bevestigd",
       "videoId": "TIPlpDAsfWo"
-    },
-    {
-      "id": "https://www.youtube.com/watch?v=_yl5ELcmugI",
-      "title": "Grand Theft Auto VI: Out Now",
-      "summary": "Open de oorspronkelijke publicatie voor de volledige berichtgeving.",
-      "publishedAt": "2026-11-10T13:55:06+00:00",
-      "category": "GTA VI News",
-      "topic": "Discovery",
-      "source": "Rockstar Games YouTube",
-      "channelName": "Rockstar Games YouTube",
-      "sourceType": "Official",
-      "sourceUrl": "https://www.youtube.com/watch?v=_yl5ELcmugI",
-      "verificationStatus": "Officiële bron",
-      "gameMode": "Niet bevestigd",
-      "videoId": "_yl5ELcmugI"
     }
   ]
 }
