@@ -675,7 +675,10 @@ function requireModerator(array $user, array $config): void {
     $emails = $moderation['emails'] ?? [];
     $allowedById = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
     $allowedByEmail = is_array($emails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $emails), true);
-    if (!$allowedById && !$allowedByEmail) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
+    // The owner is always a moderator (agreed project rule).
+    $ownerEmails = $config['owner']['emails'] ?? [];
+    $allowedByOwner = is_array($ownerEmails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $ownerEmails), true);
+    if (!$allowedById && !$allowedByEmail && !$allowedByOwner) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
 }
 function requireOwner(array $user, array $config): void {
     $owner = $config['owner'] ?? [];
