@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-20T10:12:24.947202+00:00",
+  "updatedAt": "2026-12-20T15:45:51.534433+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=-ymynh5Ng80",
+      "title": "GTA 6 - I Found The REAL BACK TO THE FUTURE CAR! (Secret Easter Egg)",
+      "summary": "",
+      "publishedAt": "2026-12-20T13:47:46+00:00",
+      "category": "Cheats",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "DPJ YouTube",
+      "channelName": "DPJ",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=-ymynh5Ng80",
+      "videoId": "-ymynh5Ng80",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/-ymynh5Ng80",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
     {
       "videoId": "QeICyAO3EGw",
       "title": "GTA 6 secret Car Location 🤩 #gta6 #gaming #shorts",
@@ -921,23 +937,6 @@
       "sourceUrl": "https://www.youtube.com/watch?v=6zydtX4eOc0",
       "embedUrl": "https://www.youtube-nocookie.com/embed/6zydtX4eOc0",
       "verificationStatus": "Community • niet geverifieerd"
-    },
-    {
-      "videoId": "jfDY9qRSMp0",
-      "title": "11 SECRET GTA 6 Cars You're NOT Supposed to Have (Rare Spawns + Locked Cars)",
-      "summary": "Caspahz bespreekt zeldzame spawns en voertuigen; details en beschikbaarheid kunnen per patch verschillen.",
-      "channelName": "Caspahz",
-      "publishedAt": "2026-12-10",
-      "category": "Rare Vehicles",
-      "gameMode": "Story Mode",
-      "topic": "Rare vehicles",
-      "source": "Caspahz YouTube",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=jfDY9qRSMp0",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/jfDY9qRSMp0",
-      "verificationStatus": "Community • niet geverifieerd",
-      "status": "Niet onafhankelijk getest",
-      "id": "https://www.youtube.com/watch?v=jfDY9qRSMp0"
     }
   ]
 }
