@@ -130,8 +130,7 @@ jobs:
           mkdir -p site/player-hub
           cp ../socialboost-ui/player-hub/players.js site/player-hub/players.js
           cp ../socialboost-ui/player-hub/players.css site/player-hub/players.css
-          cp ../socialboost-ui/scripts/socialboost-content.js site/socialboost-content.js
-          cp ../socialboost-ui/scripts/socialboost-content.css site/socialboost-content.css
+          cp ../socialboost-source/player-hub/socialboost-content.js site/socialboost-content.js
           cp ../socialboost-ui/player-hub/ux-demo.html site/ux-demo.html
           mkdir -p site/content
           cp ../socialboost-source/content/socialboost_news.json site/content/socialboost_news.json
