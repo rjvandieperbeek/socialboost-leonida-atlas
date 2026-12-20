@@ -1,3 +1,4 @@
+const { setTimeout, clearTimeout } = require('node:timers');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { URL } = require('node:url');
