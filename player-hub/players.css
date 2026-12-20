@@ -4115,3 +4115,6 @@ body.sb-my-leonida-active .sb-ph-reference-account{flex:0 0 auto}
   body.sb-my-leonida-active .sb-playerhub .sb-ph-mobile-nav{display:none!important}
   body.sb-my-leonida-active .sb-playerhub .sb-ph-help-button{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;right:12px!important;z-index:9980}
 }
+@media (max-width:820px){
+  body.sb-my-leonida-active #sb-ph-help-open{margin-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
