@@ -2712,6 +2712,79 @@
   window.addEventListener('hashchange', syncMyLeonidaShell);
   window.addEventListener('sbroute', syncMyLeonidaShell);
 
+  // ---- SocialBoost Intel (daily feeds) and GTA VI auto content, ported from the content-hub branch ----
+  let gta6AutoContentPromise = null;
+  function loadGta6AutoContent() {
+    if (window.SocialBoostGta6Content) return Promise.resolve(window.SocialBoostGta6Content);
+    if (gta6AutoContentPromise) return gta6AutoContentPromise;
+    if (!document.querySelector('link[data-sb-auto-content-css]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/auto-content.css?v=20261219-auto-feed-v1';
+      css.dataset.sbAutoContentCss = 'true';
+      document.head.appendChild(css);
+    }
+    gta6AutoContentPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = '/auto-content.js?v=20261219-auto-feed-v1';
+      script.async = true;
+      script.dataset.sbAutoContent = 'true';
+      script.onload = () => {
+        if (window.SocialBoostGta6Content) resolve(window.SocialBoostGta6Content);
+        else reject(new Error('De GTA VI-contentfeed kon niet worden gestart.'));
+      };
+      script.onerror = () => {
+        gta6AutoContentPromise = null;
+        reject(new Error('De GTA VI-contentfeed kon niet worden geladen.'));
+      };
+      document.head.appendChild(script);
+    });
+    return gta6AutoContentPromise;
+  }
+
+  function renderGta6Glitches(params) {
+    view.innerHTML = '<main class="sb-auto-page"><div class="sb-auto-empty"><strong>Glitches & Updates worden geladen…</strong><p>De aparte GTA VI-feed wordt opgehaald.</p></div></main>';
+    loadGta6AutoContent()
+      .then(api => api.render(view, params || new URLSearchParams(location.hash.split('?')[1] || '')))
+      .catch(error => {
+        view.innerHTML = '<main class="sb-auto-page"><div class="sb-auto-empty" role="alert"><strong>Glitches & Updates zijn tijdelijk niet beschikbaar.</strong><p>' + String(error.message || 'Probeer het later opnieuw.') + '</p></div></main>';
+      });
+  }
+
+  // The GTA VI homepage preview uses its own data/ feeds, separate from SocialBoost Intel.
+  function mountGta6HomePreview() {
+    let slot = view.querySelector('#home-auto-content-slot,[data-sb-auto-home-slot]');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.id = 'home-auto-content-slot';
+      slot.dataset.sbAutoHomeSlot = 'true';
+      const anchor = view.querySelector('.whats-new') || view.querySelector('.next-up') || view.querySelector('.play-along');
+      if (anchor) anchor.insertAdjacentElement('afterend', slot);
+      else view.appendChild(slot);
+    }
+    loadGta6AutoContent().catch(() => {});
+  }
+  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) {
+    AFTER_RENDER.push((page) => { if (page === 'home') mountGta6HomePreview(); });
+  }
+  // The app can render Home before this extension script finishes loading.
+  if (document.body.dataset.page === 'home') requestAnimationFrame(mountGta6HomePreview);
+
+  function renderSocialBoostContent(route='content') {
+    document.title='SocialBoost Intel | GTA VI nieuws & ontdekkingen';
+    const description=document.querySelector('meta[name="description"]');
+    if(description) description.content='Onafhankelijke SocialBoost GTA VI-content: nieuws, glitches, cheats, video’s en ontdekkingen.';
+    view.innerHTML='<div class="sb-content-hub-root"><div class="sb-ch-empty"><strong>Content Hub wordt geopend…</strong><p>SocialBoost haalt de nieuwste intel op.</p></div></div>';
+    const root=view.querySelector('.sb-content-hub-root');
+    if(window.SocialBoostContentHub) window.SocialBoostContentHub.render(root,route);
+    else {
+      let script=document.querySelector('script[data-socialboost-content]');
+      if(!script){script=document.createElement('script');script.dataset.socialboostContent='true';script.src='/socialboost-content.js?v=20261219-1';document.head.appendChild(script);}
+      script.addEventListener('load',()=>window.SocialBoostContentHub?.render(root,route),{once:true});
+      script.addEventListener('error',()=>{root.innerHTML='<div class="sb-ch-empty is-error"><strong>Content Hub kon niet worden geladen.</strong><p>Ververs de pagina om opnieuw te proberen.</p></div>';},{once:true});
+    }
+  }
+
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
   function renderPlayers() { renderMyLeonida(); syncMyLeonidaShell(); }
   function renderMyLeonidaPage() { renderMyLeonida(); syncMyLeonidaShell(); }
@@ -2727,15 +2800,34 @@
   EXTRA_PAGES.myLeonida = renderMyLeonidaPage;
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.premium = renderPremiumPage;
+  EXTRA_PAGES.glitches = (a, b, params) => renderGta6Glitches(params);
+  window.__sbGlitchesAuto = EXTRA_PAGES.glitches;
+  EXTRA_PAGES.news = () => renderSocialBoostContent('news');
+  EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
+  EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
+  EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
+  EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');
+  EXTRA_PAGES['socialboost-videos'] = () => renderSocialBoostContent('videos');
+  EXTRA_PAGES['socialboost-saved'] = () => renderSocialBoostContent('saved');
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
     link.href = route === 'players' ? '#players' : '#/' + route;
     link.dataset.route = route;
+    link.dataset.socialboostLink = route;
     link.title = label;
     link.setAttribute('aria-label', label);
-    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle></svg><span>' + label + '</span>';
+    const iconPath = route === 'socialboost-intel'
+      ? '<path d="M5 3h10l4 4v14H5z"></path><path d="M15 3v5h5M8 12h8M8 16h8"></path>'
+      : route === 'glitches'
+        ? '<path d="m12 2 2 7 7 3-7 3-2 7-2-7-7-3 7-3z"></path>'
+        : '<path d="M12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7z"></path><circle cx="12" cy="11.5" r="2.1"></circle>';
+    link.innerHTML = '<svg class="' + iconClass + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + iconPath + '</svg><span>' + label + '</span>';
     return link;
+  };
+  const addPlayerHubLink = (container, iconClass, route, label) => {
+    if (!container || container.querySelector('[data-socialboost-link="' + route + '"]')) return;
+    container.appendChild(makePlayerHubLink(iconClass, route, label));
   };
 
   // Keep Mijn Leonida reachable from both the primary navigation and the persistent sidebar.
@@ -2750,9 +2842,17 @@
   if (primarySideGroup && !primarySideGroup.querySelector('[data-route="my-leonida"]')) {
     primarySideGroup.appendChild(makePlayerHubLink('i side-ico'));
   }
+  if (primarySideGroup) {
+    addPlayerHubLink(primarySideGroup, 'i side-ico', 'socialboost-intel', 'SocialBoost Intel');
+    addPlayerHubLink(primarySideGroup, 'i side-ico', 'glitches', 'Glitches & Updates');
+  }
 
   const menu = document.getElementById('nav-more-menu');
   if (menu && !menu.querySelector('[data-route="my-leonida"]')) menu.insertBefore(makePlayerHubLink('mega-icon'), menu.firstChild);
+  if (menu) {
+    addPlayerHubLink(menu, 'mega-icon', 'socialboost-intel', 'SocialBoost Intel');
+    addPlayerHubLink(menu, 'mega-icon', 'glitches', 'Glitches & Updates');
+  }
 })();
 
 /* Staging-only: trigger automated Chromium inspection of the deployed Player Hub. */
