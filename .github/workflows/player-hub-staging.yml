@@ -769,6 +769,11 @@ jobs:
             echo "::warning::Community E2E attempt 1 failed; retrying once with a fresh browser."
             NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
           }
+      - name: Probe hash-change freeze on staging (diagnostic, non-blocking)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/hash-freeze-probe.cjs
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}
