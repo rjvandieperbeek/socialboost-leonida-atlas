@@ -2715,7 +2715,8 @@
   // ---- SocialBoost Intel (daily feeds) and GTA VI auto content, ported from the content-hub branch ----
   let gta6AutoContentPromise = null;
   function loadGta6AutoContent() {
-    if (window.SocialBoostGta6Content) return Promise.resolve(window.SocialBoostGta6Content);
+    const readyApi = window.SocialBoostGta6Content || window.SocialBoostAutoContent;
+    if (readyApi) return Promise.resolve(readyApi);
     if (gta6AutoContentPromise) return gta6AutoContentPromise;
     if (!document.querySelector('link[data-sb-auto-content-css]')) {
       const css = document.createElement('link');
@@ -2730,7 +2731,8 @@
       script.async = true;
       script.dataset.sbAutoContent = 'true';
       script.onload = () => {
-        if (window.SocialBoostGta6Content) resolve(window.SocialBoostGta6Content);
+        const api = window.SocialBoostGta6Content || window.SocialBoostAutoContent;
+        if (api) resolve(api);
         else reject(new Error('De GTA VI-contentfeed kon niet worden gestart.'));
       };
       script.onerror = () => {
