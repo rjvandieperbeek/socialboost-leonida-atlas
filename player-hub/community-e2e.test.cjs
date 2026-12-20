@@ -12,12 +12,12 @@ const { URL } = require('node:url');
   page.on('framenavigated', frame => { if (frame === page.mainFrame()) progress.push(Date.now() + ' nav ' + frame.url().slice(0, 120)); });
   page.on('console', message => { if (message.type() === 'error') progress.push(Date.now() + ' console.error ' + message.text().slice(0, 160)); });
   const watchdog = setTimeout(async () => {
+    setTimeout(() => { console.error('DIAGNOSTIC WATCHDOG: hard exit (browser unresponsive to CDP)'); process.exit(1); }, 25000).unref();
     console.error('DIAGNOSTIC WATCHDOG: test stalled for 180s. Last events:', JSON.stringify(progress.slice(-15)));
     try {
       const cdp = await context.newCDPSession(page);
       const paused = new Promise(resolve => cdp.on('Debugger.paused', event => resolve(event.callFrames.slice(0, 12).map(frame => (frame.functionName || '(anon)') + ' ' + frame.url.split('/').slice(-2).join('/') + ':' + (frame.location.lineNumber + 1) + ':' + frame.location.columnNumber))));
-      await cdp.send('Debugger.enable');
-      await cdp.send('Debugger.pause');
+      cdp.send('Debugger.enable').then(() => cdp.send('Debugger.pause')).catch(() => {});
       const stack = await Promise.race([paused, new Promise(resolve => setTimeout(() => resolve('no JS running (not paused in 8s)'), 8000))]);
       console.error('DIAGNOSTIC WATCHDOG JS stack:', JSON.stringify(stack));
     } catch (error) { console.error('DIAGNOSTIC WATCHDOG cdp failed:', error.message); }
