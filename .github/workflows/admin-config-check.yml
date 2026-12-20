@@ -1,0 +1,39 @@
+name: Admin config check (read-only, masked)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/admin-config-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+    steps:
+      - name: Show masked owner and moderator entries (no secrets, no changes)
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
+          cat > /tmp/chk.php <<'PHP'
+          <?php
+          $c = require getenv('HOME') . '/private/playerhub/config.php';
+          $mask = function ($e) { $e = (string)$e; $p = strpos($e, '@'); return $p === false ? 'id:' . $e : substr($e, 0, 2) . '***' . substr($e, $p); };
+          foreach (['owner' => 'emails', 'moderation' => 'emails'] as $k => $f) {
+            $list = $c[$k][$f] ?? [];
+            echo $k . '.' . $f . ' (' . count($list) . '): ' . implode(', ', array_map($mask, $list)) . "\n";
+          }
+          echo 'moderation.user_ids: ' . count($c['moderation']['user_ids'] ?? []) . "\n";
+          PHP
+          sed -i 's/^          //' /tmp/chk.php
+          scp -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/chk.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:/tmp/sb_chk.php"
+          ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php /tmp/sb_chk.php; rm -f /tmp/sb_chk.php'
