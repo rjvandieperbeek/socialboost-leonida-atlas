@@ -2764,6 +2764,7 @@
     }
     loadGta6AutoContent().catch(() => {});
   }
+  /* global AFTER_RENDER */
   if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) {
     AFTER_RENDER.push((page) => { if (page === 'home') mountGta6HomePreview(); });
   }

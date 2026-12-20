@@ -252,5 +252,5 @@
   };
   EXTRA_PAGES.clips = EXTRA_PAGES.glitches;
   // The daily GTA VI feed page (auto-content) owns #/glitches when the Player Hub registered it.
-  if (typeof window.__sbGlitchesAuto === 'function') EXTRA_PAGES.glitches = window.__sbGlitchesAuto;
+  if (typeof globalThis.__sbGlitchesAuto === 'function') EXTRA_PAGES.glitches = globalThis.__sbGlitchesAuto;
 })();
