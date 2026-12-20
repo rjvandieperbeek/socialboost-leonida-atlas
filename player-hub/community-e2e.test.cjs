@@ -7,6 +7,20 @@ const { URL } = require('node:url');
   // Block the host service worker so Playwright's API mocks also cover the native Player Hub.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const page = await context.newPage();
+  // Watchdog: if the run stalls, say where (diagnostics only; the test still fails).
+  const progress = [];
+  page.on('framenavigated', frame => { if (frame === page.mainFrame()) progress.push(Date.now() + ' nav ' + frame.url().slice(0, 120)); });
+  page.on('console', message => { if (message.type() === 'error') progress.push(Date.now() + ' console.error ' + message.text().slice(0, 160)); });
+  const watchdog = setTimeout(async () => {
+    console.error('DIAGNOSTIC WATCHDOG: test stalled for 300s. Last events:', JSON.stringify(progress.slice(-15)));
+    try {
+      console.error('DIAGNOSTIC WATCHDOG url:', page.url());
+      const state = await Promise.race([page.evaluate(() => ({ active: document.body.className.slice(0, 120), community: !!document.querySelector('#sb-ph-community-tools:not([hidden])'), bottomnav: !!document.querySelector('#sb-ph-bottomnav'), screen: document.querySelector('.sb-playerhub')?.dataset.screen })), new Promise(resolve => setTimeout(() => resolve('page.evaluate hung'), 8000))]);
+      console.error('DIAGNOSTIC WATCHDOG state:', JSON.stringify(state));
+    } catch (error) { console.error('DIAGNOSTIC WATCHDOG evaluate failed:', error.message); }
+    process.exit(1);
+  }, 300000);
+  watchdog.unref();
   const calls = [];
   const pageErrors = [];
   const shares = [];
