@@ -4193,3 +4193,6 @@ body.sb-my-leonida-active .sb-playerhub .sb-ph-character-tabs button small,body.
 /* First-steps checklist stays on Vandaag, but compact. */
 body.sb-my-leonida-active .sb-playerhub .sb-ph-onboarding{padding:16px 18px}
 body.sb-my-leonida-active .sb-playerhub .sb-ph-onboarding-head p{display:none}
+/* Help button: a compact pill in the corner on every screen size. */
+body.sb-my-leonida-active #sb-ph-help-open{width:auto;left:auto;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px))}
+@media (max-width:820px){body.sb-my-leonida-active #sb-ph-help-open{right:12px!important;left:auto!important}}
