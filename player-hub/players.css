@@ -4073,3 +4073,28 @@ body.sb-my-leonida-active .sb-ph-reference-nav-groups [hidden] {
 .sb-playerhub .sb-ph-community:not([hidden]){position:fixed;inset:0;z-index:10050;margin:0;border-radius:0;border:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(64px + env(safe-area-inset-top,0px)) clamp(14px,4vw,28px) calc(28px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,#121c25,#0a0f16)}
 .sb-playerhub .sb-ph-community:not([hidden])>*{max-width:1100px;margin-left:auto;margin-right:auto}
 .sb-playerhub .sb-ph-community:not([hidden]) .sb-ph-community-close{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:10051}
+
+/* Progress hero (Mijn Leonida / Vandaag): level ring, XP, Elite stars. GTA 6 HQ look: Archivo, Vice City tokens, sharp corners. */
+.sb-playerhub .sb-ph-prog-hero{box-sizing:border-box;max-width:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 20px;align-items:center;margin:0 0 18px;padding:18px;border:1px solid rgba(240,205,225,.28);border-radius:4px;background:linear-gradient(160deg,#2b1052 0%,#1e1527 62%);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.sb-playerhub .sb-ph-prog-ring{position:relative;width:124px;height:124px}
+.sb-playerhub .sb-ph-prog-ring svg{display:block;width:100%;height:100%}
+.sb-playerhub .sb-ph-prog-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sb-playerhub .sb-ph-prog-ring-text span{font-size:11px;font-weight:800;letter-spacing:.2em;color:#aaa3b1}
+.sb-playerhub .sb-ph-prog-ring-text strong{font-size:52px;font-weight:900;line-height:.9;font-stretch:70%;color:#f7f3f8}
+.sb-playerhub .sb-ph-prog-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.sb-playerhub .sb-ph-prog-eyebrow{font-size:11px;font-weight:800;letter-spacing:.24em;color:#f17ab5}
+.sb-playerhub .sb-ph-prog-main h2{margin:0;font-size:clamp(32px,9vw,46px);font-weight:900;font-stretch:68%;line-height:1;letter-spacing:-.01em;color:#f7f3f8}
+.sb-playerhub .sb-ph-prog-next{margin:0;font-size:clamp(20px,6vw,28px);font-weight:800;font-stretch:68%;line-height:1.05;color:#f17ab5}
+.sb-playerhub .sb-ph-prog-bar{height:10px;margin-top:6px;border-radius:2px;background:#2f2140;overflow:hidden}
+.sb-playerhub .sb-ph-prog-bar span{display:block;height:100%;background:linear-gradient(90deg,#f7a13c,#ee3f7c 60%,#7c3fd6);transition:width .6s ease}
+.sb-playerhub .sb-ph-prog-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:12px;color:#d2cad9}
+.sb-playerhub .sb-ph-prog-elite{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid rgba(170,163,177,.2)}
+.sb-playerhub .sb-ph-prog-elite-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:11px;font-weight:800;letter-spacing:.24em;color:#63dceb}
+.sb-playerhub .sb-ph-prog-elite-head b{font-size:12px;letter-spacing:0;font-weight:700;color:#d2cad9}
+.sb-playerhub .sb-ph-prog-stars{display:flex;gap:10px}
+.sb-playerhub .sb-ph-prog-star{width:30px;height:30px;fill:none;stroke:#5d4a6e;stroke-width:1.8;stroke-linejoin:round}
+.sb-playerhub .sb-ph-prog-star.is-on{fill:#ffb16e;stroke:#ffb16e;filter:drop-shadow(0 0 6px rgba(255,177,110,.55))}
+.sb-playerhub .sb-ph-prog-elite p{margin:0;font-size:13px;line-height:1.45;color:#d2cad9}
+@media (max-width:420px){.sb-playerhub .sb-ph-prog-hero{gap:14px;padding:16px}.sb-playerhub .sb-ph-prog-ring{width:92px;height:92px}.sb-playerhub .sb-ph-prog-ring-text strong{font-size:38px}.sb-playerhub .sb-ph-prog-ring-text span{font-size:9px}.sb-playerhub .sb-ph-prog-main h2{font-size:30px}.sb-playerhub .sb-ph-prog-next{font-size:19px}.sb-playerhub .sb-ph-prog-bar{grid-column:1 / -1}}
+@media (min-width:900px){.sb-playerhub .sb-ph-prog-hero{grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr);padding:24px}.sb-playerhub .sb-ph-prog-elite{grid-column:auto;border-top:0;padding-top:0;border-left:1px solid rgba(170,163,177,.2);padding-left:24px}}
+@media (prefers-reduced-motion:reduce){.sb-playerhub .sb-ph-prog-bar span{transition:none}}

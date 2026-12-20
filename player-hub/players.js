@@ -296,6 +296,41 @@
     const unlockedRewardCount = progressionRewards.filter(item => item.level <= level).length;
     const rewardPreview = progressionRewards;
 
+    // Progress hero model. One function feeds both the first render and the server update, so the
+    // ring, the XP line and the Elite stars can never disagree with each other.
+    const ELITE_LEVEL = 35;
+    const ELITE_STAR_LEVELS = [10, 20, 25, 30, 35];
+    const ARC_LENGTH = 2 * Math.PI * 52;
+    const progressHeroModel = (totalXpValue, levelValue, rankValue) => {
+      const lvl = Math.max(1, Math.min(50, Number(levelValue) || 1));
+      const idx = lvl - 1;
+      const total = Math.max(0, Math.min(Number(totalXpValue) || 0, LEVEL_XP_TOTALS[49]));
+      const span = lvl < 50 ? LEVEL_XP_TOTALS[idx + 1] - LEVEL_XP_TOTALS[idx] : 0;
+      const into = total - LEVEL_XP_TOTALS[idx];
+      const pct = lvl < 50 && span > 0 ? Math.max(0, Math.min(100, Math.round(into / span * 100))) : 100;
+      const stars = ELITE_STAR_LEVELS.filter(item => lvl >= item).length;
+      const nextStar = ELITE_STAR_LEVELS.find(item => lvl < item) || null;
+      const nextStarXp = nextStar ? Math.max(0, LEVEL_XP_TOTALS[nextStar - 1] - total) : 0;
+      const nf = value => Number(value).toLocaleString('nl-NL');
+      return {
+        level: lvl,
+        rank: String(rankValue || LEVEL_RANKS[idx]),
+        pct,
+        arc: (pct / 100 * ARC_LENGTH).toFixed(1),
+        xpText: nf(total) + ' XP verdiend',
+        nextText: lvl < 50 ? 'Nog ' + nf(span - into) + ' XP naar ' + LEVEL_RANKS[lvl] + '.' : 'Maximaal level bereikt.',
+        barText: lvl < 50 ? nf(into) + ' / ' + nf(span) + ' XP in dit level' : 'Level 50, Leonida Legend',
+        stars,
+        starsText: stars + ' van ' + ELITE_STAR_LEVELS.length + ' sterren',
+        eliteCopy: lvl >= ELITE_LEVEL
+          ? 'Je bent Elite. Verdiend met spelen, dat kan niemand kopen.'
+          : 'Volgende ster: level ' + nextStar + ', ' + LEVEL_RANKS[nextStar - 1] + ', nog ' + nf(nextStarXp) + ' XP. Op level ' + ELITE_LEVEL + ' (' + LEVEL_RANKS[ELITE_LEVEL - 1] + ') ben je Elite. Verdiend met spelen, nooit gekocht.'
+      };
+    };
+    const progressStarSvg = on => '<svg class="sb-ph-prog-star' + (on ? ' is-on' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg>';
+    const progressStarsHTML = count => ELITE_STAR_LEVELS.map((_, i) => progressStarSvg(i < count)).join('');
+    const heroModel = progressHeroModel(safeXP, level, rank);
+
     const achievements = [
       { icon:'🧭', title:'Eerste stappen', desc:'Ontdek je eerste database-item', value:counts.discoveries, target:1 },
       { icon:'📍', title:'Leonida-verkenner', desc:'Ontdek 10 database-items', value:counts.discoveries, target:10 },
@@ -343,6 +378,24 @@
           <a href="#players" data-scroll-target="player-missions"><span>${icon('route')}</span>Mijn reis</a>
           <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span>Profiel</a>
         </nav>
+        <section class="sb-ph-prog-hero" id="sb-ph-prog-hero" aria-labelledby="sb-ph-prog-rank">
+          <div class="sb-ph-prog-ring">
+            <svg viewBox="0 0 124 124" aria-hidden="true"><defs><linearGradient id="sb-ph-prog-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb16e"/><stop offset=".55" stop-color="#ee3f7c"/><stop offset="1" stop-color="#8b3bea"/></linearGradient></defs><circle cx="62" cy="62" r="52" fill="none" stroke="#2f2140" stroke-width="10"/><circle id="sb-ph-prog-arc" cx="62" cy="62" r="52" fill="none" stroke="url(#sb-ph-prog-grad)" stroke-width="10" stroke-dasharray="${heroModel.arc} ${ARC_LENGTH.toFixed(1)}" transform="rotate(-90 62 62)"/></svg>
+            <div class="sb-ph-prog-ring-text"><span>LEVEL</span><strong id="sb-ph-prog-level">${heroModel.level}</strong></div>
+          </div>
+          <div class="sb-ph-prog-main">
+            <span class="sb-ph-prog-eyebrow">STORY MODE · JOUW VOORTGANG</span>
+            <h2 id="sb-ph-prog-rank">${esc(heroModel.rank)}.</h2>
+            <p class="sb-ph-prog-next" id="sb-ph-prog-next">${esc(heroModel.nextText)}</p>
+            <div class="sb-ph-prog-bar" role="progressbar" aria-label="Voortgang naar het volgende level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${heroModel.pct}"><span id="sb-ph-prog-fill" style="width:${heroModel.pct}%"></span></div>
+            <div class="sb-ph-prog-meta"><span id="sb-ph-prog-xp">${esc(heroModel.xpText)}</span><span id="sb-ph-prog-bartext">${esc(heroModel.barText)}</span></div>
+          </div>
+          <div class="sb-ph-prog-elite">
+            <div class="sb-ph-prog-elite-head"><span>PAD NAAR ELITE</span><b id="sb-ph-prog-stars-count">${esc(heroModel.starsText)}</b></div>
+            <div class="sb-ph-prog-stars" id="sb-ph-prog-stars" role="img" aria-label="Elite-sterren">${progressStarsHTML(heroModel.stars)}</div>
+            <p id="sb-ph-prog-elite-copy">${esc(heroModel.eliteCopy)}</p>
+          </div>
+        </section>
         <div class="sb-ph-workspace-intro">
           <div><span class="sb-ph-journey-eyebrow">SOCIALBOOST · MIJN LEONIDA</span><h1>Jouw voortgang. <em>Jouw volgende stap.</em></h1><p>Alles wat je ontdekt, verdient en bewaart op één plek.</p></div>
           <a href="#/map" class="sb-ph-workspace-map">${icon('map')} Open Leonida-kaart</a>
@@ -1193,6 +1246,21 @@
       const currentLevelXp = totalXp - LEVEL_XP_TOTALS[index];
       const nextLevelXp = level < 50 ? LEVEL_XP_TOTALS[index + 1] - LEVEL_XP_TOTALS[index] : 0;
       const percent = level < 50 ? Math.max(0, Math.min(100, Number(snapshot.progressPercent) || 0)) : 100;
+      const heroNext = progressHeroModel(totalXp, level, rank);
+      const heroSet = (id, text) => { const node = document.getElementById(id); if (node) node.textContent = text; };
+      heroSet('sb-ph-prog-level', String(heroNext.level));
+      heroSet('sb-ph-prog-rank', heroNext.rank + '.');
+      heroSet('sb-ph-prog-next', heroNext.nextText);
+      heroSet('sb-ph-prog-xp', heroNext.xpText);
+      heroSet('sb-ph-prog-bartext', heroNext.barText);
+      heroSet('sb-ph-prog-stars-count', heroNext.starsText);
+      heroSet('sb-ph-prog-elite-copy', heroNext.eliteCopy);
+      const heroArc = document.getElementById('sb-ph-prog-arc');
+      if (heroArc) heroArc.setAttribute('stroke-dasharray', heroNext.arc + ' ' + ARC_LENGTH.toFixed(1));
+      const heroFill = document.getElementById('sb-ph-prog-fill');
+      if (heroFill) { heroFill.style.width = heroNext.pct + '%'; heroFill.parentElement?.setAttribute('aria-valuenow', String(heroNext.pct)); }
+      const heroStars = document.getElementById('sb-ph-prog-stars');
+      if (heroStars) heroStars.innerHTML = progressStarsHTML(heroNext.stars);
       const levelNumber = document.querySelector('.sb-ph-level-top > span > strong');
       const rankNode = document.querySelector('.sb-ph-rank-label');
       const xpNode = document.querySelector('.sb-ph-xp');
