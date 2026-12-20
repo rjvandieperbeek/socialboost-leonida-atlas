@@ -1083,7 +1083,7 @@
     }));
 
     // Three-card first-visit tour; the same fixed help control remains available afterwards.
-    view.insertAdjacentHTML('beforeend', `<nav class="sb-ph-mobile-nav" aria-label="Snelle navigatie">
+    playerHubRoot.insertAdjacentHTML('beforeend', `<nav class="sb-ph-mobile-nav" aria-label="Snelle navigatie">
         <a href="#player-overview" data-scroll-target="player-overview"><span>${icon('compass')}</span><small>Vandaag</small></a>
         <a href="#/map"><span>${icon('map')}</span><small>Kaart</small></a>
         <button type="button" data-mobile-search><span>${icon('search')}</span><small>Zoeken</small></button>

@@ -4135,3 +4135,7 @@ body.sb-my-leonida-active .sb-playerhub .sb-ph-workspace-intro>div{position:abso
   body.sb-my-leonida-active .sb-playerhub .sb-ph-workspace-intro{justify-content:stretch}
   body.sb-my-leonida-active .sb-playerhub .sb-ph-workspace-map{width:100%;justify-content:center}
 }
+/* Guided tour card never touches the screen edge on phones. */
+@media (max-width:820px){
+  body.sb-my-leonida-active #sb-ph-tour .sb-ph-tour-card{margin-bottom:max(12px,env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 24px);overflow-y:auto}
+}
