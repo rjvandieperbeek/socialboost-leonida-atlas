@@ -4393,3 +4393,32 @@ body.sb-my-leonida-active #view.is-leaving{transform:none!important;animation:no
 .sb-playerhub .sb-ph-jstat small{grid-area:l;font-size:13px!important;margin:0!important}
 .sb-playerhub .sb-ph-jstat em{grid-area:x;font-size:13px!important;margin:0!important;align-self:center}
 .sb-playerhub .sb-ph-jstats-note{font-size:12px!important;margin:12px 0 0!important}
+
+/* Profiel: achievements; Vandaag: intel; Premium/Elite: how Elite is earned */
+.sb-playerhub .sb-ph-pach{margin:0 0 16px;padding:16px;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:linear-gradient(180deg,#1e1527,#17151c)}
+.sb-playerhub .sb-ph-pach-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sb-playerhub .sb-ph-pach-head h2{margin:4px 0 0;font:800 22px/1.1 Archivo,system-ui,sans-serif;font-stretch:75%;color:#f7f3f8}
+.sb-playerhub .sb-ph-pach-head a{color:#ffb16e;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.sb-playerhub .sb-ph-pach-count{margin:8px 0 12px;color:#aaa3b1;font-size:13px}
+.sb-playerhub .sb-ph-pach-count b{color:#63dceb;font-size:15px}
+.sb-playerhub .sb-ph-pach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:760px){.sb-playerhub .sb-ph-pach-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sb-playerhub .sb-ph-pach-item{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "i s";column-gap:10px;align-items:center;padding:10px 12px;border:1px solid rgba(170,163,177,.16);border-radius:4px;background:#271238;color:#d2cad9;text-decoration:none;opacity:.7}
+.sb-playerhub .sb-ph-pach-item.is-earned{opacity:1;border-color:rgba(255,177,110,.55);color:#f7f3f8}
+.sb-playerhub .sb-ph-pach-item>span{grid-area:i;display:grid;place-items:center;width:32px;height:32px;border-radius:4px;background:rgba(255,255,255,.06)}
+.sb-playerhub .sb-ph-pach-item.is-earned>span{background:linear-gradient(135deg,#f7a13c,#ee3f7c);color:#190d27}
+.sb-playerhub .sb-ph-pach-item svg{width:18px;height:18px}
+.sb-playerhub .sb-ph-pach-item strong{grid-area:n;font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sb-playerhub .sb-ph-pach-item small{grid-area:s;font-size:11px;color:#aaa3b1}
+.sb-playerhub .sb-ph-intel{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;padding:14px 16px;border:1px solid rgba(99,220,235,.28);border-radius:4px;background:linear-gradient(135deg,rgba(99,220,235,.08),#17151c)}
+.sb-playerhub .sb-ph-intel h2{margin:4px 0;font:800 18px/1.15 Archivo,system-ui,sans-serif;color:#f7f3f8}
+.sb-playerhub .sb-ph-intel p{margin:0;color:#d2cad9;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-playerhub .sb-ph-intel a{flex:0 0 auto;color:#63dceb;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+@media (max-width:520px){.sb-playerhub .sb-ph-intel{flex-direction:column;align-items:flex-start}}
+.sb-elite-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.sb-elite-steps li{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid rgba(255,177,110,.3);border-radius:4px;background:rgba(255,177,110,.06)}
+.sb-elite-star{flex:0 0 auto;min-width:54px;padding:6px 8px;border-radius:3px;background:linear-gradient(135deg,#f7a13c,#ee3f7c);color:#190d27;font:800 13px/1 Archivo,system-ui,sans-serif;text-align:center}
+.sb-elite-steps strong{display:block;color:#f7f3f8;font-size:15px}
+.sb-elite-steps small{color:#aaa3b1;font-size:13px}
+.sb-elite-note{margin:14px 0 0;color:#aaa3b1;font-size:13px;line-height:1.5}
+.sb-elite-cta{display:inline-block;margin-top:14px;color:#ffb16e;font-weight:800;text-decoration:none}

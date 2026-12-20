@@ -9,6 +9,14 @@
   // /api/v1 on the real backend, so request it with an absolute same-origin URL that the shim leaves alone.
   // Route access that works for hash URLs (/#/players) and for clean URLs (/players) when the SBR runtime is present.
   const sbLoc = (window.SBR && window.SBR.loc) || window.location;
+  // Mirrors the five Elite stars in progression-v1.json (levels 10, 20, 25, 30, 35); keep in sync.
+  const ELITE_STARS = [
+    { level: 10, title: 'Streetwise', detail: 'Prestigebadge' },
+    { level: 20, title: 'Veteran', detail: 'Prestigebadge' },
+    { level: 25, title: 'Kingpin', detail: 'Titel en profielkader' },
+    { level: 30, title: 'Extra collectiecapaciteit', detail: 'Meer ruimte voor persoonlijke collecties' },
+    { level: 35, title: 'Syndicate', detail: 'Elite-onderscheiding: je bent Elite' }
+  ];
   const sbCleanState = () => { if (window.SBR) window.SBR.state('#/players'); else history.replaceState(null, '', window.location.pathname + '#players'); };
   const sbFetch = (path, init) => fetch(new URL(path, window.location.origin).href, init);
 
@@ -156,6 +164,10 @@
       counts.trophies * 20 +
       counts.challenges * 10;
 
+    const achievementList = trophyEntries.map((entry) => ({ slug: entry.slug, name: entry.name, earned: Boolean(earnedRaw && earnedRaw[entry.slug]) }))
+      .sort((x, y) => Number(y.earned) - Number(x.earned));
+    const latestNews = [...(state.wiki.news || [])].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')))[0] || null;
+
     // Progress per county (Vice-Dale, Kelly, ...) from the same wiki locations the map uses.
     const found = new Set(discovered);
     const countyMap = new Map();
@@ -169,7 +181,7 @@
     });
     const districts = [...countyMap.values()].sort((x, y) => y.total - x.total || x.name.localeCompare(y.name));
 
-    return { counts, xp, districts, totalEntries: entries.length, totalCollectibles: tracker.length };
+    return { counts, xp, districts, achievementList, latestNews, totalEntries: entries.length, totalCollectibles: tracker.length };
   }
 
   function renderMyLeonida() {
@@ -274,7 +286,7 @@
       });
       return { changed };
     };
-    const { counts, xp, totalCollectibles, districts = [] } = getStats();
+    const { counts, xp, totalCollectibles, districts = [], achievementList = [], latestNews = null } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
     const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
@@ -434,6 +446,7 @@
             <a class="sb-ph-action" href="#/glitches"><span class="sb-ph-action-icon">${icon('clapperboard')}</span><strong>Glitches &amp; Clips</strong><small>Bekijk wat spelers vinden</small><em>Kijken</em></a>
           </div>
         </section>
+        ${latestNews ? `<section class="sb-ph-intel" id="sb-ph-intel" aria-labelledby="sb-ph-intel-title"><div><span class="sb-ph-eyebrow">NIEUWSTE INTEL · ${esc(latestNews.date || '')}</span><h2 id="sb-ph-intel-title">${esc(latestNews.name)}</h2><p>${esc(latestNews.summary || '')}</p></div><a href="#/intel">Alle intel →</a></section>` : ''}
         <section class="sb-ph-reward-teaser" id="sb-ph-reward-teaser" aria-label="Volgende beloning">
           <span class="sb-ph-reward-teaser-icon">${icon('gift')}</span>
           <div><span class="sb-ph-eyebrow" id="sb-ph-teaser-label">${nextReward ? 'VOLGENDE BELONING · LEVEL ' + nextReward.level : 'ALLE BELONINGEN VRIJGESPEELD'}</span><strong id="sb-ph-teaser-title">${nextReward ? nextReward.title : 'Leonida Legend'}</strong></div>
@@ -477,6 +490,11 @@
             <span class="sb-ph-psummary-xp"><b>${safeXP.toLocaleString('nl-NL')}</b><small>XP</small></span>
           </div>
           <div class="sb-ph-psummary-rewards"><small>VRIJGESPEELD (${unlockedRewardCount} van ${progressionRewards.length})</small><div>${progressionRewards.filter(item => item.level <= level).map(item => `<span>${esc(item.title)}</span>`).join('') || '<span class="is-empty">Je eerste beloning krijg je bij level 1</span>'}</div></div>
+        </section>
+        <section class="sb-ph-pach" id="sb-ph-pachievements" aria-labelledby="sb-ph-pach-title">
+          <div class="sb-ph-pach-head"><div><span class="sb-ph-eyebrow">PRESTATIES</span><h2 id="sb-ph-pach-title">Jouw trophies</h2></div><a href="#/trophies">Alle trophies →</a></div>
+          <p class="sb-ph-pach-count"><b>${counts.trophies}</b> van ${achievementList.length} behaald · elke trophy levert +20 XP op</p>
+          <div class="sb-ph-pach-grid">${achievementList.slice(0, 9).map((item) => `<a class="sb-ph-pach-item${item.earned ? ' is-earned' : ''}" href="#/trophies/${esc(item.slug)}"><span>${icon(item.earned ? 'trophy' : 'lock')}</span><strong>${esc(item.name)}</strong><small>${item.earned ? 'Behaald' : 'Nog te behalen'}</small></a>`).join('') || '<p class="sb-ph-district-empty">Trophies verschijnen zodra de gegevens zijn geladen.</p>'}</div>
         </section>
         <div class="sb-ph-workspace-intro">
           <div><span class="sb-ph-journey-eyebrow">SOCIALBOOST · MIJN LEONIDA</span><h1>Jouw voortgang. <em>Jouw volgende stap.</em></h1><p>Alles wat je ontdekt, verdient en bewaart op één plek.</p></div>
@@ -2484,9 +2502,9 @@
       const root = document.querySelector('.sb-playerhub');
       if (!root) return;
       const BLOCKS = {
-        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
+        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
         journey: ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband', '.sb-ph-next-milestone', '.sb-ph-section-heading#player-achievements', '.sb-ph-achievements-details', '.sb-ph-all-milestones', '.sb-ph-xp-history', '#player-rewards', '#sb-ph-map-progress', '.sb-ph-map-feature'],
-        profile: ['#sb-ph-psummary', '#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
+        profile: ['#sb-ph-psummary', '#sb-ph-pachievements', '#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
       Object.entries(BLOCKS).forEach(([name, selectors]) => selectors.forEach(sel => root.querySelectorAll(sel).forEach(el => { el.dataset.screenBlock = name; })));
       const profileCard = document.getElementById('sb-ph-profile-form')?.closest('.sb-ph-card');
@@ -2498,7 +2516,7 @@
       // daily strip and missions, things to do, reward, recent activity.
       {
         const isNew = Boolean(progXp && /^0\s*XP/.test(progXp.textContent));
-        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
+        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
         let ref = root.querySelector('#sb-ph-prog-hero');
         sequence.forEach(sel => { const el = root.querySelector(sel); if (el && ref) { ref.after(el); ref = el; } });
       }
@@ -2627,6 +2645,13 @@
             <div class="sb-premium-orbit" aria-hidden="true"><div class="sb-premium-orbit-core">L<span>✦</span></div><i></i><b></b><small></small></div>
           </div>
           <div class="sb-premium-principle"><strong>Één abonnement.</strong><span>Geen losse uitbreidingen of ingewikkelde pakketten.</span></div>
+        </section>
+
+        <section class="sb-premium-section sb-elite">
+          <div class="sb-premium-section-heading"><span>ELITE</span><h2>Elite verdien je. Je koopt het niet.</h2><p>Elite is de hoogste status van Mijn Leonida. Je bereikt hem door te spelen: ontdekken, verzamelen, gidsen volgen en trophies halen. Op level 35 (Syndicate) ben je Elite. Onderweg krijg je vijf sterren, met telkens een eigen beloning.</p></div>
+          <ol class="sb-elite-steps">${ELITE_STARS.map((star, index) => `<li><span class="sb-elite-star">★ ${index + 1}</span><div><strong>Level ${star.level} · ${star.title}</strong><small>${star.detail}</small></div></li>`).join('')}</ol>
+          <p class="sb-elite-note">Elke ontdekking is +10 XP, een collectible +5, een gidsstap +5, een challenge +10 en een trophy +20. De server bevestigt je XP. Een speler die Elite is, blijft Elite.</p>
+          <a class="sb-elite-cta" href="#players">Bekijk jouw pad naar Elite →</a>
         </section>
 
         <section class="sb-premium-section">
