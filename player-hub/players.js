@@ -28,6 +28,34 @@
   const LEGACY_DEFAULT_BIO = 'Your journey through Leonida starts here.';
   const AVATARS = ['🎮','🦈','🐊','🚘','🌴','⭐','💀','🔥','🏁','🌊','🦅','🐬'];
 
+  // GTA-style line icons for the avatar keys (keys stay the stored emoji, so saved profiles and the API keep working).
+  const AVATAR_SVG = {
+    '🎮':'<path d="M7 8h10a4 4 0 0 1 4 4v2.2a2.8 2.8 0 0 1-4.9 1.8L14.6 14H9.4L7.9 16A2.8 2.8 0 0 1 3 14.200V12a4 4 0 0 1 4-4z"/><path d="M8 10.500v3M6.500 12h3"/><circle cx="16" cy="11" r=".8"/><circle cx="18" cy="13" r=".8"/>',
+    '🦈':'<path d="M2 14c4-4 10-5 16-3l4-3-1 5 1 5-4-2c-6 2-12 1-16-2z"/><path d="M10 11.500 12 5l3 5.500"/><circle cx="6.500" cy="13" r=".6"/>',
+    '🐊':'<path d="M2 14h8l2-3h4l1.500 2H22v3l-3 1H5l-3-1z"/><path d="M6 14v-2M9 14v-2M17 16v-1.500"/><circle cx="15" cy="11" r=".7"/>',
+    '🚘':'<path d="M3 16v-3l2-4.500h10l3.500 4.500H21v3z"/><path d="M5 12h13"/><circle cx="7.500" cy="17.500" r="1.800"/><circle cx="16.500" cy="17.500" r="1.800"/>',
+    '🌴':'<path d="M12 21c0-4 0-8 1-12"/><path d="M13 9c-2-3-6-3-9-1M13 9c0-4 3-6 7-5M13 9c-1-3-2-5-5-6M13 9c3-1 6 0 8 3M13 9c2 1 3 3 3 5"/>',
+    '⭐':'<path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/>',
+    '💀':'<path d="M12 3a7 7 0 0 0-7 7c0 2.500 1 4 3 5v3h8v-3c2-1 3-2.500 3-5a7 7 0 0 0-7-7z"/><circle cx="9" cy="11" r="1.300"/><circle cx="15" cy="11" r="1.300"/><path d="M12 13.500v1.500M10 18v-2M14 18v-2"/>',
+    '🔥':'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/>',
+    '🏁':'<path d="M5 21V4"/><path d="M5 5h14l-2 4 2 4H5"/><path d="M9 5v8M13 5v8M5 9h14"/>',
+    '🌊':'<path d="M2 15c3-5 6-5 9-1 2 3 5 3 8-1"/><path d="M2 19c3-3 6-3 9 0 2 2 5 2 9-1"/><path d="M6 11c1-5 5-8 10-7-3 1-4 3-4 5"/>',
+    '🦅':'<path d="M3 8c3 0 6 1 9 4 3-3 6-4 9-4-1 4-3 7-6 8l-3 3-3-3c-3-1-5-4-6-8z"/><path d="M12 12v3"/>',
+    '🐬':'<path d="M3 15c2-5 7-8 13-6l3-3v5c0 4-4 7-9 7-3 0-5-1-7-3z"/><path d="M10 9.500 9 5l4 3"/><circle cx="15.500" cy="11" r=".6"/>'
+  };
+  const avatarSvg = (key) => AVATAR_SVG[key] ? '<svg class="sb-ph-avatar-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + AVATAR_SVG[key] + '</svg>' : '';
+  const AVATAR_SELECTOR = '.sb-ph-avatar,.sb-ph-avatar-option,.sb-ph-map-player-avatar,.sb-ph-social-avatar,.sb-ph-public-avatar';
+  let avatarTimer = 0;
+  const iconifyAvatars = () => {
+    avatarTimer = 0;
+    document.querySelectorAll(AVATAR_SELECTOR).forEach(node => {
+      const key = node.textContent.trim();
+      if (!AVATAR_SVG[key] || node.querySelector('.sb-ph-avatar-svg')) return;
+      node.innerHTML = avatarSvg(key);
+    });
+  };
+  new MutationObserver(() => { if (!avatarTimer) avatarTimer = setTimeout(iconifyAvatars, 30); }).observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+
   const ICONS = {
     star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
     pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -668,7 +696,12 @@
           <div><strong>Ingelogd als <span id="sb-ph-session-email">je account</span> <b class="sb-ph-session-admin" id="sb-ph-session-admin" hidden>ADMIN</b></strong><p>Je XP en voortgang worden bij dit account bewaard.</p></div>
           <button type="button" class="sb-ph-button sb-ph-session-community" id="sb-ph-session-community">Community</button>
         </section>
-<section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
+<section class="sb-ph-newplayers" id="sb-ph-newplayers" aria-label="Nieuwe spelers" hidden>
+          <div><span class="sb-ph-eyebrow">ALLEEN EIGENAAR</span><h3>Nieuwe spelers</h3></div>
+          <div class="sb-ph-newplayers-counts" id="sb-ph-newplayers-counts"></div>
+          <ol class="sb-ph-newplayers-list" id="sb-ph-newplayers-list"></ol>
+        </section>
+        <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
           <div class="sb-ph-missions-heading">
             <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
             <span class="sb-ph-missions-live"><i></i> LIVE VOORTGANG</span>
@@ -1312,6 +1345,44 @@
     tour?.addEventListener('click',event=>{if(event.target===tour)closeTour();});
     document.addEventListener('keydown',event=>{if(!tour||tour.hidden)return;if(event.key==='Escape'){event.preventDefault();closeTour();return;}if(event.key==='ArrowRight'){event.preventDefault();if(tourIndex<tourCards.length-1){tourIndex++;renderTour();}return;}if(event.key==='ArrowLeft'){event.preventDefault();if(tourIndex>0){tourIndex--;renderTour();}return;}if(event.key==='Tab'){const focusable=[...tour.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>!el.hidden);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
     // Keep the first visit unobstructed. Players can start this tour at any time with “Uitleg & hulp”.
+
+    // Account creation / login opens as a focused dialog instead of scrolling to a form buried in Settings.
+    const getAuthSection = () => document.getElementById('player-account');
+    let authHome = null;
+    const closeAuthDialog = () => {
+      const section = getAuthSection();
+      section?.classList.remove('is-modal'); document.body.classList.remove('sb-auth-modal-open');
+      if (section && authHome?.parentNode) { authHome.parentNode.replaceChild(section, authHome); authHome = null; }
+    };
+    const openAuthDialog = (mode) => {
+      const authSection = getAuthSection();
+      if (!authSection || isAccountAuthenticated) return false;
+      settingsPanel.open = true;
+      if (!authSection.querySelector('.sb-ph-auth-modal-extras')) {
+        const extras = document.createElement('div');
+        extras.className = 'sb-ph-auth-modal-extras';
+        extras.innerHTML = '<button type="button" class="sb-ph-auth-close" aria-label="Sluiten">✕</button><div class="sb-ph-auth-tabs" role="tablist"><button type="button" role="tab" data-auth-tab="login">Inloggen</button><button type="button" role="tab" data-auth-tab="register">Account maken</button></div><ul class="sb-ph-auth-perks"><li><b>Gratis</b> en zonder creditcard</li><li><b>XP en levels</b> blijven bewaard op al je apparaten</li><li><b>Verdien Elite</b> door te spelen, nooit door te betalen</li><li><b>Community:</b> deel ontdekkingen en volg andere spelers</li></ul>';
+        (authSection.querySelector('.sb-ph-auth-heading') || authSection.firstChild).after(extras);
+        const syncTabs = () => { const reg = !document.getElementById('sb-ph-auth-back')?.hidden; extras.querySelectorAll('[data-auth-tab]').forEach(b => { const on = (b.dataset.authTab === 'register') === reg; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on)); }); };
+        extras.querySelectorAll('[data-auth-tab]').forEach(b => b.addEventListener('click', () => { document.getElementById(b.dataset.authTab === 'register' ? 'sb-ph-register' : 'sb-ph-auth-back')?.click(); syncTabs(); }));
+        extras.syncTabs = syncTabs;
+        extras.querySelector('.sb-ph-auth-close').addEventListener('click', closeAuthDialog);
+      }
+      const root = document.querySelector('.sb-playerhub');
+      if (root && !authHome) { authHome = document.createComment('auth-home'); authSection.parentNode.replaceChild(authHome, authSection); root.appendChild(authSection); }
+      authSection.classList.add('is-modal'); document.body.classList.add('sb-auth-modal-open');
+      authSection.scrollTop = 0;
+      if (mode === 'register' && document.getElementById('sb-ph-auth-back')?.hidden) document.getElementById('sb-ph-register')?.click();
+      authSection.querySelector('.sb-ph-auth-modal-extras')?.syncTabs?.();
+      setTimeout(() => authSection.querySelector('input:not([type=hidden])')?.focus({ preventScroll:true }), 120);
+      return true;
+    };
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('#sb-ph-guest-cta, [data-scroll-target="player-account"], .sb-ph-reference-account');
+      if (trigger && openAuthDialog(trigger.id === 'sb-ph-guest-cta' ? 'register' : 'login')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      if (event.target === getAuthSection() && event.target.classList.contains('is-modal')) closeAuthDialog();
+    }, true);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && getAuthSection()?.classList.contains('is-modal')) closeAuthDialog(); });
     const dashboardLinks=[...document.querySelectorAll('.sb-ph-dashboard-nav a[data-scroll-target]')];
     const setActiveDashboardSection=(id)=>dashboardLinks.forEach(item=>item.classList.toggle('is-active',item.dataset.scrollTarget===id));
     document.querySelectorAll('[data-scroll-target]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const id=link.dataset.scrollTarget;const target=document.getElementById(id);if(target?.closest('#sb-ph-settings-panel'))settingsPanel.open=true;target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setActiveDashboardSection(id);}));
@@ -2125,6 +2196,21 @@
           ['Wachten op verificatie', counts.pending || 0], ['Uitgeschakeld', counts.disabled || 0]
         ].map(([label,value]) => '<div class="sb-ph-owner-count"><strong>' + esc(value) + '</strong><small>' + esc(label) + '</small></div>').join('');
         renderOwnerUsers();
+        try {
+          const card=document.getElementById('sb-ph-newplayers');
+          if(card){
+            const now=Date.now(), day=864e5;
+            const when=u=>{const t=Date.parse(String(u.created_at||'').replace(' ','T')+(/[zZ+]/.test(String(u.created_at))?'':'Z'));return Number.isFinite(t)?t:0;};
+            const list=ownerUserCache.slice().sort((a,b)=>when(b)-when(a));
+            const today=list.filter(u=>now-when(u)<day).length, week=list.filter(u=>now-when(u)<7*day).length;
+            document.getElementById('sb-ph-newplayers-counts').innerHTML=[['Vandaag',today],['Laatste 7 dagen',week],['Totaal',counts.total||list.length],['Wacht op verificatie',counts.pending||0]].map(([l,v])=>'<div><strong>'+esc(v)+'</strong><small>'+esc(l)+'</small></div>').join('');
+            const fmt=t=>t?new Date(t).toLocaleDateString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+            const host=document.getElementById('sb-ph-newplayers-list'); host.replaceChildren();
+            list.slice(0,6).forEach(u=>{const li=document.createElement('li');const n=document.createElement('strong');n.textContent=u.email||'Onbekend';const m=document.createElement('small');m.textContent=fmt(when(u))+' · '+(u.status==='active'?'actief':u.status==='pending_verification'?'wacht op verificatie':u.status||'');li.append(n,m);host.append(li);});
+            if(!list.length){host.innerHTML='<li><small>Nog geen aanmeldingen.</small></li>';}
+            card.hidden=false;
+          }
+        } catch { /* overview is optional */ }
       } catch (error) {
         if (error.status === 403 || /geen toegang|eigenaar/i.test(error.message)) { if (ownerTools) ownerTools.hidden = true; return; }
         ownerUsersHost.textContent = error.message;
@@ -2520,7 +2606,7 @@
       const root = document.querySelector('.sb-playerhub');
       if (!root) return;
       const BLOCKS = {
-        today: ['.sb-ph-workspace-intro', '#sb-ph-session', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
+        today: ['.sb-ph-workspace-intro', '#sb-ph-session', '#sb-ph-newplayers', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
         journey: ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband', '.sb-ph-next-milestone', '.sb-ph-section-heading#player-achievements', '.sb-ph-achievements-details', '.sb-ph-all-milestones', '.sb-ph-xp-history', '#player-rewards', '#sb-ph-map-progress', '.sb-ph-map-feature'],
         profile: ['#sb-ph-psummary', '#sb-ph-pachievements', '#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
@@ -2534,7 +2620,7 @@
       // daily strip and missions, things to do, reward, recent activity.
       {
         const isNew = Boolean(progXp && /^0\s*XP/.test(progXp.textContent));
-        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-session', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
+        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-session', '#sb-ph-newplayers', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
         let ref = root.querySelector('#sb-ph-prog-hero');
         sequence.forEach(sel => { const el = root.querySelector(sel); if (el && ref) { ref.after(el); ref = el; } });
       }
@@ -2851,6 +2937,14 @@
   if (primaryNav && !primaryNav.querySelector('[data-route="players"]')) {
     const more = document.getElementById('nav-more');
     primaryNav.insertBefore(makePlayerHubLink('nav-icon'), more || null);
+  }
+  if (primaryNav) {
+    const moreBtn = document.getElementById('nav-more');
+    ['socialboost-intel:SocialBoost Intel','glitches:Glitches & Updates'].forEach(item => {
+      const [route, label] = item.split(':');
+      if (primaryNav.querySelector('[data-socialboost-link="' + route + '"]')) return;
+      primaryNav.insertBefore(makePlayerHubLink('nav-icon', route, label), moreBtn || null);
+    });
   }
 
   const sideNav = document.querySelector('.side-scroll');

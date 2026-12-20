@@ -4047,8 +4047,8 @@
 /* Mijn Leonida lives inside the GTA 6 HQ environment: the HQ top bar and sidebar stay, so a player never loses the
    way back to the map, encyclopedia or tracker. The HQ shell already offers search and navigation, so Mijn Leonida's own
    duplicate search box and "Navigatie" button are hidden (one search bar, one menu). */
-body.sb-my-leonida-active #nav,
-body.sb-my-leonida-active #nav-more-menu,
+body.sb-my-leonida-active #nav:not(.is-open),
+body.sb-my-leonida-active #nav-more-menu:not(.is-open),
 body.sb-my-leonida-active .announce,
 body.sb-my-leonida-active .rail,
 body.sb-my-leonida-active .community-band,
@@ -4667,3 +4667,60 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 @media(max-width:560px){.sb-playerhub .sb-ph-session{flex-wrap:wrap}.sb-playerhub .sb-ph-session-community{width:100%}}
 .sb-playerhub .sb-ph-guest-banner[hidden]{display:none!important}
 .sb-playerhub #sb-ph-guest-banner[hidden]{display:none!important}
+
+/* GTA-style line avatars */
+.sb-playerhub .sb-ph-avatar-svg{width:60%;height:60%;color:#f17ab5;filter:drop-shadow(0 0 6px rgba(241,122,181,.35))}
+.sb-playerhub .sb-ph-avatar,.sb-playerhub .sb-ph-map-player-avatar,.sb-playerhub .sb-ph-social-avatar,.sb-playerhub .sb-ph-public-avatar{display:inline-grid;place-items:center;background:linear-gradient(145deg,#2b1052,#17151c);border:1px solid rgba(241,122,181,.35)}
+.sb-playerhub .sb-ph-avatar-option{display:grid;place-items:center;border-radius:4px;background:#17151c;border:1px solid rgba(170,163,177,.25);color:#f17ab5}
+.sb-playerhub .sb-ph-avatar-option .sb-ph-avatar-svg{width:58%;height:58%}
+.sb-playerhub .sb-ph-avatar-option:hover{border-color:#f17ab5}
+.sb-playerhub .sb-ph-avatar-option.is-selected,.sb-playerhub .sb-ph-avatar-option[aria-pressed=true]{border-color:#f17ab5;background:linear-gradient(145deg,#3a1a5e,#271238);box-shadow:0 0 0 2px rgba(241,122,181,.25)}
+.sb-ph-avatar-svg{width:1.1em;height:1.1em}
+
+/* Owner overview: new players */
+.sb-playerhub .sb-ph-newplayers{margin:14px 0;padding:16px 18px;border:1px solid rgba(238,63,124,.4);border-radius:4px;background:linear-gradient(120deg,#271238,#1e1527)}
+.sb-playerhub .sb-ph-newplayers[hidden]{display:none!important}
+.sb-playerhub .sb-ph-newplayers h3{margin:2px 0 10px;color:#f7f3f8;font-size:1.05rem}
+.sb-playerhub .sb-ph-newplayers-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sb-playerhub .sb-ph-newplayers-counts>div{padding:10px;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:#17151c}
+.sb-playerhub .sb-ph-newplayers-counts strong{display:block;color:#ffb16e;font-size:1.3rem}
+.sb-playerhub .sb-ph-newplayers-counts small{color:#aaa3b1;font-size:.7rem}
+.sb-playerhub .sb-ph-newplayers-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.sb-playerhub .sb-ph-newplayers-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:4px;background:#17151c;font-size:.85rem}
+.sb-playerhub .sb-ph-newplayers-list strong{min-width:0;overflow-wrap:anywhere;color:#f7f3f8}
+.sb-playerhub .sb-ph-newplayers-list small{flex:none;color:#aaa3b1}
+@media(max-width:560px){.sb-playerhub .sb-ph-newplayers-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-playerhub .sb-ph-newplayers-list li{flex-direction:column;gap:2px}}
+
+/* Mobile hamburger drawer inside Mijn Leonida: full-height, above the Mijn Leonida header */
+@media(max-width:1023px){
+body.sb-my-leonida-active #nav.is-open{display:flex!important;flex-direction:column;position:fixed;z-index:3000;left:0;right:0;top:56px;bottom:0;overflow:auto;padding:12px 14px 90px;background:#17151c;border-top:1px solid rgba(241,122,181,.3)}
+body.sb-my-leonida-active #nav.is-open a,body.sb-my-leonida-active #nav.is-open button{min-height:48px;font-size:16px}
+}
+@media(max-width:1023px){body.sb-my-leonida-active .topbar:has(#nav.is-open){z-index:3000!important}}
+@media(max-width:1023px){body.sb-my-leonida-active #nav.is-open{top:56px!important;bottom:0!important;height:calc(100dvh - 56px)!important;max-height:none!important;transform:none!important;opacity:1!important;visibility:visible!important;grid-template-rows:none!important}}
+@media(max-width:1023px){body.sb-my-leonida-active:has(#nav.is-open) .sb-ph-reference-header{visibility:hidden}}
+@media(max-width:1023px){body.sb-my-leonida-active #nav.is-open{z-index:-1!important;top:0!important;height:100dvh!important;padding-top:64px!important}
+body.sb-my-leonida-active .topbar:has(#nav.is-open){background:#17151c}}
+
+/* Account dialog: sign up / log in */
+.sb-playerhub .sb-ph-auth.is-modal{position:fixed;z-index:2147483000;inset:0;display:block;overflow:auto;margin:0;padding:clamp(12px,4vh,48px) clamp(12px,4vw,40px) 90px;background:rgba(15,8,24,.92);backdrop-filter:blur(10px)}
+.sb-playerhub .sb-ph-auth.is-modal>*{max-width:560px;margin-left:auto;margin-right:auto}
+.sb-playerhub .sb-ph-auth.is-modal>.sb-ph-auth-heading,.sb-playerhub .sb-ph-auth.is-modal>#sb-ph-auth-form,.sb-playerhub .sb-ph-auth.is-modal>.sb-ph-auth-modal-extras{padding:18px;background:#1e1527;border-left:1px solid rgba(241,122,181,.3);border-right:1px solid rgba(241,122,181,.3)}
+.sb-playerhub .sb-ph-auth.is-modal>.sb-ph-auth-heading{margin-top:30px;border-top:3px solid #ee3f7c;border-radius:4px 4px 0 0}
+.sb-playerhub .sb-ph-auth.is-modal>#sb-ph-auth-form{padding-top:6px;border-bottom:1px solid rgba(241,122,181,.3);border-radius:0 0 4px 4px}
+.sb-playerhub .sb-ph-auth-modal-extras{position:relative;order:-1;padding-bottom:0!important}
+.sb-playerhub .sb-ph-auth:not(.is-modal)>.sb-ph-auth-modal-extras{display:none}
+.sb-playerhub .sb-ph-auth-close{position:absolute;top:-22px;right:8px;width:44px;height:44px;border:1px solid rgba(241,122,181,.4);border-radius:4px;background:#271238;color:#fff;font-size:18px;cursor:pointer}
+.sb-playerhub .sb-ph-auth-perks{display:grid;gap:8px;margin:0 0 4px;padding:0;list-style:none;color:#d2cad9;font-size:.88rem}
+.sb-playerhub .sb-ph-auth-perks li{padding-left:22px;position:relative}
+.sb-playerhub .sb-ph-auth-perks li::before{content:"✓";position:absolute;left:0;color:#46e08a;font-weight:900}
+.sb-playerhub .sb-ph-auth-perks b{color:#f7f3f8}
+.sb-playerhub .sb-ph-auth.is-modal input:not([type=checkbox]):not([type=radio]):not([type=hidden]){border-radius:4px!important;min-height:48px;background:#271238!important;border:1px solid rgba(170,163,177,.3)!important;font-size:16px}
+body.sb-auth-modal-open{overflow:hidden}
+
+.sb-playerhub .sb-ph-auth-close{position:fixed!important;top:12px!important;right:12px!important;z-index:5}
+.sb-playerhub .sb-ph-auth.is-modal>.sb-ph-auth-modal-extras{border-top:0}
+.sb-playerhub .sb-ph-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 14px;padding:4px;border:1px solid rgba(170,163,177,.25);border-radius:4px;background:#17151c}
+.sb-playerhub .sb-ph-auth-tabs button{min-height:44px;border:0;border-radius:3px;background:transparent;color:#d2cad9;font:inherit;font-weight:800;cursor:pointer}
+.sb-playerhub .sb-ph-auth-tabs button.is-active{background:linear-gradient(90deg,#f7a13c,#ee3f7c);color:#17151c}
+.sb-playerhub .sb-ph-auth.is-modal #sb-ph-register,.sb-playerhub .sb-ph-auth.is-modal #sb-ph-auth-back{display:none}
