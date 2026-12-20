@@ -38,6 +38,7 @@ jobs:
               console.log('== route', route);
               await p.goto('https://player-test.socialboost.nl' + route, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(e => console.log('goto', e.message.slice(0, 100)));
               await p.waitForTimeout(9000);
+              console.log('WIKI', JSON.stringify(await p.evaluate(async () => { try { const t0 = performance.now(); const r = await fetch('/api/wiki'); const j = await r.json(); return { ok: r.ok, keys: Object.keys(j).length, ms: Math.round(performance.now() - t0), packed: performance.getEntriesByType('resource').filter(e => /wiki/.test(e.name)).map(e => e.name.split('/').pop() + ':' + e.transferSize) }; } catch (e) { return { error: String(e) }; } })));
               console.log('BODY', (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 300));
               await p.screenshot({ path: 'ios' + route.replace(/\W/g, '_') + '.png' });
               await ctx.close();
