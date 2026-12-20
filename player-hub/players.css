@@ -4278,3 +4278,73 @@ body.sb-my-leonida-active .sb-ph-reference-header #sb-ph-help-open{justify-self:
 body.sb-my-leonida-active #view,
 body.sb-my-leonida-active #view.is-entering,
 body.sb-my-leonida-active #view.is-leaving{transform:none!important;animation:none!important;transition:none!important;filter:none!important;will-change:auto!important;contain:none!important}
+
+/* ===== Vandaag as one HUD screen: one card language, no duplicated blocks ===== */
+.sb-playerhub[data-screen="today"] [data-screen-block="today"]{margin-top:0;margin-bottom:12px}
+/* HUD hero: compact */
+.sb-playerhub .sb-ph-prog-hero{padding:16px 18px;gap:12px 16px}
+.sb-playerhub .sb-ph-prog-ring{width:84px;height:84px;flex:0 0 84px}
+.sb-playerhub .sb-ph-prog-ring-text strong{font-size:34px}
+.sb-playerhub .sb-ph-prog-eyebrow{white-space:nowrap;letter-spacing:.2em}
+.sb-playerhub .sb-ph-prog-main h2{font-size:clamp(26px,7vw,34px)}
+.sb-playerhub .sb-ph-prog-elite{padding-top:10px}
+.sb-playerhub .sb-ph-prog-elite p{font-size:13px;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Who is playing: a slim switch, not a card with a lecture */
+.sb-playerhub .sb-ph-character-choice{padding:8px!important;border-radius:4px}
+.sb-playerhub .sb-ph-character-choice>div:first-child,.sb-playerhub .sb-ph-character-note,.sb-playerhub .sb-ph-character-active-count,.sb-playerhub .sb-ph-character-rule,.sb-playerhub .sb-ph-character-tabs small{display:none!important}
+.sb-playerhub .sb-ph-character-tabs{margin:0!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
+.sb-playerhub .sb-ph-character-tabs button{min-height:44px!important;padding:6px 8px!important;flex-direction:row!important;justify-content:center;gap:8px!important}
+/* Guest: one slim bar */
+.sb-playerhub .sb-ph-guest-banner{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important}
+.sb-playerhub .sb-ph-guest-banner p{display:none}
+.sb-playerhub .sb-ph-guest-banner strong{font-size:14px;line-height:1.25;flex:1}
+.sb-playerhub .sb-ph-guest-banner .sb-ph-button{flex:0 0 auto;width:auto!important;min-height:42px;padding:0 14px;font-size:13px;white-space:nowrap}
+/* Daily strip: two small tiles side by side */
+.sb-playerhub .sb-ph-daily{grid-template-columns:1fr 1fr!important;gap:8px!important}
+.sb-playerhub .sb-ph-daily-chip{padding:10px 12px!important;gap:10px!important}
+.sb-playerhub .sb-ph-daily-icon{width:32px!important;height:32px!important;flex:0 0 32px}
+.sb-playerhub .sb-ph-daily-chip strong{font-size:14px!important}
+.sb-playerhub .sb-ph-daily-chip a{display:none}
+.sb-playerhub .sb-ph-daily-chip:nth-child(2) strong{font-size:0!important}
+.sb-playerhub .sb-ph-daily-chip:nth-child(2) strong::after{content:"3 per dag · +25 XP";font-size:14px}
+/* Missions: heading, rows, nothing else */
+.sb-playerhub .sb-ph-missions{padding:14px 16px!important}
+.sb-playerhub .sb-ph-missions-heading p,.sb-playerhub .sb-ph-missions-live,.sb-playerhub .sb-ph-mission-period>div:first-child span,.sb-playerhub .sb-ph-missions>p{display:none!important}
+.sb-playerhub .sb-ph-missions-heading h2{font-size:20px!important;margin:4px 0 0!important}
+.sb-playerhub .sb-ph-mission-bonus{font-size:13px!important;padding:8px 10px!important;margin-top:8px!important}
+.sb-playerhub .sb-ph-weekly-details summary span{display:none}
+/* Start steps: one tight card */
+.sb-playerhub .sb-ph-onboarding{padding:14px 16px!important}
+.sb-playerhub .sb-ph-onboarding-head{display:flex!important;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 12px}
+.sb-playerhub .sb-ph-onboarding-head>div:first-child{flex:1 1 60%;min-width:0}
+.sb-playerhub .sb-ph-onboarding-head .sb-ph-eyebrow{white-space:normal}
+.sb-playerhub .sb-ph-onboarding-head p{display:none}
+.sb-playerhub .sb-ph-onboarding-head h2{font-size:21px!important;margin:4px 0 0!important}
+.sb-playerhub .sb-ph-onboarding-bonus{order:3;flex:1 1 100%;width:max-content}
+.sb-playerhub .sb-ph-onboarding-item{padding:10px 12px!important;min-height:0!important}
+.sb-playerhub .sb-ph-onboarding-action{display:none!important}
+/* Things to do: swipe row instead of a tall grid */
+.sb-playerhub .sb-ph-actions{padding:14px 0 14px 14px!important}
+.sb-playerhub .sb-ph-actions-head{padding-right:14px}
+.sb-playerhub .sb-ph-actions-head p{display:none}
+.sb-playerhub .sb-ph-actions-head h2{margin:4px 0 10px!important;font-size:22px!important}
+.sb-playerhub .sb-ph-actions-grid{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 14px 6px 0;-webkit-overflow-scrolling:touch}
+.sb-playerhub .sb-ph-action{flex:0 0 148px;scroll-snap-align:start;padding:12px 12px 14px!important}
+.sb-playerhub .sb-ph-action small{display:none}
+@media (min-width:900px){.sb-playerhub .sb-ph-actions-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}.sb-playerhub .sb-ph-action{flex:initial}}
+.sb-playerhub .sb-ph-reward-teaser{padding:12px 14px!important}
+.sb-playerhub .sb-ph-recent{padding:12px 14px!important}
+/* DOM order is the display order on Vandaag (older rules gave some blocks flex "order" values) */
+.sb-playerhub[data-screen="today"] [data-screen-block="today"]{order:0!important}
+.sb-playerhub #sb-ph-guest-banner{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:12px 14px!important;text-align:left}
+.sb-playerhub #sb-ph-guest-banner>div{flex:1;min-width:0}
+.sb-playerhub #sb-ph-guest-banner strong{display:block;font-size:14px!important;line-height:1.25;text-align:left}
+.sb-playerhub #sb-ph-guest-banner p{display:none!important}
+.sb-playerhub #sb-ph-guest-cta{flex:0 0 auto!important;width:auto!important;min-width:0;min-height:42px;padding:0 14px!important;font-size:13px!important;white-space:nowrap}
+.sb-playerhub .sb-ph-daily-chip:nth-child(2) strong::after{content:"3 per dag"!important}
+/* Guest: the sign-up bar above already asks for an account, so the missions card stays a one-line teaser */
+.sb-playerhub #sb-ph-guest-banner~#player-missions .sb-ph-weekly-details,
+.sb-playerhub #sb-ph-guest-banner~#player-missions .sb-ph-mission-bonus,
+.sb-playerhub #sb-ph-guest-banner~#player-missions .sb-ph-mission-empty a{display:none!important}
+.sb-playerhub #sb-ph-guest-banner~#player-missions .sb-ph-mission-empty{margin:0;padding:12px!important;font-size:14px}
+.sb-playerhub .sb-ph-onboarding-bonus{flex:0 0 auto!important;width:auto!important;align-self:flex-start;padding:5px 10px!important;font-size:11px!important}

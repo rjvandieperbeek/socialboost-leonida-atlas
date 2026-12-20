@@ -394,7 +394,7 @@
             <div class="sb-ph-prog-ring-text"><span>LEVEL</span><strong id="sb-ph-prog-level">${heroModel.level}</strong></div>
           </div>
           <div class="sb-ph-prog-main">
-            <span class="sb-ph-prog-eyebrow">STORY MODE · JOUW VOORTGANG</span>
+            <span class="sb-ph-prog-eyebrow">STORY MODE</span>
             <h2 id="sb-ph-prog-rank">${esc(heroModel.rank)}.</h2>
             <p class="sb-ph-prog-next" id="sb-ph-prog-next">${esc(heroModel.nextText)}</p>
             <div class="sb-ph-prog-bar" role="progressbar" aria-label="Voortgang naar het volgende level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${heroModel.pct}"><span id="sb-ph-prog-fill" style="width:${heroModel.pct}%"></span></div>
@@ -2477,7 +2477,14 @@
       const premiumHeading = [...root.querySelectorAll('.sb-ph-section-heading')].find(el => /SocialBoost Premium/.test(el.textContent));
       if (premiumHeading) premiumHeading.dataset.screenBlock = 'profile';
       const progXp = document.getElementById('sb-ph-prog-xp');
-      if (progXp && /^0\s*XP/.test(progXp.textContent)) { const ob = root.querySelector('#player-overview'), ns = root.querySelector('#sb-ph-next-step'); if (ob && ns) ns.before(ob); }
+      // One calm order on Vandaag: HUD, who is playing, the one next step, sign-up (guests), start steps (new players),
+      // daily strip and missions, things to do, reward, recent activity.
+      {
+        const isNew = Boolean(progXp && /^0\s*XP/.test(progXp.textContent));
+        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
+        let ref = root.querySelector('#sb-ph-prog-hero');
+        sequence.forEach(sel => { const el = root.querySelector(sel); if (el && ref) { ref.after(el); ref = el; } });
+      }
       const screenOf = el => el?.closest('[data-screen-block]')?.dataset.screenBlock || null;
       const setScreen = (name, options = {}) => {
         if (!BLOCKS[name]) name = 'today';
