@@ -294,9 +294,10 @@ jobs:
           ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o UserKnownHostsFile=$HOME/.ssh/known_hosts "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'set -eu; docroot="$HOME/player-test.socialboost.nl";
           grep -qF "/player-hub/players.js" "$docroot/index.html";
           grep -qF "/player-hub/players.css" "$docroot/index.html";
-          sed -i "s|/player-hub/players.js?v=20261219-1|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.js?v=20261219-2|/player-hub/players.js?v=20261219-3|g; s|/player-hub/players.css?v=20261219-1|/player-hub/players.css?v=20261219-3|g; s|/player-hub/players.css?v=20261219-2|/player-hub/players.css?v=20261219-3|g" "$docroot/index.html";
-          grep -qF "/player-hub/players.js?v=20261219-3" "$docroot/index.html";
-          grep -qF "/player-hub/players.css?v=20261219-3" "$docroot/index.html";
+          ver="$(date -u +%Y%m%d%H%M)";
+          sed -i -E "s#(/player-hub/players\\.js)(\\?v=[A-Za-z0-9._-]+)?\"#\\1?v=$ver\"#g; s#(/player-hub/players\\.css)(\\?v=[A-Za-z0-9._-]+)?\"#\\1?v=$ver\"#g" "$docroot/index.html";
+          grep -qF "/player-hub/players.js?v=$ver" "$docroot/index.html";
+          grep -qF "/player-hub/players.css?v=$ver" "$docroot/index.html";
           if ! grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"; then sed -i "/player-hub\\/players.js/a\\  <script src=\\\"/scripts/socialboost-content.js?v=20261219-1\\\"><\\/script>" "$docroot/index.html"; fi
           if ! grep -qF "/scripts/socialboost-content.css" "$docroot/index.html"; then sed -i "/player-hub\\/players.css/a\\  <link rel=\\\"stylesheet\\\" href=\\\"/scripts/socialboost-content.css?v=20261219-1\\\">" "$docroot/index.html"; fi
           grep -qF "/scripts/socialboost-content.js" "$docroot/index.html"
