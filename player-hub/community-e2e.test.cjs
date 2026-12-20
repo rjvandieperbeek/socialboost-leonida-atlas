@@ -213,10 +213,10 @@ const { URL } = require('node:url');
     page.on('requestfinished', request => pendingRequests.delete(request));
     page.on('requestfailed', request => pendingRequests.delete(request));
     // Heavy decorative media (intro video, artwork) never settles on slow runners; the test checks UI, not media.
-    await page.route(/\.(mp4|webm)(\?.*)?$|\/images\/artwork\//, route => route.abort());
+    await page.route('**/*', route => ['image', 'media'].includes(route.request().resourceType()) ? route.abort() : route.fallback());
     let nativeResponse;
     try {
-      nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'networkidle', timeout: 60000 });
+      nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'domcontentloaded', timeout: 60000 });
     } catch (error) {
       console.error('DIAGNOSTIC goto failed:', error.message.split('\n')[0]);
       console.error('DIAGNOSTIC open requests:', JSON.stringify([...pendingRequests.keys()].map(request => request.method() + ' ' + request.url().slice(0, 160)).slice(0, 12)));
