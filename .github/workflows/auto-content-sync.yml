@@ -40,6 +40,13 @@ jobs:
           path: socialboost-source
           persist-credentials: false
 
+      - name: Checkout current Player Hub UI (redesign branch)
+        uses: actions/checkout@v4
+        with:
+          ref: player-hub/progress-premium-polish
+          path: socialboost-ui
+          persist-credentials: false
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -121,10 +128,11 @@ jobs:
           python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
           echo "Installing the complete SocialBoost Player Hub extension into the integrated site"
           mkdir -p site/player-hub
-          cp ../socialboost-source/player-hub/players.js site/player-hub/players.js
-          cp ../socialboost-source/player-hub/players.css site/player-hub/players.css
-          cp ../socialboost-source/player-hub/socialboost-content.js site/socialboost-content.js
-          cp ../socialboost-source/player-hub/ux-demo.html site/ux-demo.html
+          cp ../socialboost-ui/player-hub/players.js site/player-hub/players.js
+          cp ../socialboost-ui/player-hub/players.css site/player-hub/players.css
+          cp ../socialboost-ui/scripts/socialboost-content.js site/socialboost-content.js
+          cp ../socialboost-ui/scripts/socialboost-content.css site/socialboost-content.css
+          cp ../socialboost-ui/player-hub/ux-demo.html site/ux-demo.html
           mkdir -p site/content
           cp ../socialboost-source/content/socialboost_news.json site/content/socialboost_news.json
           cp ../socialboost-source/content/socialboost_videos.json site/content/socialboost_videos.json
@@ -146,7 +154,7 @@ jobs:
           grep -q 'data-route="glitches"' site/index.html || { echo "::error::Glitches route missing from site/index.html"; exit 1; }
           grep -q 'socialboost-player-hub-css' site/index.html || { echo "::error::Player Hub stylesheet is not linked from site/index.html"; exit 1; }
           grep -q 'socialboost-player-hub-js' site/index.html || { echo "::error::Player Hub JavaScript is not linked from site/index.html"; exit 1; }
-          grep -q 'EXTRA_PAGES.players = renderPlayers' ../socialboost-source/player-hub/players.js || { echo "::error::Player Hub route registration missing from source"; exit 1; }
+          grep -q 'EXTRA_PAGES.players = renderPlayers' ../socialboost-ui/player-hub/players.js || { echo "::error::Player Hub route registration missing from source"; exit 1; }
           grep -q 'EXTRA_PAGES.glitches = function renderGlitches' site/more.js || { echo "::error::Native Glitches route registration missing"; exit 1; }
           grep -q "'media', 'glitches'" site/shell.js || { echo "::error::Glitches missing from Browse sidebar group"; exit 1; }
           grep -q 'SocialBoost quick route search' site/shell.js || { echo "::error::Ctrl+K quick search integration missing"; exit 1; }
