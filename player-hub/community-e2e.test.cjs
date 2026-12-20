@@ -192,7 +192,7 @@ const { URL } = require('node:url');
     await page.locator('#sb-ph-help-open').waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForFunction(() => window.__nativeSessionMockHits > 0, null, { timeout: 15000 }).catch(async () => {
       const info = await page.evaluate(() => ({
-        hash: location.hash,
+        hash: window.location.hash,
         bodyClass: document.body.className,
         dataPage: document.body.dataset.page || null,
         hasHub: Boolean(document.getElementById('sb-ph-help-open')),
@@ -201,7 +201,7 @@ const { URL } = require('node:url');
         fetchIsMock: String(window.fetch).includes('__nativeSessionMockHits'),
         mockHitsType: typeof window.__nativeSessionMockHits,
         fetchHead: String(window.fetch).replace(/\s+/g, ' ').slice(0, 110),
-        sessionResourceEntries: performance.getEntriesByType('resource').filter(entry => entry.name.includes('/api/v1/session')).length,
+        sessionResourceEntries: window.performance.getEntriesByType('resource').filter(entry => entry.name.includes('/api/v1/session')).length,
         scriptsLoaded: Array.from(document.scripts).map(script => (script.src || '').split('/').pop()).filter(Boolean).slice(-8)
       })).catch(error => ({ evaluateError: error.message }));
       throw new Error('Native Player Hub never requested /api/v1/session. page: ' + JSON.stringify(info) + '; sessionCalls: ' + JSON.stringify(calls.filter(call => call.path === '/session')) + '; sessionResponses: ' + JSON.stringify(nativeSessionResponses) + '; pageErrors: ' + JSON.stringify(pageErrors) + '; console: ' + JSON.stringify(nativeConsole.slice(0, 12)));
@@ -222,6 +222,8 @@ const { URL } = require('node:url');
       const sessionMockHits = await page.evaluate(() => window.__nativeSessionMockHits || 0);
       throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; session mock hits: ' + sessionMockHits + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
     });
+    // On a phone the Community entry lives in the navigation drawer: open it the way a player does.
+    await page.locator('#sb-ph-reference-menu').click();
     await page.locator('#sb-ph-command-community').click();
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#sb-ph-community-feed').waitFor({ state: 'visible', timeout: 10000 });
