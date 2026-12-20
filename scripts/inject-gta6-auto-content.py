@@ -30,5 +30,7 @@ if 'src="auto-content.js"' not in page:
     if "</body>" not in page:
         raise SystemExit("Cannot find </body> in upstream ui/index.html")
     page=page.replace("</body>",'  <script src="/auto-content.js" defer></script>\n</body>',1)
+import re as _re
+page=_re.sub(r'((?:src|href)="/?auto-content\.(?:js|css))"',r'\1?v=20261220b"',page)
 index.write_text(page,encoding="utf-8")
 print("Copied SocialBoost auto-content assets into the temporary build.")
