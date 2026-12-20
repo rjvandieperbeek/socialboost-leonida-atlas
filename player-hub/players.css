@@ -4422,3 +4422,9 @@ body.sb-my-leonida-active #view.is-leaving{transform:none!important;animation:no
 .sb-elite-steps small{color:#aaa3b1;font-size:13px}
 .sb-elite-note{margin:14px 0 0;color:#aaa3b1;font-size:13px;line-height:1.5}
 .sb-elite-cta{display:inline-block;margin-top:14px;color:#ffb16e;font-weight:800;text-decoration:none}
+
+/* Profiel: settings and profile form use the same card language as the other blocks. */
+.sb-playerhub .sb-ph-settings-panel,.sb-playerhub .sb-ph-card.sb-ph-profile{border-radius:4px;border:1px solid rgba(170,163,177,.2);background:linear-gradient(180deg,#1e1527,#17151c);box-shadow:none}
+.sb-playerhub .sb-ph-settings-panel>summary{border-radius:4px}
+.sb-playerhub .sb-ph-profile input,.sb-playerhub .sb-ph-profile select,.sb-playerhub .sb-ph-profile textarea,.sb-playerhub .sb-ph-settings-panel input,.sb-playerhub .sb-ph-settings-panel select{border-radius:4px;border:1px solid rgba(170,163,177,.28);background:#271238;color:#f7f3f8}
+.sb-playerhub .sb-ph-profile .sb-ph-avatar,.sb-playerhub .sb-ph-profile [class*=avatar]{border-radius:4px}
