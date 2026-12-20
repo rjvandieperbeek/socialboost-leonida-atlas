@@ -4272,3 +4272,9 @@ body.sb-my-leonida-active .sb-ph-reference-header #sb-ph-help-open{justify-self:
   body.sb-my-leonida-active .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-brand{flex:1 1 0}
   body.sb-my-leonida-active .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-account{order:2;padding:0 12px;font-size:12px}
 }
+
+/* A transformed ancestor turns position:fixed into position:absolute. Keep the route container
+   transform-free while Mijn Leonida is active so the bottom navigation is always viewport-fixed. */
+body.sb-my-leonida-active #view,
+body.sb-my-leonida-active #view.is-entering,
+body.sb-my-leonida-active #view.is-leaving{transform:none!important;animation:none!important;transition:none!important;filter:none!important;will-change:auto!important;contain:none!important}
