@@ -4654,3 +4654,16 @@ html:has(.sb-content-hub),body:has(.sb-content-hub){overflow-x:clip}
 .sb-playerhub .sb-ph-community-card .sb-ph-share-option:has(input:checked),.sb-playerhub .sb-ph-community-card .sb-ph-visibility-option:has(input:checked){border-color:#f17ab5;background:rgba(241,122,181,.1)}
 .sb-playerhub .sb-ph-community:not([hidden]){z-index:2147483000!important}
 @media(min-width:1024px){.sb-playerhub .sb-ph-community:not([hidden]){padding-left:calc(260px + clamp(12px,3vw,34px))!important;padding-top:70px!important}}
+
+/* Account status strip: clear "you are logged in" signal */
+.sb-playerhub .sb-ph-session{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px 18px;border:1px solid rgba(99,220,235,.4);border-radius:4px;background:linear-gradient(110deg,#1e1527,#17262d)}
+.sb-playerhub .sb-ph-session[hidden]{display:none!important}
+.sb-playerhub .sb-ph-session-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#46e08a;box-shadow:0 0 0 4px rgba(70,224,138,.18)}
+.sb-playerhub .sb-ph-session>div{min-width:0;flex:1}
+.sb-playerhub .sb-ph-session strong{display:block;color:#f7f3f8;font-size:.95rem;overflow-wrap:anywhere}
+.sb-playerhub .sb-ph-session p{margin:3px 0 0;color:#aaa3b1;font-size:.8rem}
+.sb-playerhub .sb-ph-session-admin{margin-left:8px;padding:2px 7px;border-radius:3px;background:linear-gradient(90deg,#f7a13c,#ee3f7c);color:#17151c;font-size:.68rem;letter-spacing:.06em}
+.sb-playerhub .sb-ph-session-admin[hidden]{display:none}
+@media(max-width:560px){.sb-playerhub .sb-ph-session{flex-wrap:wrap}.sb-playerhub .sb-ph-session-community{width:100%}}
+.sb-playerhub .sb-ph-guest-banner[hidden]{display:none!important}
+.sb-playerhub #sb-ph-guest-banner[hidden]{display:none!important}

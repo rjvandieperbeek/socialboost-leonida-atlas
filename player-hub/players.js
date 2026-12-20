@@ -663,6 +663,11 @@
           <div><strong>Je voortgang staat alleen in deze browser</strong><p>Maak gratis een account om je profiel en voortgang veilig te bewaren en op andere apparaten verder te gaan.</p></div>
           <button type="button" class="sb-ph-button" id="sb-ph-guest-cta">Maak gratis account <span aria-hidden="true">→</span></button>
         </section>
+        <section class="sb-ph-session" id="sb-ph-session" aria-label="Accountstatus" hidden>
+          <span class="sb-ph-session-dot" aria-hidden="true"></span>
+          <div><strong>Ingelogd als <span id="sb-ph-session-email">je account</span> <b class="sb-ph-session-admin" id="sb-ph-session-admin" hidden>ADMIN</b></strong><p>Je XP en voortgang worden bij dit account bewaard.</p></div>
+          <button type="button" class="sb-ph-button sb-ph-session-community" id="sb-ph-session-community">Community</button>
+        </section>
 <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
           <div class="sb-ph-missions-heading">
             <div><span class="sb-ph-eyebrow">ELKE DAG EEN NIEUWE UITDAGING</span><h2 id="sb-ph-missions-title">Missies in Leonida</h2><p>Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.</p></div>
@@ -1733,6 +1738,10 @@
           isAccountAuthenticated = true;
           authStatus.textContent = 'Je account is gekoppeld. Je Mijn Leonida-profiel staat klaar.';
           authUser.textContent = result.data.user?.email || 'Je account';
+          { const se=document.getElementById('sb-ph-session-email'); if(se) se.textContent=result.data.user?.email||'je account';
+            const ss=document.getElementById('sb-ph-session'); if(ss) ss.hidden=false;
+            const gb=document.getElementById('sb-ph-guest-banner'); if(gb) gb.hidden=true;
+            const ru=document.getElementById('sb-ph-reference-user'); if(ru) ru.textContent='Ingelogd'; }
           signedIn.hidden = false;
           authForm.hidden = true;
           const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
@@ -2107,6 +2116,7 @@
       try {
         const data = await apiRequest('admin/users', null, 'GET');
         if (ownerTools) ownerTools.hidden = false;
+        { const ad=document.getElementById('sb-ph-session-admin'); if(ad) ad.hidden=false; }
         ownerUserCache = Array.isArray(data.users) ? data.users : [];
         ownerCurrentUserId = String(data.currentUserId || '');
         const counts = data.counts || {};
@@ -2172,6 +2182,7 @@
         });
         isAccountAuthenticated = false;
         if (communityPanel) communityPanel.hidden = true;
+        { const ss=document.getElementById('sb-ph-session'); if(ss) ss.hidden=true; const gb=document.getElementById('sb-ph-guest-banner'); if(gb) gb.hidden=false; }
         updateOnboarding();
         signedIn.hidden = true;
         authForm.hidden = false;
@@ -2194,6 +2205,7 @@
       try {
         await apiRequest('logout', {});
         isAccountAuthenticated = false;
+        { const ss=document.getElementById('sb-ph-session'); if(ss) ss.hidden=true; const gb=document.getElementById('sb-ph-guest-banner'); if(gb) gb.hidden=false; }
         updateOnboarding();
         signedIn.hidden = true;
         authForm.hidden = false;
@@ -2486,9 +2498,10 @@
       loadAchievementSharePicker();
       } catch(error) { communityMessage('sb-ph-community-privacy-message',error.message); }
       const mod=document.getElementById('sb-ph-moderation-panel');
-      try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; }
+      try { await apiRequest('community/moderation/queue',null,'GET'); if(mod)mod.hidden=false; const ad=document.getElementById('sb-ph-session-admin'); if(ad){ad.hidden=false;ad.textContent='ADMIN · MODERATOR';} }
       catch(error){ if(mod)mod.hidden=true; }
     };
+    document.getElementById('sb-ph-session-community')?.addEventListener('click',()=>openCommunity());
     const openCommunity=()=>{if(!isAccountAuthenticated)return;if(communityPanel){communityPanel.hidden=false;document.getElementById('sb-ph-community-close')?.focus();}};
     const closeCommunity=()=>{if(communityPanel)communityPanel.hidden=true;document.getElementById('sb-ph-community-open')?.focus();};
     document.getElementById('sb-ph-community-open')?.addEventListener('click',openCommunity);
@@ -2507,7 +2520,7 @@
       const root = document.querySelector('.sb-playerhub');
       if (!root) return;
       const BLOCKS = {
-        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
+        today: ['.sb-ph-workspace-intro', '#sb-ph-session', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
         journey: ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband', '.sb-ph-next-milestone', '.sb-ph-section-heading#player-achievements', '.sb-ph-achievements-details', '.sb-ph-all-milestones', '.sb-ph-xp-history', '#player-rewards', '#sb-ph-map-progress', '.sb-ph-map-feature'],
         profile: ['#sb-ph-psummary', '#sb-ph-pachievements', '#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
@@ -2521,7 +2534,7 @@
       // daily strip and missions, things to do, reward, recent activity.
       {
         const isNew = Boolean(progXp && /^0\s*XP/.test(progXp.textContent));
-        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
+        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-session', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
         let ref = root.querySelector('#sb-ph-prog-hero');
         sequence.forEach(sel => { const el = root.querySelector(sel); if (el && ref) { ref.after(el); ref = el; } });
       }
