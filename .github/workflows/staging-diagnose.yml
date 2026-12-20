@@ -21,6 +21,24 @@ jobs:
           done
           curl -sI -m 30 https://player-test.socialboost.nl/ | head -12
           curl -s -m 30 https://player-test.socialboost.nl/ | grep -oE '<(script|link)[^>]+(src|href)="[^"]+"' | head -40
+      - name: Home page hang stack
+        run: |
+          mkdir -p /tmp/h && cd /tmp/h && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > h.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
+            const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+            const p = await ctx.newPage();
+            const cdp = await ctx.newCDPSession(p);
+            await cdp.send('Debugger.enable');
+            cdp.on('Debugger.paused', e => { console.log('PAUSED reason', e.reason); e.callFrames.slice(0, 10).forEach(f => console.log('   ', f.functionName || '(anon)', f.url.split('/').slice(-2).join('/'), f.location.lineNumber + 1)); });
+            p.goto('https://player-test.socialboost.nl/', { waitUntil: 'commit', timeout: 40000 }).catch(() => {});
+            for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 7000)); await cdp.send('Debugger.pause').catch(e => console.log('pause err', e.message)); await new Promise(r => setTimeout(r, 1500)); await cdp.send('Debugger.resume').catch(() => {}); }
+            await b.close();
+          })();
+          JS
+          timeout 100 node h.cjs || echo "exit $?"
       - name: Browser check
         run: |
           mkdir -p /tmp/b && cd /tmp/b && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
