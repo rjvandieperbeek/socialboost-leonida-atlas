@@ -71,9 +71,9 @@ jobs:
       - name: Publish refreshed feeds to the test website only
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          printf '%s\\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
           ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
           SSH_CMD="ssh -4 -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=2 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
