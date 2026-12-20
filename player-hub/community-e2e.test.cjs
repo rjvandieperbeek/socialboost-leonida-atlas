@@ -267,6 +267,12 @@ const { URL } = require('node:url');
       const sessionMockHits = await page.evaluate(() => window.__nativeSessionMockHits || 0);
       throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; session mock hits: ' + sessionMockHits + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
     });
+    // The host app may show its one-time spoiler prompt first; a player dismisses it (Escape) before tapping.
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      if (await page.locator('dialog[open]').count() === 0) break;
+      await page.keyboard.press('Escape').catch(() => {});
+      await page.waitForTimeout(350);
+    }
     // On a phone Community is one of the five fixed places in the bottom navigation: tap it the way a player does.
     progress.push('step L264');
     await page.locator('#sb-ph-bottomnav [data-bottomnav-community]').click();
