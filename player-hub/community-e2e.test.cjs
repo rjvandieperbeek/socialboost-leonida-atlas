@@ -282,6 +282,12 @@ const { URL } = require('node:url');
     assert.equal(pageErrors.length, 0, 'native Player Hub Community must not produce JavaScript errors: ' + pageErrors.join('; '));
 
     console.log(JSON.stringify({ passed: true, nativeCommunity: true, calls: calls.length, shareTypes: sharePosts.map(call => call.body.resourceType), pageErrors }, null, 2));
+  } catch (error) {
+    const byPath = {};
+    for (const call of calls) byPath[call.method + ' ' + call.path] = (byPath[call.method + ' ' + call.path] || 0) + 1;
+    console.error('DIAGNOSTIC api calls by path:', JSON.stringify(byPath));
+    try { console.error('DIAGNOSTIC renders:', JSON.stringify(await page.evaluate(() => ({ hubs: document.querySelectorAll('.sb-playerhub').length, navs: document.querySelectorAll('#sb-ph-bottomnav').length, renderCount: window.__sbRenderCount || null })))); } catch { /* page may be unreachable */ }
+    throw error;
   } finally {
     await browser.close();
   }

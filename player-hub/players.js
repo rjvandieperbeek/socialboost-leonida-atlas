@@ -157,6 +157,7 @@
   }
 
   function renderMyLeonida() {
+    window.__sbRenderCount = (window.__sbRenderCount || 0) + 1;
     const publicParams = new URLSearchParams(location.hash.split('?')[1] || '');
     const publicProfileToken = publicParams.get('public') || ''; const publicProfileMatch = /^[A-Za-z0-9_-]{22}$/.test(publicProfileToken) ? [null,publicProfileToken] : null;
     const publicShareToken = publicParams.get('share') || ''; const publicShareMatch = /^[a-f0-9]{64}$/.test(publicShareToken) ? [null,publicShareToken] : null;
