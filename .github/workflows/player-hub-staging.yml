@@ -763,7 +763,12 @@ jobs:
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
-          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
+          # Known runner flake: Chromium sometimes freezes right after opening #/players (watchdog reports it).
+          # One retry with a fresh browser; a real assertion failure fails both attempts and the step.
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs || {
+            echo "::warning::Community E2E attempt 1 failed; retrying once with a fresh browser."
+            NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
+          }
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}

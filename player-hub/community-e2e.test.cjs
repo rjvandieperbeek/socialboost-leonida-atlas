@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const { URL } = require('node:url');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, args: ['--disable-dev-shm-usage'] });
   // Block the host service worker so Playwright's API mocks also cover the native Player Hub.
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const page = await context.newPage();
@@ -14,7 +14,7 @@ const { URL } = require('node:url');
   page.on('console', message => { if (message.type() === 'error') progress.push(Date.now() + ' console.error ' + message.text().slice(0, 160)); });
   const watchdog = setTimeout(async () => {
     setTimeout(() => { console.error('DIAGNOSTIC WATCHDOG: hard exit (browser unresponsive to CDP)'); process.exit(1); }, 25000).unref();
-    console.error('DIAGNOSTIC WATCHDOG: test stalled for 180s. Last events:', JSON.stringify(progress.filter(e => !/console.error/.test(e)).slice(-8)));
+    console.error('DIAGNOSTIC WATCHDOG: test stalled for 120s. Last events:', JSON.stringify(progress.filter(e => !/console.error/.test(e)).slice(-8)));
     try {
       const cdp = await context.newCDPSession(page);
       const paused = new Promise(resolve => cdp.on('Debugger.paused', event => resolve(event.callFrames.slice(0, 12).map(frame => (frame.functionName || '(anon)') + ' ' + frame.url.split('/').slice(-2).join('/') + ':' + (frame.location.lineNumber + 1) + ':' + frame.location.columnNumber))));
@@ -28,7 +28,7 @@ const { URL } = require('node:url');
       console.error('DIAGNOSTIC WATCHDOG state:', JSON.stringify(state));
     } catch (error) { console.error('DIAGNOSTIC WATCHDOG evaluate failed:', error.message); }
     process.exit(1);
-  }, 180000);
+  }, 120000);
   watchdog.unref();
   const calls = [];
   const pageErrors = [];
