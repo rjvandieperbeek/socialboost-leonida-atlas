@@ -2,9 +2,9 @@
 const { chromium } = require('playwright');
 const { execSync } = require('node:child_process');
 const MODE = process.argv[2] || 'players-blockimg';
-const TARGET = MODE.startsWith('map') || MODE.startsWith('no-') || MODE==='none' ? '#/map' : (MODE.startsWith('glitches') ? '#/glitches' : '#/players');
+const TARGET = MODE.startsWith('map') || MODE.startsWith('no-') || MODE==='none' || MODE.startsWith('x:') ? '#/map' : (MODE.startsWith('glitches') ? '#/glitches' : '#/players');
 const BLOCK = true;
-const BLOCKRE = { 'no-playersjs': /\/players\.js/, 'no-playerscss': /\/players\.css/, 'no-content': /socialboost-content/, 'no-3p': null, 'none': /^$/ }[MODE];
+const BLOCKRE = MODE.startsWith('x:') ? new RegExp(MODE.slice(2)) : { 'no-playersjs': /\/players\.js/, 'no-playerscss': /\/players\.css/, 'no-content': /socialboost-content/, 'no-3p': null, 'none': /^$/ }[MODE];
 const urls = [];
 (async () => {
   console.log('PROBE mode', MODE, TARGET, 'blockImages=' + BLOCK);
@@ -15,14 +15,14 @@ const urls = [];
   if (BLOCK) await page.route('**/*', route => ['image', 'media'].includes(route.request().resourceType()) ? route.abort() : route.fallback());
   await page.route('**/api/v1/session*', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { available: true, authenticated: false, csrfToken: 'a'.repeat(64), googleClientId: '' } }) }));
   page.on('request', request => { const u = request.url(); if (/\.(js|css)(\?|$)/.test(u) || !u.startsWith('https://player-test.socialboost.nl')) urls.push(u.slice(0, 110)); });
-  if (MODE.startsWith('no-') || MODE === 'none') await page.route('**/*', route => { const u = route.request().url(); const third = !u.startsWith('https://player-test.socialboost.nl'); if (MODE === 'no-3p' ? third : BLOCKRE.test(u)) return route.abort(); return route.fallback(); });
+  if (MODE.startsWith('no-') || MODE === 'none' || MODE.startsWith('x:')) await page.route('**/*', route => { const u = route.request().url(); const third = !u.startsWith('https://player-test.socialboost.nl'); if (MODE === 'no-3p' ? third : BLOCKRE.test(u)) return route.abort(); return route.fallback(); });
   page.on('crash', () => console.log('PROBE page crashed'));
   const cdp = await context.newCDPSession(page);
   cdp.on('Tracing.dataCollected', ({ value }) => { for (const e of value) events.push(e); });
   await cdp.send('Tracing.start', { transferMode: 'ReturnAsStream', categories: 'devtools.timeline,v8.execute,disabled-by-default-devtools.timeline' }).catch(error => console.log('PROBE trace start failed', error.message));
   await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForTimeout(4000);
-  console.log('PROBE urls', JSON.stringify([...new Set(urls)].slice(0, 40)));
+  
   const idle = await Promise.race([page.evaluate(() => 'idle ok'), new Promise(resolve => setTimeout(() => resolve('BUSY at idle (no hash change yet)'), 8000))]);
   console.log('PROBE idle check:', idle);
   const t0 = Date.now();

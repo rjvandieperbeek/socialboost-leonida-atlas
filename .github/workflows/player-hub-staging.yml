@@ -763,10 +763,10 @@ jobs:
       - name: Probe hash-change freeze on staging (diagnostic, non-blocking)
         if: always()
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 7
         run: |
-          for mode in none no-playersjs no-playerscss no-content no-3p; do
-            NODE_PATH=/tmp/playerhub-browser/node_modules timeout 50 node player-hub/hash-freeze-probe.cjs $mode || true
+          for mode in x:splash.js x:map3d.js x:home.js x:/map.js x:leaflet.js x:i18n.js; do
+            NODE_PATH=/tmp/playerhub-browser/node_modules timeout 40 node player-hub/hash-freeze-probe.cjs $mode || true
           done
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
