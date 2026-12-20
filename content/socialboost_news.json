@@ -1,6 +1,21 @@
 {
-  "updatedAt": "2026-12-20T10:47:30.270119+00:00",
+  "updatedAt": "2026-12-20T17:54:47.865009+00:00",
   "items": [
+    {
+      "id": "https://www.ign.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-says-bioshock-and-judas-creator-ken-levine",
+      "title": "GTA 6 Has \"Given a Spark to the Whole Industry,\" Says BioShock and Judas Creator Ken Levine",
+      "summary": "Legendary game designer Ken Levine (BioShock, BioShock Infinite, System Shock 2) works for Take-Two Interactive, parent company of Rockstar Games. And so when I caught up with him following the debut of his new game Judas's new trailer at this year's Game Awards, one of the topics I wanted to ask about was how he felt about GTA 6, which has been shattering c",
+      "publishedAt": "2026-12-20T15:05:00+00:00",
+      "category": "GTA VI News",
+      "topic": "Discovery",
+      "source": "IGN",
+      "channelName": "IGN",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.ign.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-says-bioshock-and-judas-creator-ken-levine",
+      "verificationStatus": "Redactionele berichtgeving · externe uitgever",
+      "gameMode": "Niet bevestigd",
+      "videoId": ""
+    },
     {
       "id": "https://kotaku.com/newly-discovered-gta-6-glitch-lets-you-keep-and-customize-the-tank-2001011124",
       "title": "Newly Discovered GTA 6 Glitch Lets You Keep And Customize The Tank",
@@ -1485,21 +1500,6 @@
       "verificationStatus": "Officiële bron",
       "gameMode": "Niet bevestigd",
       "videoId": "T95WGWkx7P0"
-    },
-    {
-      "id": "https://www.youtube.com/shorts/TIPlpDAsfWo",
-      "title": "Grand Theft Auto VI: Pre-Load Now",
-      "summary": "Open de oorspronkelijke publicatie voor de volledige berichtgeving.",
-      "publishedAt": "2026-11-10T13:55:42+00:00",
-      "category": "GTA VI News",
-      "topic": "Discovery",
-      "source": "Rockstar Games YouTube",
-      "channelName": "Rockstar Games YouTube",
-      "sourceType": "Official",
-      "sourceUrl": "https://www.youtube.com/shorts/TIPlpDAsfWo",
-      "verificationStatus": "Officiële bron",
-      "gameMode": "Niet bevestigd",
-      "videoId": "TIPlpDAsfWo"
     }
   ]
 }

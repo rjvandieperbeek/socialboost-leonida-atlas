@@ -1,6 +1,36 @@
 {
-  "updatedAt": "2026-12-20T10:47:30.268711+00:00",
+  "updatedAt": "2026-12-20T17:54:47.863867+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=WvNj7eWx024",
+      "title": "GTA 6 - NEW Lucia Invisible Glitch! (Working After Patch)",
+      "summary": "Geen beschrijving toegevoegd. Bekijk de oorspronkelijke video; deze tip is nog niet onafhankelijk getest.",
+      "publishedAt": "2026-12-20T16:07:35+00:00",
+      "category": "Glitches",
+      "topic": "Discovery",
+      "source": "LaazrGaming YouTube",
+      "channelName": "LaazrGaming YouTube",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=WvNj7eWx024",
+      "verificationStatus": "Community · niet geverifieerd",
+      "gameMode": "Niet bevestigd",
+      "videoId": "WvNj7eWx024"
+    },
+    {
+      "id": "https://www.youtube.com/watch?v=-ymynh5Ng80",
+      "title": "GTA 6 - I Found The REAL BACK TO THE FUTURE CAR! (Secret Easter Egg)",
+      "summary": "Geen beschrijving toegevoegd. Bekijk de oorspronkelijke video; deze tip is nog niet onafhankelijk getest.",
+      "publishedAt": "2026-12-20T13:47:46+00:00",
+      "category": "Discoveries",
+      "topic": "Cheats & secrets",
+      "source": "DPJ YouTube",
+      "channelName": "DPJ YouTube",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=-ymynh5Ng80",
+      "verificationStatus": "Community · niet geverifieerd",
+      "gameMode": "Niet bevestigd",
+      "videoId": "-ymynh5Ng80"
+    },
     {
       "id": "https://www.youtube.com/watch?v=QeICyAO3EGw",
       "title": "GTA 6 secret Car Location 🤩 #gta6 #gaming #shorts",
@@ -1534,36 +1564,6 @@
       "videoId": "XfqOHvuCf9M",
       "verificationStatus": "Community · niet geverifieerd",
       "status": "Niet onafhankelijk getest"
-    },
-    {
-      "id": "https://www.youtube.com/shorts/QPBgswPtv2c",
-      "title": "GTA 6 FREE Legendary SILENCED Sniper! (Internal Affairs FF-SR)",
-      "summary": "Geen beschrijving toegevoegd. Bekijk de oorspronkelijke video; deze tip is nog niet onafhankelijk getest.",
-      "publishedAt": "2026-11-30T02:02:59+00:00",
-      "category": "GTA VI News",
-      "topic": "Discovery",
-      "source": "Caspahz YouTube",
-      "channelName": "Caspahz YouTube",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/shorts/QPBgswPtv2c",
-      "verificationStatus": "Community · niet geverifieerd",
-      "gameMode": "Niet bevestigd",
-      "videoId": "QPBgswPtv2c"
-    },
-    {
-      "id": "https://www.youtube.com/watch?v=pFiNvV8etO8",
-      "title": "The BEST Sniper In GTA 6 (Silenced Internal Affairs FF-SR)",
-      "summary": "Geen beschrijving toegevoegd. Bekijk de oorspronkelijke video; deze tip is nog niet onafhankelijk getest.",
-      "publishedAt": "2026-11-30T01:33:15+00:00",
-      "category": "GTA VI News",
-      "topic": "Discovery",
-      "source": "Caspahz YouTube",
-      "channelName": "Caspahz YouTube",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=pFiNvV8etO8",
-      "verificationStatus": "Community · niet geverifieerd",
-      "gameMode": "Niet bevestigd",
-      "videoId": "pFiNvV8etO8"
     }
   ]
 }
