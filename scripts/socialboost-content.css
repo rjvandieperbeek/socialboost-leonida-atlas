@@ -36,3 +36,40 @@
 .sb-content-empty{grid-column:1/-1;margin:0;padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px;line-height:1.6;}
 @media(max-width:900px){.sb-content-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.sb-content-hero{grid-template-columns:minmax(0,1fr) minmax(190px,.55fr);}}
 @media(max-width:620px){.sb-content-hero{grid-template-columns:1fr;padding:18px;border-radius:17px;}.sb-content-hero-stat{padding:16px;}.sb-content-card-grid,.sb-content-video-grid{grid-template-columns:1fr;}.sb-content-section-head{align-items:flex-start;flex-direction:column;gap:8px;}.sb-content-filters{gap:6px;}.sb-content-filters button{padding:8px 11px;font-size:11px;}}
+
+/* Glitches & Clips: GTA 6 HQ look, click-to-load videos. */
+.sb-clips-intro{margin:20px 0 18px;padding:clamp(18px,3vw,30px);border:1px solid rgba(240,205,225,.28);border-radius:4px;background:linear-gradient(160deg,#2b1052 0%,#1e1527 62%)}
+.sb-clips-intro h2{margin:8px 0 12px;font-size:clamp(40px,9vw,76px);line-height:.95;font-weight:900;font-stretch:66%;letter-spacing:-.01em;color:#f7f3f8}
+.sb-clips-intro h2 em{font-style:normal;color:#f17ab5}
+.sb-clips-privacy{margin:0;max-width:720px;padding:12px 14px;border:1px solid rgba(99,220,235,.35);border-radius:4px;background:#10262b;color:#d2cad9;font-size:14px;line-height:1.5}
+.sb-clips-privacy strong{color:#63dceb}
+.sb-clips-filters{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}
+.sb-clips-filters button{flex:0 0 auto;min-height:44px;padding:0 16px;border:1px solid rgba(170,163,177,.24);border-radius:4px;background:#271238;color:#f7f3f8;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.sb-clips-filters button span{margin-left:6px;color:#aaa3b1;font-weight:600}
+.sb-clips-filters button[aria-pressed=true]{background:#f17ab5;border-color:#f17ab5;color:#1b0d1a}
+.sb-clips-filters button[aria-pressed=true] span{color:#1b0d1a}
+.sb-clips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin:0 0 28px}
+.sb-clip-card{overflow:hidden;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:#1e1527}
+.sb-clip-card[hidden]{display:none}
+.sb-clip-card.is-featured{grid-column:1 / -1}
+.sb-clip-media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#2b1052,#6a1f58 60%,#ffb16e);display:flex;align-items:center;justify-content:center}
+.sb-clip-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sb-clip-media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sb-clip-badge{position:absolute;top:12px;left:12px;padding:5px 9px;border-radius:2px;background:#110f15;color:#ffb16e;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sb-clip-play{position:relative;display:grid;place-items:center;width:68px;height:68px;border:0;border-radius:50%;background:#f17ab5;color:#1b0d1a;box-shadow:0 0 0 8px rgba(241,122,181,.25);cursor:pointer}
+.sb-clip-play svg{width:30px;height:30px;fill:currentColor}
+.sb-clip-play:focus-visible{outline:3px solid #63dceb;outline-offset:4px}
+.sb-clip-hint{position:absolute;left:12px;right:12px;bottom:10px;font-size:12px;color:#f7f3f8;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sb-clip-media.is-playing .sb-clip-badge,.sb-clip-media.is-playing .sb-clip-hint{display:none}
+.sb-clip-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.sb-clip-body h3{margin:0;font-size:18px;line-height:1.25;color:#f7f3f8}
+.sb-clip-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:#aaa3b1}
+.sb-clip-body p{margin:0;font-size:14px;line-height:1.5;color:#d2cad9}
+.sb-clip-original{display:inline-flex;align-items:center;min-height:44px;color:#63dceb;font-size:14px;font-weight:700;text-decoration:none}
+.sb-clip-original:hover{text-decoration:underline}
+.sb-clips-empty{margin:0 0 28px;padding:22px;border:1px dashed rgba(170,163,177,.3);border-radius:4px;background:#1e1527}
+.sb-clips-empty h3{margin:0 0 6px;font-size:20px;color:#f7f3f8}
+.sb-clips-empty p{margin:0;color:#d2cad9;line-height:1.5}
+@media (min-width:760px){.sb-clip-card.is-featured{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.sb-clip-card.is-featured .sb-clip-body{justify-content:center;padding:24px}.sb-clip-card.is-featured .sb-clip-body h3{font-size:26px}}
+
+.sb-clips-wrap{padding-inline:clamp(16px,4vw,32px);padding-bottom:32px}

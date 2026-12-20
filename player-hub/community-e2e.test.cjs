@@ -222,9 +222,8 @@ const { URL } = require('node:url');
       const sessionMockHits = await page.evaluate(() => window.__nativeSessionMockHits || 0);
       throw new Error('Native Community entry remained hidden. Account status: ' + status + '; authFormHidden: ' + authFormHidden + '; signedInHidden: ' + signedInHidden + '; session mock hits: ' + sessionMockHits + '; mocked session calls: ' + JSON.stringify(sessionCalls) + '; session responses: ' + JSON.stringify(nativeSessionResponses));
     });
-    // On a phone the Community entry lives in the navigation drawer: open it the way a player does.
-    await page.locator('#sb-ph-reference-menu').click();
-    await page.locator('#sb-ph-command-community').click();
+    // On a phone Community is one of the five fixed places in the bottom navigation: tap it the way a player does.
+    await page.locator('#sb-ph-bottomnav [data-bottomnav-community]').click();
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
     await page.locator('#sb-ph-community-feed').waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await page.locator('#sb-ph-moderation-panel').evaluate(el => el.hidden), true, 'native Player Hub moderation must remain hidden for a non-moderator');

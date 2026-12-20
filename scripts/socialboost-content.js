@@ -142,4 +142,113 @@
       if (videoHost?.isConnected) videoHost.innerHTML = '<p class="sb-content-empty">De videofeed kon niet worden geladen. Probeer het later opnieuw of open de mediabibliotheek.</p>';
     }
   };
+
+  // ---------- Glitches & Clips (#/glitches) ----------
+  // Privacy first: nothing is requested from YouTube while the page loads. A card shows a local
+  // picture (or a plain panel) with a play button; only a tap on that button creates the
+  // youtube-nocookie.com player. Only clips that a moderator approved are shown.
+  const CLIP_CATEGORIES = ['Glitches', 'Secrets', 'Easter Eggs', 'Hidden Locations', 'Funny Moments', 'Gameplay', 'Discoveries', 'Tips & Tricks'];
+  const CLIPS_FEED_URL = '/scripts/socialboost-clips.json';
+  const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+  const isApprovedClip = (item) => item && typeof item === 'object'
+    && VIDEO_ID.test(String(item.videoId || ''))
+    && String(item.status || '').toLowerCase() === 'approved'
+    && CLIP_CATEGORIES.includes(item.category)
+    && typeof item.title === 'string' && item.title.trim() !== '';
+  const loadClipsFeed = async () => {
+    try {
+      const response = await fetch(CLIPS_FEED_URL, { cache: 'no-store' });
+      if (!response.ok) return [];
+      const data = await response.json();
+      return (Array.isArray(data) ? data : (data.items || []))
+        .filter(isApprovedClip)
+        .sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')));
+    } catch (_) {
+      return [];
+    }
+  };
+  const localThumb = (item) => (typeof item.thumb === 'string' && /^\/(?!\/)[\w./-]+$/.test(item.thumb)) ? item.thumb : '';
+  const clipCard = (item, featured) => {
+    const thumb = localThumb(item);
+    return `
+      <article class="sb-clip-card${featured ? ' is-featured' : ''}" data-clip-category="${esc(item.category)}">
+        <div class="sb-clip-media" data-clip-media>
+          ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async">` : ''}
+          <span class="sb-clip-badge">${esc(item.category)}</span>
+          <button type="button" class="sb-clip-play" data-clip-play="${esc(item.videoId)}" data-clip-title="${esc(item.title)}" aria-label="Video afspelen: ${esc(item.title)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <span class="sb-clip-hint">Tik om af te spelen. Tot dan laadt er niets van YouTube.</span>
+        </div>
+        <div class="sb-clip-body">
+          <h3>${esc(item.title)}</h3>
+          <div class="sb-clip-meta"><span>${esc(item.channel || 'Onbekende maker')}</span><span>${dateLabel(item.publishedAt)}</span></div>
+          ${item.description ? `<p>${esc(item.description)}</p>` : ''}
+          <a class="sb-clip-original" href="https://www.youtube.com/watch?v=${esc(item.videoId)}" target="_blank" rel="noopener noreferrer">Bekijk het origineel op YouTube <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>`;
+  };
+
+  EXTRA_PAGES.glitches = async function renderSocialBoostGlitches() {
+    const clips = await loadClipsFeed();
+    const present = CLIP_CATEGORIES.filter((name) => clips.some((item) => item.category === name));
+    const dbGlitches = (state.wiki?.gameplay || [])
+      .filter((entry) => /glitch|exploit|bug|duplication/i.test(String(entry.name || '') + ' ' + (entry.tags || []).join(' ')))
+      .sort((a, b) => String(b.verified || b.date || '').localeCompare(String(a.verified || a.date || '')))
+      .slice(0, 6);
+
+    view.innerHTML = `
+      ${pageHead('Glitches & Clips', 'Glitches, secrets en bijzondere clips uit Leonida, met de maker erbij.')}
+      <div class="sb-clips-wrap">
+      <section class="sb-clips-intro">
+        <span class="sb-content-kicker">SOCIALBOOST · INTEL</span>
+        <h2>Glitches. <em>Clips. Secrets.</em></h2>
+        <p class="sb-clips-privacy"><strong>Privacy eerst.</strong> Er laadt niets van YouTube totdat jij op afspelen tikt. Dan opent de video via youtube-nocookie.com. YouTube kan bij het afspelen gegevens verwerken. Elke clip is door een moderator goedgekeurd, noemt de maker en linkt naar het origineel.</p>
+      </section>
+      ${clips.length ? `
+        <div class="sb-clips-filters" role="group" aria-label="Filter op categorie">
+          <button type="button" data-clip-filter="all" aria-pressed="true">Alles <span>${clips.length}</span></button>
+          ${present.map((name) => `<button type="button" data-clip-filter="${esc(name)}" aria-pressed="false">${esc(name)} <span>${clips.filter((item) => item.category === name).length}</span></button>`).join('')}
+        </div>
+        <div class="sb-clips-grid" id="sb-clips-grid">${clips.map((item, index) => clipCard(item, index === 0)).join('')}</div>`
+      : `<section class="sb-clips-empty"><h3>De eerste clips komen eraan</h3><p>Nieuwe video’s worden eerst gecontroleerd en verschijnen hier pas na goedkeuring. Bekijk ondertussen de glitches uit de database.</p></section>`}
+      ${dbGlitches.length ? `
+        <section class="sb-content-section" aria-labelledby="sb-clips-db-title">
+          <header class="sb-content-section-head">
+            <div><span class="sb-content-kicker">UIT DE DATABASE</span><h2 id="sb-clips-db-title">Glitches en bugs met stappen</h2></div>
+            <a class="sb-content-more" href="#/wiki/gameplay">Gameplay-database <span aria-hidden="true">→</span></a>
+          </header>
+          <div class="sb-content-card-grid">${dbGlitches.map((item) => `
+            <a class="sb-content-card sb-content-glitch-card" href="${esc(entryLink('gameplay', item.slug))}">
+              <div class="sb-content-meta"><span class="sb-content-status">Gameplay</span><span>${dateLabel(item.verified || item.date)}</span></div>
+              <h3>${esc(item.name || 'Glitch')}</h3>
+              <p>${esc(item.summary || '')}</p>
+              <span class="sb-content-card-link">Bekijk stappen & details <span aria-hidden="true">→</span></span>
+            </a>`).join('')}</div>
+        </section>` : ''}
+      <p class="sb-content-rights-note">Alle video’s blijven eigendom van hun makers en worden via de officiële YouTube-speler getoond. Is een video van jou en wil je dat hij hier verdwijnt? Laat het ons weten, dan halen we hem weg.</p>
+      </div>`;
+
+    const grid = view.querySelector('#sb-clips-grid');
+    view.querySelectorAll('[data-clip-filter]').forEach((button) => button.addEventListener('click', () => {
+      const wanted = button.dataset.clipFilter;
+      view.querySelectorAll('[data-clip-filter]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      grid?.querySelectorAll('.sb-clip-card').forEach((card) => { card.hidden = wanted !== 'all' && card.dataset.clipCategory !== wanted; });
+    }));
+    grid?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-clip-play]');
+      if (!button) return;
+      const id = button.dataset.clipPlay;
+      if (!VIDEO_ID.test(id)) return;
+      const media = button.closest('[data-clip-media]');
+      const frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+      frame.title = button.dataset.clipTitle || 'Video';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.setAttribute('allowfullscreen', '');
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      frame.loading = 'lazy';
+      media.replaceChildren(frame);
+      media.classList.add('is-playing');
+    });
+  };
+  EXTRA_PAGES.clips = EXTRA_PAGES.glitches;
 })();

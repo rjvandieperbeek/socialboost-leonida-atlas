@@ -378,6 +378,13 @@
           <a href="#players" data-scroll-target="player-missions"><span>${icon('route')}</span>Mijn reis</a>
           <a href="#players" data-scroll-target="player-profile"><span>${icon('user')}</span>Profiel</a>
         </nav>
+        <nav class="sb-ph-bottomnav" id="sb-ph-bottomnav" aria-label="Mijn Leonida hoofdmenu">
+          <a href="#players" data-scroll-target="player-overview" data-bottomnav="today" aria-current="page"><span>${icon('activity')}</span><b>Vandaag</b></a>
+          <a href="#players" data-scroll-target="player-missions" data-bottomnav="journey"><span>${icon('route')}</span><b>Mijn reis</b></a>
+          <a href="#/map" data-bottomnav="discover"><span>${icon('map')}</span><b>Ontdek</b></a>
+          <a href="#/glitches" data-bottomnav="clips"><span>${icon('clapperboard')}</span><b>Clips</b></a>
+          <button type="button" data-bottomnav="community" data-bottomnav-community><span>${icon('users')}</span><b>Community</b></button>
+        </nav>
         <section class="sb-ph-prog-hero" id="sb-ph-prog-hero" aria-labelledby="sb-ph-prog-rank">
           <div class="sb-ph-prog-ring">
             <svg viewBox="0 0 124 124" aria-hidden="true"><defs><linearGradient id="sb-ph-prog-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb16e"/><stop offset=".55" stop-color="#ee3f7c"/><stop offset="1" stop-color="#8b3bea"/></linearGradient></defs><circle cx="62" cy="62" r="52" fill="none" stroke="#2f2140" stroke-width="10"/><circle id="sb-ph-prog-arc" cx="62" cy="62" r="52" fill="none" stroke="url(#sb-ph-prog-grad)" stroke-width="10" stroke-dasharray="${heroModel.arc} ${ARC_LENGTH.toFixed(1)}" transform="rotate(-90 62 62)"/></svg>
@@ -2378,6 +2385,28 @@
       document.getElementById('sb-ph-community-open')?.click();
     }));
     document.getElementById('sb-ph-community-close')?.addEventListener('click',closeCommunity);
+    // Bottom navigation: Community opens the panel for signed-in players and points guests to the account form.
+    document.querySelectorAll('[data-bottomnav-community]').forEach(button => button.addEventListener('click', () => {
+      if (isAccountAuthenticated) openCommunity();
+      else document.getElementById('player-account')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    // "You are here": the bottom bar follows the section that is on screen.
+    (() => {
+      const items = [...document.querySelectorAll('#sb-ph-bottomnav [data-bottomnav]')];
+      const missions = document.getElementById('player-missions');
+      if (!items.length || !missions) return;
+      let ticking = false;
+      const mark = () => {
+        ticking = false;
+        const key = missions.getBoundingClientRect().top < window.innerHeight * 0.45 ? 'journey' : 'today';
+        items.forEach(item => {
+          if (item.dataset.bottomnav === key) item.setAttribute('aria-current', 'page');
+          else item.removeAttribute('aria-current');
+        });
+      };
+      window.addEventListener('scroll', () => { if (!ticking) { ticking = true; window.requestAnimationFrame(mark); } }, { passive: true });
+      mark();
+    })();
     communityPanel?.addEventListener('click',event=>{if(event.target===communityPanel)closeCommunity();});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&communityPanel&&!communityPanel.hidden)closeCommunity();});
     document.getElementById('sb-ph-privacy-form')?.addEventListener('submit',async e=>{
