@@ -272,22 +272,21 @@
     const levelXP = safeXP - LEVEL_XP_TOTALS[levelIndex];
     const xpForNext = level < 50 ? LEVEL_XP_TOTALS[levelIndex + 1] - LEVEL_XP_TOTALS[levelIndex] : 0;
     const progress = level < 50 ? Math.round(levelXP / xpForNext * 100) : 100;
+    // Mirrors rewardCatalog in progression-v1.json (15 rewards); keep both in sync. The server is the source of truth.
     const progressionRewards = [
       {level:1,type:'badge',title:'Eerste Stap',detail:'Je reis door Leonida begint'},
       {level:3,type:'accent',title:'Neon Pink',detail:'Profielaccent'},
       {level:5,type:'title',title:'Local',detail:'Rangtitel'},
       {level:7,type:'frame',title:'Vice',detail:'Profielkader'},
-      {level:9,type:'accent',title:'Ocean Drive',detail:'Gratis profielaccent'},
       {level:10,type:'badge',title:'Streetwise',detail:'Prestigebadge'},
-      {level:11,type:'badge',title:'Sunshine State',detail:'Gratis badge'},
       {level:13,type:'frame',title:'Neon Palm',detail:'Profielkader'},
 
       {level:15,type:'title',title:'Trailblazer',detail:'Rangtitel'},
       {level:18,type:'theme',title:'Sunset',detail:'Dashboardthema'},
       {level:20,type:'badge',title:'Veteran',detail:'Prestigebadge'},
       {level:25,type:'bundle',title:'Kingpin',detail:'Titel en profielkader'},
-      {level:30,type:'accent',title:'Vice Chrome',detail:'Gratis profielaccent'},
-      {level:35,type:'badge',title:'Syndicate',detail:'Elite-onderscheiding'},
+      {level:30,type:'capacity',title:'Extra collectiecapaciteit',detail:'Meer ruimte voor persoonlijke collecties'},
+      {level:35,type:'badge',title:'Syndicate',detail:'Elite-onderscheiding: je bent Elite'},
       {level:40,type:'theme',title:'Midnight',detail:'Dashboardthema'},
       {level:45,type:'title',title:'Mythic',detail:'Rangtitel'},
       {level:50,type:'bundle',title:'Leonida Legend',detail:'Legendarische titel, kader en badge'}
@@ -402,6 +401,10 @@
             <div class="sb-ph-prog-stars" id="sb-ph-prog-stars" role="img" aria-label="Elite-sterren">${progressStarsHTML(heroModel.stars)}</div>
             <p id="sb-ph-prog-elite-copy">${esc(heroModel.eliteCopy)}</p>
           </div>
+        </section>
+        <section class="sb-ph-next-step" id="sb-ph-next-step" aria-labelledby="sb-ph-next-step-title">
+          <div><span class="sb-ph-eyebrow">JOUW AANBEVOLEN ACTIE</span><h2 id="sb-ph-next-step-title">Beste volgende stap</h2><p id="sb-ph-next-step-copy">Kies een activiteit en verdien XP voor je SocialBoost-profiel.</p></div>
+          <a class="sb-ph-button sb-ph-next-step-cta" id="sb-ph-next-step-cta" href="#player-missions">Bekijk dagmissies <span>+XP →</span></a>
         </section>
         <div class="sb-ph-workspace-intro">
           <div><span class="sb-ph-journey-eyebrow">SOCIALBOOST · MIJN LEONIDA</span><h1>Jouw voortgang. <em>Jouw volgende stap.</em></h1><p>Alles wat je ontdekt, verdient en bewaart op één plek.</p></div>
@@ -564,10 +567,6 @@
         <section class="sb-ph-guest-banner" id="sb-ph-guest-banner" aria-label="Voortgang bewaren">
           <div><strong>Je voortgang staat alleen in deze browser</strong><p>Maak gratis een account om je profiel en voortgang veilig te bewaren en op andere apparaten verder te gaan.</p></div>
           <button type="button" class="sb-ph-button" id="sb-ph-guest-cta">Maak gratis account <span aria-hidden="true">→</span></button>
-        </section>
-        <section class="sb-ph-next-step" id="sb-ph-next-step" aria-labelledby="sb-ph-next-step-title">
-          <div><span class="sb-ph-eyebrow">JOUW AANBEVOLEN ACTIE</span><h2 id="sb-ph-next-step-title">Beste volgende stap</h2><p id="sb-ph-next-step-copy">Kies een activiteit en verdien XP voor je SocialBoost-profiel.</p></div>
-          <a class="sb-ph-button sb-ph-next-step-cta" id="sb-ph-next-step-cta" href="#player-missions">Bekijk dagmissies <span>+XP →</span></a>
         </section>
 <section class="sb-ph-missions" id="player-missions" aria-labelledby="sb-ph-missions-title">
           <div class="sb-ph-missions-heading">

@@ -644,5 +644,18 @@
     "cosmeticRewardsOnlyUnlessExplicitlyValidated": true,
     "missionsAreBackendVerified": true,
     "clientStorageIsCacheOnly": true
+  },
+  "elite": {
+    "level": 35,
+    "rewardId": "syndicate-badge",
+    "starLevels": [
+      10,
+      20,
+      25,
+      30,
+      35
+    ],
+    "earnedOnly": true,
+    "note": "Elite wordt uitsluitend verdiend via XP en levels, nooit gekocht."
   }
 }
