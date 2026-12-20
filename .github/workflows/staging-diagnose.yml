@@ -59,6 +59,12 @@ jobs:
               const i2 = await Promise.race([p.evaluate(() => ({ path: location.pathname, hash: location.hash, hub: !!document.querySelector('.sb-playerhub'), extra: typeof EXTRA_PAGES !== 'undefined' && !!EXTRA_PAGES.players, title: document.title, dialogs: document.querySelectorAll('dialog[open]').length })), new Promise(x => setTimeout(() => x({ hung: true }), 4000))]);
               console.log('t+' + (i + 1) * 3 + 's', JSON.stringify(i2));
             }
+            for (let a = 0; a < 3; a++) { if (await p.locator('dialog[open]').count() === 0) break; await p.keyboard.press('Escape').catch(() => {}); await new Promise(x => setTimeout(x, 350)); }
+            const cta = p.locator('.sb-ph-workspace-map').first();
+            const vis = await cta.isVisible().catch(() => false);
+            console.log('cta visible', vis, 'count', await p.locator('.sb-ph-workspace-map').count());
+            if (vis) { const href = await cta.getAttribute('href').catch(() => null); console.log('cta href', href); await cta.click(); await new Promise(x => setTimeout(x, 1500)); }
+            console.log('after', JSON.stringify(await p.evaluate(() => ({ path: location.pathname, hash: location.hash, hubs: document.querySelectorAll('.sb-playerhub').length, view: (document.querySelector('.sb-playerhub') || { dataset: {} }).dataset.hubView, title: document.title }))));
             log.slice(0, 15).forEach(l => console.log('  ', l));
             await b.close();
           })();
