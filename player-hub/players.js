@@ -181,7 +181,11 @@
     });
     const districts = [...countyMap.values()].sort((x, y) => y.total - x.total || x.name.localeCompare(y.name));
 
-    return { counts, xp, districts, achievementList, latestNews, totalEntries: entries.length, totalCollectibles: tracker.length };
+    const seen = new Set(discovered);
+    const undiscovered = (state.wiki.locations || []).filter((e) => e && e.slug && !seen.has('locations/' + e.slug)).sort((a, b) => String(a.slug).localeCompare(String(b.slug)));
+    const dayNo = Math.floor(Date.now() / 86400000);
+    const recommended = undiscovered.length ? Array.from({ length: Math.min(3, undiscovered.length) }, (_, i) => undiscovered[(dayNo * 3 + i) % undiscovered.length]) : [];
+    return { counts, xp, districts, achievementList, latestNews, recommended, totalEntries: entries.length, totalCollectibles: tracker.length };
   }
 
   function renderMyLeonida() {
@@ -286,7 +290,7 @@
       });
       return { changed };
     };
-    const { counts, xp, totalCollectibles, districts = [], achievementList = [], latestNews = null } = getStats();
+    const { counts, xp, totalCollectibles, districts = [], achievementList = [], latestNews = null, recommended = [] } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
     const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
@@ -446,6 +450,7 @@
             <a class="sb-ph-action" href="#/glitches"><span class="sb-ph-action-icon">${icon('clapperboard')}</span><strong>Glitches &amp; Clips</strong><small>Bekijk wat spelers vinden</small><em>Kijken</em></a>
           </div>
         </section>
+        ${recommended.length ? `<section class="sb-ph-recs" id="sb-ph-recs" aria-labelledby="sb-ph-recs-title"><div class="sb-ph-recs-head"><span class="sb-ph-eyebrow">VOOR JOU VANDAAG</span><h2 id="sb-ph-recs-title">Ontdek vandaag</h2></div><ul>${recommended.map((e) => `<li><a href="#/locations/${esc(e.slug)}"><strong>${esc(e.name || e.slug)}</strong><small>${esc((e.facts && e.facts.county) || 'Leonida')}</small><em>+10 XP</em></a></li>`).join('')}</ul></section>` : ''}
         ${latestNews ? `<section class="sb-ph-intel" id="sb-ph-intel" aria-labelledby="sb-ph-intel-title"><div><span class="sb-ph-eyebrow">NIEUWSTE INTEL · ${esc(latestNews.date || '')}</span><h2 id="sb-ph-intel-title">${esc(latestNews.name)}</h2><p>${esc(latestNews.summary || '')}</p></div><a href="#/intel">Alle intel →</a></section>` : ''}
         <section class="sb-ph-reward-teaser" id="sb-ph-reward-teaser" aria-label="Volgende beloning">
           <span class="sb-ph-reward-teaser-icon">${icon('gift')}</span>
@@ -2502,7 +2507,7 @@
       const root = document.querySelector('.sb-playerhub');
       if (!root) return;
       const BLOCKS = {
-        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
+        today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
         journey: ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband', '.sb-ph-next-milestone', '.sb-ph-section-heading#player-achievements', '.sb-ph-achievements-details', '.sb-ph-all-milestones', '.sb-ph-xp-history', '#player-rewards', '#sb-ph-map-progress', '.sb-ph-map-feature'],
         profile: ['#sb-ph-psummary', '#sb-ph-pachievements', '#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
@@ -2516,7 +2521,7 @@
       // daily strip and missions, things to do, reward, recent activity.
       {
         const isNew = Boolean(progXp && /^0\s*XP/.test(progXp.textContent));
-        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
+        const sequence = ['.sb-ph-character-choice', '#sb-ph-next-step', '#sb-ph-guest-banner', ...(isNew ? ['#player-overview'] : []), '#sb-ph-daily', '#player-missions', '#sb-ph-actions', '#sb-ph-recs', '#sb-ph-intel', '.sb-ph-workspace-intro', '#sb-ph-reward-teaser', '#sb-ph-recent', ...(isNew ? [] : ['#player-overview'])];
         let ref = root.querySelector('#sb-ph-prog-hero');
         sequence.forEach(sel => { const el = root.querySelector(sel); if (el && ref) { ref.after(el); ref = el; } });
       }

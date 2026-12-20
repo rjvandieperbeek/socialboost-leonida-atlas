@@ -4428,3 +4428,14 @@ body.sb-my-leonida-active #view.is-leaving{transform:none!important;animation:no
 .sb-playerhub .sb-ph-settings-panel>summary{border-radius:4px}
 .sb-playerhub .sb-ph-profile input,.sb-playerhub .sb-ph-profile select,.sb-playerhub .sb-ph-profile textarea,.sb-playerhub .sb-ph-settings-panel input,.sb-playerhub .sb-ph-settings-panel select{border-radius:4px;border:1px solid rgba(170,163,177,.28);background:#271238;color:#f7f3f8}
 .sb-playerhub .sb-ph-profile .sb-ph-avatar,.sb-playerhub .sb-ph-profile [class*=avatar]{border-radius:4px}
+
+/* Vandaag: recommended discoveries */
+.sb-playerhub .sb-ph-recs{margin:0 0 16px;padding:14px 16px;border:1px solid rgba(255,177,110,.3);border-radius:4px;background:linear-gradient(135deg,rgba(255,177,110,.07),#17151c)}
+.sb-playerhub .sb-ph-recs h2{margin:4px 0 10px;font:800 20px/1.1 Archivo,system-ui,sans-serif;font-stretch:75%;color:#f7f3f8}
+.sb-playerhub .sb-ph-recs ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media (min-width:760px){.sb-playerhub .sb-ph-recs ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sb-playerhub .sb-ph-recs a{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n x" "s x";align-items:center;column-gap:10px;padding:10px 12px;border:1px solid rgba(170,163,177,.18);border-radius:4px;background:#271238;color:#f7f3f8;text-decoration:none}
+.sb-playerhub .sb-ph-recs a:hover{border-color:#f17ab5}
+.sb-playerhub .sb-ph-recs strong{grid-area:n;font-size:14px;line-height:1.25}
+.sb-playerhub .sb-ph-recs small{grid-area:s;color:#aaa3b1;font-size:12px}
+.sb-playerhub .sb-ph-recs em{grid-area:x;font-style:normal;font-weight:800;font-size:12px;color:#190d27;background:linear-gradient(135deg,#f7a13c,#ee3f7c);padding:5px 8px;border-radius:3px}
