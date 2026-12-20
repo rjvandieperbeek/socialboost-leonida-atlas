@@ -772,8 +772,11 @@ jobs:
       - name: Probe hash-change freeze on staging (diagnostic, non-blocking)
         if: always()
         continue-on-error: true
-        timeout-minutes: 2
-        run: NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/hash-freeze-probe.cjs
+        timeout-minutes: 6
+        run: |
+          for mode in players-blockimg players-allimg map-blockimg glitches-blockimg; do
+            NODE_PATH=/tmp/playerhub-browser/node_modules timeout 60 node player-hub/hash-freeze-probe.cjs $mode || true
+          done
 
       - name: Upload browser inspection evidence
         if: ${{ always() }}
