@@ -54,7 +54,7 @@
       node.innerHTML = avatarSvg(key);
     });
   };
-  new MutationObserver(() => { if (!avatarTimer) avatarTimer = setTimeout(iconifyAvatars, 30); }).observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+  new window.MutationObserver(() => { if (!avatarTimer) avatarTimer = window.setTimeout(iconifyAvatars, 30); }).observe(document.documentElement, { childList:true, subtree:true, characterData:true });
 
   const ICONS = {
     star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
@@ -1374,7 +1374,7 @@
       authSection.scrollTop = 0;
       if (mode === 'register' && document.getElementById('sb-ph-auth-back')?.hidden) document.getElementById('sb-ph-register')?.click();
       authSection.querySelector('.sb-ph-auth-modal-extras')?.syncTabs?.();
-      setTimeout(() => authSection.querySelector('input:not([type=hidden])')?.focus({ preventScroll:true }), 120);
+      window.setTimeout(() => authSection.querySelector('input:not([type=hidden])')?.focus({ preventScroll:true }), 120);
       return true;
     };
     document.addEventListener('click', (event) => {
