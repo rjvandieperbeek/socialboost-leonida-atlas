@@ -184,7 +184,21 @@ const { URL } = require('node:url');
     page.on('response', captureNativeSession);
     const nativeConsole = [];
     page.on('console', message => { if (['error', 'warning'].includes(message.type())) nativeConsole.push(message.type() + ': ' + message.text().slice(0, 300)); });
-    const nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'networkidle', timeout: 60000 });
+    // Diagnostics only: if the page never settles, report which requests stay open or repeat.
+    const pendingRequests = new Map();
+    const requestCounts = new Map();
+    page.on('request', request => { pendingRequests.set(request, Date.now()); const key = request.method() + ' ' + request.url().replace(/\?.*$/, ''); requestCounts.set(key, (requestCounts.get(key) || 0) + 1); });
+    page.on('requestfinished', request => pendingRequests.delete(request));
+    page.on('requestfailed', request => pendingRequests.delete(request));
+    let nativeResponse;
+    try {
+      nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'networkidle', timeout: 60000 });
+    } catch (error) {
+      console.error('DIAGNOSTIC goto failed:', error.message.split('\n')[0]);
+      console.error('DIAGNOSTIC open requests:', JSON.stringify([...pendingRequests.keys()].map(request => request.method() + ' ' + request.url().slice(0, 160)).slice(0, 12)));
+      console.error('DIAGNOSTIC most repeated:', JSON.stringify([...requestCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)));
+      throw error;
+    }
     assert.equal(nativeResponse?.status(), 200, 'native Player Hub host page must load for the authenticated Community test');
     // Wait for the host scripts, then enter the native Player Hub so its route and account code initialize.
     await page.waitForTimeout(500);
