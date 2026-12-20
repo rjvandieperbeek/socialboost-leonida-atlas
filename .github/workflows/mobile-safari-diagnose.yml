@@ -20,7 +20,7 @@ jobs:
           for p in /api/wiki.json /api/wiki /api/manual.json /api/media.json /home.js; do
             echo "== $p"; curl -sI -m 30 -A "$UA" -H 'Accept-Encoding: gzip, deflate, br' "https://player-test.socialboost.nl$p" | head -14
           done
-          curl -s -m 60 -A "$UA" -H 'Accept-Encoding: gzip' -o /dev/null -w 'wiki gz: %{http_code} %{size_download}B %{time_total}s\n' https://player-test.socialboost.nl/api/wiki.json
+          curl -s -m 40 -A "$UA" -H "Accept-Encoding: gzip" -o /dev/null -w 'wiki gz: %{http_code} %{size_download}B %{time_total}s\n' https://player-test.socialboost.nl/api/wiki.json || true
       - name: WebKit iPhone load
         run: |
           mkdir -p /tmp/w && cd /tmp/w && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
