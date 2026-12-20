@@ -190,6 +190,8 @@ const { URL } = require('node:url');
     page.on('request', request => { pendingRequests.set(request, Date.now()); const key = request.method() + ' ' + request.url().replace(/\?.*$/, ''); requestCounts.set(key, (requestCounts.get(key) || 0) + 1); });
     page.on('requestfinished', request => pendingRequests.delete(request));
     page.on('requestfailed', request => pendingRequests.delete(request));
+    // Heavy decorative media (intro video, artwork) never settles on slow runners; the test checks UI, not media.
+    await page.route(/\.(mp4|webm)(\?.*)?$|\/images\/artwork\//, route => route.abort());
     let nativeResponse;
     try {
       nativeResponse = await page.goto('https://player-test.socialboost.nl/', { waitUntil: 'networkidle', timeout: 60000 });
