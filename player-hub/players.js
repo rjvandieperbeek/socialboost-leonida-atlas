@@ -493,7 +493,7 @@
         </section>
         <section class="sb-ph-pach" id="sb-ph-pachievements" aria-labelledby="sb-ph-pach-title">
           <div class="sb-ph-pach-head"><div><span class="sb-ph-eyebrow">PRESTATIES</span><h2 id="sb-ph-pach-title">Jouw trophies</h2></div><a href="#/trophies">Alle trophies →</a></div>
-          <p class="sb-ph-pach-count"><b>${counts.trophies}</b> van ${achievementList.length} behaald · elke trophy levert +20 XP op</p>
+          <p class="sb-ph-pach-count">${achievementList.length ? `<b>${counts.trophies}</b> van ${achievementList.length} behaald · ` : ''}Elke trophy levert +20 XP op</p>
           <div class="sb-ph-pach-grid">${achievementList.slice(0, 9).map((item) => `<a class="sb-ph-pach-item${item.earned ? ' is-earned' : ''}" href="#/trophies/${esc(item.slug)}"><span>${icon(item.earned ? 'trophy' : 'lock')}</span><strong>${esc(item.name)}</strong><small>${item.earned ? 'Behaald' : 'Nog te behalen'}</small></a>`).join('') || '<p class="sb-ph-district-empty">Trophies verschijnen zodra de gegevens zijn geladen.</p>'}</div>
         </section>
         <div class="sb-ph-workspace-intro">

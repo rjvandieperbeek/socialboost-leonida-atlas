@@ -73,3 +73,22 @@
 @media (min-width:760px){.sb-clip-card.is-featured{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.sb-clip-card.is-featured .sb-clip-body{justify-content:center;padding:24px}.sb-clip-card.is-featured .sb-clip-body h3{font-size:26px}}
 
 .sb-clips-wrap{padding-inline:clamp(16px,4vw,32px);padding-bottom:32px}
+
+/* Content hub: same HQ look as Mijn Leonida and Glitches (square corners, purple panels, sunset accents). */
+.sb-content-hero{gap:16px;margin:16px 0 22px;padding:clamp(16px,3vw,28px);border:1px solid rgba(240,205,225,.28);border-radius:4px;background:linear-gradient(160deg,#2b1052 0%,#1e1527 62%)}
+.sb-content-hero-copy h2{font-size:clamp(34px,7vw,60px);line-height:.95;font-weight:900;font-stretch:66%;letter-spacing:-.01em;color:#f7f3f8}
+.sb-content-hero-copy>p{color:#d2cad9;line-height:1.5}
+.sb-content-kicker{color:#f17ab5;letter-spacing:.2em}
+.sb-content-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.sb-content-filters button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:4px;border-color:rgba(170,163,177,.24);background:#271238;font-size:14px}
+.sb-content-filters button[aria-pressed=true]{background:#f17ab5;border-color:#f17ab5;color:#1b0d1a}
+.sb-content-hero-stat{border-radius:4px;border-color:rgba(255,177,110,.4);background:rgba(25,13,39,.7)}
+.sb-content-hero-stat>strong{background:linear-gradient(90deg,#f7a13c,#ee3f7c 52%,#7c3fd6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sb-content-section-head h2{font-weight:800;font-stretch:75%;color:#f7f3f8}
+.sb-content-more{color:#ffb16e}
+.sb-content-card,.sb-content-video-card,.sb-content-empty{border-radius:4px;border-color:rgba(170,163,177,.2);background:#1e1527}
+.sb-content-card:hover{border-color:#f17ab5;background:#271238}
+.sb-content-status{border-radius:2px;border-color:rgba(255,177,110,.4);color:#ffb16e}
+.sb-content-card-link{color:#63dceb}
+.sb-content-play{background:#f17ab5;border:0;color:#1b0d1a}
+@media(max-width:620px){.sb-content-hero{border-radius:4px}.sb-content-card-grid,.sb-content-video-grid{gap:10px}}
