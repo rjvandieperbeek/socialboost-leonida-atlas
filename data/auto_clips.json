@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-20T18:42:07.500181+00:00",
+  "updatedAt": "2026-12-20T19:56:47.213748+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=hJ5I0p5lKno",
+      "title": "GTA 6 - NEW Free Unlimited Weapons Glitch! (Working After Patch)",
+      "summary": "",
+      "publishedAt": "2026-12-20T18:58:33+00:00",
+      "category": "Glitches",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "LaazrGaming YouTube",
+      "channelName": "LaazrGaming",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=hJ5I0p5lKno",
+      "videoId": "hJ5I0p5lKno",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/hJ5I0p5lKno",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
     {
       "id": "https://www.youtube.com/watch?v=WvNj7eWx024",
       "title": "GTA 6 - NEW Lucia Invisible Glitch! (Working After Patch)",
@@ -921,22 +937,6 @@
       "sourceUrl": "https://www.youtube.com/shorts/wCWmZAtVjNc",
       "videoId": "wCWmZAtVjNc",
       "embedUrl": "https://www.youtube-nocookie.com/embed/wCWmZAtVjNc",
-      "verificationStatus": "Community • niet geverifieerd"
-    },
-    {
-      "id": "https://www.youtube.com/watch?v=87TGs-Vv7Ts",
-      "title": "GTA 6 NEW LUCIA BOTTOM Glitch! (After Patch)",
-      "summary": "",
-      "publishedAt": "2026-12-10T22:49:38+00:00",
-      "category": "Glitches",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "LaazrGaming YouTube",
-      "channelName": "LaazrGaming",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=87TGs-Vv7Ts",
-      "videoId": "87TGs-Vv7Ts",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/87TGs-Vv7Ts",
       "verificationStatus": "Community • niet geverifieerd"
     }
   ]
