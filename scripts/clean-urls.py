@@ -56,8 +56,9 @@ HTACCESS = """# SocialBoost clean URLs: serve real files as-is, send every other
 RewriteEngine On
 RewriteBase /
 RewriteCond %{HTTP:Accept-Encoding} gzip
-RewriteCond %{DOCUMENT_ROOT}/$1.json.gz -f
-RewriteRule ^((?:api|data)/[^/]+)\\.json$ $1.json.gz [L]
+RewriteCond %{REQUEST_URI} ^/(api|data)/[^/]+\\.json$
+RewriteCond %{REQUEST_FILENAME}.gz -f
+RewriteRule ^(.+)\\.json$ $1.json.gz [L]
 RewriteCond %{REQUEST_URI} !^/(api|backend)/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
