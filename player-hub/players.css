@@ -4047,6 +4047,12 @@
 /* Mijn Leonida lives inside the GTA 6 HQ environment: the HQ top bar and sidebar stay, so a player never loses the
    way back to the map, encyclopedia or tracker. The HQ shell already offers search and navigation, so Mijn Leonida's own
    duplicate search box and "Navigatie" button are hidden (one search bar, one menu). */
+body.sb-my-leonida-active #nav,
+body.sb-my-leonida-active #nav-more-menu,
+body.sb-my-leonida-active .announce,
+body.sb-my-leonida-active .rail,
+body.sb-my-leonida-active .community-band,
+body.sb-my-leonida-active footer.footer,
 body.sb-my-leonida-active .sb-ph-reference-search,
 body.sb-my-leonida-active .sb-ph-reference-menu,
 body.sb-my-leonida-active .sb-ph-reference-results {
