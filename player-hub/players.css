@@ -4118,3 +4118,5 @@ body.sb-my-leonida-active .sb-ph-reference-account{flex:0 0 auto}
 @media (max-width:820px){
   body.sb-my-leonida-active #sb-ph-help-open{margin-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 }
+/* While the guided tour is open it owns the bottom of the screen. */
+body:has(#sb-ph-tour:not([hidden])) .sb-ph-bottomnav{display:none!important}
