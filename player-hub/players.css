@@ -4348,3 +4348,48 @@ body.sb-my-leonida-active #view.is-leaving{transform:none!important;animation:no
 .sb-playerhub #sb-ph-guest-banner~#player-missions .sb-ph-mission-empty a{display:none!important}
 .sb-playerhub #sb-ph-guest-banner~#player-missions .sb-ph-mission-empty{margin:0;padding:12px!important;font-size:14px}
 .sb-playerhub .sb-ph-onboarding-bonus{flex:0 0 auto!important;width:auto!important;align-self:flex-start;padding:5px 10px!important;font-size:11px!important}
+
+/* Gebieden van Leonida: progress per county */
+.sb-playerhub .sb-ph-districts{margin:0 0 16px;padding:18px;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:linear-gradient(180deg,#1e1527,#17151c)}
+.sb-playerhub .sb-ph-districts-list{display:grid;gap:8px;margin-top:12px}
+.sb-playerhub .sb-ph-district{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 14px;border:1px solid rgba(170,163,177,.18);border-radius:4px;background:#271238;color:#f7f3f8;text-decoration:none}
+.sb-playerhub .sb-ph-district:hover,.sb-playerhub .sb-ph-district:focus-visible{border-color:#f17ab5}
+.sb-playerhub .sb-ph-district-name{font:800 15px/1.2 Archivo,system-ui,sans-serif}
+.sb-playerhub .sb-ph-district-count{color:#aaa3b1;font-size:13px}
+.sb-playerhub .sb-ph-district-count b{color:#63dceb;font-size:15px}
+.sb-playerhub .sb-ph-district-bar{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.sb-playerhub .sb-ph-district-bar i{display:block;height:100%;background:linear-gradient(90deg,#f7a13c,#ee3f7c 52%,#7c3fd6)}
+.sb-playerhub .sb-ph-district.is-complete{border-color:rgba(99,220,235,.5)}
+.sb-playerhub .sb-ph-district-empty{margin:0;color:#aaa3b1;font-size:14px}
+.sb-playerhub[data-screen="journey"] #sb-ph-districts[data-screen-block="journey"]{display:block}
+
+/* HUD bar: level, rank, XP and the Elite path in one slim block */
+@media (max-width:820px){
+  .sb-playerhub #sb-ph-prog-hero{display:grid!important;grid-template-columns:auto 1fr;gap:8px 14px!important;padding:14px!important;align-items:center}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-ring{width:72px!important;height:72px!important;flex:none}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-ring-text span{font-size:9px!important;letter-spacing:.16em}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-ring-text strong{font-size:28px!important;line-height:1}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-eyebrow{display:none}
+  .sb-playerhub #sb-ph-prog-hero h2{font-size:24px!important;margin:0!important;line-height:1.05}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-next{font-size:14px!important;margin:2px 0 6px!important}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-meta{font-size:12px!important}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-elite{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding-top:10px!important;margin-top:2px;border-top:1px solid rgba(255,255,255,.1)}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-elite-head{display:contents}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-elite-head span{grid-column:1;grid-row:1;font-size:10px!important}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-elite-head b{grid-column:2;grid-row:1;font-size:12px!important}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-stars{grid-column:1/-1;grid-row:2;display:flex;gap:6px}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-stars svg{width:20px!important;height:20px!important}
+  .sb-playerhub #sb-ph-prog-hero .sb-ph-prog-elite p{grid-column:1/-1;grid-row:3;margin:0!important;font-size:12px!important;line-height:1.35;-webkit-line-clamp:2}
+}
+
+/* Mijn reis: stats as slim rows */
+.sb-playerhub .sb-ph-jstats{padding:16px!important}
+.sb-playerhub .sb-ph-jstats-head p{margin:4px 0 12px!important;font-size:14px!important}
+.sb-playerhub .sb-ph-jstats-grid{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+@media (min-width:700px){.sb-playerhub .sb-ph-jstats-grid{grid-template-columns:repeat(2,1fr)!important}}
+.sb-playerhub .sb-ph-jstat{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-areas:"i n x" "i l x";align-items:center;column-gap:12px;row-gap:0;padding:10px 14px!important;min-height:0!important}
+.sb-playerhub .sb-ph-jstat-icon{grid-area:i;margin:0!important;width:36px!important;height:36px!important}
+.sb-playerhub .sb-ph-jstat strong{grid-area:n;font-size:22px!important;line-height:1.1!important;margin:0!important}
+.sb-playerhub .sb-ph-jstat small{grid-area:l;font-size:13px!important;margin:0!important}
+.sb-playerhub .sb-ph-jstat em{grid-area:x;font-size:13px!important;margin:0!important;align-self:center}
+.sb-playerhub .sb-ph-jstats-note{font-size:12px!important;margin:12px 0 0!important}

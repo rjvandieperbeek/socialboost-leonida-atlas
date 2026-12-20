@@ -156,7 +156,20 @@
       counts.trophies * 20 +
       counts.challenges * 10;
 
-    return { counts, xp, totalEntries: entries.length, totalCollectibles: tracker.length };
+    // Progress per county (Vice-Dale, Kelly, ...) from the same wiki locations the map uses.
+    const found = new Set(discovered);
+    const countyMap = new Map();
+    (state.wiki.locations || []).forEach((entry) => {
+      const name = entry && entry.facts && entry.facts.county;
+      if (!name) return;
+      const row = countyMap.get(name) || { name, total: 0, found: 0 };
+      row.total += 1;
+      if (found.has('locations/' + entry.slug)) row.found += 1;
+      countyMap.set(name, row);
+    });
+    const districts = [...countyMap.values()].sort((x, y) => y.total - x.total || x.name.localeCompare(y.name));
+
+    return { counts, xp, districts, totalEntries: entries.length, totalCollectibles: tracker.length };
   }
 
   function renderMyLeonida() {
@@ -261,7 +274,7 @@
       });
       return { changed };
     };
-    const { counts, xp, totalCollectibles } = getStats();
+    const { counts, xp, totalCollectibles, districts = [] } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
     const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
@@ -444,6 +457,10 @@
             <a class="sb-ph-jstat" href="#/challenges"><span class="sb-ph-jstat-icon">${icon('flame')}</span><strong>${counts.challenges.toLocaleString('nl-NL')}</strong><small>Challenges</small><em>${(counts.challenges*10).toLocaleString('nl-NL')} XP</em></a>
           </div>
           <p class="sb-ph-jstats-note">Story Mode is actief. GTA Online krijgt een eigen voortgang en komt binnenkort. Jason, Lucia en Shared houd je apart bij op het scherm Vandaag. XP uit je account wordt door de server bevestigd.</p>
+        </section>
+        <section class="sb-ph-districts" id="sb-ph-districts" aria-labelledby="sb-ph-districts-title">
+          <div class="sb-ph-jstats-head"><span class="sb-ph-eyebrow">KAARTVOORTGANG</span><h2 id="sb-ph-districts-title">Gebieden van Leonida</h2><p>Hoeveel plekken heb je per county ontdekt? Tik een gebied om verder te zoeken op de kaart.</p></div>
+          <div class="sb-ph-districts-list">${districts.length ? districts.map((d) => { const pct = d.total ? Math.round((d.found / d.total) * 100) : 0; return `<a class="sb-ph-district${d.found === d.total && d.total ? ' is-complete' : ''}" href="#/map"><span class="sb-ph-district-name">${esc(d.name)}</span><span class="sb-ph-district-count"><b>${d.found}</b> / ${d.total}</span><span class="sb-ph-district-bar" role="img" aria-label="${pct}% ontdekt"><i style="width:${pct}%"></i></span></a>`; }).join('') : '<p class="sb-ph-district-empty">De gebiedsgegevens worden geladen zodra de kaartdata beschikbaar is.</p>'}</div>
         </section>
         <section class="sb-ph-mapband" id="sb-ph-mapband" aria-label="Leonida-kaart">
           <span class="sb-ph-mapband-icon">${icon('map')}</span>
@@ -2468,7 +2485,7 @@
       if (!root) return;
       const BLOCKS = {
         today: ['.sb-ph-workspace-intro', '#sb-ph-next-step', '#sb-ph-actions', '#sb-ph-reward-teaser', '#sb-ph-daily', '#sb-ph-recent', '.sb-ph-character-choice', '#player-overview', '#sb-ph-guest-banner', '#player-missions'],
-        journey: ['#sb-ph-jstats', '#sb-ph-mapband', '.sb-ph-next-milestone', '.sb-ph-section-heading#player-achievements', '.sb-ph-achievements-details', '.sb-ph-all-milestones', '.sb-ph-xp-history', '#player-rewards', '#sb-ph-map-progress', '.sb-ph-map-feature'],
+        journey: ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband', '.sb-ph-next-milestone', '.sb-ph-section-heading#player-achievements', '.sb-ph-achievements-details', '.sb-ph-all-milestones', '.sb-ph-xp-history', '#player-rewards', '#sb-ph-map-progress', '.sb-ph-map-feature'],
         profile: ['#sb-ph-psummary', '#sb-ph-settings-panel', '#player-profile', '.sb-ph-premium']
       };
       Object.entries(BLOCKS).forEach(([name, selectors]) => selectors.forEach(sel => root.querySelectorAll(sel).forEach(el => { el.dataset.screenBlock = name; })));
