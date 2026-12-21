@@ -1244,7 +1244,8 @@
     };
     hubRoot.addEventListener("click", event => {
       const control = event.target.closest("[data-hub-view]");
-      if (!control || !hubRoot.contains(control)) return;
+      // hubRoot itself carries data-hub-view, so a click anywhere inside matched it and had its default (form submit) cancelled.
+      if (!control || control === hubRoot || !hubRoot.contains(control)) return;
       event.preventDefault();
       setHubView(control.dataset.hubView);
       if (control.dataset.hubMode === "online") hubRoot.querySelector(".sb-ph-journey-mode [data-mode=online]")?.click();
@@ -1863,6 +1864,20 @@
       if (registerSuccess) registerSuccess.hidden = true;
       if (verifySuccess) verifySuccess.hidden = true;
     };
+    // Feedback must sit right next to the button: in the modal the old message line was below the fold.
+    (() => { const btn = document.getElementById('sb-ph-login'); if (btn && authMessage && btn.parentNode) { authMessage.classList.add('sb-ph-auth-inline'); authMessage.setAttribute('role', 'alert'); btn.parentNode.insertBefore(authMessage, btn); } })();
+    const AUTH_ERRORS = {
+      LOGIN_FAILED: 'Dit e-mailadres of wachtwoord klopt niet. Heb je nog geen account? Kies hieronder Gratis account aanmaken. Wachtwoord kwijt? Gebruik Wachtwoord vergeten.',
+      LOGIN_RATE_LIMITED: 'Te veel inlogpogingen. Wacht even en probeer het over 15 minuten opnieuw.',
+      CSRF_REJECTED: 'De beveiligingssleutel is verlopen. Ververs de pagina en probeer opnieuw.',
+      REGISTRATION_RATE_LIMITED: 'Te veel registraties. Wacht 15 minuten en probeer het opnieuw.'
+    };
+    const showAuthMessage = (text, kind) => {
+      authMessage.textContent = text;
+      authMessage.classList.remove('is-error', 'is-success');
+      if (kind) authMessage.classList.add(kind);
+      try { authMessage.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch { /* older browsers */ }
+    };
     document.getElementById('sb-ph-register')?.addEventListener('click', () => setAuthMode('register'));
     authBack?.addEventListener('click', () => setAuthMode('login'));
     authForm?.addEventListener('submit', async (event) => {
@@ -1871,6 +1886,8 @@
       const email = String(authForm.elements.email.value || '').trim();
       const password = String(authForm.elements.password.value || '');
       button.disabled = true;
+      const idleLabel = button.innerHTML;
+      button.textContent = authMode === 'register' ? 'Account wordt gemaakt…' : 'Bezig met inloggen…';
       authMessage.classList.remove('is-error','is-success');
       try {
         if (authMode === 'register') {
@@ -1889,7 +1906,7 @@
           authMessage.textContent = data.message || 'Bevestigingsmail verstuurd. Controleer je inbox.';
           return;
         }
-        authMessage.textContent = 'Bezig met inloggen…';
+        showAuthMessage('Bezig met inloggen…');
         const data = await apiRequest('login', { email, password });
         authStatus.textContent = 'Je bent ingelogd.';
         updateOnboarding();
@@ -1907,9 +1924,9 @@
         try { await loadAccountProfile(); } catch { /* profile loading can be retried */ }
         try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
       } catch (error) {
-        authMessage.textContent = error.message + (error.code && error.code !== 'INVALID_REGISTRATION' ? ' [' + error.code + ']' : '');
-        authMessage.classList.add('is-error');
-      } finally { button.disabled = false; }
+        const friendly = AUTH_ERRORS[error.code] || (error.status ? error.message : 'Geen verbinding met de server. Controleer je internet en probeer het opnieuw.');
+        showAuthMessage(friendly + (error.code && error.code !== 'INVALID_REGISTRATION' && !AUTH_ERRORS[error.code] ? ' [' + error.code + ']' : ''), 'is-error');
+      } finally { button.disabled = false; button.innerHTML = idleLabel; }
     });
     document.getElementById('sb-ph-resend-verification')?.addEventListener('click', async event => {
       const button=event.currentTarget; const message=document.getElementById('sb-ph-resend-message');
