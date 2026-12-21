@@ -1,6 +1,37 @@
 {
-  "updatedAt": "2026-12-21T11:55:18.775113+00:00",
+  "updatedAt": "2026-12-21T21:41:08.690133+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=y7xcbXPAQNU",
+      "title": "GTA 6 - NEW Lucia Bottom Glitch! (Working After Patch)",
+      "summary": "",
+      "publishedAt": "2026-12-21T19:29:06+00:00",
+      "category": "Glitches",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "LaazrGaming YouTube",
+      "channelName": "LaazrGaming",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=y7xcbXPAQNU",
+      "videoId": "y7xcbXPAQNU",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/y7xcbXPAQNU",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
+    {
+      "videoId": "g3ve8pbx1aY",
+      "title": "*NEW* Glitched Parking Spot Spawns RARE Cars in GTA 6 👀",
+      "summary": "I left a blue Comet in this spot and came back to a RARE red hardtop. Save this for the next time you're at Pegassi Residences.",
+      "channelName": "ViceCrave",
+      "publishedAt": "2026-12-21T13:07:58+00:00",
+      "category": "Rare Vehicles",
+      "gameMode": "Story Mode",
+      "topic": "Rare vehicles",
+      "source": "YouTube community search",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=g3ve8pbx1aY",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/g3ve8pbx1aY",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
     {
       "id": "https://www.youtube.com/watch?v=aoEaS6IHxtc",
       "title": "How to Get the RAREST 1-of-1 SUPERCAR in GTA 6 (Giorgio Granforma Zorrusso Glitch – How to Register)",
@@ -905,38 +936,6 @@
       "sourceUrl": "https://www.youtube.com/watch?v=UPvgSNZwIuw",
       "embedUrl": "https://www.youtube-nocookie.com/embed/UPvgSNZwIuw",
       "verificationStatus": "Community • niet geverifieerd"
-    },
-    {
-      "id": "https://www.youtube.com/shorts/o51za34dMRY",
-      "title": "How To Get RARE CAR Vapid Hustler 32 in GTA 6",
-      "summary": "",
-      "publishedAt": "2026-12-12T00:32:06+00:00",
-      "category": "Rare Vehicles",
-      "gameMode": "Story Mode",
-      "topic": "Rare vehicles",
-      "source": "LaazrGaming YouTube",
-      "channelName": "LaazrGaming",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/shorts/o51za34dMRY",
-      "videoId": "o51za34dMRY",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/o51za34dMRY",
-      "verificationStatus": "Community • niet geverifieerd"
-    },
-    {
-      "videoId": "iyJax7IUjy0",
-      "title": "GTA 6 Money Glitches That Still Work After Patch (Dec 12)",
-      "summary": "Video noemt meerdere geldmethodes. Afzonderlijke werking en patchstatus zijn niet onafhankelijk getest.",
-      "channelName": "RWiz21",
-      "publishedAt": "2026-12-12",
-      "category": "Glitches",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "RWiz21 YouTube",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=iyJax7IUjy0",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/iyJax7IUjy0",
-      "verificationStatus": "Community • niet geverifieerd",
-      "status": "Niet onafhankelijk getest"
     }
   ]
 }
