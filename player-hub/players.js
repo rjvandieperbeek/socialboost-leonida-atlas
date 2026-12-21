@@ -3235,7 +3235,7 @@
     const admin = document.getElementById('sb-ph-session-admin');
     document.getElementById('sb-ph-acct-badge').hidden = !admin || admin.hidden;
     (function welcomeCard() {
-      let seen = false;
+      let seen;
       try { seen = Boolean(window.localStorage.getItem('sb-ph-welcome-v1')); } catch (e) { seen = true; }
       const xpNum = Number(String(xp).replace(/[^\d]/g, '') || 0);
       if (seen || xpNum > 30 || document.getElementById('sb-ph-welcome')) return;
