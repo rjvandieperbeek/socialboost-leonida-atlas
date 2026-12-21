@@ -131,6 +131,21 @@ function sendVerificationEmail(string $email, string $token, array $config): boo
     $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
     return sendSmtpEmail($email, 'Bevestig je SocialBoost Player Hub-account', $body, $config);
 }
+function notifyOwnersNewPlayer(string $email, array $config): void {
+    // Best effort: a failed notification must never block or fail a player's verification.
+    try {
+        $owners = $config['owner']['emails'] ?? [];
+        if (!is_array($owners) || !$owners || !smtpConfigured($config)) return;
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+        $masked = mb_substr($local, 0, 2, 'UTF-8') . '***@' . $domain;
+        $body = "Er heeft zich een nieuwe speler aangemeld bij SocialBoost Player Hub (staging).\n\nAccount: " . $masked . "\nBevestigd op: " . gmdate('d-m-Y H:i') . " UTC\n\nBekijk de aantallen in Mijn Leonida > Profiel > Nieuwe spelers.";
+        foreach (array_unique(array_map(static fn($o) => strtolower(trim((string)$o)), $owners)) as $owner) {
+            if (filter_var($owner, FILTER_VALIDATE_EMAIL)) sendSmtpEmail($owner, 'Nieuwe speler bij SocialBoost Leonida', $body, $config);
+        }
+    } catch (Throwable $e) {
+        error_log('Player Hub owner notification failed.');
+    }
+}
 function sendPasswordResetEmail(string $email, string $token, array $config): bool {
     $url = SB_ALLOWED_ORIGIN . '/#/players?account=reset-password&token=' . rawurlencode($token);
     $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
@@ -892,6 +907,7 @@ if ($method === 'POST' && $path === '/api/v1/verify-email') {
         }
         throw $e;
     }
+    notifyOwnersNewPlayer((string)$record['email'], $config);
     respond(200, ['ok' => true, 'data' => ['verified' => true, 'email' => (string)$record['email'], 'message' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.']]);
 }
 
@@ -1470,6 +1486,28 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
 
 
 /* Phase 4 — authenticated player discovery. Only explicitly public, verified profiles are searchable. */
+if ($method === 'GET' && $path === '/api/v1/community/leaderboard') {
+    $viewer = requireUser($pdo);
+    $vid = (int)$viewer['id'];
+    $weekStart = "DATE_SUB(UTC_DATE(), INTERVAL WEEKDAY(UTC_DATE()) DAY)";
+    $q = $pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,SUM(e.xp_awarded) AS xp
+        FROM player_xp_events e
+        JOIN player_profiles p ON p.user_id=e.user_id
+        JOIN users u ON u.id=e.user_id
+        WHERE e.period_date >= $weekStart
+          AND p.visibility='public' AND p.public_slug IS NOT NULL
+          AND u.status='active' AND u.email_verified_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?))
+        GROUP BY e.user_id,p.public_slug,p.gamertag,p.avatar_key
+        ORDER BY xp DESC, p.gamertag ASC
+        LIMIT 10");
+    $q->execute([$vid, $vid]);
+    $rows = array_map(static fn($r) => ['publicSlug' => $r['public_slug'], 'gamertag' => $r['gamertag'], 'avatar' => $r['avatar_key'], 'weeklyXp' => (int)$r['xp']], $q->fetchAll());
+    $mine = $pdo->prepare("SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=? AND period_date >= $weekStart");
+    $mine->execute([$vid]);
+    respond(200, ['ok' => true, 'data' => ['weekStart' => gmdate('Y-m-d', strtotime('monday this week')), 'players' => $rows, 'myWeeklyXp' => (int)$mine->fetchColumn()]]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/community/players') {
     $viewer = requireUser($pdo);
     $term = trim((string)($_GET['q'] ?? ''));

@@ -1657,7 +1657,16 @@
       }));
     };
     const loadCloudMissions = async () => {
-      const data = await apiRequest('progression/missions', null, 'GET');
+      let data;
+      try { data = await apiRequest('progression/missions', null, 'GET'); }
+      catch (error) {
+        ['sb-ph-daily-missions', 'sb-ph-weekly-missions'].forEach(id => {
+          const host = document.getElementById(id); if (!host) return;
+          host.innerHTML = '<p class="sb-ph-mission-empty">Je missies laden nu niet. <button type="button" class="sb-ph-retry-missions">Probeer opnieuw</button></p>';
+          host.querySelector('.sb-ph-retry-missions').addEventListener('click', () => { loadCloudMissions().catch(() => {}); });
+        });
+        throw error;
+      }
       window.__sbDailyMissionPeriod=data.daily;
       renderMissionGroup('sb-ph-daily-missions', data.daily);
       renderMissionGroup('sb-ph-weekly-missions', data.weekly);
@@ -3247,6 +3256,36 @@
         help.addEventListener('click', () => { const open = document.getElementById('sb-ph-help-open') || document.getElementById('sb-ph-reference-tour'); if (open) open.click(); });
         userBlock.appendChild(help);
       }
+      const hist = document.querySelector('.sb-ph-xp-history');
+      if (hist && !document.getElementById('sb-ph-weekly')) {
+        const sec = document.createElement('section');
+        sec.id = 'sb-ph-weekly'; sec.className = 'sb-ph-weekly'; sec.setAttribute('aria-labelledby', 'sb-ph-weekly-title');
+        sec.innerHTML = '<div class="sb-ph-xp-history-heading"><div><span class="sb-ph-eyebrow">COMMUNITY · DEZE WEEK</span><h2 id="sb-ph-weekly-title">Weekranglijst</h2><p>Alleen spelers met een openbaar profiel staan erin. Je eigen profiel blijft privé tot jij het deelt.</p></div></div><div id="sb-ph-weekly-list" aria-live="polite"><p class="sb-ph-xp-history-empty">Ranglijst laden…</p></div>';
+        hist.insertAdjacentElement('afterend', sec);
+        const list = sec.querySelector('#sb-ph-weekly-list');
+        const load = () => {
+          list.innerHTML = '<p class="sb-ph-xp-history-empty">Ranglijst laden…</p>';
+          sbFetch('/api/v1/community/leaderboard', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).then(j => {
+            if (!j || !j.ok) throw new Error('x');
+            const players = (j.data && j.data.players) || [];
+            const mine = Number((j.data && j.data.myWeeklyXp) || 0);
+            const esc2 = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            list.innerHTML = (players.length ? '<ol class="sb-ph-weekly-list">' + players.map((pl, i) => '<li><b>' + (i + 1) + '</b><span>' + esc2(pl.gamertag) + '</span><em>' + Number(pl.weeklyXp).toLocaleString('nl-NL') + ' XP</em></li>').join('') + '</ol>' : '<p class="sb-ph-xp-history-empty">Er staan deze week nog geen openbare spelers in de lijst. Deel je profiel via Profiel om mee te doen.</p>') + '<p class="sb-ph-weekly-mine">Jouw XP deze week: <strong>' + mine.toLocaleString('nl-NL') + '</strong></p>';
+          }).catch(() => { list.innerHTML = '<p class="sb-ph-xp-history-empty">De ranglijst laadt nu niet. <button type="button" class="sb-ph-retry-missions">Probeer opnieuw</button></p>'; list.querySelector('button').addEventListener('click', load); });
+        };
+        load();
+      }
+      [['.sb-ph-jstats', 260, 'Alle statistieken'], ['.sb-ph-districts', 260, 'Alle gebieden'], ['#player-rewards', 480, 'Alle beloningen'], ['#player-account', 420, 'Meer accountopties']].forEach(([sel, h, label]) => {
+        const el = document.querySelector(sel);
+        if (!el || el.dataset.sbFold) return;
+        el.dataset.sbFold = '1';
+        el.classList.add('sb-ph-fold', 'is-folded');
+        el.style.setProperty('--sb-fold-h', h + 'px');
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'sb-ph-fold-toggle'; btn.textContent = label; btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', () => { const open = el.classList.toggle('is-folded') === false; btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Minder tonen' : label; });
+        el.insertAdjacentElement('afterend', btn);
+      });
       const heroEl = document.getElementById('sb-ph-prog-hero');
       if (heroEl && heroEl.parentNode) {
         const action = onbOpen ? onb : document.getElementById('sb-ph-next-step');
