@@ -458,6 +458,7 @@
           <a class="is-active" href="#players" data-screen-go="today" aria-current="page"><span>${icon('activity')}</span>Vandaag</a>
           <a href="#players" data-screen-go="journey"><span>${icon('route')}</span>Mijn reis</a>
           <a href="#players" data-screen-go="profile"><span>${icon('user')}</span>Profiel</a>
+          <button type="button" class="sb-ph-tab-community" data-bottomnav-community><span>${icon('users')}</span>Community</button>
         </nav>
         <nav class="sb-ph-bottomnav" id="sb-ph-bottomnav" aria-label="Mijn Leonida hoofdmenu">
           <a href="#players" data-screen-go="today" data-bottomnav="today" aria-current="page"><span>${icon('activity')}</span><b>Vandaag</b></a>
