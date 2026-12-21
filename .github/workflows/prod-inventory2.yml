@@ -1,0 +1,44 @@
+name: Production and staging inventory 2 (read-only)
+
+on:
+  push:
+    branches: [prod/inventory]
+    paths: ['.github/workflows/prod-inventory2.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configure SSH
+        env:
+          K: ${{ secrets.CLOUD86_SSH_KEY }}
+          H: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$K" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$H" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+      - name: Read-only inspection (no secrets printed)
+        env:
+          U: ${{ secrets.CLOUD86_SSH_USER }}
+          S: ${{ secrets.CLOUD86_SSH_HOST }}
+        run: |
+          O="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          ssh $O "$U@$S" 'set -u
+            echo "=== staging .htaccess ==="; cat "$HOME/player-test.socialboost.nl/.htaccess" 2>&1 | head -120
+            echo "=== staging root listing ==="; ls -la "$HOME/player-test.socialboost.nl" | head -60
+            echo "=== staging api dir ==="; find "$HOME/player-test.socialboost.nl/api" -maxdepth 2 | head -30
+            echo "=== staging config KEYS only ==="
+            php -r '"'"'$c=require getenv("HOME")."/private/playerhub/config.php"; function k($a,$p=""){foreach($a as $k=>$v){ if(is_array($v)){k($v,$p.$k.".");} else {echo $p.$k," (",gettype($v),")\n";}}} k($c);'"'"'
+            echo "=== production root listing ==="; ls -la "$HOME/socialboost.nl" | head -60
+            echo "=== production .htaccess ==="; cat "$HOME/socialboost.nl/.htaccess" 2>&1 | head -80
+            echo "=== production .well-known ==="; ls -la "$HOME/socialboost.nl/.well-known" 2>&1 | head
+            echo "=== production size ==="; du -sh "$HOME/socialboost.nl"; df -h "$HOME" | tail -1
+            echo "=== php version and extensions ==="; php -m | grep -iE "pdo|mysql|openssl|mbstring|curl" | tr "\n" " "
+            echo; echo "=== backups dir ==="; ls "$HOME/private/socialboost-backups" | tail -5
+          '
+          echo "=== public http checks ==="
+          for u in http://socialboost.nl/ https://socialboost.nl/ https://www.socialboost.nl/ http://www.socialboost.nl/; do printf "%s -> " $u; curl -s -o /dev/null -w "%{http_code} %{redirect_url} %{ssl_verify_result}\n" -m 20 $u; done
