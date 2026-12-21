@@ -377,7 +377,8 @@ jobs:
             const pageTitle = await page.title();
             const shellModeActive = await page.locator('body').evaluate(el => el.classList.contains('sb-my-leonida-active'));
             // Product decision (20 Dec 2026): Mijn Leonida stays inside the GTA 6 HQ environment, so the HQ top bar and sidebar must be visible.
-            const hqShellVisible = await page.locator('header.topbar').first().isVisible() && await page.locator('#sidebar').first().isVisible();
+            // Goedgekeurd ontwerp v1: de zijbalk is vervangen door de bovenbalk met hoofdmenu; de bovenbalk moet zichtbaar zijn.
+            const hqShellVisible = await page.locator('header.topbar').first().isVisible() && await page.locator('#nav').first().isVisible();
             const legacyShellVisible = await page.locator('.rail, .community-band, footer.footer').evaluateAll(nodes => nodes.some(el => {
               const rect = el.getBoundingClientRect();
               const style = getComputedStyle(el);
