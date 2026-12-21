@@ -2973,7 +2973,8 @@
       const actions = view.querySelector('.hero-actions');
       if (actions && !actions.querySelector('[data-sb-start]')) {
         const a = document.createElement('a'); a.className = 'btn'; a.href = '#/leonida-start'; a.dataset.sbStart = 'true'; a.textContent = 'Ontdek Leonida';
-        actions.children[1] ? actions.children[1].after(a) : actions.append(a);
+        if (actions.children[1]) actions.children[1].after(a);
+        else actions.append(a);
       }
     });
   }
@@ -2986,7 +2987,6 @@
   window.__sbGlitchesAuto = EXTRA_PAGES.glitches;
   EXTRA_PAGES.news = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
-  EXTRA_PAGES.content = () => renderSocialBoostContent('content');
   EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
   EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');
