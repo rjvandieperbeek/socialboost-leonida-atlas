@@ -314,7 +314,7 @@
         if (!Object.prototype.hasOwnProperty.call(remote, part)) return;
         const local = readStore(part, Array.isArray(remote[part]) ? [] : {});
         const merged = mergeBridgeValue(local, remote[part], part);
-        if (JSON.stringify(local) !== JSON.stringify(merged)) { UserStore.set(part, merged); changed++; }
+        if (JSON.stringify(local) !== JSON.stringify(merged)) { window.__sbRestoring = true; UserStore.set(part, merged); window.setTimeout(() => { window.__sbRestoring = false; }, 400); changed++; }
       });
       return { changed };
     };
@@ -2152,6 +2152,7 @@
         const data = await apiRequest('progress', null, 'GET');
         const remote = data.progress || {};
         let changed = 0;
+        window.__sbRestoring = true;
         syncableParts.forEach(part => {
           if (!Object.prototype.hasOwnProperty.call(remote, part)) return;
           const local = readStore(part, Array.isArray(remote[part]) ? [] : {});
@@ -2161,6 +2162,7 @@
             changed++;
           }
         });
+        window.setTimeout(() => { window.__sbRestoring = false; }, 400);
         syncPreviewResult.textContent = changed
           ? 'Accountvoortgang is op dit apparaat samengevoegd voor ' + changed + ' gegevenscategorieën. Je bestaande lokale gegevens zijn behouden. Herlaad Mijn Leonida om alle voortgang bij te werken.'
           : 'Je apparaat bevat deze accountvoortgang al. Er waren geen wijzigingen nodig.';
@@ -3190,6 +3192,27 @@
   window.addEventListener('sbroute', () => window.setTimeout(renderMissionBar, 50));
   window.setTimeout(renderMissionBar, 800);
 
+
+  // Field Manual and Intel share one server limit of 6 guide steps per day: count every new guide tick.
+  (function watchGuideChecks() {
+    const SNAP = 'sb-guide-snap-v1';
+    const keysNow = () => { try { return Object.keys(window.UserStore.get('guide-checks', {}) || {}); } catch (e) { return null; } };
+    const readSnap = () => { try { const v = JSON.parse(window.localStorage.getItem(SNAP) || 'null'); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+    const writeSnap = (keys) => { try { window.localStorage.setItem(SNAP, JSON.stringify(keys)); } catch (e) { /* storage blocked */ } };
+    const check = () => {
+      const now = keysNow(); if (!now) return;
+      const before = readSnap();
+      if (before && !window.__sbRestoring) {
+        const known = new Set(before);
+        now.filter(k => !known.has(k)).forEach(k => { if (typeof intelRecord === 'function') intelRecord(k); });
+      }
+      writeSnap(now);
+      document.querySelectorAll('.sb-content-hub-root').forEach(r => { if (typeof intelRefresh === 'function') intelRefresh(r); });
+    };
+    const start = () => { if (!window.UserStore || typeof window.UserStore.onChange !== 'function') { window.setTimeout(start, 700); return; } if (!readSnap()) { const n = keysNow(); if (n) writeSnap(n); } window.UserStore.onChange((part) => { if (part === 'guide-checks' || part === '*') check(); }); };
+    window.setTimeout(start, 600);
+  })();
+
   window.sbPhSyncAcct = function sbPhSyncAcct(announce) {
     const bar = document.getElementById('sb-ph-acct'); if (!bar) return;
     const session = document.getElementById('sb-ph-session');
@@ -3211,6 +3234,24 @@
     document.getElementById('sb-ph-acct-email').textContent = txt('sb-ph-session-email');
     const admin = document.getElementById('sb-ph-session-admin');
     document.getElementById('sb-ph-acct-badge').hidden = !admin || admin.hidden;
+    (function welcomeCard() {
+      let seen = false;
+      try { seen = Boolean(window.localStorage.getItem('sb-ph-welcome-v1')); } catch (e) { seen = true; }
+      const xpNum = Number(String(xp).replace(/[^\d]/g, '') || 0);
+      if (seen || xpNum > 30 || document.getElementById('sb-ph-welcome')) return;
+      const card = document.createElement('section');
+      card.id = 'sb-ph-welcome'; card.className = 'sb-ph-welcome'; card.setAttribute('aria-label', 'Welkom in Mijn Leonida');
+      const who = (name || 'speler').replace(/[<>&"]/g, '');
+      card.innerHTML = '<div><span class="sb-ph-eyebrow">WELKOM</span><h2>Welkom in Mijn Leonida, ' + who + '</h2>' +
+        '<p>Hier zie je je XP, level en missies. Je voortgang staat veilig op je account. Begin met één ontdekking, dat is de makkelijkste start.</p></div>' +
+        '<div class="sb-ph-welcome-actions"><a class="sb-ph-button" href="#/map?mission=discovery" data-welcome-close>Start je eerste missie</a>' +
+        '<button type="button" class="sb-ph-button sb-ph-button-secondary" data-welcome-tour>Rondleiding (optioneel)</button>' +
+        '<button type="button" class="sb-ph-welcome-later" data-welcome-close>Later</button></div>';
+      const done = () => { try { window.localStorage.setItem('sb-ph-welcome-v1', '1'); } catch (e) { /* ignore */ } card.remove(); };
+      card.querySelectorAll('[data-welcome-close]').forEach(el => el.addEventListener('click', done));
+      card.querySelector('[data-welcome-tour]').addEventListener('click', () => { done(); const open = document.getElementById('sb-ph-help-open') || document.getElementById('sb-ph-reference-tour'); if (open) open.click(); });
+      bar.insertAdjacentElement('afterend', card);
+    })();
     if (window.__sbJustLoggedIn) { window.sbPhToast('Welkom terug, ' + (name || 'speler') + '. Je voortgang is geladen.'); window.__sbJustLoggedIn = false; }
   };
   (function bindAcctBar() {

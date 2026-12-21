@@ -4835,3 +4835,11 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-intel-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4ca0,#ffa03c);transition:width .3s}
 .sb-intel-back{color:#fff;text-decoration:underline;font-size:14px}
 @media(max-width:700px){.sb-intel-mission{grid-template-columns:1fr;padding:16px}}
+
+/* Welcome card (first login) */
+.sb-ph-welcome{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(255,76,160,.16),rgba(255,160,60,.1));border:1px solid rgba(255,255,255,.16)}
+.sb-ph-welcome h2{margin:4px 0 6px;font-size:clamp(18px,2.6vw,22px)}
+.sb-ph-welcome p{margin:0;max-width:56ch;opacity:.85}
+.sb-ph-welcome-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sb-ph-welcome-later{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
+@media(max-width:600px){.sb-ph-welcome-actions{width:100%}.sb-ph-welcome-actions .sb-ph-button{flex:1 1 100%;text-align:center}}
