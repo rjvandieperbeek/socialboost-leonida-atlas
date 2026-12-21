@@ -1,0 +1,37 @@
+name: Export staging schema (read-only, structure only)
+
+on:
+  push:
+    branches: [prod/schema-export]
+    paths: ['.github/workflows/schema-export.yml', 'backend/scripts/export_schema.php']
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        env:
+          K: ${{ secrets.CLOUD86_SSH_KEY }}
+          H: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$K" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$H" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+      - name: Export structure and server facts
+        env:
+          U: ${{ secrets.CLOUD86_SSH_USER }}
+          S: ${{ secrets.CLOUD86_SSH_HOST }}
+        run: |
+          O="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          scp $O backend/scripts/export_schema.php "$U@$S:/tmp/sb_export_schema.php"
+          ssh $O "$U@$S" 'php /tmp/sb_export_schema.php; rm -f /tmp/sb_export_schema.php' > schema.sql
+          wc -l schema.sql; grep -c 'CREATE TABLE' schema.sql
+          echo "--- server facts (no secrets) ---"
+          ssh $O "$U@$S" 'php -v | head -1; for c in plesk mysql mysqldump mariadb rsync; do printf "%s: " $c; command -v $c || echo no; done; ls -la "$HOME/private" 2>/dev/null; ls -d "$HOME"/*/ 2>/dev/null; df -h "$HOME" | tail -1'
+      - uses: actions/upload-artifact@v4
+        with: { name: staging-schema, path: schema.sql, retention-days: 7 }
