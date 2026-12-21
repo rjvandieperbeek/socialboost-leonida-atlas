@@ -3240,6 +3240,13 @@
       const onb = document.getElementById('player-overview');
       const onbOpen = !!onb && !!onb.querySelector('.sb-ph-onboarding-item:not(.is-done)');
       root.classList.toggle('sb-ph-onb-open', onbOpen);
+      const userBlock = bar.querySelector('.sb-ph-acct-user');
+      if (userBlock && !document.getElementById('sb-ph-acct-help')) {
+        const help = document.createElement('button');
+        help.type = 'button'; help.id = 'sb-ph-acct-help'; help.className = 'sb-ph-acct-help'; help.setAttribute('aria-label', 'Start rondleiding'); help.title = 'Start rondleiding'; help.textContent = '?';
+        help.addEventListener('click', () => { const open = document.getElementById('sb-ph-help-open') || document.getElementById('sb-ph-reference-tour'); if (open) open.click(); });
+        userBlock.appendChild(help);
+      }
       const heroEl = document.getElementById('sb-ph-prog-hero');
       if (heroEl && heroEl.parentNode) {
         const action = onbOpen ? onb : document.getElementById('sb-ph-next-step');

@@ -4866,3 +4866,12 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-playerhub.sb-ph-authed #sb-ph-session{display:none}
 .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-tour{font-size:0!important;width:40px!important;min-width:40px!important;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;grid-column:auto!important;grid-row:auto!important}
 .sb-playerhub>.sb-ph-reference-header .sb-ph-reference-tour::before{content:"?";font-size:17px;font-weight:700;color:#fff}
+
+/* Calm layout v2b (desktop, signed in): the player chip is the only top row */
+.sb-ph-acct-help{display:none}
+@media(min-width:761px){
+  .sb-playerhub.sb-ph-authed>.sb-ph-reference-header{display:none}
+  .sb-playerhub.sb-ph-authed .sb-ph-acct-user{padding-right:56px}
+  .sb-playerhub.sb-ph-authed .sb-ph-acct-help{display:inline-flex;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-weight:700;cursor:pointer}
+  .sb-playerhub.sb-ph-authed .sb-ph-acct-help:hover{background:rgba(255,76,160,.25)}
+}
