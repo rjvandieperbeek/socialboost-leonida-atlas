@@ -3009,6 +3009,13 @@
   EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');
   EXTRA_PAGES['socialboost-videos'] = () => renderSocialBoostContent('videos');
   EXTRA_PAGES['socialboost-saved'] = () => renderSocialBoostContent('saved');
+  // Cold loads can render the router once before these pages exist, which shows the "Wasted" not-found page.
+  // When that happened, render the current route again now that the pages are registered.
+  [0, 600, 2000].forEach((delay) => window.setTimeout(() => {
+    if (!/^Wasted/i.test(document.title || '')) return;
+    window.dispatchEvent(new Event('sbroute'));
+    window.dispatchEvent(new Event('hashchange'));
+  }, delay));
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
     const link = document.createElement('a');
