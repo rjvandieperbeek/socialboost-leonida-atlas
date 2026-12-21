@@ -1,3 +1,4 @@
+/* global window */
 (window.HQ_LANGS = window.HQ_LANGS || {}).nl = {
  "% complete": "% voltooid",
  "% done": "% klaar",
