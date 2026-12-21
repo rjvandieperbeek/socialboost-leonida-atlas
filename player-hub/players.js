@@ -1245,7 +1245,9 @@
     hubRoot.addEventListener("click", event => {
       const control = event.target.closest("[data-hub-view]");
       // hubRoot itself carries data-hub-view, so a click anywhere inside matched it and had its default (form submit) cancelled.
-      if (!control || control === hubRoot || !hubRoot.contains(control)) return;
+      if (!control || !hubRoot.contains(control)) return;
+      // Form controls (login, register, reset) must keep their default action; the hub root itself matches data-hub-view.
+      if (control === hubRoot && event.target.closest('form, button[type="submit"], input, select, textarea, label')) return;
       event.preventDefault();
       setHubView(control.dataset.hubView);
       if (control.dataset.hubMode === "online") hubRoot.querySelector(".sb-ph-journey-mode [data-mode=online]")?.click();
