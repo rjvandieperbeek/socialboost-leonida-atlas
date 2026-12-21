@@ -321,7 +321,7 @@
     const { counts, xp, totalCollectibles, districts = [], achievementList = [], latestNews = null, recommended = [] } = getStats();
 
     const LEVEL_XP_TOTALS = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
-    const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
+    const LEVEL_RANKS = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Insider','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
     const safeXP = Math.max(0, Math.min(Number(xp) || 0, LEVEL_XP_TOTALS[49]));
     let levelIndex = 0;
     for (let i = 1; i < LEVEL_XP_TOTALS.length; i++) {
@@ -2942,6 +2942,7 @@
       ['Challenge', 10, 'max. 5 per dag'], ['Trophy', 20, 'geen dagelijks maximum'], ['Dagelijks inloggen', 5, 'één keer per dag']
     ];
     const news = [
+      ['21 dec 2026', 'Inloggen', 'De inlogknop werkt weer en toont duidelijk wat er misgaat, in het Nederlands.'],
       ['21 dec 2026', 'Start Guide', 'Deze pagina: uitleg over wat er is, hoe je begint en hoe XP werkt.'],
       ['20 dec 2026', 'Account en Community', 'Duidelijke inlogstatus, een eigen venster om in te loggen of een account te maken en Community in dezelfde stijl.'],
       ['20 dec 2026', 'Profiel', 'Nieuwe avatars in lijnstijl en een overzicht van je behaalde prestaties.'],
@@ -2965,7 +2966,17 @@
       ['Wat zijn collectibles?', 'Verzamelobjecten in Leonida. In de Collectible Tracker vink je af wat je hebt gevonden, en elk nieuw object levert XP op.'],
       ['Is deze informatie officieel?', 'Niet alles. We geven bij nieuws en clips aan wat officieel is en wat uit de community komt. Community-informatie is niet door Rockstar bevestigd.']
     ];
-    const icons = { map:'map', book:'book', manual:'book', star:'star', spark:'spark', doc:'doc' };
+    const manual = [
+      ['Beginnen met Leonida', 'Wat is Leonida en waar start je?', '#/leonida-start'],
+      ['Atlas en locaties', 'Kaart, plekken en landmarks.', '#/map'],
+      ['Collectibles', 'Wat je kunt vinden en hoe je het bijhoudt.', '#/tracker'],
+      ['Geheimen en glitches', 'Clips en updates, met bron en status.', '#/glitches'],
+      ['Trophies en achievements', 'Wat je kunt halen en wat het oplevert.', '#/trophies'],
+      ['XP en levels', 'Hoe je groeit, tot en met Elite.', '#/players'],
+      ['GTA VI-handleiding', 'Het volledige Field Manual met bronnen.', '#/manual'],
+      ['Account en privacy', 'Wat we bewaren en wat jij deelt.', '#/players']
+    ];
+    const stars = [[10, 'Streetwise'], [20, 'Veteran'], [25, 'Kingpin'], [30, 'High Roller'], [35, 'Syndicate']];
     view.innerHTML = '<main class="sb-guide" aria-labelledby="sb-guide-title">'
       + '<header class="sb-guide-hero"><span class="sb-guide-kicker">LEONIDA START GUIDE</span><h1 id="sb-guide-title">Begin hier. Leonida ontdek je zelf.</h1>'
       + '<p>Een onofficiële GTA VI-fansite met een kaart, een encyclopedie en jouw eigen voortgang. In vijf minuten weet je hoe het werkt.</p>'
@@ -2977,6 +2988,11 @@
       + '<section class="sb-guide-section" aria-labelledby="sb-guide-xp"><h2 id="sb-guide-xp">Zo verdien je XP</h2><div class="sb-guide-xp">'
       + xp.map(([t, v, n]) => '<div><b>+' + v + '</b><strong>' + esc(t) + '</strong><small>' + esc(n) + '</small></div>').join('') + '</div>'
       + '<p class="sb-guide-note">Elite verdien je door te spelen, nooit door te betalen. Het kost niets om level 50 te halen.</p></section>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-elite"><h2 id="sb-guide-elite">Je weg naar Elite</h2><ol class="sb-guide-stars">'
+      + stars.map(([l, t]) => '<li' + (l === 35 ? ' class="is-elite"' : '') + '><b>Level ' + l + '</b><span>' + esc(t) + '</span>' + (l === 35 ? '<em>Elite</em>' : '') + '</li>').join('') + '</ol>'
+      + '<p class="sb-guide-note">Level 35 (Syndicate) is de Elite-status. Je verdient hem alleen met XP. Daarna loop je door tot level 50.</p></section>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-manual"><h2 id="sb-guide-manual">Field Manual: waar vind je wat?</h2><div class="sb-guide-cards sb-guide-cards-small">'
+      + manual.map(([t, d, h]) => '<a class="sb-guide-card" href="' + h + '"><strong>' + esc(t) + '</strong><span>' + esc(d) + '</span></a>').join('') + '</div></section>'
       + '<section class="sb-guide-section" aria-labelledby="sb-guide-new"><h2 id="sb-guide-new">Wat is er nieuw?</h2><ul class="sb-guide-news">'
       + news.map(([d, t, x]) => '<li><time>' + esc(d) + '</time><strong>' + esc(t) + '</strong><span>' + esc(x) + '</span></li>').join('') + '</ul></section>'
       + '<section class="sb-guide-section" aria-labelledby="sb-guide-faq"><h2 id="sb-guide-faq">Vragen</h2><div class="sb-guide-faq">'
