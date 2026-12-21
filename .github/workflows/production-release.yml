@@ -206,6 +206,7 @@ jobs:
             exit 1
           fi
       - name: Back up production document root (and database)
+        id: backup
         run: |
           set -eu
           ssh $SSHO "$U@$S" 'set -eu
@@ -247,8 +248,8 @@ jobs:
           test "$(curl -sS -o /dev/null -m 20 -w '%{http_code}' http://socialboost.nl/)" = 301
           test "$(curl -sS -o /dev/null -m 20 -w '%{http_code}' https://www.socialboost.nl/)" = 301
           echo "SMOKE OK"
-      - name: Roll back automatically if anything failed
-        if: failure()
+      - name: Roll back automatically if anything failed after the back-up
+        if: failure() && steps.backup.conclusion == 'success'
         run: |
           ssh $SSHO "$U@$S" 'set -u
             b=$(cat "$HOME/private/socialboost-backups/LAST_PRODUCTION_BACKUP" 2>/dev/null || true)
