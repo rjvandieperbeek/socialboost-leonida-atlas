@@ -1,0 +1,719 @@
+{
+ "capturedAt": "2026-12-21T09:18:42.050Z",
+ "sha": "439d472daa716c8c5c4b57bd34b293f7a13de9a3",
+ "base": "https://player-test.socialboost.nl",
+ "pages": [
+  {
+   "view": "desktop1440",
+   "page": "home",
+   "path": "/",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content Skip intro 65% CHECKING THE COAST GUARD RADIO… SocialBoost Leonida Ctrl K UNOFFICIAL FAN ENCYCLOPEDIA GRAND THEFT AUTO VI Vice City. The State of Leonida. Two leads, one story. OUT NOW Explore the map Ope",
+   "len": 5268,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "players-vandaag",
+   "path": "/players",
+   "http": 200,
+   "title": "Jouw voortgang. Jouw volgende stap. | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 2416,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [
+    "https://play.google.com/log?format=json&hasfast=true&authuser=0 net::ERR_ABORTED"
+   ],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "players-mijn-reis",
+   "path": "/players",
+   "http": 200,
+   "title": "Mijn Leonida | SocialBoost",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 2982,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "players-profiel",
+   "path": "/players",
+   "http": 200,
+   "title": "Mijn Leonida | SocialBoost",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 1731,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [
+    "https://play.google.com/log?format=json&hasfast=true&authuser=0 net::ERR_ABORTED"
+   ],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "atlas-map",
+   "path": "/map",
+   "http": 200,
+   "title": "Leonida | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 4267,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/map",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "field-manual",
+   "path": "/manual",
+   "http": 200,
+   "title": "Field Manual | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 2224,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/manual",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "encyclopedia",
+   "path": "/encyclopedia",
+   "http": 200,
+   "title": "Encyclopedia | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 1344,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/wiki",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "content",
+   "path": "/content",
+   "http": 404,
+   "title": "404 Not Found",
+   "text": "Server Error 404 Page Not Found This page either doesn't exist, or it moved somewhere else. That's what you can do Reload Page Back to Previous Page Home Page",
+   "len": 161,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/content/",
+   "jsErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "failedRequests": [],
+   "badResponses": [
+    "404 /content/"
+   ]
+  },
+  {
+   "view": "desktop1440",
+   "page": "glitches",
+   "path": "/glitches",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 38887,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/glitches",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "premium-elite",
+   "path": "/premium",
+   "http": 200,
+   "title": "Ontdek meer.Mis niets. | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 3325,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/premium",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "socialboost-intel",
+   "path": "/socialboost-intel",
+   "http": 200,
+   "title": "Jouw dagelijkse GTA VI-intel | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 76858,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/socialboost-intel",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "tracker",
+   "path": "/tracker",
+   "http": 200,
+   "title": "Collectible Tracker | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 1759,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/tracker",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "desktop1440",
+   "page": "trophies",
+   "path": "/trophies",
+   "http": 200,
+   "title": "Progress / Trophies | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 3439,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/trophies",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "home",
+   "path": "/",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content Skip intro 58% CHECKING THE COAST GUARD RADIO… SocialBoost Leonida Ctrl K UNOFFICIAL FAN ENCYCLOPEDIA GRAND THEFT AUTO VI Vice City. The State of Leonida. Two leads, one story. OUT NOW Explore the map Ope",
+   "len": 5268,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "players-vandaag",
+   "path": "/players",
+   "http": 200,
+   "title": "Jouw voortgang. Jouw volgende stap. | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 2416,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [
+    "https://play.google.com/log?format=json&hasfast=true&authuser=0 net::ERR_ABORTED"
+   ],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "players-mijn-reis",
+   "path": "/players",
+   "http": 200,
+   "title": "Mijn Leonida | SocialBoost",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 2982,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [
+    "https://play.google.com/log?format=json&hasfast=true&authuser=0 net::ERR_ABORTED"
+   ],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "players-profiel",
+   "path": "/players",
+   "http": 200,
+   "title": "Mijn Leonida | SocialBoost",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 1731,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [
+    "https://play.google.com/log?format=json&hasfast=true&authuser=0 net::ERR_ABORTED"
+   ],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "atlas-map",
+   "path": "/map",
+   "http": 200,
+   "title": "Leonida | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 4196,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/map",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "field-manual",
+   "path": "/manual",
+   "http": 200,
+   "title": "Field Manual | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 2224,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/manual",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "encyclopedia",
+   "path": "/encyclopedia",
+   "http": 200,
+   "title": "Encyclopedia | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 1344,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/wiki",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "content",
+   "path": "/content",
+   "http": 404,
+   "title": "404 Not Found",
+   "text": "Server Error 404 Page Not Found This page either doesn't exist, or it moved somewhere else. That's what you can do Reload Page Back to Previous Page Home Page",
+   "len": 161,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/content/",
+   "jsErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "failedRequests": [],
+   "badResponses": [
+    "404 /content/"
+   ]
+  },
+  {
+   "view": "laptop1280",
+   "page": "glitches",
+   "path": "/glitches",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 38887,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/glitches",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "premium-elite",
+   "path": "/premium",
+   "http": 200,
+   "title": "Ontdek meer.Mis niets. | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 3325,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/premium",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "socialboost-intel",
+   "path": "/socialboost-intel",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 76858,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/socialboost-intel",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "tracker",
+   "path": "/tracker",
+   "http": 200,
+   "title": "Collectible Tracker | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 1759,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/tracker",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "laptop1280",
+   "page": "trophies",
+   "path": "/trophies",
+   "http": 200,
+   "title": "Progress / Trophies | GTA 6 HQ",
+   "text": "Skip to content SocialBoost Leonida Ctrl K LIBRARY Story Mode Home Map Encyclopedia Field Manual Saved Mijn Leonida SocialBoost Intel Glitches & Updates BROWSE Characters Locations Vehicles Businesses Activities News and",
+   "len": 3439,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/trophies",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "home",
+   "path": "/",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content Skip intro 63% CHECKING THE COAST GUARD RADIO… Menu UNOFFICIAL FAN ENCYCLOPEDIA GRAND THEFT AUTO VI Vice City. The State of Leonida. Two leads, one story. OUT NOW Explore the map Open the encyclopedia Rel",
+   "len": 5218,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "players-vandaag",
+   "path": "/players",
+   "http": 200,
+   "title": "Jouw voortgang. Jouw volgende stap. | GTA 6 HQ",
+   "text": "Skip to content Menu L MIJN LEONIDA Story Online BINNENKORT Start rondleiding Mijn account Vandaag Mijn reis Profiel Vandaag Mijn reis Ontdek Clips Community LEVEL 1 Nieuwkomer. Nog 100 XP naar Rookie. 0 XP verdiend 0 / ",
+   "len": 1973,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "players-mijn-reis",
+   "path": "/players",
+   "http": 200,
+   "title": "Mijn Leonida | SocialBoost",
+   "text": "Skip to content Menu L MIJN LEONIDA Story Online BINNENKORT Start rondleiding Mijn account Vandaag Mijn reis Profiel Vandaag Mijn reis Ontdek Clips Community LEVEL 1 Nieuwkomer. Nog 100 XP naar Rookie. 0 XP verdiend 0 / ",
+   "len": 2539,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "players-profiel",
+   "path": "/players",
+   "http": 200,
+   "title": "Mijn Leonida | SocialBoost",
+   "text": "Skip to content Menu L MIJN LEONIDA Story Online BINNENKORT Start rondleiding Mijn account Vandaag Mijn reis Profiel Vandaag Mijn reis Ontdek Clips Community LEVEL 1 Nieuwkomer. Nog 100 XP naar Rookie. 0 XP verdiend 0 / ",
+   "len": 1288,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/players",
+   "jsErrors": [],
+   "failedRequests": [
+    "https://play.google.com/log?format=json&hasfast=true&authuser=0 net::ERR_ABORTED"
+   ],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "atlas-map",
+   "path": "/map",
+   "http": 200,
+   "title": "Leonida | GTA 6 HQ",
+   "text": "Skip to content Menu LEONIDA Rockstar's own map. Most pins are placed from GTABase's street map; the older Gamersky pins are approximate. 100% objectives Show all Hide all MY FILTERS Hide found 6629 pins Plan a robbery r",
+   "len": 3622,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/map",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "field-manual",
+   "path": "/manual",
+   "http": 200,
+   "title": "Field Manual | GTA 6 HQ",
+   "text": "Skip to content Menu Contents NIGHT Copy link UNOFFICIAL FAN MANUAL GRAND THEFT AUTO VI FIELD MANUAL An Unofficial Guide to Leonida Start reading Unofficial fan-made reference. Not published, approved or endorsed by Rock",
+   "len": 1731,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/manual",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "encyclopedia",
+   "path": "/encyclopedia",
+   "http": 200,
+   "title": "Encyclopedia | GTA 6 HQ",
+   "text": "Skip to content Menu ENCYCLOPEDIA 3577 entries in 14 categories. Every entry carries a confidence label and its sources. Characters 90 Missions and Story 215 Factions 17 Locations 156 Businesses 287 Wildlife 124 Music an",
+   "len": 851,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/wiki",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "content",
+   "path": "/content",
+   "http": 404,
+   "title": "404 Not Found",
+   "text": "Server Error 404 Page Not Found This page either doesn't exist, or it moved somewhere else. That's what you can do Reload Page Back to Previous Page Home Page",
+   "len": 161,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/content/",
+   "jsErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 ()"
+   ],
+   "failedRequests": [],
+   "badResponses": [
+    "404 /content/"
+   ]
+  },
+  {
+   "view": "mobile390",
+   "page": "glitches",
+   "path": "/glitches",
+   "http": 200,
+   "title": "GTA 6 HQ",
+   "text": "Skip to content Menu ← Terug naar Home / Glitches & Updates SOCIALBOOST LEONIDA / INTEL & MEDIA Glitches & Updates Recente GTA VI-glitches, zeldzame voertuigen, geheimen en officiële updates. Elke communitytip blijft her",
+   "len": 38411,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/glitches",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "premium-elite",
+   "path": "/premium",
+   "http": 200,
+   "title": "Ontdek meer.Mis niets. | GTA 6 HQ",
+   "text": "Skip to content Menu ← Terug naar Mijn Leonida SOCIALBOOST ✦ PREMIUM JOUW REIS. JOUW LEONIDA. Ontdek meer. Mis niets. Voor spelers die alles uit Leonida willen halen. Meer overzicht, meer persoonlijke ruimte en meer inzi",
+   "len": 2852,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/premium",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "socialboost-intel",
+   "path": "/socialboost-intel",
+   "http": 200,
+   "title": "Jouw dagelijkse GTA VI-intel | GTA 6 HQ",
+   "text": "Skip to content Menu Mijn Leonida › SocialBoost Intel SOCIALBOOST INTEL / ONAFHANKELIJK VAN GTA 6 HQ Jouw dagelijkse GTA VI-intel Een aparte SocialBoost-omgeving voor GTA VI-nieuws, video’s, glitches en communityontdekki",
+   "len": 76364,
+   "overflowX": 0,
+   "wasted": true,
+   "url": "/socialboost-intel",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "tracker",
+   "path": "/tracker",
+   "http": 200,
+   "title": "Collectible Tracker | GTA 6 HQ",
+   "text": "Skip to content Menu More COLLECTIBLE TRACKER Tick off the 1322 individual collectibles the encyclopedia lists, family by family. Counts come from the entries themselves; where guides give a different total, both are sho",
+   "len": 1271,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/tracker",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  },
+  {
+   "view": "mobile390",
+   "page": "trophies",
+   "path": "/trophies",
+   "http": 200,
+   "title": "Progress / Trophies | GTA 6 HQ",
+   "text": "Skip to content Menu More PROGRESS / TROPHIES L1 ALL PLATINUM GOLD SILVER BRONZE R1 0 / 55 earned 55 with a step-by-step guide PLAYSTATION XBOX Vice Got a Price! A Long Road You Gotta Know When to Get Off Cunning Stunts ",
+   "len": 2951,
+   "overflowX": 0,
+   "wasted": false,
+   "url": "/trophies",
+   "jsErrors": [],
+   "failedRequests": [],
+   "badResponses": []
+  }
+ ],
+ "api": [
+  {
+   "ep": "/api/health.json",
+   "status": 200,
+   "bytes": 605078,
+   "type": "application/json"
+  },
+  {
+   "ep": "/api/wiki.json",
+   "status": 200,
+   "bytes": 5552607,
+   "type": "application/json"
+  },
+  {
+   "ep": "/api/wiki.gzbin",
+   "status": 200,
+   "bytes": 865153,
+   "type": "application/octet-stream"
+  },
+  {
+   "ep": "/api/manual.json",
+   "status": 200,
+   "bytes": 1318502,
+   "type": "application/json"
+  },
+  {
+   "ep": "/api/media.json",
+   "status": 200,
+   "bytes": 2038542,
+   "type": "application/json"
+  },
+  {
+   "ep": "/api/v1/session",
+   "status": 200,
+   "bytes": 227,
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "ep": "/api/v1/progression",
+   "status": 401,
+   "bytes": 106,
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "ep": "/api/v1/community/feed",
+   "status": 401,
+   "bytes": 106,
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "ep": "/data/auto_clips.json",
+   "status": 200,
+   "bytes": 41788,
+   "type": "application/json"
+  },
+  {
+   "ep": "/data/auto_news.json",
+   "status": 200,
+   "bytes": 25652,
+   "type": "application/json"
+  },
+  {
+   "ep": "/content/socialboost_videos.json",
+   "status": 200,
+   "bytes": 73477,
+   "type": "application/json"
+  },
+  {
+   "ep": "/content/socialboost_news.json",
+   "status": 200,
+   "bytes": 86758,
+   "type": "application/json"
+  },
+  {
+   "ep": "/scripts/socialboost-clips.json",
+   "status": 404,
+   "bytes": 808,
+   "type": "text/html"
+  },
+  {
+   "ep": "/premium",
+   "status": 200,
+   "bytes": 26909,
+   "type": "text/html"
+  },
+  {
+   "ep": "/robots.txt",
+   "status": 404,
+   "bytes": 808,
+   "type": "text/html"
+  },
+  {
+   "ep": "/sitemap.xml",
+   "status": 404,
+   "bytes": 808,
+   "type": "text/html"
+  }
+ ],
+ "iphoneWebkit": {
+  "len": 3059,
+  "wasted": false,
+  "hasHub": true
+ }
+}
