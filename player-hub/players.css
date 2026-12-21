@@ -4763,3 +4763,4 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-guide-disclaimer{margin-top:40px;color:#aaa3b1;font-size:.8rem}
 .sb-ph-start-link{display:inline-block;margin-top:8px;color:#ffb16e;font-weight:800;font-size:.85rem;text-decoration:none}
 @media(max-width:700px){.sb-guide-news li{grid-template-columns:1fr;gap:2px}.sb-guide-hero{padding:24px 18px}}
+@media(min-width:1024px){.sb-guide{margin-left:max(260px,calc((100% - 1040px)/2 + 130px));margin-right:auto;max-width:1040px;padding-left:24px;padding-right:24px}}
