@@ -4843,3 +4843,26 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-ph-welcome-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sb-ph-welcome-later{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
 @media(max-width:600px){.sb-ph-welcome-actions{width:100%}.sb-ph-welcome-actions .sb-ph-button{flex:1 1 100%;text-align:center}}
+
+/* Calm layout v2: one slim header, one player chip with level ring, tabs right below, one action */
+.sb-playerhub .sb-ph-reference-user{display:none!important}
+.sb-playerhub .sb-ph-reference-tour{font-size:0!important;width:40px;min-width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}
+.sb-playerhub .sb-ph-reference-tour::before{content:"?";font-size:17px;font-weight:700;color:#fff}
+.sb-playerhub.sb-ph-authed .sb-ph-reference-account{display:none!important}
+.sb-playerhub .sb-ph-acct{margin:0 0 10px;padding:6px 10px;border-radius:14px}
+.sb-playerhub .sb-ph-acct-chip{min-height:44px;gap:10px}
+.sb-playerhub .sb-ph-acct-avatar{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:conic-gradient(#ff4ca0 calc(var(--sb-pct,0) * 1%),rgba(255,255,255,.16) 0)}
+.sb-playerhub .sb-ph-acct-avatar::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#2b1052}
+.sb-playerhub .sb-ph-acct-avatar svg,.sb-playerhub .sb-ph-acct-avatar>*{position:relative;z-index:1}
+.sb-playerhub .sb-ph-tabs{margin:0 0 14px}
+.sb-playerhub.sb-ph-authed.sb-ph-onb-open #sb-ph-next-step{display:none}
+@media(max-width:760px){
+  .sb-playerhub .sb-ph-reference-header{padding:8px 10px;gap:8px;min-height:0}
+  .sb-playerhub .sb-ph-reference-modes,.sb-playerhub .sb-ph-reference-search{display:none!important}
+  .sb-playerhub .sb-ph-reference-brand small{display:none}
+  .sb-playerhub .sb-ph-reference-tour{margin-left:auto}
+  .sb-playerhub .sb-ph-tabs{width:100%}
+}
+.sb-playerhub.sb-ph-authed #sb-ph-session{display:none}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-tour{font-size:0!important;width:40px!important;min-width:40px!important;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;grid-column:auto!important;grid-row:auto!important}
+.sb-playerhub>.sb-ph-reference-header .sb-ph-reference-tour::before{content:"?";font-size:17px;font-weight:700;color:#fff}

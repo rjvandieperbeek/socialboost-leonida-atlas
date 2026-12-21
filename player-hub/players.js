@@ -3223,7 +3223,7 @@
     if (headerAccount && !headerAccount.children.length) headerAccount.textContent = authed ? '\u2713 Ingelogd' : 'Inloggen';
     bar.querySelector('.sb-ph-acct-guest').hidden = authed;
     bar.querySelector('.sb-ph-acct-user').hidden = !authed;
-    if (!authed) { const m = document.getElementById('sb-ph-acct-menu'); if (m) m.hidden = true; return; }
+    if (!authed) { const m = document.getElementById('sb-ph-acct-menu'); if (m) m.hidden = true; const gr = document.querySelector('.sb-playerhub'); if (gr) gr.classList.remove('sb-ph-authed', 'sb-ph-onb-open'); return; }
     const txt = (id) => (document.getElementById(id)?.textContent || '').trim();
     const name = txt('sb-ph-profile-name') || (document.querySelector('.sb-ph-journey-account')?.firstChild?.textContent || '').trim();
     if (name) document.getElementById('sb-ph-acct-name').textContent = name;
@@ -3234,23 +3234,20 @@
     document.getElementById('sb-ph-acct-email').textContent = txt('sb-ph-session-email');
     const admin = document.getElementById('sb-ph-session-admin');
     document.getElementById('sb-ph-acct-badge').hidden = !admin || admin.hidden;
-    (function welcomeCard() {
-      let seen;
-      try { seen = Boolean(window.localStorage.getItem('sb-ph-welcome-v1')); } catch (e) { seen = true; }
-      const xpNum = Number(String(xp).replace(/[^\d]/g, '') || 0);
-      if (seen || xpNum > 30 || document.getElementById('sb-ph-welcome')) return;
-      const card = document.createElement('section');
-      card.id = 'sb-ph-welcome'; card.className = 'sb-ph-welcome'; card.setAttribute('aria-label', 'Welkom in Mijn Leonida');
-      const who = (name || 'speler').replace(/[<>&"]/g, '');
-      card.innerHTML = '<div><span class="sb-ph-eyebrow">WELKOM</span><h2>Welkom in Mijn Leonida, ' + who + '</h2>' +
-        '<p>Hier zie je je XP, level en missies. Je voortgang staat veilig op je account. Begin met één ontdekking, dat is de makkelijkste start.</p></div>' +
-        '<div class="sb-ph-welcome-actions"><a class="sb-ph-button" href="#/map?mission=discovery" data-welcome-close>Start je eerste missie</a>' +
-        '<button type="button" class="sb-ph-button sb-ph-button-secondary" data-welcome-tour>Rondleiding (optioneel)</button>' +
-        '<button type="button" class="sb-ph-welcome-later" data-welcome-close>Later</button></div>';
-      const done = () => { try { window.localStorage.setItem('sb-ph-welcome-v1', '1'); } catch (e) { /* ignore */ } card.remove(); };
-      card.querySelectorAll('[data-welcome-close]').forEach(el => el.addEventListener('click', done));
-      card.querySelector('[data-welcome-tour]').addEventListener('click', () => { done(); const open = document.getElementById('sb-ph-help-open') || document.getElementById('sb-ph-reference-tour'); if (open) open.click(); });
-      bar.insertAdjacentElement('afterend', card);
+    (function calmLayout() {
+      const root = document.querySelector('.sb-playerhub'); if (!root) return;
+      root.classList.add('sb-ph-authed');
+      const onb = document.getElementById('player-overview');
+      const onbOpen = !!onb && !!onb.querySelector('.sb-ph-onboarding-item:not(.is-done)');
+      root.classList.toggle('sb-ph-onb-open', onbOpen);
+      const heroEl = document.getElementById('sb-ph-prog-hero');
+      if (heroEl && heroEl.parentNode) {
+        const action = onbOpen ? onb : document.getElementById('sb-ph-next-step');
+        if (action && heroEl.nextElementSibling !== action) heroEl.insertAdjacentElement('afterend', action);
+      }
+      const snap = window.__sbPlayerProgressionSnapshot;
+      const pct = snap && Number.isFinite(Number(snap.progressPercent)) ? Math.max(0, Math.min(100, Number(snap.progressPercent))) : 0;
+      bar.style.setProperty('--sb-pct', String(pct));
     })();
     if (window.__sbJustLoggedIn) { window.sbPhToast('Welkom terug, ' + (name || 'speler') + '. Je voortgang is geladen.'); window.__sbJustLoggedIn = false; }
   };
