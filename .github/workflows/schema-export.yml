@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   export:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
           U: ${{ secrets.CLOUD86_SSH_USER }}
           S: ${{ secrets.CLOUD86_SSH_HOST }}
         run: |
-          O="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          O="-4 -o ConnectTimeout=20 -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
           scp $O backend/scripts/export_schema.php "$U@$S:/tmp/sb_export_schema.php"
           ssh $O "$U@$S" 'php /tmp/sb_export_schema.php; rm -f /tmp/sb_export_schema.php' > schema.sql
           wc -l schema.sql; grep -c 'CREATE TABLE' schema.sql
