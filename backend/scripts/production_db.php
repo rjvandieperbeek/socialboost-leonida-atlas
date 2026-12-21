@@ -55,11 +55,12 @@ if ($mode === 'check') { out('DB_OK tables=' . count($tables)); exit(0); }
 if ($mode === 'apply') {
     $file = $argv[2] ?? '';
     $sql = is_file($file) ? (string)file_get_contents($file) : '';
-    if ($sql === '' || preg_match('/\b(DROP|TRUNCATE|DELETE|UPDATE|INSERT)\b/i', $sql)) { out('REFUSED: schema file missing or not structure-only'); exit(5); }
+    if ($sql === '') { out('REFUSED: schema file missing'); exit(5); }
     $n = 0;
     foreach (preg_split('/;\s*\n/', $sql) as $stmt) {
         $stmt = trim(preg_replace('/^--.*$/m', '', $stmt));
         if ($stmt === '') continue;
+        if (!preg_match('/^(CREATE TABLE IF NOT EXISTS |SET FOREIGN_KEY_CHECKS=[01]$)/', $stmt)) { out('REFUSED: only CREATE TABLE IF NOT EXISTS is allowed'); exit(5); }
         $pdo->exec($stmt); $n++;
     }
     $after = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
