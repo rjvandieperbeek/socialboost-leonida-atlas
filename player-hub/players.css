@@ -4724,3 +4724,42 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-playerhub .sb-ph-auth-tabs button{min-height:44px;border:0;border-radius:3px;background:transparent;color:#d2cad9;font:inherit;font-weight:800;cursor:pointer}
 .sb-playerhub .sb-ph-auth-tabs button.is-active{background:linear-gradient(90deg,#f7a13c,#ee3f7c);color:#17151c}
 .sb-playerhub .sb-ph-auth.is-modal #sb-ph-register,.sb-playerhub .sb-ph-auth.is-modal #sb-ph-auth-back{display:none}
+
+/* Leonida Start Guide */
+.sb-guide{max-width:1040px;margin:0 auto;padding:28px 18px 120px;color:#d2cad9}
+.sb-guide h1,.sb-guide h2{color:#f7f3f8;font-family:Archivo,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.sb-guide-hero{padding:34px 26px;border:1px solid rgba(241,122,181,.3);border-radius:4px;background:radial-gradient(120% 140% at 100% 0,#3a1a5e 0,#271238 45%,#17151c 100%);border-top:3px solid transparent;border-image:linear-gradient(90deg,#f7a13c,#ee3f7c 52%,#7c3fd6) 1}
+.sb-guide-kicker{display:block;margin-bottom:10px;color:#63dceb;font-size:.72rem;font-weight:900;letter-spacing:.22em}
+.sb-guide-hero h1{font-size:clamp(1.9rem,5.5vw,3.2rem);line-height:1.05;text-transform:uppercase}
+.sb-guide-hero p{max-width:60ch;margin:14px 0 22px;font-size:1.05rem;color:#d2cad9}
+.sb-guide-cta{display:flex;flex-wrap:wrap;gap:10px}
+.sb-guide-section{margin-top:40px}
+.sb-guide-section h2{margin-bottom:16px;font-size:1.35rem;text-transform:uppercase;letter-spacing:.03em}
+.sb-guide-section h2::before{content:"";display:inline-block;width:28px;height:3px;margin-right:12px;vertical-align:middle;background:linear-gradient(90deg,#f7a13c,#ee3f7c)}
+.sb-guide-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.sb-guide-card{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid rgba(170,163,177,.22);border-radius:4px;background:#1e1527;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.sb-guide-card:hover{border-color:#f17ab5;transform:translateY(-2px)}
+.sb-guide-card strong{color:#f7f3f8;font-size:1.05rem}
+.sb-guide-card span{flex:1;font-size:.9rem;line-height:1.5}
+.sb-guide-card em{color:#ffb16e;font-style:normal;font-weight:800;font-size:.82rem}
+.sb-guide-steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.sb-guide-steps li{counter-increment:s;position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 16px 14px 62px;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:#17151c}
+.sb-guide-steps li::before{content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:4px;background:linear-gradient(135deg,#f7a13c,#ee3f7c);color:#17151c;font-weight:900}
+.sb-guide-steps strong{color:#f7f3f8}.sb-guide-steps span{font-size:.9rem;line-height:1.5}
+.sb-guide-xp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sb-guide-xp>div{display:flex;flex-direction:column;gap:2px;padding:14px;border:1px solid rgba(170,163,177,.2);border-radius:4px;background:#1e1527}
+.sb-guide-xp b{color:#ffb16e;font-size:1.6rem;line-height:1}.sb-guide-xp strong{color:#f7f3f8}.sb-guide-xp small{color:#aaa3b1}
+.sb-guide-note{margin:14px 0 0;padding:12px 14px;border-left:3px solid #63dceb;background:rgba(99,220,235,.07);font-size:.92rem}
+.sb-guide-news{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sb-guide-news li{display:grid;grid-template-columns:110px 170px 1fr;gap:12px;padding:12px 14px;border-radius:4px;background:#17151c;font-size:.9rem}
+.sb-guide-news time{color:#63dceb;font-weight:800}.sb-guide-news strong{color:#f7f3f8}
+.sb-guide-faq{display:grid;gap:8px}
+.sb-guide-faq details{border:1px solid rgba(170,163,177,.2);border-radius:4px;background:#1e1527}
+.sb-guide-faq summary{padding:15px 44px 15px 16px;min-height:48px;cursor:pointer;color:#f7f3f8;font-weight:800;list-style:none;position:relative}
+.sb-guide-faq summary::-webkit-details-marker{display:none}
+.sb-guide-faq summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#f17ab5;font-size:1.3rem}
+.sb-guide-faq details[open] summary::after{content:"\2212"}
+.sb-guide-faq details p{margin:0;padding:0 16px 16px;line-height:1.6}
+.sb-guide-disclaimer{margin-top:40px;color:#aaa3b1;font-size:.8rem}
+.sb-ph-start-link{display:inline-block;margin-top:8px;color:#ffb16e;font-weight:800;font-size:.85rem;text-decoration:none}
+@media(max-width:700px){.sb-guide-news li{grid-template-columns:1fr;gap:2px}.sb-guide-hero{padding:24px 18px}}

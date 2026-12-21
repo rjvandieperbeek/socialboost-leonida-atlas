@@ -681,7 +681,7 @@
           <div class="sb-ph-how-foot"><span>Je kunt zonder account beginnen.</span><span>Met een gratis account bewaar en synchroniseer je je voortgang.</span></div>
         </section>
 <section class="sb-ph-onboarding" id="player-overview" aria-labelledby="sb-ph-onboarding-title">
-          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">START HIER · JE EERSTE 3 STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
+          <div class="sb-ph-onboarding-head"><div><span class="sb-ph-eyebrow">START HIER · JE EERSTE 3 STAPPEN</span><h2 id="sb-ph-onboarding-title">Begin jouw reis in Leonida</h2><p>Rond een paar stappen af en maak Mijn Leonida helemaal van jou.</p><a class="sb-ph-start-link" href="#/leonida-start">Hoe werkt het? Lees de Start Guide →</a></div><div class="sb-ph-onboarding-score"><strong id="sb-ph-onboarding-count">0 / 3</strong><span>VOLTOOID</span></div><span class="sb-ph-onboarding-bonus">STARTBONUS +25 XP</span></div>
           <div class="sb-ph-onboarding-track" role="progressbar" aria-label="Voortgang van je startinstellingen" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="sb-ph-onboarding-progress"><span id="sb-ph-onboarding-bar" style="width:0%"></span></div>
           <div class="sb-ph-onboarding-grid">
             ${onboardingItems.map((item) => `<a class="sb-ph-onboarding-item ${item.done ? 'is-done' : ''}" href="${item.href}" ${item.target ? 'data-scroll-target="' + item.target + '"' : ''} data-onboarding-task="${item.id}" aria-label="${esc(item.title)}${item.done ? ', voltooid' : ''}"><span class="sb-ph-onboarding-check">${item.done ? icon('check') : '<span class="sb-ph-onboarding-number"></span>'}</span><span class="sb-ph-onboarding-copy"><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></span><span class="sb-ph-onboarding-action">${item.done ? 'Voltooid' : esc(item.action)}</span></a>`).join('')}
@@ -2896,6 +2896,86 @@
     window.setTimeout(() => {
       if (sbLoc.hash.split('?')[0] === '#/premium') document.title = 'Premium / Elite | SocialBoost';
     }, 1200);
+  }
+
+
+  // ---- Leonida Start Guide: what's inside, start-up, XP, what's new, questions ----
+  function renderStartGuide() {
+    const inside = [
+      ['map', 'Atlas', 'De Leonida-kaart met locaties en landmarks. Hier begin je met ontdekken.', '#/map'],
+      ['book', 'Encyclopedie', 'Personages, voertuigen, bedrijven en locaties, bij elkaar op één plek.', '#/wiki'],
+      ['manual', 'Field Manual', 'De uitgebreide handleiding over GTA VI, met bronvermelding per feit.', '#/manual'],
+      ['star', 'Mijn Leonida', 'Jouw voortgang: XP, levels, missies, rewards en het pad naar Elite.', '#/players'],
+      ['spark', 'Glitches & Updates', 'Dagelijks bijgewerkte clips en nieuws. Video\u2019s laden pas als jij op play drukt.', '#/glitches'],
+      ['doc', 'SocialBoost Intel', 'Het laatste GTA VI-nieuws en de nieuwste video in één overzicht.', '#/socialboost-intel']
+    ];
+    const steps = [
+      ['Weet waar je bent', 'SocialBoost Leonida is een onofficiële fansite over GTA VI. Alles hier is gemaakt door fans, niet door Rockstar.'],
+      ['Open de kaart', 'Zoek een plek in de Atlas en open de details. Elke geldige ontdekking telt.'],
+      ['Houd je ontdekkingen bij', 'Vink collectibles en gidsstappen af in de tracker. Dat blijft bewaard in Mijn Leonida.'],
+      ['Open Mijn Leonida', 'Op Vandaag zie je je level, je missies en je beste volgende stap.'],
+      ['Verdien XP', 'Ontdekken, verzamelen, gidsen volgen, trophies en challenges leveren XP op. De tabel hieronder laat per actie zien hoeveel.'],
+      ['Speel beloningen vrij', 'Elk level brengt je dichter bij een reward. Er zijn 15 rewards, van een eerste badge tot Syndicate.'],
+      ['Maak een account', 'Met een gratis account bewaren we je XP en voortgang, ook op een ander apparaat. Zonder account kijk je rond.']
+    ];
+    const xp = [
+      ['Ontdekking', 10, 'max. 5 per dag'], ['Collectible', 5, 'max. 10 per dag'], ['Gidsstap', 5, 'max. 6 per dag'],
+      ['Challenge', 10, 'max. 5 per dag'], ['Trophy', 20, 'geen dagelijks maximum'], ['Dagelijks inloggen', 5, 'één keer per dag']
+    ];
+    const news = [
+      ['21 dec 2026', 'Start Guide', 'Deze pagina: uitleg over wat er is, hoe je begint en hoe XP werkt.'],
+      ['20 dec 2026', 'Account en Community', 'Duidelijke inlogstatus, een eigen venster om in te loggen of een account te maken en Community in dezelfde stijl.'],
+      ['20 dec 2026', 'Profiel', 'Nieuwe avatars in lijnstijl en een overzicht van je behaalde prestaties.'],
+      ['20 dec 2026', 'Glitches & Updates', 'Dagelijks bijgewerkte clips en nieuws, met privacyvriendelijke video\u2019s.'],
+      ['20 dec 2026', 'Mobiel', 'Het menu werkt weer op telefoon en het wiki-bestand laadt veel sneller.']
+    ];
+    const faq = [
+      ['Wat is Mijn Leonida?', 'Je persoonlijke plek binnen SocialBoost Leonida. Je ziet je level, je XP, je missies en je rewards, en je bouwt je profiel op.'],
+      ['Hoe verdien ik XP?', 'Door te ontdekken, collectibles af te vinken, gidsstappen te voltooien, trophies te halen en challenges af te ronden. Per actie staan de punten in de tabel hierboven.'],
+      ['Kan ik dubbele XP krijgen voor hetzelfde item?', 'Nee. Elk item levert maar één keer XP op, en de server controleert dat. Je kunt je XP dus niet vanaf je eigen browser aanpassen.'],
+      ['Wat zijn de dagelijkse missies?', 'Elke dag staan er drie missies klaar. Ze verversen om middernacht UTC en je rondt ze af door gewone acties op de site te doen.'],
+      ['Wat is een streak?', 'Een streak telt dagen waarop je actief was. Het dagelijkse inlogmoment geeft 5 XP, één keer per dag.'],
+      ['Hoe werken levels en rewards?', 'Er zijn 50 levels. Op bepaalde levels speel je een van de 15 rewards vrij, zoals badges en profielaccenten. Je level gaat nooit omlaag en je XP vervalt niet.'],
+      ['Wat is Elite?', 'Elite verdien je door te spelen. Je bereikt het bij level 35 (Syndicate). Je kunt het niet kopen en gratis spelers kunnen level 50 halen.'],
+      ['Wat is het verschil tussen Story Mode en GTA Online?', 'Story Mode is nu beschikbaar. GTA Online staat als "Binnenkort" in Mijn Leonida en krijgt zijn eigen voortgang, los van Story Mode.'],
+      ['Wat betekenen Jason, Lucia en Shared?', 'Je ontdekkingen worden per personage bijgehouden: Jason, Lucia of Shared. Je XP en level blijven één totaal voor je hele account.'],
+      ['Heb ik een account nodig?', 'Om rond te kijken niet. Om XP te verdienen en je voortgang te bewaren wel. Het account is gratis.'],
+      ['Waar wordt mijn voortgang opgeslagen?', 'Zonder account alleen in je eigen browser. Met account op de server, gekoppeld aan jouw profiel, zodat je op elk apparaat verder kunt.'],
+      ['Wat gebeurt er met mijn privacy?', 'Je profiel is standaard privé. Jij bepaalt wat je deelt met Community. Statistieken meten we alleen na jouw toestemming, en YouTube laadt pas na jouw klik op play.'],
+      ['Hoe gebruik ik de Atlas?', 'Open de kaart, kies een plek en bekijk de details. Via de zoekbalk bovenin vind je ook personages, voertuigen en bedrijven.'],
+      ['Wat zijn collectibles?', 'Verzamelobjecten in Leonida. In de Collectible Tracker vink je af wat je hebt gevonden, en elk nieuw object levert XP op.'],
+      ['Is deze informatie officieel?', 'Niet alles. We geven bij nieuws en clips aan wat officieel is en wat uit de community komt. Community-informatie is niet door Rockstar bevestigd.']
+    ];
+    const icons = { map:'map', book:'book', manual:'book', star:'star', spark:'spark', doc:'doc' };
+    view.innerHTML = '<main class="sb-guide" aria-labelledby="sb-guide-title">'
+      + '<header class="sb-guide-hero"><span class="sb-guide-kicker">LEONIDA START GUIDE</span><h1 id="sb-guide-title">Begin hier. Leonida ontdek je zelf.</h1>'
+      + '<p>Een onofficiële GTA VI-fansite met een kaart, een encyclopedie en jouw eigen voortgang. In vijf minuten weet je hoe het werkt.</p>'
+      + '<div class="sb-guide-cta"><a class="btn btn-primary" href="#/players">Start in Mijn Leonida</a><a class="btn" href="#/map">Open de kaart</a></div></header>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-inside"><h2 id="sb-guide-inside">Wat zit er in?</h2><div class="sb-guide-cards">'
+      + inside.map(([ic, t, d, h]) => '<a class="sb-guide-card" href="' + h + '"><strong>' + esc(t) + '</strong><span>' + esc(d) + '</span><em>Openen →</em></a>').join('') + '</div></section>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-start"><h2 id="sb-guide-start">In 7 stappen op weg</h2><ol class="sb-guide-steps">'
+      + steps.map(([t, d]) => '<li><strong>' + esc(t) + '</strong><span>' + esc(d) + '</span></li>').join('') + '</ol></section>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-xp"><h2 id="sb-guide-xp">Zo verdien je XP</h2><div class="sb-guide-xp">'
+      + xp.map(([t, v, n]) => '<div><b>+' + v + '</b><strong>' + esc(t) + '</strong><small>' + esc(n) + '</small></div>').join('') + '</div>'
+      + '<p class="sb-guide-note">Elite verdien je door te spelen, nooit door te betalen. Het kost niets om level 50 te halen.</p></section>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-new"><h2 id="sb-guide-new">Wat is er nieuw?</h2><ul class="sb-guide-news">'
+      + news.map(([d, t, x]) => '<li><time>' + esc(d) + '</time><strong>' + esc(t) + '</strong><span>' + esc(x) + '</span></li>').join('') + '</ul></section>'
+      + '<section class="sb-guide-section" aria-labelledby="sb-guide-faq"><h2 id="sb-guide-faq">Vragen</h2><div class="sb-guide-faq">'
+      + faq.map(([q, a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('') + '</div></section>'
+      + '<p class="sb-guide-disclaimer">SocialBoost Leonida is een onofficieel fanproject en is niet gelieerd aan Rockstar Games of Take-Two Interactive.</p></main>';
+    document.title = 'Leonida Start Guide | SocialBoost';
+    window.scrollTo(0, 0);
+  }
+  EXTRA_PAGES['leonida-start'] = renderStartGuide;
+  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) {
+    AFTER_RENDER.push((page) => {
+      if (page !== 'home') return;
+      const actions = view.querySelector('.hero-actions');
+      if (actions && !actions.querySelector('[data-sb-start]')) {
+        const a = document.createElement('a'); a.className = 'btn'; a.href = '#/leonida-start'; a.dataset.sbStart = 'true'; a.textContent = 'Ontdek Leonida';
+        actions.children[1] ? actions.children[1].after(a) : actions.append(a);
+      }
+    });
   }
 
   syncMyLeonidaShell();
