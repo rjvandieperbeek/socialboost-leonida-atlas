@@ -3110,8 +3110,11 @@
   EXTRA_PAGES['socialboost-saved'] = () => renderSocialBoostContent('saved');
   // Cold loads can render the router once before these pages exist, which shows the "Wasted" not-found page.
   // When that happened, render the current route again now that the pages are registered.
-  [0, 600, 2000].forEach((delay) => window.setTimeout(() => {
-    if (!/^Wasted/i.test(document.title || '')) return;
+  [0, 600, 2000, 4500].forEach((delay) => window.setTimeout(() => {
+    const notFound = /^Wasted/i.test(document.title || '') || /^wasted$/i.test((document.querySelector('.page-head h1') || {}).textContent || '');
+    if (!notFound) return;
+    const key = (window.SBR && window.SBR.hash ? window.SBR.hash() : location.hash).replace(/^#\/?/, '').split('?')[0].split('/')[0];
+    if (!key || typeof EXTRA_PAGES[key] !== 'function') return;
     window.dispatchEvent(new window.Event('sbroute'));
     window.dispatchEvent(new window.Event('hashchange'));
   }, delay));
