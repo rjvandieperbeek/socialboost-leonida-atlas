@@ -179,6 +179,8 @@ jobs:
           python3 socialboost-ui/scripts/patch-static-host-packed.py gta6-hq-source/site
           python3 socialboost-ui/scripts/seo-files.py gta6-hq-source/site --base https://player-test.socialboost.nl
           grep -q 'Sitemap:' gta6-hq-source/site/robots.txt && grep -q '<urlset' gta6-hq-source/site/sitemap.xml
+          python3 socialboost-ui/scripts/build_clips_feed.py --moderation socialboost-ui/data/clips-moderation.json --out gta6-hq-source/site/scripts/socialboost-clips.json data/auto_clips.json socialboost-source/content/socialboost_videos.json
+          python3 -m json.tool gta6-hq-source/site/scripts/socialboost-clips.json >/dev/null
           ls -la gta6-hq-source/site/api | head -20
           grep -q 'id="sb-clean-urls"' gta6-hq-source/site/index.html || { echo "::error::Clean URL runtime missing from index.html"; exit 1; }
           for file in gta6-hq-source/site/app.js gta6-hq-source/site/shell.js gta6-hq-source/site/more.js gta6-hq-source/site/home.js; do node --check "$file" || { echo "::error::Clean URL transform broke $file"; exit 1; }; done
