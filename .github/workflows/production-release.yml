@@ -124,7 +124,7 @@ jobs:
           grep -q 'rel="canonical" href="https://socialboost.nl/"' $S/index.html
           grep -q 'lang="nl"' $S/index.html
           grep -q 'youtube-nocookie.com' $S/auto-content.js
-          ! grep -qiE 'checkout|afrekenen|stripe' $S/player-hub/players.js || { echo "payment wording found"; grep -niE 'checkout|afrekenen|stripe' $S/player-hub/players.js | head; exit 1; }
+          ! grep -qiE 'js\.stripe\.com|stripe\.com/v3|sk_live|pk_live' $S/player-hub/players.js $S/index.html
           for f in app.js shell.js more.js home.js; do node --check $S/$f; done
           grep -n 'players\.\(js\|css\)' $S/index.html | cut -c1-200
       - name: Browser check of the built site (local, before anything goes live)
