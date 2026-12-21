@@ -181,6 +181,28 @@ jobs:
           grep -q 'Sitemap:' gta6-hq-source/site/robots.txt && grep -q '<urlset' gta6-hq-source/site/sitemap.xml
           python3 socialboost-ui/scripts/build_clips_feed.py --moderation socialboost-ui/data/clips-moderation.json --out gta6-hq-source/site/scripts/socialboost-clips.json data/auto_clips.json socialboost-source/content/socialboost_videos.json
           python3 -m json.tool gta6-hq-source/site/scripts/socialboost-clips.json >/dev/null
+          # The patch script from the content branch predates the Content hub, so the sync used to drop its script tag
+          # (Content and Clips then showed 'Wasted' until the next Player Hub deploy). Register it here every time.
+          cp socialboost-ui/scripts/socialboost-content.js socialboost-ui/scripts/socialboost-content.css gta6-hq-source/site/scripts/
+          python3 - <<'PY'
+          import pathlib, re, time
+          p = pathlib.Path('gta6-hq-source/site/index.html')
+          s = p.read_text(encoding='utf-8')
+          ver = time.strftime('%Y%m%d%H%M', time.gmtime())
+          if '/scripts/socialboost-content.js' not in s:
+              m = re.search(r'<script\b[^>]*player-hub/players\.js[^>]*></script>', s)
+              if not m:
+                  raise SystemExit('players.js script tag not found; cannot register the Content hub')
+              s = s[:m.end()] + '\n  <script src="/scripts/socialboost-content.js?v=' + ver + '"></script>' + s[m.end():]
+          if '/scripts/socialboost-content.css' not in s:
+              m = re.search(r'<link\b[^>]*player-hub/players\.css[^>]*>', s)
+              if not m:
+                  raise SystemExit('players.css link not found; cannot register the Content hub styles')
+              s = s[:m.end()] + '\n  <link rel="stylesheet" href="/scripts/socialboost-content.css?v=' + ver + '">' + s[m.end():]
+          p.write_text(s, encoding='utf-8')
+          PY
+          grep -q '/scripts/socialboost-content.js' gta6-hq-source/site/index.html
+          grep -q '/scripts/socialboost-content.css' gta6-hq-source/site/index.html
           ls -la gta6-hq-source/site/api | head -20
           grep -q 'id="sb-clean-urls"' gta6-hq-source/site/index.html || { echo "::error::Clean URL runtime missing from index.html"; exit 1; }
           for file in gta6-hq-source/site/app.js gta6-hq-source/site/shell.js gta6-hq-source/site/more.js gta6-hq-source/site/home.js; do node --check "$file" || { echo "::error::Clean URL transform broke $file"; exit 1; }; done
