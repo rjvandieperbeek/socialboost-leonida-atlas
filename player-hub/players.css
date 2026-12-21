@@ -4815,3 +4815,23 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-mission-actions button,.sb-mission-actions a{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:600 13px/40px inherit;text-decoration:none;cursor:pointer}
 .sb-mission-actions [data-mission-save]{background:#ff4ca0;border-color:#ff4ca0}
 .sb-mission-actions [data-mission-close]{width:40px;padding:0}
+
+/* Intel missions: tick items for XP */
+.sb-intel-item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sb-intel-item>.sb-content-card,.sb-intel-item>.sb-content-video-card{flex:1}
+.sb-intel-tickrow{display:flex}
+.sb-intel-tick{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:600 14px/1.2 inherit;cursor:pointer;padding:10px 14px}
+.sb-intel-tick:hover:not(:disabled){background:rgba(255,76,160,.22);border-color:#ff4ca0}
+.sb-intel-tick.is-done{background:rgba(60,200,120,.18);border-color:rgba(60,200,120,.55);color:#9df0c0}
+.sb-intel-tick:disabled:not(.is-done){opacity:.55;cursor:not-allowed}
+.sb-intel-mission{display:grid;grid-template-columns:1fr minmax(220px,300px);gap:24px;margin:18px 0 26px;padding:22px;border-radius:18px;background:linear-gradient(135deg,rgba(255,76,160,.14),rgba(255,160,60,.1));border:1px solid rgba(255,255,255,.14)}
+.sb-intel-mission.is-focus{box-shadow:0 0 0 2px #ff4ca0}
+.sb-intel-mission h2{margin:6px 0 8px;font-size:clamp(20px,3vw,26px)}
+.sb-intel-mission p{margin:0 0 8px;opacity:.85}
+.sb-intel-note{font-size:13px;opacity:.75}
+.sb-intel-progress{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.sb-intel-progress strong{font-size:28px}
+.sb-intel-meter{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.sb-intel-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4ca0,#ffa03c);transition:width .3s}
+.sb-intel-back{color:#fff;text-decoration:underline;font-size:14px}
+@media(max-width:700px){.sb-intel-mission{grid-template-columns:1fr;padding:16px}}

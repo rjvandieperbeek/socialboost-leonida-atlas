@@ -2919,12 +2919,90 @@
   // The app can render Home before this extension script finishes loading.
   if (document.body.dataset.page === 'home') requestAnimationFrame(mountGta6HomePreview);
 
+
+  // ---- Intel missions on the SocialBoost Intel hub: tick items for +5 XP (max 6 per day) ----
+  const INTEL_DAILY_LIMIT = 6;
+  const intelToday = () => new Date().toISOString().slice(0, 10);
+  const intelDays = () => { try { return JSON.parse(window.localStorage.getItem('sb-intel-days') || '{}') || {}; } catch (e) { return {}; } };
+  const intelTodayList = () => { const d = intelDays(); return Array.isArray(d[intelToday()]) ? d[intelToday()] : []; };
+  const intelRecord = (key) => { const t = intelToday(); const d = {}; d[t] = Array.from(new Set([...(intelDays()[t] || []), key])); try { window.localStorage.setItem('sb-intel-days', JSON.stringify(d)); } catch (e) { /* storage blocked */ } };
+  const intelIsTicked = (key) => { try { return Boolean(window.UserStore && window.UserStore.ticked('guide-checks', key)); } catch (e) { return false; } };
+  const intelKeyOf = (raw) => { const text = String(raw || 'item'); let h = 0; for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) >>> 0; return 'intel-' + text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(-56) + '-' + h.toString(36); };
+  function intelRefresh(root) {
+    const panel = root.querySelector('#sb-intel-mission');
+    const n = Math.min(INTEL_DAILY_LIMIT, intelTodayList().length);
+    if (panel) {
+      panel.querySelector('[data-intel-count]').textContent = n + ' / ' + INTEL_DAILY_LIMIT;
+      panel.querySelector('.sb-intel-meter span').style.width = Math.round(n / INTEL_DAILY_LIMIT * 100) + '%';
+      panel.querySelector('[data-intel-xp]').textContent = '+' + (n * 5) + ' XP vandaag';
+    }
+    root.querySelectorAll('.sb-intel-tick').forEach((button) => {
+      const done = intelIsTicked(button.dataset.key);
+      const full = !done && intelTodayList().length >= INTEL_DAILY_LIMIT;
+      button.disabled = done || full;
+      button.setAttribute('aria-pressed', String(done));
+      button.textContent = done ? 'Gedaan ✓' : full ? 'Daglimiet bereikt' : 'Vink af · +5 XP';
+      button.classList.toggle('is-done', done);
+    });
+  }
+  function intelMount(root) {
+    if (!root || !root.isConnected) return;
+    const hubMain = root.querySelector('.sb-content-hub') || root;
+    if (!root.querySelector('#sb-intel-mission')) {
+      const focus = /mission=guide_step/.test(window.location.hash + window.location.search);
+      const panel = document.createElement('section');
+      panel.id = 'sb-intel-mission';
+      panel.className = 'sb-intel-mission' + (focus ? ' is-focus' : '');
+      panel.innerHTML = '<div><span class="sb-ch-kicker">JOUW MISSIE VANDAAG</span><h2>Lees of bekijk 6 Intel-items</h2>' +
+        '<p>Vink een item af als je het hebt gelezen of bekeken. Elke stap levert 5 XP op, maximaal 6 per dag (30 XP). Je voortgang wordt bij je account bewaard.</p>' +
+        '<p class="sb-intel-note" data-intel-note>Met een gratis account bewaar je XP en levels.</p></div>' +
+        '<div class="sb-intel-progress"><strong data-intel-count>0 / 6</strong><div class="sb-intel-meter" role="progressbar" aria-valuemin="0" aria-valuemax="6"><span></span></div><small data-intel-xp>+0 XP vandaag</small><a class="sb-intel-back" href="#/players">Terug naar Mijn Leonida</a></div>';
+      const hero = hubMain.querySelector('.sb-ch-hero');
+      if (hero) hero.insertAdjacentElement('afterend', panel); else hubMain.prepend(panel);
+      if (focus && panel.scrollIntoView) panel.scrollIntoView({ block: 'start' });
+    }
+    root.querySelectorAll('.sb-ch-card').forEach((card) => {
+      if (card.querySelector('.sb-intel-tick')) return;
+      const save = card.querySelector('[data-save-id]');
+      const key = intelKeyOf(save ? save.dataset.saveId : (card.querySelector('h3') || {}).textContent);
+      const footer = card.querySelector('.sb-ch-card-footer') || card;
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'sb-intel-tick'; button.dataset.key = key; button.textContent = 'Vink af · +5 XP';
+      footer.appendChild(button);
+      button.addEventListener('click', async () => {
+        if (button.disabled || !window.UserStore) return;
+        if (intelTodayList().length >= INTEL_DAILY_LIMIT) { intelRefresh(root); return; }
+        window.UserStore.tick('guide-checks', key, true);
+        intelRecord(key);
+        intelRefresh(root);
+        const note = root.querySelector('[data-intel-note]');
+        const say = (text) => { window.sbPhToast(text); if (note) note.textContent = text; };
+        try {
+          const r = await window.sbSaveProgress(['guide-checks']);
+          if (r.guest) say('Afgevinkt op dit apparaat. Maak een gratis account of log in om de XP te bewaren.');
+          else if (r.xpAwarded > 0) say('Opgeslagen · +' + r.xpAwarded + ' XP');
+          else say('Opgeslagen. Geen nieuwe XP: deze stap telde al of je daglimiet is bereikt.');
+        } catch (error) { say('Afgevinkt, maar opslaan lukte niet: ' + error.message + ' Probeer het later nog eens.'); }
+      });
+    });
+    intelRefresh(root);
+  }
+  function intelWatch(root) {
+    if (!root || root.__sbIntelWatch) return;
+    root.__sbIntelWatch = true;
+    let queued = false;
+    const run = () => { queued = false; try { intelMount(root); } catch (e) { /* never break the hub */ } };
+    new window.MutationObserver(() => { if (!queued) { queued = true; window.setTimeout(run, 60); } }).observe(root, { childList: true, subtree: true });
+    window.setTimeout(run, 300);
+  }
+
   function renderSocialBoostContent(route='content') {
     document.title='SocialBoost Intel | GTA VI nieuws & ontdekkingen';
     const description=document.querySelector('meta[name="description"]');
     if(description) description.content='Onafhankelijke SocialBoost GTA VI-content: nieuws, glitches, cheats, video’s en ontdekkingen.';
     view.innerHTML='<div class="sb-content-hub-root"><div class="sb-ch-empty"><strong>Content Hub wordt geopend…</strong><p>SocialBoost haalt de nieuwste intel op.</p></div></div>';
     const root=view.querySelector('.sb-content-hub-root');
+    intelWatch(root);
     if(window.SocialBoostContentHub) window.SocialBoostContentHub.render(root,route);
     else {
       let script=document.querySelector('script[data-socialboost-content]');
