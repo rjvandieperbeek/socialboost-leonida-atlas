@@ -38,5 +38,5 @@ jobs:
           mkdir -p backend/database/schema
           cp schema.sql backend/database/schema/000_base_schema_from_staging.sql
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backend/database/schema/000_base_schema_from_staging.sql
+          git add -f backend/database/schema/000_base_schema_from_staging.sql
           git commit -m "chore: structure-only schema exported from staging" && git push origin HEAD:prod/schema-export || echo "no change"
