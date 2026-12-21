@@ -411,19 +411,19 @@
     const onboardingItems = [
       { id:'profile', title:'Maak je profiel persoonlijk', detail:'Kies je gamertag en avatar.', href:'#/my-leonida', target:'player-profile', action:'Profiel bewerken', done:profileIsPersonalised },
       { id:'discover', title:'Ontdek je eerste item', detail:'Verken de Leonida-database.', href:'#/wiki', action:'Database openen', done:counts.discoveries > 0 },
-      { id:'guide', title:'Voltooi je eerste gidsstap', detail:'Vink een stap af in een gids.', href:'#/intel', action:'Gidsen openen', done:counts.guideSteps > 0 }
+      { id:'guide', title:'Voltooi je eerste gidsstap', detail:'Vink een stap af in een gids.', href:'#/socialboost-intel?mission=guide_step', action:'Intel openen', done:counts.guideSteps > 0 }
     ];
     const statCards = [
       ['star', counts.favourites, 'Favorieten', '#/saved'],
-      ['pin', counts.places, 'Locaties ontdekt', '#/progress'],
+      ['pin', counts.places, 'Locaties ontdekt', '#/map'],
       ['gem', `${counts.collectibles}/${totalCollectibles}`, 'Collectibles gevonden', '#/tracker'],
-      ['book', counts.guideSteps, 'Gidsstappen voltooid', '#/intel'],
-      ['activity', counts.journal, 'Journal-items', '#/progress'],
+      ['book', counts.guideSteps, 'Gidsstappen voltooid', '#/socialboost-intel?mission=guide_step'],
+      ['activity', counts.journal, 'Journal-items', '#/journal'],
       ['star', counts.cards, 'Kaarten ontdekt', '#/wiki'],
       ['folder', counts.collections, 'Collecties', '#/saved'],
-      ['car', counts.garage, 'Voertuigen in garage', '#/progress'],
-      ['trophy', counts.trophies, 'Trophies behaald', '#/progress'],
-      ['target', counts.challenges, 'Challenges voltooid', '#/progress']
+      ['car', counts.garage, 'Voertuigen in garage', '#/garage'],
+      ['trophy', counts.trophies, 'Trophies behaald', '#/trophies'],
+      ['target', counts.challenges, 'Challenges voltooid', '#/challenges']
     ];
 
     view.innerHTML = `
@@ -558,8 +558,8 @@
           <div class="sb-ph-reference-nav-head"><div><span class="sb-ph-journey-eyebrow">MIJN LEONIDA / DATABASE</span><h1>Vind precies wat je zoekt.</h1><p>Je voortgang, de Leonida-database en alle onderdelen van jouw avontuur op één plek.</p></div><button type="button" class="sb-ph-reference-back" data-hub-view="dash">Terug naar mijn overzicht</button></div>
           <div class="sb-ph-reference-nav-grid"><aside class="sb-ph-reference-nav-groups">
             <section><h2>Voortgang</h2><a href="#players" data-scroll-target="player-overview">Overzicht</a><a href="#players" data-scroll-target="player-missions">Missies</a><a href="#players" data-scroll-target="player-plan">Mijn plan</a><a href="#players" data-scroll-target="player-profile">Profiel & account</a></section>
-            <section><h2>Database</h2><a href="#/map">Leonida-kaart</a><a href="#/wiki">Locaties & database</a><a href="#/tracker">Collectibles</a><a href="#/intel">Gidsen</a></section>
-            <section><h2>Over de game</h2><a href="#/news">GTA-nieuws</a><a href="#/progress">Voortgang</a></section>
+            <section><h2>Database</h2><a href="#/map">Leonida-kaart</a><a href="#/wiki">Locaties & database</a><a href="#/tracker">Collectibles</a><a href="#/manual">Gidsen</a></section>
+            <section><h2>Over de game</h2><a href="#/socialboost-intel">GTA-nieuws</a><a href="#/progress">Voortgang</a></section>
             <section><h2>SocialBoost</h2><a href="#/content">Content Hub</a><a href="#/premium">Premium / Elite</a><a href="#players" data-open-community hidden>Community</a></section>
             <section><h2>GTA Online</h2><a class="is-soon" href="#players" data-hub-view="dash" data-hub-mode="online">Online overzicht <em>Binnenkort</em></a></section>
           </aside><div class="sb-ph-reference-nav-content">
@@ -615,7 +615,7 @@
                 <a href="#/map" data-search-terms="kaart map locaties ontdekken leonida"> <span>${icon('map')}</span> Leonida-kaart</a>
                 <a href="#/wiki" data-search-terms="database wiki locaties bedrijven voertuigen wapens personages"> <span>${icon('book')}</span> Database</a>
                 <a href="#/tracker" data-search-terms="collectibles verzamelobjecten tracker"> <span>${icon('gem')}</span> Collectibles</a>
-                <a href="#/intel" data-search-terms="gidsen intel tips walkthrough"> <span>${icon('compass')}</span> Gidsen & tips</a>
+                <a href="#/socialboost-intel" data-search-terms="gidsen intel tips walkthrough"> <span>${icon('compass')}</span> Gidsen & tips</a>
               </section>
               <section class="sb-ph-command-group"><h3>OVER DE GAME</h3>
                 <a href="#/progress" data-search-terms="voortgang statistieken achievements trophies"> <span>${icon('activity')}</span> Voortgang & statistieken</a>
@@ -1060,7 +1060,7 @@
             <a class="sb-ph-quick-card" href="#/map"><span class="sb-ph-quick-icon">${icon("map")}</span><strong>Verken de kaart</strong><small>Ontdek locaties in Leonida</small><span>Open de kaart <b>↗</b></span></a>
             <a class="sb-ph-quick-card" href="#/wiki"><span class="sb-ph-quick-icon">${icon("book")}</span><strong>Leonida-database</strong><small>Ontdek locaties, voertuigen en meer</small><span>Items bekijken <b>↗</b></span></a>
             <a class="sb-ph-quick-card" href="#/tracker"><span class="sb-ph-quick-icon">${icon("gem")}</span><strong>Collectibletracker</strong><small>Bouw je verzameling verder uit</small><span>Bekijk tracker <b>↗</b></span></a>
-            <a class="sb-ph-quick-card" href="#/intel"><span class="sb-ph-quick-icon">${icon("compass")}</span><strong>Gidsen & intel</strong><small>Vind tips en handige informatie</small><span>Lees gidsen <b>↗</b></span></a>
+            <a class="sb-ph-quick-card" href="#/socialboost-intel?mission=guide_step"><span class="sb-ph-quick-icon">${icon("compass")}</span><strong>Gidsen & intel</strong><small>Vind tips en handige informatie</small><span>Lees gidsen <b>↗</b></span></a>
           </div>
         </section>
 
@@ -1599,7 +1599,7 @@
         cta.href='#/map';cta.textContent='Open de Leonida-kaart →';copy.textContent='Kies een plek op de kaart en registreer je eerste ontdekking. Dat is de makkelijkste start.';
       }else if(Number(counts.guideSteps)===0){
         if(title)title.textContent='Probeer daarna een gids';
-        cta.href='#/intel';cta.textContent='Bekijk de gidsen →';copy.textContent='Je hebt al iets ontdekt. Volg nu een gids en vink je eerste stap af.';
+        cta.href='#/socialboost-intel?mission=guide_step';cta.textContent='Open SocialBoost Intel →';copy.textContent='Je hebt al iets ontdekt. Volg nu een gids en vink je eerste stap af.';
       }else if(Number(counts.collectibles)<Number(totalCollectibles)){
         if(title)title.textContent='Ga op zoek naar collectibles';
         cta.href='#/tracker';cta.textContent='Open de collectibletracker →';copy.textContent='Houd bij welke verzamelobjecten je al hebt gevonden en wat je nog zoekt.';
@@ -1613,7 +1613,7 @@
       const target = document.getElementById(targetId);
       if (!target) return;
       const missions = Array.isArray(period?.missions) ? period.missions : [];
-      const routes = { discovery:'#/map', guide_step:'#/intel', collectible:'#/tracker', challenge:'#/progress' };
+      const routes = { discovery:'#/map?mission=discovery', guide_step:'#/socialboost-intel?mission=guide_step', collectible:'#/tracker?mission=collectible', challenge:'#/challenges?mission=challenge' };
       if (!missions.length) {
         target.innerHTML = '<p class="sb-ph-mission-empty">Er zijn op dit moment geen opdrachten beschikbaar.</p>';
         return;
@@ -3053,6 +3053,65 @@
     document.body.appendChild(el); window.setTimeout(() => el.classList.add('is-on'), 20);
     window.setTimeout(() => { el.classList.remove('is-on'); window.setTimeout(() => el.remove(), 400); }, 4200);
   };
+
+  // ---- Progress save + active-mission bar (shared by Intel, map, tracker, challenges) ----
+  window.sbSyncParts = ['favourites','favourite-pins','collections','discovered','discovered-scoped','collectible-ticks','guide-checks','routes','journal','weapon-locker','garage','trophies-earned','cheats-done','challenges-done','map-markers'];
+  window.sbSaveProgress = async function sbSaveProgress(onlyParts) {
+    const sess = await sbFetch('/api/v1/session', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).catch(() => null);
+    if (!sess || !sess.ok || !sess.data || !sess.data.authenticated) return { guest: true, xpAwarded: 0 };
+    const csrf = sess.data.csrfToken || '';
+    const call = async (path, body, method) => {
+      const r = await sbFetch('/api/v1/' + path, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) { const e = new Error((j.error && j.error.message) || 'Opslaan is niet gelukt.'); e.code = j.error && j.error.code; throw e; }
+      return j.data || {};
+    };
+    const progress = {};
+    (onlyParts || window.sbSyncParts).forEach(part => {
+      let v = null;
+      try { v = typeof UserStore !== 'undefined' && UserStore ? UserStore.get(part, null) : null; } catch (e) { v = null; }
+      if (v && typeof v === 'object' && (Array.isArray(v) ? v.length : Object.keys(v).length)) progress[part] = v;
+    });
+    if (!Object.keys(progress).length) return { guest: false, xpAwarded: 0, empty: true };
+    const preview = await call('progress/preview', { progress }, 'POST');
+    const result = await call('progress', { progress, expectedRevision: preview.revision }, 'PUT');
+    return { guest: false, xpAwarded: Number(result.xpAwarded || 0), result };
+  };
+  const MISSION_COPY = {
+    discovery: ['Ontdek een locatie op de kaart', '+10 XP per ontdekking'],
+    collectible: ['Vink een collectible af in de tracker', '+5 XP per collectible'],
+    challenge: ['Rond een uitdaging af', '+10 XP per uitdaging'],
+    guide_step: ['Vink een Intel-stap af', '+5 XP per stap, max. 6 per dag']
+  };
+  const missionFromHash = () => {
+    const m = (location.hash.split('?')[1] || '').match(/(?:^|&)mission=(discovery|collectible|challenge|guide_step)(?:&|$)/);
+    return m ? m[1] : null;
+  };
+  const renderMissionBar = () => {
+    let type = missionFromHash();
+    const route = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
+    if (type) { try { sessionStorage.setItem('sb-mission', type); } catch (e) { /* private mode */ } }
+    else { try { type = sessionStorage.getItem('sb-mission'); } catch (e) { type = null; } }
+    let bar = document.getElementById('sb-mission-bar');
+    if (!type || route === 'players' || route === 'my-leonida' || route === '' || !MISSION_COPY[type]) { if (bar) bar.remove(); return; }
+    if (route === 'socialboost-intel') { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('aside'); bar.id = 'sb-mission-bar'; bar.className = 'sb-mission-bar'; bar.setAttribute('aria-label', 'Actieve missie'); document.body.appendChild(bar); }
+    bar.innerHTML = '<div><strong>Missie actief</strong><span>' + MISSION_COPY[type][0] + ' · ' + MISSION_COPY[type][1] + '</span></div>' +
+      '<div class="sb-mission-actions"><button type="button" data-mission-save>Sla voortgang op</button><a href="#/players">Mijn Leonida</a><button type="button" data-mission-close aria-label="Sluit missiebalk">×</button></div>';
+    bar.querySelector('[data-mission-close]').onclick = () => { try { sessionStorage.removeItem('sb-mission'); } catch (e) { /* ignore */ } bar.remove(); };
+    bar.querySelector('[data-mission-save]').onclick = async (ev) => {
+      const b = ev.currentTarget; b.disabled = true; b.textContent = 'Opslaan…';
+      try {
+        const r = await window.sbSaveProgress();
+        window.sbPhToast(r.guest ? 'Log in met een gratis account om XP te bewaren.' : r.empty ? 'Nog niets om op te slaan. Voltooi eerst een opdracht.' : (r.xpAwarded ? 'Opgeslagen · +' + r.xpAwarded + ' XP' : 'Opgeslagen · geen nieuwe XP (al ontvangen of daglimiet bereikt)'));
+      } catch (e) { window.sbPhToast(e.message); }
+      b.disabled = false; b.textContent = 'Sla voortgang op';
+    };
+  };
+  window.addEventListener('hashchange', () => window.setTimeout(renderMissionBar, 50));
+  window.addEventListener('sbroute', () => window.setTimeout(renderMissionBar, 50));
+  window.setTimeout(renderMissionBar, 800);
+
   window.sbPhSyncAcct = function sbPhSyncAcct(announce) {
     const bar = document.getElementById('sb-ph-acct'); if (!bar) return;
     const session = document.getElementById('sb-ph-session');

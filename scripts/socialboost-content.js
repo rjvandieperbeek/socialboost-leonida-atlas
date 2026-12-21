@@ -1,4 +1,4 @@
-/* global EXTRA_PAGES, view, state, pageHead, esc, entryLink, getJson, videoTile, fetch, document */
+/* global window, sessionStorage, localStorage, EXTRA_PAGES, view, state, pageHead, esc, entryLink, getJson, videoTile, fetch, document */
 /* SocialBoost Content hub: news, approved media and gameplay glitches. */
 (function registerSocialBoostContent() {
   if (typeof EXTRA_PAGES === 'undefined' || typeof view === 'undefined') return;
@@ -20,6 +20,82 @@
     unknown: 'Rechten onbekend',
     rejected: 'Afgewezen',
   }[String(value || '').toLowerCase()] || 'Rechtenstatus onbekend');
+
+
+  const DAILY_LIMIT = 6;
+  const intelKey = (value) => 'intel-' + String(value || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  const readDays = () => { try { return JSON.parse(localStorage.getItem('sb-intel-days') || '{}') || {}; } catch (e) { return {}; } };
+  const todayList = () => { const d = readDays(); return Array.isArray(d[todayKey()]) ? d[todayKey()] : []; };
+  const recordToday = (key) => {
+    const d = readDays(); const t = todayKey(); const keep = {}; keep[t] = Array.from(new Set([...(d[t] || []), key]));
+    try { localStorage.setItem('sb-intel-days', JSON.stringify(keep)); } catch (e) { /* storage blocked */ }
+  };
+  const isTicked = (key) => { try { return Boolean(window.UserStore && window.UserStore.ticked('guide-checks', key)); } catch (e) { return false; } };
+
+  function updateMissionPanel(root) {
+    const panel = root.querySelector('#sb-intel-mission');
+    if (!panel) return;
+    const n = Math.min(DAILY_LIMIT, todayList().length);
+    panel.querySelector('[data-intel-count]').textContent = n + ' / ' + DAILY_LIMIT;
+    panel.querySelector('.sb-intel-meter span').style.width = Math.round(n / DAILY_LIMIT * 100) + '%';
+    panel.querySelector('[data-intel-xp]').textContent = '+' + (n * 5) + ' XP vandaag';
+    root.querySelectorAll('.sb-intel-tick').forEach((button) => {
+      const done = isTicked(button.dataset.key);
+      const full = !done && todayList().length >= DAILY_LIMIT;
+      button.disabled = done || full;
+      button.setAttribute('aria-pressed', String(done));
+      button.textContent = done ? 'Gedaan ✓' : full ? 'Daglimiet bereikt' : 'Vink af · +5 XP';
+      button.classList.toggle('is-done', done);
+    });
+  }
+
+  function mountIntelTicks(root, params) {
+    const wantsMission = (params && params.get && params.get('mission') === 'guide_step') || /mission=guide_step/.test(location.hash);
+    if (!root.querySelector('#sb-intel-mission')) {
+      const hero = root.querySelector('.sb-content-hero');
+      const panel = document.createElement('section');
+      panel.id = 'sb-intel-mission';
+      panel.className = 'sb-intel-mission' + (wantsMission ? ' is-focus' : '');
+      panel.innerHTML = '<div><span class="sb-content-kicker">JOUW MISSIE VANDAAG</span><h2>Lees of bekijk 6 Intel-items</h2>' +
+        '<p>Vink een item af als je het hebt gelezen of bekeken. Elke stap levert 5 XP op, maximaal 6 per dag (30 XP). Je voortgang wordt bij je account bewaard.</p>' +
+        '<p class="sb-intel-note" data-intel-note>Met een gratis account bewaar je XP en levels.</p></div>' +
+        '<div class="sb-intel-progress"><strong data-intel-count>0 / 6</strong><div class="sb-intel-meter" role="progressbar" aria-valuemin="0" aria-valuemax="6"><span></span></div><small data-intel-xp>+0 XP vandaag</small>' +
+        '<a class="sb-intel-back" href="#/players">Terug naar Mijn Leonida</a></div>';
+      if (hero) hero.insertAdjacentElement('afterend', panel); else root.prepend(panel);
+    }
+    root.querySelectorAll('[data-intel-key]').forEach((card) => {
+      if (card.parentElement && card.parentElement.classList.contains('sb-intel-item')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'sb-intel-item';
+      card.parentNode.insertBefore(wrap, card);
+      wrap.appendChild(card);
+      const row = document.createElement('div');
+      row.className = 'sb-intel-tickrow';
+      row.innerHTML = '<button type="button" class="sb-intel-tick" data-key="' + card.dataset.intelKey + '">Vink af · +5 XP</button>';
+      wrap.appendChild(row);
+      row.querySelector('button').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        if (button.disabled || !window.UserStore) return;
+        if (todayList().length >= DAILY_LIMIT) { updateMissionPanel(root); return; }
+        window.UserStore.tick('guide-checks', button.dataset.key, true);
+        recordToday(button.dataset.key);
+        updateMissionPanel(root);
+        const note = root.querySelector('[data-intel-note]');
+        const toast = (text) => { if (window.sbPhToast) window.sbPhToast(text); if (note) note.textContent = text; };
+        try {
+          const result = typeof window.sbSaveProgress === 'function' ? await window.sbSaveProgress(['guide-checks']) : { guest: true };
+          if (result.guest) toast('Afgevinkt op dit apparaat. Maak een gratis account of log in om de XP te bewaren.');
+          else if (result.xpAwarded > 0) toast('Opgeslagen · +' + result.xpAwarded + ' XP');
+          else toast('Opgeslagen. Geen nieuwe XP: deze stap telde al of je daglimiet is bereikt.');
+        } catch (error) {
+          toast('Afgevinkt, maar opslaan lukte niet: ' + error.message + ' Probeer het later nog eens.');
+        }
+      });
+    });
+    updateMissionPanel(root);
+    if (wantsMission) { const panel = root.querySelector('#sb-intel-mission'); if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'start' }); }
+  }
 
   EXTRA_PAGES.content = async function renderSocialBoostContent(_a, _b, params) {
     const news = (state.wiki?.news || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
@@ -61,7 +137,7 @@
           </header>
           <div class="sb-content-card-grid">
             ${latestNews.length ? latestNews.map((item) => `
-              <a class="sb-content-card sb-content-news-card" href="#/intel">
+              <a class="sb-content-card sb-content-news-card" href="#/intel" data-intel-key="${esc(intelKey(item.slug || item.name))}" data-intel-title="${esc(item.name || 'Update')}">
                 <div class="sb-content-meta"><span>${dateLabel(item.date)}</span><span class="sb-content-status">${confidenceLabel(item.confidence)}</span></div>
                 <h3>${esc(item.name || 'Update')}</h3>
                 <p>${esc(item.summary || '')}</p>
@@ -88,7 +164,7 @@
           </header>
           <div class="sb-content-card-grid">
             ${glitches.length ? glitches.map((item) => `
-              <a class="sb-content-card sb-content-glitch-card" href="${esc(entryLink('gameplay', item.slug))}">
+              <a class="sb-content-card sb-content-glitch-card" href="${esc(entryLink('gameplay', item.slug))}" data-intel-key="${esc(intelKey(item.slug || item.name))}" data-intel-title="${esc(item.name || 'Glitch')}">
                 <div class="sb-content-meta"><span class="sb-content-status">Gameplay</span><span>${dateLabel(item.verified || item.date)}</span></div>
                 <h3>${esc(item.name || 'Glitch')}</h3>
                 <p>${esc(item.summary || '')}</p>
@@ -107,6 +183,7 @@
     };
     filterButtons.forEach((button) => button.addEventListener('click', () => applyFilter(button.dataset.contentFilter)));
     applyFilter(params?.get('filter') || 'all');
+    mountIntelTicks(view, params);
 
     const videoHost = view.querySelector('#sb-content-videos');
     try {
@@ -120,7 +197,7 @@
         return;
       }
       videoHost.innerHTML = videos.map((item) => `
-        <article class="sb-content-video-card">
+        <article class="sb-content-video-card" data-intel-key="${esc(intelKey(item.id || item.slug || item.title))}" data-intel-title="${esc(item.title || 'Leonida video')}">
           <a class="sb-content-video-preview" href="#/media" aria-label="Bekijk ${esc(item.title || 'video')} in de mediabibliotheek">
             ${typeof videoTile === 'function' ? videoTile(item, 'loop') : `<video src="${esc(item.src || '')}" muted playsinline preload="metadata"></video>`}
             <span class="sb-content-play" aria-hidden="true">▶</span>
@@ -131,6 +208,7 @@
             <span class="sb-content-status">${rightsLabel(item.rights)}</span>
           </div>
         </article>`).join('');
+      mountIntelTicks(view, params);
       videoHost.querySelectorAll('video').forEach((video) => {
         const card = video.closest('.sb-content-video-card');
         card?.addEventListener('mouseenter', () => video.play().catch(() => {}));
