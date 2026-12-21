@@ -3146,7 +3146,7 @@
     };
     const progress = {};
     (onlyParts || window.sbSyncParts).forEach(part => {
-      let v = null;
+      let v;
       try { v = typeof UserStore !== 'undefined' && UserStore ? UserStore.get(part, null) : null; } catch (e) { v = null; }
       if (v && typeof v === 'object' && (Array.isArray(v) ? v.length : Object.keys(v).length)) progress[part] = v;
     });
@@ -3168,15 +3168,15 @@
   const renderMissionBar = () => {
     let type = missionFromHash();
     const route = location.hash.replace(/^#\/?/, '').split('?')[0].split('/')[0];
-    if (type) { try { sessionStorage.setItem('sb-mission', type); } catch (e) { /* private mode */ } }
-    else { try { type = sessionStorage.getItem('sb-mission'); } catch (e) { type = null; } }
+    if (type) { try { window.sessionStorage.setItem('sb-mission', type); } catch (e) { /* private mode */ } }
+    else { try { type = window.sessionStorage.getItem('sb-mission'); } catch (e) { type = null; } }
     let bar = document.getElementById('sb-mission-bar');
     if (!type || route === 'players' || route === 'my-leonida' || route === '' || !MISSION_COPY[type]) { if (bar) bar.remove(); return; }
     if (route === 'socialboost-intel') { if (bar) bar.remove(); return; }
     if (!bar) { bar = document.createElement('aside'); bar.id = 'sb-mission-bar'; bar.className = 'sb-mission-bar'; bar.setAttribute('aria-label', 'Actieve missie'); document.body.appendChild(bar); }
     bar.innerHTML = '<div><strong>Missie actief</strong><span>' + MISSION_COPY[type][0] + ' · ' + MISSION_COPY[type][1] + '</span></div>' +
       '<div class="sb-mission-actions"><button type="button" data-mission-save>Sla voortgang op</button><a href="#/players">Mijn Leonida</a><button type="button" data-mission-close aria-label="Sluit missiebalk">×</button></div>';
-    bar.querySelector('[data-mission-close]').onclick = () => { try { sessionStorage.removeItem('sb-mission'); } catch (e) { /* ignore */ } bar.remove(); };
+    bar.querySelector('[data-mission-close]').onclick = () => { try { window.sessionStorage.removeItem('sb-mission'); } catch (e) { /* ignore */ } bar.remove(); };
     bar.querySelector('[data-mission-save]').onclick = async (ev) => {
       const b = ev.currentTarget; b.disabled = true; b.textContent = 'Opslaan…';
       try {

@@ -51,7 +51,7 @@
   }
 
   function mountIntelTicks(root, params) {
-    const wantsMission = (params && params.get && params.get('mission') === 'guide_step') || /mission=guide_step/.test(location.hash);
+    const wantsMission = (params && params.get && params.get('mission') === 'guide_step') || /mission=guide_step/.test(window.location.hash);
     if (!root.querySelector('#sb-intel-mission')) {
       const hero = root.querySelector('.sb-content-hero');
       const panel = document.createElement('section');
