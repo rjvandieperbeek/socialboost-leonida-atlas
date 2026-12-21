@@ -3459,7 +3459,7 @@
     document.body.appendChild(bnav);
     document.body.classList.add('sb-has-bnav');
     syncBnav();
-    new MutationObserver(syncBnav).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-page'] });
+    new window.MutationObserver(syncBnav).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-page'] });
     ['hashchange', 'sbroute', 'popstate'].forEach(ev => window.addEventListener(ev, () => window.setTimeout(syncBnav, 60)));
     window.setTimeout(syncBnav, 1200);
   };
@@ -3534,7 +3534,6 @@
     viewEl.insertBefore(wrap, viewEl.firstChild);
     fillProgress();
   };
-  /* global AFTER_RENDER */
   if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) AFTER_RENDER.push(page => { if (page === 'home') mountHome(); });
   if (document.body.dataset.page === 'home') window.requestAnimationFrame(mountHome);
 })();
