@@ -2,6 +2,9 @@ name: Staging database status and backup (read-only on data)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/staging-db-status.yml'
 
 permissions:
   contents: read
