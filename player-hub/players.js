@@ -3400,3 +3400,141 @@
 // Phase 3: separate Story Mode and GTA Online presentation without inventing game data.
 
 /* Staging release marker: approved guided Story Mode UX pass. */
+
+/* ===== Leonida design v1: mobiele hoofdnavigatie en nieuwe homepage-sectie =====
+   Alleen presentatie. XP, levels, beloningen en opslag blijven in de bestaande code en op de server. */
+(function leonidaDesignV1() {
+  if (window.__sbDesignV1) return;
+  window.__sbDesignV1 = true;
+  const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
+  const ICON = {
+    home: svg('<path d="M3 11.2 12 3.8l9 7.4"/><path d="M5.4 9.6v10h13.2v-10"/><path d="M10 19.6v-5h4v5"/>'),
+    pin: svg('<path d="M12 21s7-5.6 7-11.2A7 7 0 0 0 5 9.8C5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>'),
+    book: svg('<path d="M4 5.5C6.6 5 9.4 5.4 12 7c2.6-1.6 5.4-2 8-1.5v13c-2.6-.5-5.4-.1-8 1.5-2.6-1.6-5.4-2-8-1.5z"/><path d="M12 7v13"/>'),
+    compass: svg('<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2 5.2-5.2 2 2-5.2z"/>'),
+    user: svg('<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/>'),
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    bino: svg('<circle cx="7" cy="15" r="3.6"/><circle cx="17" cy="15" r="3.6"/><path d="M7 11.4 9 4h6l2 7.4M10.6 14.2h2.8"/>')
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hrefFor = (route, fallback) => {
+    const link = document.querySelector('#nav a[data-route="' + route + '"], #sidebar a[data-route="' + route + '"]');
+    return (link && link.getAttribute('href')) || fallback;
+  };
+
+  // ---- Mobiele onderbalk (≤760px; daarboven toont de zijbalk dezelfde bestemmingen) ----
+  const ITEMS = [
+    { key: 'home', label: 'Home', icon: 'home', route: 'home', fb: '#/' },
+    { key: 'map', label: 'Atlas', icon: 'pin', route: 'map', fb: '#/map' },
+    { key: 'wiki', label: 'Wiki', icon: 'book', route: 'wiki', fb: '#/wiki' },
+    { key: 'manual', label: 'Guides', icon: 'compass', route: 'manual', fb: '#/manual' },
+    { key: 'players', label: 'Mijn Leonida', icon: 'user', route: 'players', fb: '#players' }
+  ];
+  const activeKey = () => {
+    if (document.body.classList.contains('sb-my-leonida-active')) return 'players';
+    const page = document.body.dataset.page || 'home';
+    if (['characters', 'locations', 'vehicles', 'wiki', 'media'].includes(page)) return 'wiki';
+    if (['map', 'manual', 'home'].includes(page)) return page;
+    if (['players', 'my-leonida'].includes(page)) return 'players';
+    return '';
+  };
+  let bnav = null;
+  const syncBnav = () => {
+    if (!bnav) return;
+    const key = activeKey();
+    bnav.querySelectorAll('a').forEach(a => {
+      if (a.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      const item = ITEMS.find(i => i.key === a.dataset.key);
+      const href = hrefFor(item.route, item.fb);
+      if (href && a.getAttribute('href') !== href) a.setAttribute('href', href);
+    });
+  };
+  const mountBnav = () => {
+    if (bnav || !document.body) return;
+    bnav = document.createElement('nav');
+    bnav.className = 'sb-bnav';
+    bnav.id = 'sb-bnav';
+    bnav.setAttribute('aria-label', 'Hoofdmenu mobiel');
+    bnav.innerHTML = ITEMS.map(i => '<a href="' + esc(i.fb) + '" data-key="' + i.key + '">' + ICON[i.icon] + '<span>' + i.label + '</span></a>').join('');
+    document.body.appendChild(bnav);
+    document.body.classList.add('sb-has-bnav');
+    syncBnav();
+    new MutationObserver(syncBnav).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-page'] });
+    ['hashchange', 'sbroute', 'popstate'].forEach(ev => window.addEventListener(ev, () => window.setTimeout(syncBnav, 60)));
+    window.setTimeout(syncBnav, 1200);
+  };
+  if (document.body) mountBnav(); else document.addEventListener('DOMContentLoaded', mountBnav);
+
+  // ---- Nieuwe homepage-sectie boven de bestaande onderdelen ----
+  const nf = n => Number(n).toLocaleString('nl-NL');
+  const cards = [
+    { cls: '', icon: 'pin', title: 'Atlas', text: 'Verken Leonida op de kaart: locaties, routes en collectibles.', go: 'Open de Atlas', route: 'map', fb: '#/map' },
+    { cls: 'te', icon: 'book', title: 'Field Manual', text: 'Gidsen, walkthroughs en uitleg over hoe alle systemen werken.', go: 'Lees de gidsen', route: 'manual', fb: '#/manual' },
+    { cls: '', icon: 'bino', title: 'Discoveries', text: 'Vind en registreer ontdekkingen en verdien er XP mee.', go: 'Ga ontdekken', route: 'tracker', fb: '#/tracker' },
+    { cls: 'te', icon: 'user', title: 'Mijn Leonida', text: 'Jouw voortgang, levels, beloningen en profiel op één plek.', go: 'Open Mijn Leonida', route: 'players', fb: '#players' }
+  ];
+  const homeHTML = () => `
+    <section class="sb-hv-hero" aria-labelledby="sb-hv-title">
+      <p class="sb-hv-eyebrow">De GTA VI discovery-omgeving</p>
+      <h1 id="sb-hv-title">Ontdek <em>Leonida.</em><br>Volg jouw verhaal.</h1>
+      <p class="sb-hv-lead">Verken de kaart, ontdek locaties, verzamel collectibles, voltooi uitdagingen en verdien XP. Alles wat je doet bouwt mee aan jouw eigen reis door Leonida.</p>
+      <div class="sb-hv-cta">
+        <a class="sb-hv-btn or" href="${esc(hrefFor('map', '#/map'))}">Open de Atlas ${ICON.arrow}</a>
+        <a class="sb-hv-btn te" href="${esc(hrefFor('players', '#players'))}">Mijn Leonida ${ICON.arrow}</a>
+      </div>
+    </section>
+    <section class="sb-hv-cards" aria-label="Onderdelen">
+      ${cards.map(c => `<a class="sb-hv-card ${c.cls}" href="${esc(hrefFor(c.route, c.fb))}"><header><span class="sb-hv-ic">${ICON[c.icon]}</span><h2>${c.title}</h2></header><p>${c.text}</p><span class="sb-hv-go">${c.go} ${ICON.arrow}</span></a>`).join('')}
+    </section>
+    <section class="sb-hv-bottom">
+      <div class="sb-hv-prog" id="sb-hv-prog" aria-label="Jouw voortgang">
+        <h2 id="sb-hv-prog-title">Start jouw Leonida-reis</h2>
+        <div class="sb-hv-lvl">
+          <div class="sb-hv-hex"><span><small>LEVEL</small><strong id="sb-hv-level">1</strong></span></div>
+          <div class="sb-hv-xp">
+            <p class="sb-hv-xpline"><b id="sb-hv-xp">0</b> <span>/ <span id="sb-hv-next">100</span> XP</span></p>
+            <div class="sb-hv-bar" role="progressbar" aria-label="Voortgang naar het volgende level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="sb-hv-fill"></span></div>
+          </div>
+        </div>
+        <p class="sb-hv-hint" id="sb-hv-hint">Maak een gratis account om XP te verdienen en je voortgang te bewaren.</p>
+      </div>
+      <div class="sb-hv-start">
+        <h2>Nieuw in <em>Leonida?</em></h2>
+        <p>Begin met de Start Guide en ontdek in een paar stappen alles wat je nodig hebt.</p>
+        <a class="sb-hv-btn te" href="${esc(hrefFor('players', '#players'))}">Start hier ${ICON.arrow}</a>
+      </div>
+    </section>`;
+  const fillProgress = async () => {
+    // Alleen lezen: geen XP-acties vanaf de homepage. Gasten zien de startstand.
+    try {
+      const sess = await window.fetch('/api/v1/session', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json());
+      if (!sess || !sess.data || !sess.data.authenticated) return;
+      const res = await window.fetch('/api/v1/progression', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json());
+      const s = res && res.data;
+      if (!s || !Number.isFinite(Number(s.totalXp))) return;
+      const set = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
+      const level = Number(s.level) || 1;
+      set('sb-hv-prog-title', 'Jouw voortgang');
+      set('sb-hv-level', String(level));
+      set('sb-hv-xp', nf(s.totalXp));
+      set('sb-hv-next', nf(level < 50 ? s.nextLevelXp : s.totalXp));
+      const pct = Math.max(0, Math.min(100, Number(s.progressPercent) || 0));
+      const fill = document.getElementById('sb-hv-fill');
+      if (fill) { fill.style.width = pct + '%'; fill.parentElement.setAttribute('aria-valuenow', String(pct)); }
+      const toElite = Math.max(0, 35 - level);
+      set('sb-hv-hint', (s.rank || '') + (level < 50 ? ' · nog ' + nf(s.xpToNextLevel) + ' XP naar level ' + (level + 1) : ' · maximaal level') + (toElite ? ' · ' + toElite + ' levels tot Elite' : ' · Elite bereikt'));
+    } catch (e) { /* gastweergave blijft staan */ }
+  };
+  const mountHome = () => {
+    const viewEl = document.getElementById('view');
+    if (!viewEl || (document.body.dataset.page || 'home') !== 'home' || viewEl.querySelector('.sb-home-v1')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'sb-home-v1';
+    wrap.innerHTML = homeHTML();
+    viewEl.insertBefore(wrap, viewEl.firstChild);
+    fillProgress();
+  };
+  /* global AFTER_RENDER */
+  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) AFTER_RENDER.push(page => { if (page === 'home') mountHome(); });
+  if (document.body.dataset.page === 'home') window.requestAnimationFrame(mountHome);
+})();
