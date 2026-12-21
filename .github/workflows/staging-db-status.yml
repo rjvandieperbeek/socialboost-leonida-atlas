@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/staging-db-status.yml'
+      - 'backend/scripts/staging_db_status.php'
 
 permissions:
   contents: read
