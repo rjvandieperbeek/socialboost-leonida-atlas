@@ -3581,7 +3581,7 @@
     const pick = id => root.querySelector(':scope > #' + id);
     const cls = c => root.querySelector(':scope > .' + c);
     const c1 = [pick('player-overview'), pick('sb-ph-daily'), pick('player-missions')];
-    const c2 = [pick('sb-ph-next-step'), pick('sb-ph-actions'), pick('sb-ph-recs')];
+    const c2 = [pick('sb-ph-next-step'), cls('sb-ph-workspace-intro'), pick('sb-ph-actions'), pick('sb-ph-recs')];
     const c3 = [cls('sb-ph-character-choice'), pick('sb-ph-session'), pick('sb-ph-reward-teaser'), pick('sb-ph-recent')];
     if (![...c1, ...c2].filter(Boolean).length) return;
     root.dataset.ldDone = '1';

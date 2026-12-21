@@ -5126,3 +5126,4 @@ body[data-page="home"] .hero{display:none}
 .sb-playerhub .sb-ph-prog-elite{background:rgba(8,12,24,.84)}
 .ld-today #sb-ph-recs ul{grid-template-columns:1fr!important}
 .ld-today #sb-ph-recs li a{flex-direction:row}
+.ld-col>.sb-ph-workspace-intro{display:flex!important;justify-content:flex-end;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
