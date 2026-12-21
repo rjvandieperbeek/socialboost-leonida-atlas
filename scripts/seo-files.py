@@ -6,7 +6,7 @@ Without --index the robots.txt blocks all crawlers (test/staging hosts).
 """
 import argparse, datetime, pathlib
 
-ROUTES = ['', 'map', 'wiki', 'manual', 'players', 'leonida-start', 'glitches', 'socialboost-intel',
+ROUTES = ['', 'map', 'manual', 'players', 'leonida-start', 'glitches', 'socialboost-intel',
           'tracker', 'trophies', 'community', 'premium']
 
 ap = argparse.ArgumentParser()
