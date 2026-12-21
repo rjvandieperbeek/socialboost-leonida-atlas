@@ -174,6 +174,9 @@ jobs:
     env:
       U: ${{ secrets.CLOUD86_SSH_USER }}
       S: ${{ secrets.CLOUD86_SSH_HOST }}
+      PDB: ${{ secrets.PROD_DB_NAME }}
+      PUSER: ${{ secrets.PROD_DB_USER }}
+      PPASS: ${{ secrets.PROD_DB_PASSWORD }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -195,7 +198,13 @@ jobs:
           rsync -a -e "ssh $SSHO" /tmp/pv/lib/ "$U@$S:~/private/playerhub-production/lib/"
           rsync -a -e "ssh $SSHO" /tmp/pv/scripts/ "$U@$S:~/private/playerhub-production/scripts/"
           rsync -a -e "ssh $SSHO" /tmp/pv/schema/ "$U@$S:~/private/playerhub-production/schema/"
-          ssh $SSHO "$U@$S" 'php "$HOME/private/playerhub-production/scripts/production_db.php" init-config'
+          printf '{"database":"%s","username":"%s","password":"%s"}' "$PDB" "$PUSER" "$PPASS" > /tmp/dbin.json
+          if [ -n "$PUSER" ] && [ -n "$PPASS" ] && [ -n "$PDB" ]; then
+            ssh $SSHO "$U@$S" 'php "$HOME/private/playerhub-production/scripts/production_db.php" init-config' < /tmp/dbin.json
+          else
+            ssh $SSHO "$U@$S" 'php "$HOME/private/playerhub-production/scripts/production_db.php" init-config' < /dev/null
+          fi
+          rm -f /tmp/dbin.json
       - name: Database gate (stops here, changing nothing live, if the database is not ready)
         run: |
           set +e

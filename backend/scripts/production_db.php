@@ -24,12 +24,15 @@ function connect(array $c): PDO {
 }
 
 if ($mode === 'init-config') {
-    if (is_file($cfgPath)) { out('CONFIG_EXISTS (left untouched)'); exit(0); }
+    // Optional owner-provided database credentials arrive as JSON on stdin (never on the command line).
+    $in = json_decode((string)stream_get_contents(STDIN), true);
+    $own = is_array($in) && !empty($in['username']) && !empty($in['password']) && !empty($in['database']) ? $in : null;
+    if (is_file($cfgPath) && !$own) { out('CONFIG_EXISTS (left untouched)'); exit(0); }
     $stagingPath = $home . '/private/playerhub/config.php';
     if (!is_file($stagingPath)) { out('NO_STAGING_CONFIG'); exit(2); }
     $s = require $stagingPath;
     $c = [
-        'db' => ['host' => $s['db']['host'], 'port' => $s['db']['port'], 'database' => PROD_DB, 'username' => $s['db']['username'], 'password' => $s['db']['password'], 'charset' => 'utf8mb4'],
+        'db' => ['host' => $s['db']['host'], 'port' => $s['db']['port'], 'database' => $own['database'] ?? PROD_DB, 'username' => $own['username'] ?? $s['db']['username'], 'password' => $own['password'] ?? $s['db']['password'], 'charset' => 'utf8mb4'],
         'mail' => $s['mail'] ?? ['enabled' => false],
         'oauth' => $s['oauth'] ?? [],
         'owner' => $s['owner'] ?? ['emails' => []],
@@ -40,7 +43,7 @@ if ($mode === 'init-config') {
     foreach (['lib', 'scripts'] as $sub) { if (!is_dir("$dir/$sub")) { mkdir("$dir/$sub", 0755, true); } }
     file_put_contents($cfgPath, "<?php\nreturn " . var_export($c, true) . ";\n");
     chmod($cfgPath, 0600);
-    out('CONFIG_CREATED (database ' . PROD_DB . ', no payment settings, secrets not shown)');
+    out('CONFIG_CREATED (database ' . $c['db']['database'] . ', own user: ' . ($own ? 'yes' : 'no') . ', no payment settings, secrets not shown)');
     exit(0);
 }
 if (!is_file($cfgPath)) { out('NO_PRODUCTION_CONFIG'); exit(2); }
