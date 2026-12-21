@@ -1,6 +1,6 @@
 # Productieplan socialboost.nl (alleen plan, niets uitgevoerd)
 
-Status: **wacht op jouw akkoord**. `https://player-test.socialboost.nl/` blijft de testomgeving: elke nieuwe update gaat eerst daarheen, pas na goedkeuring naar `https://socialboost.nl/`.
+Status (21 dec, 17:00): **opdracht gegeven door eigenaar, uitrol klaargezet, wacht op lege database in Plesk**. `https://player-test.socialboost.nl/` blijft de testomgeving: elke nieuwe update gaat eerst daarheen, pas na goedkeuring naar `https://socialboost.nl/`.
 
 ## 1. Wat er nu op productie staat (alleen gelezen, 21 dec)
 - Oudere GTA 6 HQ-site met titel "SocialBoost Leonida | GTA VI kaart, database & gidsen" en beschrijving.
@@ -46,3 +46,14 @@ Gaat niet mee of anders: staging-robots (`Disallow: /`), testaccounts en testdat
 
 ## 7. Risico's
 Verkeerde robots (site verdwijnt uit Google), `--delete` op de live map, backend nog aan staging gekoppeld, ontbrekende mailconfig (geen verificatiemails), migratie zonder back-up. Elk risico heeft hierboven een stap of een stopmoment.
+
+## 8. Besluiten van de eigenaar (21 dec)
+- Hoofdadres: `https://socialboost.nl` (www en http sturen al door; canonical wordt het hoofdadres).
+- `/players`, Premium en Community **wel** in Google (geen noindex).
+- Alles van player-test gaat naar productie; Claude voert het uit.
+
+## 9. Stand van de uitrol
+- Backend is omgevingsonafhankelijk (staging en productie gescheiden config, database en origin). Staging getest en groen.
+- Workflow `production-release.yml` (branch `production/release`): bouwen, lokale browsertest, databasecontrole, back-up docroot en database, schema aanmaken, uitrollen zonder wissen (Google-verificatiebestand blijft), rooktest, automatisch terugdraaien.
+- Gestopt bij de databasecontrole: database `sb_playerhub_prod` bestaat nog niet. Op socialboost.nl is niets gewijzigd.
+- Eigenaar: database `sb_playerhub_prod` aanmaken in Plesk met de bestaande staging-gebruiker. Daarna draait Claude de uitrol opnieuw.
