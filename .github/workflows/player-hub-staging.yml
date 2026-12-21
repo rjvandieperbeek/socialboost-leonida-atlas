@@ -761,6 +761,41 @@ jobs:
               || (r.route === 'content' && (!r.contentRouteRendered || r.contentNewsCount < 1 || r.contentVideoCount < 1 || r.contentGlitchCount < 1 || r.contentFilterCount !== 4 || !r.contentFilterWorks || !r.contentQueryFilterWorks)))) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+      - name: Guard login button, Start Guide and clean routes on staging
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'nl-NL' });
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            const out = {};
+            await page.goto('https://player-test.socialboost.nl/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForSelector('#sb-ph-login', { state: 'attached', timeout: 30000 });
+            // Regression guard: a click on the login button must keep its default action (form submit).
+            out.loginClickDefaultPrevented = await page.evaluate(() => new Promise(resolve => {
+              const button = document.getElementById('sb-ph-login');
+              let prevented = null;
+              document.addEventListener('click', e => setTimeout(() => { prevented = e.defaultPrevented; resolve(prevented); }, 0), { once: true });
+              button.click();
+            }));
+            out.feedbackNextToButton = await page.evaluate(() => document.getElementById('sb-ph-auth-message')?.nextElementSibling === document.getElementById('sb-ph-login'));
+            await page.goto('https://player-test.socialboost.nl/leonida-start', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForSelector('.sb-guide h1', { timeout: 30000 }).catch(() => {});
+            out.guide = await page.evaluate(() => ({ h1: !!document.querySelector('.sb-guide h1'), faq: document.querySelectorAll('.sb-guide-faq details').length, stars: document.querySelectorAll('.sb-guide-stars li').length, overflow: document.documentElement.scrollWidth > innerWidth }));
+            for (const path of ['/robots.txt', '/sitemap.xml', '/content']) {
+              const r = await page.request.get('https://player-test.socialboost.nl' + path);
+              out[path] = r.status();
+            }
+            console.log(JSON.stringify({ out, errors }, null, 2));
+            await browser.close();
+            if (out.loginClickDefaultPrevented !== false || !out.feedbackNextToButton || !out.guide.h1 || out.guide.faq < 10 || out.guide.stars !== 5 || out.guide.overflow || out['/robots.txt'] !== 200 || out['/sitemap.xml'] !== 200 || out['/content'] !== 200 || errors.length) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
       - name: Exercise authenticated Phase 4 community flows with mocked API
         if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
         run: |
