@@ -3015,8 +3015,8 @@
   // When that happened, render the current route again now that the pages are registered.
   [0, 600, 2000].forEach((delay) => window.setTimeout(() => {
     if (!/^Wasted/i.test(document.title || '')) return;
-    window.dispatchEvent(new Event('sbroute'));
-    window.dispatchEvent(new Event('hashchange'));
+    window.dispatchEvent(new window.Event('sbroute'));
+    window.dispatchEvent(new window.Event('hashchange'));
   }, delay));
 
   const makePlayerHubLink = (iconClass, route = 'players', label = 'Mijn Leonida') => {
