@@ -442,10 +442,7 @@ jobs:
             const demoIframeCount = await page.locator('iframe[title="Mijn Leonida — nieuwe interface"]').count();
             const welcomeCta = page.locator('.sb-ph-workspace-map').first();
             const welcomeCtaVisible = await welcomeCta.isVisible().catch(() => false);
-            if (welcomeCtaVisible) {
-              await welcomeCta.click();
-              await page.waitForTimeout(350);
-            }
+            if (welcomeCtaVisible) { await welcomeCta.click(); await page.waitForTimeout(800); if (!/map/i.test(page.url())) throw new Error('Open Leonida-kaart did not open the map: ' + page.url()); await page.goBack(); await page.waitForSelector('.sb-playerhub', { timeout: 20000 }); await page.waitForTimeout(600); }
             const dashboardView = await hubRoot.getAttribute('data-hub-view') === 'dash';
             const finalUrl = page.url();
             const guestBannerVisible = await page.locator('#sb-ph-guest-banner').isVisible().catch(() => false);
@@ -507,7 +504,7 @@ jobs:
             await root.waitFor({ state: 'visible', timeout: 10000 });
             const welcomeCta = page.locator('.sb-ph-workspace-map').first();
             const welcomeCtaVisible = await welcomeCta.isVisible();
-            if (welcomeCtaVisible) await welcomeCta.click();
+            if (welcomeCtaVisible) { await welcomeCta.click(); await page.waitForTimeout(800); if (!/map/i.test(page.url())) throw new Error('Open Leonida-kaart did not open the map: ' + page.url()); await page.goBack(); await page.waitForSelector('.sb-playerhub', { timeout: 20000 }); await page.waitForTimeout(600); }
             await page.waitForTimeout(350);
             const dashboardView = await root.getAttribute('data-hub-view') === 'dash';
             const characterTabs = page.locator('.sb-ph-character-tabs button');
@@ -599,7 +596,7 @@ jobs:
             const onlineComingSoon = await page.locator('.sb-ph-journey-mode button[data-mode="online"] em').filter({ hasText: /Binnenkort/i }).count() === 1;
             const welcomeCta = page.locator('.sb-ph-workspace-map').first();
             const welcomeCtaVisible = await welcomeCta.isVisible();
-            if (welcomeCtaVisible) await welcomeCta.click();
+            if (welcomeCtaVisible) { await welcomeCta.click(); await page.waitForTimeout(800); if (!/map/i.test(page.url())) throw new Error('Open Leonida-kaart did not open the map: ' + page.url()); await page.goBack(); await page.waitForSelector('.sb-playerhub', { timeout: 20000 }); await page.waitForTimeout(600); }
             await page.waitForTimeout(350);
             const dashboardVisible = await root.getAttribute('data-hub-view') === 'dash';
             const primaryNavLinkPresent = await page.locator('.sb-playerhub > .sb-ph-reference-header .sb-ph-reference-brand[href="#players"]').count() === 1;

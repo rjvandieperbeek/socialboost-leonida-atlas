@@ -1247,7 +1247,7 @@
       // hubRoot itself carries data-hub-view, so a click anywhere inside matched it and had its default (form submit) cancelled.
       if (!control || !hubRoot.contains(control)) return;
       // Form controls (login, register, reset) must keep their default action; the hub root itself matches data-hub-view.
-      if (control === hubRoot && event.target.closest('form, button[type="submit"], input, select, textarea, label')) return;
+      if (control === hubRoot && event.target.closest('form, button[type="submit"], input, select, textarea, label, a[href]')) return;
       event.preventDefault();
       setHubView(control.dataset.hubView);
       if (control.dataset.hubMode === "online") hubRoot.querySelector(".sb-ph-journey-mode [data-mode=online]")?.click();
@@ -2926,6 +2926,7 @@
       ['manual', 'Field Manual', 'De uitgebreide handleiding over GTA VI, met bronvermelding per feit.', '#/manual'],
       ['star', 'Mijn Leonida', 'Jouw voortgang: XP, levels, missies, rewards en het pad naar Elite.', '#/players'],
       ['spark', 'Glitches & Updates', 'Dagelijks bijgewerkte clips en nieuws. Video\u2019s laden pas als jij op play drukt.', '#/glitches'],
+      ['clip', 'Clips', 'Gecontroleerde clips per categorie, elke dag ververst, met de maker erbij.', '#/clips'],
       ['doc', 'SocialBoost Intel', 'Het laatste GTA VI-nieuws en de nieuwste video in één overzicht.', '#/socialboost-intel']
     ];
     const steps = [
