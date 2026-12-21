@@ -3404,6 +3404,7 @@
 
 /* ===== Leonida design v1: bovenbalk, mobiele hoofdnavigatie, nieuwe homepage en Mijn Leonida-indeling =====
    Alleen presentatie. XP, levels, beloningen en opslag blijven in de bestaande code en op de server. */
+/* global prefs */
 (function leonidaDesignV1() {
   if (window.__sbDesignV1) return;
   window.__sbDesignV1 = true;
@@ -3611,12 +3612,104 @@
     // Overgebleven blokken van het Vandaag-scherm (banners, intel) blijven onder de kolommen staan.
     [pick('sb-ph-intel')].filter(Boolean).forEach(el => today.insertBefore(el, trio));
   };
+  // ---- Mijn reis en Profiel: dezelfde drie kolommen als Vandaag, met de bestaande blokken (en hun uitklapknoppen) ----
+  const SCREENS = {
+    journey: [
+      ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband'],
+      ['.sb-ph-map-feature', '#sb-ph-map-progress', '#player-achievements', '.sb-ph-next-milestone', '.sb-ph-achievements-det'],
+      ['#player-rewards', '.sb-ph-xp-history']
+    ],
+    profile: [
+      ['#sb-ph-psummary', '#player-profile', '.sb-ph-profile'],
+      ['#sb-ph-pachievements', '.sb-ph-premium'],
+      ['#sb-ph-settings-panel']
+    ]
+  };
+  const takeBlock = (root, sel) => {
+    const el = root.querySelector(':scope > ' + sel);
+    if (!el) return [];
+    const parts = [];
+    if (sel === '.sb-ph-premium' && el.previousElementSibling && el.previousElementSibling.classList.contains('sb-ph-section-heading')) parts.push(el.previousElementSibling);
+    parts.push(el);
+    if (el.nextElementSibling && el.nextElementSibling.classList.contains('sb-ph-fold-toggle')) parts.push(el.nextElementSibling);
+    return parts;
+  };
+  const arrangeScreens = () => {
+    const root = document.querySelector('.sb-playerhub');
+    if (!root) return;
+    Object.keys(SCREENS).forEach(name => {
+      let wrap = root.querySelector(':scope > .ld-' + name);
+      if (!wrap) {
+        if (!root.querySelector(':scope > [data-screen-block="' + name + '"]')) return;
+        wrap = document.createElement('div');
+        wrap.className = 'ld-screen ld-' + name;
+        const grid = document.createElement('div');
+        grid.className = 'ld-grid3';
+        SCREENS[name].forEach((_, i) => { const c = document.createElement('div'); c.className = 'ld-col c' + (i + 1); grid.appendChild(c); });
+        wrap.appendChild(grid);
+        const first = root.querySelector(':scope > [data-screen-block="' + name + '"]');
+        root.insertBefore(wrap, first);
+      }
+      const cols = wrap.querySelectorAll('.ld-col');
+      SCREENS[name].forEach((list, i) => list.forEach(sel => takeBlock(root, sel).forEach(n => cols[i].appendChild(n))));
+      // Overige blokken van dit scherm die later verschijnen, onderaan de laatste kolom.
+      root.querySelectorAll(':scope > [data-screen-block="' + name + '"]').forEach(n => {
+        cols[cols.length - 1].appendChild(n);
+        if (n.nextElementSibling && n.nextElementSibling.classList.contains('sb-ph-fold-toggle')) cols[cols.length - 1].appendChild(n.nextElementSibling);
+      });
+    });
+  };
+  // Blokken die later (bijvoorbeeld na het inloggen) opnieuw worden getekend, gaan terug naar hun plek in het raster.
+  const rehome = () => {
+    const root = document.querySelector('.sb-playerhub');
+    if (!root || root.dataset.ldDone !== '1') return;
+    const cols = root.querySelectorAll('.ld-col');
+    if (cols.length < 3) return;
+    const stray = id => { const n = root.querySelector('#' + id); return n && !n.closest('.ld-col') && !n.closest('.sb-ld-trio') && n.parentNode === root ? n : null; };
+    const place = (id, col, first) => {
+      const n = stray(id);
+      if (!n) return;
+      if (first) cols[col].insertBefore(n, cols[col].firstChild); else cols[col].appendChild(n);
+    };
+    place('sb-ph-next-step', 1, true);
+    place('sb-ph-actions', 1, false);
+    place('sb-ph-recs', 1, false);
+    place('sb-ph-daily', 0, false);
+    place('player-missions', 0, false);
+    place('sb-ph-session', 2, false);
+    place('sb-ph-reward-teaser', 2, false);
+    place('sb-ph-recent', 2, false);
+  };
+  // ---- Taalknop NL / EN in de bovenbalk (de volledige keuze blijft in Instellingen) ----
+  const mountLang = () => {
+    const bar = document.querySelector('.topbar');
+    if (!bar || bar.querySelector('#sb-ld-lang') || !window.I18n) return;
+    const cur = () => (window.I18n.current() === 'en' ? 'en' : 'nl');
+    const wrap = document.createElement('div');
+    wrap.id = 'sb-ld-lang';
+    wrap.className = 'sb-ld-lang';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Taal');
+    wrap.setAttribute('translate', 'no');
+    wrap.innerHTML = '<button type="button" data-lang="nl">NL</button><button type="button" data-lang="en">EN</button>';
+    const mark = () => wrap.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === cur())));
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('button[data-lang]');
+      if (!b || b.dataset.lang === cur()) return;
+      try { if (typeof prefs !== 'undefined' && prefs.set) prefs.set('language', b.dataset.lang); } catch (err) { /* voorkeur niet opgeslagen */ }
+      window.I18n.use(b.dataset.lang).then(() => { mark(); if (typeof window.route === 'function') { try { window.route(); } catch (err) { /* pagina blijft staan */ } } });
+    });
+    const anchor = bar.querySelector('#nav-profile') || null;
+    bar.insertBefore(wrap, anchor);
+    mark();
+    document.addEventListener('language-changed', mark);
+  };
   const watch = () => {
     const viewEl = document.getElementById('view');
     if (!viewEl) return;
-    const run = () => { brandUp(); mountHome(); arrangeHub(); };
+    const run = () => { brandUp(); mountHome(); arrangeHub(); rehome(); arrangeScreens(); mountLang(); };
     new window.MutationObserver(run).observe(viewEl, { childList: true, subtree: false });
-    new window.MutationObserver(() => window.requestAnimationFrame(arrangeHub)).observe(viewEl, { childList: true, subtree: true });
+    new window.MutationObserver(() => window.requestAnimationFrame(() => { arrangeHub(); rehome(); arrangeScreens(); })).observe(viewEl, { childList: true, subtree: true });
     run();
     [300, 1000, 2500].forEach(ms => window.setTimeout(run, ms));
   };

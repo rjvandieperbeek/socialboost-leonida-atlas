@@ -4915,13 +4915,13 @@ body.sb-auth-modal-open{overflow:hidden}
   .topbar{height:68px;gap:20px;padding:0 clamp(14px,2.2vw,44px)!important;background:linear-gradient(180deg,rgba(5,8,18,.97),rgba(7,11,22,.9))!important;border-bottom:1px solid var(--ld-line)!important}
   body.has-sidebar .brand{width:auto!important;flex:none}
   body.has-sidebar #nav{display:flex!important;align-items:center;gap:4px;margin:0 auto;flex:0 1 auto}
-  #nav a{order:9;display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:12px;font-weight:600;font-size:15px;color:#e9edf7;text-decoration:none;white-space:nowrap}
-  #nav a .nav-icon{width:20px;height:20px}
-  #nav a:hover{background:rgba(255,255,255,.06)}
-  #nav a.is-active,#nav a[aria-current="page"]{position:relative;color:var(--ld-orange);background:linear-gradient(180deg,rgba(255,138,31,.12),rgba(255,138,31,.03))}
-  #nav a.is-active::after,#nav a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-9px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));box-shadow:0 0 14px rgba(255,138,31,.7)}
-  #nav a[data-route="home"]{order:1}#nav a[data-route="map"]{order:2}#nav a[data-route="manual"]{order:3}#nav a[data-socialboost-link="socialboost-intel"]{order:4}#nav a[data-route="players"]{order:5}#nav #nav-more{order:6}
-  #nav a[data-route="wiki"],#nav a[data-route="saved"],#nav a[data-socialboost-link="glitches"]{display:none}
+  #nav>a{order:9;display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:12px;font-weight:600;font-size:15px;color:#e9edf7;text-decoration:none;white-space:nowrap}
+  #nav>a .nav-icon{width:20px;height:20px}
+  #nav>a:hover{background:rgba(255,255,255,.06)}
+  #nav>a.is-active,#nav>a[aria-current="page"]{position:relative;color:var(--ld-orange);background:linear-gradient(180deg,rgba(255,138,31,.12),rgba(255,138,31,.03))}
+  #nav>a.is-active::after,#nav>a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-9px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));box-shadow:0 0 14px rgba(255,138,31,.7)}
+  #nav>a[data-route="home"]{order:1}#nav>a[data-route="map"]{order:2}#nav>a[data-route="manual"]{order:3}#nav>a[data-socialboost-link="socialboost-intel"]{order:4}#nav>a[data-route="players"]{order:5}#nav #nav-more{order:6}
+  #nav>a[data-route="wiki"],#nav>a[data-route="saved"],#nav>a[data-socialboost-link="glitches"]{display:none}
 }
 @media (min-width:761px){
   .rail{display:none!important}
@@ -4931,7 +4931,7 @@ body.sb-auth-modal-open{overflow:hidden}
   #nav .nav-more-label,#nav #nav-more{white-space:nowrap}
 }
 .sb-home-v1,.sb-home-v1 :where(h1,h2,p,span,b,strong,em,small,a){font-stretch:100%!important;font-family:var(--ld-font)}
-@media (min-width:761px) and (max-width:1100px){#nav a{padding:10px 10px;font-size:14px;gap:6px}.sb-ld-brand em{font-size:22px}.sb-ld-brand b{font-size:13px}}
+@media (min-width:761px) and (max-width:1100px){#nav>a{padding:10px 10px;font-size:14px;gap:6px}.sb-ld-brand em{font-size:22px}.sb-ld-brand b{font-size:13px}}
 
 /* ---- Mobiele onderbalk: één balk voor de hele site (≤760px) ---- */
 .sb-bnav{display:none}
@@ -5127,3 +5127,79 @@ body[data-page="home"] .hero{display:none}
 .ld-today #sb-ph-recs ul{grid-template-columns:1fr!important}
 .ld-today #sb-ph-recs li a{flex-direction:row}
 .ld-col>.sb-ph-workspace-intro{display:flex!important;justify-content:flex-end;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+
+/* ==== Leonida design v1 · fase 2: één schil voor de hele site ==== */
+/* 1) Kleurtokens: de grijze/paarse upstream-vlakken worden de donkerblauwe kaartkleur van het ontwerp. */
+:root:root:not([data-theme="light"]){
+  --bg-main:#070d1c;--bg-deep:#050a16;--bg-header:#0a1226;--bg-panel:#0d1428;--bg-panel-raised:#131d3a;
+  --surface-1:#0d1428;--surface-2:#142040;--surface-3:#1b2850;--cover-ink:#131d3a;--surface-glass:13,20,40;
+  --border-subtle:rgba(120,150,210,.2);--border-strong:rgba(255,138,31,.5);
+  --text-primary:#f4f7ff;--text-secondary:#c3cde4;--text-muted:#8f9bb8;
+}
+:root:root:not([data-theme="light"]):not([data-accent]){
+  --accent:#ff8a1f;--accent-pink:#ff9b3d;--accent-pink-strong:#ff8a1f;--accent-purple:#1ee3d3;--accent-yellow:#ffc46b;
+}
+:root:not([data-theme="light"]) body{background-color:#070d1c}
+/* 2) Kaarten, balken en knoppen van de upstream-pagina's in kaartstijl */
+:root:not([data-theme="light"]) :where(fieldset,.hundred-next,.hundred-line,.set-card,.picker,.settings-toc,.facts-bar,.whatsnew,.m-tabs,.nav-more-menu){
+  background:linear-gradient(180deg,rgba(20,32,64,.9),rgba(13,20,40,.92));border-color:rgba(120,150,210,.22)
+}
+:root:not([data-theme="light"]) fieldset{border-radius:16px}
+:root:not([data-theme="light"]) .nav-more-menu{border-radius:0 0 18px 18px;border:1px solid rgba(255,138,31,.35);border-top:2px solid var(--ld-orange);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+:root:not([data-theme="light"]) .nav-more-menu.is-mega{background:linear-gradient(180deg,rgba(16,26,52,.98),rgba(9,15,32,.98))}
+.nav-more-menu a{font-family:var(--ld-font)}
+.nav-more-menu a svg.i,.nav-more-menu a svg{width:18px;height:18px;flex:none;color:var(--ld-orange)}
+.nav-more-menu .mega-thumb{border-radius:8px}
+.nav-more-menu .menu-group{color:var(--ld-orange)!important;font-family:var(--ld-font)!important;font-weight:800!important;letter-spacing:.06em!important;text-transform:uppercase!important;font-size:11px!important}
+.nav-more-menu .mega-all{color:var(--ld-orange)!important}
+/* knoppen: oranje primair, rustige omlijnde secundair, geen grijze balken */
+:root:not([data-theme="light"]) :where(.btn,.chip-btn,button.btn-secondary){border-radius:12px}
+:root:not([data-theme="light"]) .btn-primary{background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));color:#1a0d02;border-color:transparent;font-weight:800}
+/* de grijze uitklapbalken in Mijn Leonida */
+.sb-playerhub.sb-ph-authed .sb-ph-fold-toggle{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid rgba(255,138,31,.55);background:linear-gradient(180deg,rgba(255,138,31,.14),rgba(255,138,31,.04));color:var(--ld-orange);font-family:var(--ld-font);font-weight:800;letter-spacing:.02em;border-radius:14px;box-shadow:0 0 0 1px rgba(255,138,31,.08) inset}
+.sb-playerhub.sb-ph-authed .sb-ph-fold-toggle::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.sb-playerhub.sb-ph-authed .sb-ph-fold-toggle[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-2px)}
+.sb-playerhub.sb-ph-authed .sb-ph-fold-toggle:hover{background:rgba(255,138,31,.2)}
+html body .nav-more-menu,html body .nav-more-menu.is-mega{background:#0a1226!important;background-image:linear-gradient(180deg,#101a34,#080f22)!important;opacity:1!important;backdrop-filter:none!important}
+:root{accent-color:#ff8a1f}
+/* Taalknop NL / EN */
+.sb-ld-lang{display:none}
+@media (min-width:761px){
+  .sb-ld-lang{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(120,150,210,.28);background:rgba(10,18,38,.7);margin:0 6px;flex:none}
+  .sb-ld-lang button{all:unset;cursor:pointer;min-width:34px;text-align:center;padding:6px 9px;border-radius:999px;font:800 12px/1 var(--ld-font);letter-spacing:.06em;color:#b7c2dc}
+  .sb-ld-lang button[aria-pressed="true"]{background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));color:#1a0d02}
+  .sb-ld-lang button:focus-visible{outline:2px solid var(--ld-teal);outline-offset:1px}
+}
+/* Mijn reis en Profiel in dezelfde drie kolommen */
+.ld-screen{display:none}
+.sb-playerhub[data-screen="journey"] .ld-journey,.sb-playerhub[data-screen="profile"] .ld-profile{display:block}
+.ld-screen .ld-col>.sb-ph-section-heading{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;margin:0!important;border-radius:0}
+.ld-screen .ld-col>.sb-ph-fold-toggle{margin:-8px 0 0!important}
+.ld-screen .ld-col>details{padding:14px 16px}
+.ld-screen .ld-col>details>summary{font-weight:700;cursor:pointer;color:var(--ld-text)}
+.ld-screen .ld-col>section{padding:18px 18px}
+.ld-screen .ld-col .sb-ph-rewards-panel,.ld-screen .ld-col .sb-ph-xp-history{display:block}
+@media (min-width:1061px){
+  .ld-journey .ld-grid3,.ld-profile .ld-grid3{grid-template-columns:minmax(260px,330px) minmax(0,1fr) minmax(280px,360px)}
+}
+/* Kolommen voor Mijn reis en Profiel: gelijke breedtes, blokken mogen krimpen en omklappen */
+@media (min-width:1200px){.ld-journey .ld-grid3,.ld-profile .ld-grid3{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (min-width:761px) and (max-width:1199px){.ld-journey .ld-grid3,.ld-profile .ld-grid3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ld-journey .ld-col.c3,.ld-profile .ld-col.c3{grid-column:1/-1}.ld-journey .ld-col.c2,.ld-profile .ld-col.c2{order:0}}
+.ld-screen .ld-col>*{min-width:0;max-width:100%}
+.ld-screen .sb-ph-jstats-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
+.ld-screen .sb-ph-psummary-head{flex-wrap:wrap;gap:14px}
+.ld-screen .sb-ph-psummary .sb-ph-stat,.ld-screen .sb-ph-psummary [class*="stat"]{min-width:0}
+.ld-screen .sb-ph-pach-head{flex-wrap:wrap}
+.ld-screen .ld-col .sb-ph-district-empty{overflow-wrap:anywhere}
+.ld-screen .sb-ph-psummary-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px;width:100%}
+.ld-screen .sb-ph-psummary-stats>*{min-width:0;width:auto!important;padding:10px 6px;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.ld-screen .sb-ph-psummary-stats small,.ld-screen .sb-ph-psummary-stats span{font-size:11px;overflow:hidden;text-overflow:ellipsis;display:block}
+.ld-screen :where(input,textarea,select){background:rgba(255,255,255,.05)!important;border:1px solid rgba(120,150,210,.3)!important;color:#fff;border-radius:12px}
+.ld-screen :where(input,textarea,select):focus-visible{outline:2px solid var(--ld-teal);outline-offset:1px}
+.ld-screen .ld-col :where(button.sb-ph-btn,.sb-ph-btn-primary,button[type="submit"],.sb-ph-profile button){background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2))!important;color:#1a0d02!important;border:0!important;border-radius:12px!important;font-weight:800}
+.ld-screen .sb-ph-psummary{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px}
+.ld-screen .sb-ph-psummary-stats>*{padding:10px 4px}
+.ld-screen .sb-ph-psummary-stats strong,.ld-screen .sb-ph-psummary-stats b{font-size:22px}
+.ld-screen .sb-ph-psummary>*{justify-self:stretch!important;width:auto}.ld-screen .sb-ph-psummary-stats{justify-self:stretch!important}
+.ld-screen .sb-ph-psummary .sb-ph-psummary-stats{width:100%!important;max-width:none!important;min-width:0!important}
+@media (min-width:900px){.sb-playerhub .ld-screen .sb-ph-psummary{grid-template-columns:minmax(0,1fr)!important}.sb-playerhub .ld-screen .sb-ph-psummary>*{grid-column:1!important;grid-row:auto!important}}
