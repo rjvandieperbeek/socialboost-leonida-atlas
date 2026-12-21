@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Design-preview: Mijn Leonida v1 | SocialBoost Leonida</title>
+<meta name="claude:search" content="Werkende design-preview van Mijn Leonida: spelershero met level en XP, tabs Vandaag, Mijn reis en Profiel, uitdagingen, rewards en accountinstellingen. Voorbeeldwaarden.">
+<link rel="stylesheet" href="../assets/leonida-ds.css">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<header class="hdr">
+  <a class="logo" href="#" aria-label="SocialBoost Leonida, home"><img src="../assets/logo-palm.png" alt=""><span><b>SOCIALBOOST</b><em>LEONIDA</em></span></a>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a href="#"><i data-i="home"></i>Home</a>
+    <a href="#"><i data-i="book"></i>Atlas</a>
+    <a href="#"><i data-i="book"></i>Field Manual</a>
+    <a href="#"><i data-i="compass"></i>Guides</a>
+    <a class="on" href="#" aria-current="page"><i data-i="user"></i>Mijn Leonida</a>
+  </nav>
+  <div class="hdr-r">
+    <a class="sq" href="#" aria-label="Zoeken"><i data-i="search"></i></a>
+    <a class="sq" href="#" aria-label="Meldingen"><i data-i="bell"></i><span class="dot"></span></a>
+    <a class="chip" href="#" aria-label="Account"><span class="av sm" id="hdrAv">J</span><i data-i="chev" style="transform:rotate(90deg);width:16px;height:16px"></i></a>
+  </div>
+</header>
+
+<main class="hub">
+  <!-- Speler-hero -->
+  <section class="phero card glow-o" id="phero">
+    <div class="phero-art" aria-hidden="true"></div>
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc36b"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/>
+        <circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/></svg>
+      <span class="av" id="heroAv"><i data-i="user"></i></span>
+      <b class="lvlbadge"><small>LVL</small><span id="lvl">9</span></b>
+    </div>
+    <div class="pid">
+      <p class="who"><span id="tag">Jouw gamertag</span> <span class="sample" id="sampleTag">Voorbeelddata</span></p>
+      <p class="rank"><span id="rank">Tracker</span><span class="sep">·</span><span id="xpLine">1.720 XP</span></p>
+      <div class="xpwrap">
+        <div class="bar"><span id="xpBar" style="width:0"></span></div>
+        <p class="xpmeta"><span id="xpMeta">nog 160 XP naar level 10</span><b id="nextName">Streetwise</b></p>
+      </div>
+    </div>
+    <div class="pside">
+      <div class="streak" id="streakBox"><i data-i="flame"></i><div><b id="streak">4</b><small>dagen streak</small></div></div>
+      <div class="elite"><div class="elite-t"><i data-i="star"></i><b>Elite</b><small id="eliteLbl">level 35</small></div><div class="bar te"><span id="eliteBar" style="width:0"></span></div></div>
+      <div class="modes" role="group" aria-label="Spelmodus"><button class="on" type="button">Story Mode</button><button type="button">GTA Online</button></div>
+    </div>
+  </section>
+
+  <div class="guestbar card glow-t" id="guestBar" hidden><i data-i="rocket"></i><div><b>Ontdek alles gratis. Bewaar je voortgang met een account.</b><span>Gasten kunnen de hele omgeving gebruiken. XP, levels en rewards horen bij een account.</span></div><a class="btn te sm" href="#">Account maken</a></div>
+
+  <!-- Tabs -->
+  <div class="tabs" role="tablist" aria-label="Mijn Leonida">
+    <button class="tab on" role="tab" id="t-vandaag" aria-selected="true" aria-controls="p-vandaag" data-tab="vandaag"><i data-i="bolt"></i>Vandaag</button>
+    <button class="tab" role="tab" id="t-reis" aria-selected="false" aria-controls="p-reis" data-tab="reis"><i data-i="compass"></i>Mijn reis</button>
+    <button class="tab" role="tab" id="t-profiel" aria-selected="false" aria-controls="p-profiel" data-tab="profiel"><i data-i="user"></i>Profiel</button>
+  </div>
+
+  <!-- VANDAAG -->
+  <section class="panel on" id="p-vandaag" role="tabpanel" aria-labelledby="t-vandaag">
+    <div class="grid3">
+      <aside class="col">
+        <div class="card pad"><h3 class="ct"><i data-i="flag"></i>Dagelijkse uitdagingen</h3>
+          <ul class="missions" id="missions"></ul>
+          <p class="note">Missies en XP worden op de server toegekend. Per actie geldt een dagelijks maximum.</p></div>
+        <div class="card pad streakcard"><h3 class="ct"><i data-i="flame"></i>Jouw reeks</h3>
+          <div class="days" id="days"></div><p class="note" id="streakNote">Log elke dag in om je reeks te laten groeien.</p></div>
+      </aside>
+      <div class="col center">
+        <div class="card next glow-o" id="next">
+          <div class="next-art" aria-hidden="true"></div>
+          <div class="next-in"><span class="pill o"><i data-i="bolt"></i>Aanbevolen voor jou</span>
+            <h2>Vink een gidsstap af in SocialBoost Intel</h2>
+            <p>Lees een gids en vink hem af. Dat levert <b>+5 XP</b> op, tot 6 gidsstappen per dag.</p>
+            <a class="btn or" href="#"><i data-i="bolt"></i>Beste volgende stap (+XP)<i data-i="arrow"></i></a></div>
+        </div>
+        <div class="card pad"><h3 class="ct"><i data-i="star"></i>Zo verdien je XP</h3>
+          <div class="earn" id="earn"></div></div>
+      </div>
+      <aside class="col">
+        <div class="card pad glow-t pcard">
+          <div class="pc-h"><span class="av"><i data-i="user"></i></span><div><b id="pcTag">Jouw gamertag</b><small id="pcRank">Tracker · level 9</small></div></div>
+          <ul class="statlist" id="statlist"></ul>
+          <button class="btn te sm full" type="button" data-go="reis">Open Mijn Reis<i data-i="arrow"></i></button>
+        </div>
+        <div class="card pad"><h3 class="ct"><i data-i="gift"></i>Volgende beloning</h3><div id="nextReward"></div></div>
+        <div class="card pad"><h3 class="ct"><i data-i="trophy"></i>Weekranglijst</h3><p class="note" style="margin-top:0" id="weekNote">Er staan deze week nog geen openbare spelers in de lijst. Jouw XP deze week telt mee zodra je profiel openbaar is.</p><a class="btn te sm full" href="#">Open Community<i data-i="arrow"></i></a></div>
+      </aside>
+    </div>
+    <div class="trio">
+      <a class="card tcard" href="#" style="--img:url(../assets/card-atlas.jpg)"><i data-i="news"></i><div><b>SocialBoost Intel</b><span>Nieuwe gidsen en analyses</span></div><em class="xpc">+5 XP</em></a>
+      <a class="card tcard" href="#" style="--img:url(../assets/card-playerhub.jpg)"><i data-i="play"></i><div><b>Clips</b><span>Gameplay en bijzondere momenten</span></div><i data-i="chev"></i></a>
+      <a class="card tcard" href="#" style="--img:url(../assets/card-manual.jpg)"><i data-i="book"></i><div><b>Field Manual</b><span>Gidsen, tips en deep dives</span></div><em class="xpc">+5 XP</em></a>
+    </div>
+  </section>
+
+  <!-- MIJN REIS -->
+  <section class="panel" id="p-reis" role="tabpanel" aria-labelledby="t-reis" hidden>
+    <div class="grid3">
+      <aside class="col"><div class="card pad"><h3 class="ct"><i data-i="layers"></i>Jouw collecties</h3><ul class="cats" id="cats"></ul></div></aside>
+      <div class="col center">
+        <div class="card mapcard">
+          <div class="mapimg" aria-hidden="true"></div>
+          <div class="map-h"><div><h3>Ontdekkingsvoortgang</h3><p>Jouw reis door Leonida, per onderdeel.</p></div><a class="btn or sm" href="#"><i data-i="pin"></i>Open de Atlas</a></div>
+          <div class="chips" id="chips" role="group" aria-label="Filter"><button class="on" type="button">Alles</button><button type="button">Locaties</button><button type="button">Collectibles</button><button type="button">Missies</button><button type="button">Activiteiten</button></div>
+          <div class="map-stat"><div><b id="mDisc">41 / 200</b><span>locaties ontdekt</span></div><div><b id="mCol">34 / 100</b><span>collectibles</span></div><div><b id="mTot">31%</b><span>totale voortgang</span></div></div>
+        </div>
+        <div class="card pad"><h3 class="ct"><i data-i="flag"></i>Persoonlijke mijlpalen</h3><ul class="miles" id="miles"></ul></div>
+      </div>
+      <aside class="col">
+        <div class="card pad glow-p"><h3 class="ct"><i data-i="star"></i>Route naar Elite</h3><ol class="route" id="route"></ol><p class="note">Elite verdien je alleen met XP en spelvoortgang. Je kunt het niet kopen.</p></div>
+        <div class="card pad"><h3 class="ct"><i data-i="gift"></i>Volgende beloning</h3><div id="nextReward2"></div></div>
+      </aside>
+    </div>
+    <div class="card pad rwcard"><h3 class="ct"><i data-i="gift"></i>Level rewards <small class="cnt" id="rwCnt"></small></h3><ul class="rewards" id="rewards"></ul></div>
+  </section>
+
+  <!-- PROFIEL -->
+  <section class="panel" id="p-profiel" role="tabpanel" aria-labelledby="t-profiel" hidden>
+    <div class="grid3">
+      <aside class="col">
+        <div class="card pad glow-t idcard"><span class="av xl"><i data-i="user"></i></span><h3 id="idTag">Jouw gamertag</h3><p id="idRank">Tracker · level 9</p><button class="btn te sm" type="button">Avatar kiezen</button></div>
+        <div class="card pad"><h3 class="ct"><i data-i="heart"></i>Favorieten</h3><div class="favs"><span><i data-i="pin"></i>Vice City Beach</span><span><i data-i="car"></i>Garage</span><span><i data-i="book"></i>Field Manual</span></div><p class="note">Jouw opgeslagen locaties, voertuigen en gidsen.</p></div>
+      </aside>
+      <div class="col center">
+        <div class="card pad"><h3 class="ct"><i data-i="bolt"></i>Statistieken</h3><div class="stat-grid" id="statGrid"></div></div>
+        <div class="card pad"><h3 class="ct"><i data-i="trophy"></i>Achievements</h3><div class="ach" id="ach"></div></div>
+      </div>
+      <aside class="col">
+        <div class="card pad"><h3 class="ct"><i data-i="gear"></i>Account</h3>
+          <ul class="set">
+            <li><span>Openbaar profiel</span><button class="tg on" type="button" role="switch" aria-checked="true" aria-label="Openbaar profiel"><i></i></button></li>
+            <li><span>In weekranglijst tonen</span><button class="tg on" type="button" role="switch" aria-checked="true" aria-label="Weekranglijst"><i></i></button></li>
+            <li><span>Meldingen per e-mail</span><button class="tg" type="button" role="switch" aria-checked="false" aria-label="E-mail"><i></i></button></li>
+          </ul>
+          <button class="btn te sm full" type="button">Gamertag wijzigen</button><button class="btn ghost sm full" type="button">Uitloggen</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<nav class="bnav" aria-label="Hoofdmenu mobiel">
+  <a href="#"><i data-i="home"></i>Home</a><a href="#"><i data-i="pin"></i>Atlas</a><a href="#"><i data-i="book"></i>Manual</a><a href="#"><i data-i="compass"></i>Guides</a><a class="on" href="#"><i data-i="user"></i>Mijn Leonida</a>
+</nav>
+<div class="pv" role="group" aria-label="Preview-opties">Preview · voorbeelddata
+  <button id="pvUser" class="on" type="button">Ingelogd</button><button id="pvGuest" type="button">Gast</button>
+</div>
+<script src="../assets/icons.js"></script>
+<script src="../assets/sample-data.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>

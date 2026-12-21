@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Design-preview: homepage v1 | SocialBoost Leonida</title>
+<meta name="claude:search" content="Werkende design-preview van de nieuwe SocialBoost Leonida-homepage: donkere GTA VI-hero, vier featurekaarten, voortgangsbalk en startkaart. Voorbeeldwaarden.">
+<link rel="stylesheet" href="../assets/leonida-ds.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<header class="hdr">
+  <a class="logo" href="#" aria-label="SocialBoost Leonida, home"><img src="../assets/logo-palm.png" alt=""><span><b>SOCIALBOOST</b><em>LEONIDA</em></span></a>
+  <nav class="nav" aria-label="Hoofdmenu">
+    <a class="on" href="#" aria-current="page"><i data-i="home"></i>Home</a>
+    <a href="#"><i data-i="book"></i>Atlas</a>
+    <a href="#"><i data-i="book"></i>Field Manual</a>
+    <a href="#"><i data-i="compass"></i>Guides</a>
+    <a href="#"><i data-i="user"></i>Mijn Leonida</a>
+  </nav>
+  <div class="hdr-r">
+    <a class="sq" href="#" aria-label="Zoeken"><i data-i="search"></i></a>
+    <a class="sq" href="#" aria-label="Meldingen"><i data-i="bell"></i><span class="dot"></span></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-palms" aria-hidden="true"></div>
+  <div class="hero-art" aria-hidden="true"></div>
+  <div class="hero-in">
+    <p class="eyebrow"><span></span>De complete GTA VI discovery platform<span></span></p>
+    <h1>Ontdek <em>Leonida.</em><br>Volg jouw verhaal.</h1>
+    <p class="lead">Verken de wereld van GTA VI, ontdek iconische locaties, verzamel collectibles, voltooi uitdagingen, verdien XP en bouw jouw eigen Leonida-reis in één complete omgeving.</p>
+    <div class="cta">
+      <a class="btn or" href="#"><i data-i="book"></i>Open de Atlas<i data-i="arrow"></i></a>
+      <a class="btn te" href="#"><i data-i="user"></i>Mijn Leonida<i data-i="arrow"></i></a>
+    </div>
+  </div>
+</section>
+
+<section class="features" aria-label="Onderdelen">
+  <a class="card fcard glow-o" href="#" style="--img:url(../assets/card-atlas.jpg)"><div class="fc-t"><span class="fc-i o"><i data-i="pin"></i></span><h2>Atlas</h2><i class="ch" data-i="chev"></i></div><p>Verken Leonida, ontdek locaties, regio's, hotspots en verborgen plekken.</p></a>
+  <a class="card fcard glow-t" href="#" style="--img:url(../assets/card-manual.jpg)"><div class="fc-t"><span class="fc-i t"><i data-i="book"></i></span><h2>Field Manual</h2><i class="ch" data-i="chev"></i></div><p>De complete gids voor GTA VI: uitleg, systemen, features, tips en deep dives.</p></a>
+  <a class="card fcard glow-o" href="#" style="--img:url(../assets/card-discoveries.jpg)"><div class="fc-t"><span class="fc-i o"><i data-i="bino"></i></span><h2>Discoveries</h2><i class="ch" data-i="chev"></i></div><p>Verzamel, track en voltooi collectibles, uitdagingen en 100% progress.</p></a>
+  <a class="card fcard glow-t" href="#" style="--img:url(../assets/card-playerhub.jpg)"><div class="fc-t"><span class="fc-i o"><i data-i="user"></i></span><h2>Player Hub</h2><i class="ch" data-i="chev"></i></div><p>Jouw persoonlijke Leonida: XP, levels, achievements, beloningen en meer.</p></a>
+</section>
+
+<section class="bottom">
+  <div class="card prog" id="prog" aria-label="Jouw voortgang">
+    <span class="sample" id="sampleTag">Voorbeelddata</span>
+    <div class="prog-l">
+      <div class="hex"><svg viewBox="0 0 84 92"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc36b"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient></defs><path d="M42 3l36 20v46L42 89 6 69V23z" fill="rgba(255,138,31,.08)" stroke="url(#hg)" stroke-width="3.5" stroke-linejoin="round"/></svg><span><small>LVL</small><strong id="lvl">9</strong></span></div>
+      <div class="prog-xp">
+        <h2 id="progTitle">Jouw voortgang</h2>
+        <p class="xp"><b id="xpNow">1.720</b> <span>/ <span id="xpNext">1.880</span> XP</span></p>
+        <div class="bar"><span id="xpBar" style="width:0"></span></div>
+        <p class="hint" id="xpHint"></p>
+      </div>
+    </div>
+    <div class="stats" id="stats">
+      <div><i data-i="trophy"></i><b>Achievements</b><span id="sAch">7 / 30</span></div>
+      <div class="te"><i data-i="book"></i><b>Collectibles</b><span id="sCol">34 / 100</span></div>
+      <div><i data-i="flag"></i><b>Totale progress</b><span id="sTot">31%</span></div>
+    </div>
+  </div>
+  <div class="card start glow-t">
+    <i class="rk" data-i="rocket"></i>
+    <div><h2>Nieuw in <em>Leonida?</em></h2><p>Ontdek in een paar stappen alles wat je nodig hebt om te starten.</p></div>
+    <a class="btn te sm" href="#">Start hier<i data-i="arrow"></i></a>
+  </div>
+</section>
+</main>
+
+<nav class="bnav" aria-label="Hoofdmenu mobiel">
+  <a class="on" href="#"><i data-i="home"></i>Home</a>
+  <a href="#"><i data-i="pin"></i>Atlas</a>
+  <a href="#"><i data-i="book"></i>Manual</a>
+  <a href="#"><i data-i="compass"></i>Guides</a>
+  <a href="#"><i data-i="user"></i>Mijn Leonida</a>
+</nav>
+
+<div class="pv" role="group" aria-label="Preview-opties">Preview · voorbeelddata
+  <button id="pvUser" class="on" type="button">Ingelogd</button><button id="pvGuest" type="button">Gast</button>
+</div>
+
+<script src="../assets/icons.js"></script>
+<script src="../assets/sample-data.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
