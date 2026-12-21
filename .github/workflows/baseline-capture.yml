@@ -2,6 +2,11 @@ name: Baseline capture 2026-12-21 (read-only on the site)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [player-hub/progress-premium-polish]
+    paths:
+      - '.github/workflows/baseline-capture.yml'
+      - 'scripts/baseline-capture.cjs'
 
 permissions:
   contents: write
