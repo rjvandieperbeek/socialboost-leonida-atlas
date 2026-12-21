@@ -4776,3 +4776,33 @@ body.sb-auth-modal-open{overflow:hidden}
 .sb-guide-stars em{font-style:normal;color:#63dceb;font-weight:900;font-size:.72rem;letter-spacing:.18em}
 .sb-guide-cards-small{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 @media(max-width:700px){.sb-guide-stars{grid-template-columns:repeat(2,1fr)}.sb-guide-stars li.is-elite{grid-column:1/-1}}
+
+/* Persistent account bar */
+.sb-ph-acct{position:relative;margin:0 0 14px;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:4px;background:linear-gradient(135deg,#271238,#1e1527 60%,#17151c);z-index:20}
+.sb-ph-acct[data-state=user]{border-color:rgba(99,220,235,.4);background:linear-gradient(135deg,#143a45,#1e1527 55%,#17151c)}
+.sb-ph-acct-guest{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sb-ph-acct-guest[hidden],.sb-ph-acct-user[hidden]{display:none!important}
+.sb-ph-acct-guest-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.sb-ph-acct-guest-copy strong{color:#f7f3f8;font-size:.95rem}.sb-ph-acct-guest-copy span{color:#aaa3b1;font-size:.82rem;line-height:1.4}
+.sb-ph-acct-guest-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sb-ph-acct-btn{min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.22)!important;border-radius:4px!important;background:#17151c!important;color:#f7f3f8!important;font-weight:800;font-size:.88rem;cursor:pointer}
+.sb-ph-acct-btn.is-primary{border:0!important;background:linear-gradient(135deg,#f17ab5,#ffb16e)!important;color:#17151c!important}
+.sb-ph-acct-user{position:relative}
+.sb-ph-acct-chip{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 6px;border:0!important;background:transparent!important;color:#f7f3f8!important;text-align:left;cursor:pointer;border-radius:4px!important}
+.sb-ph-acct-avatar{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:4px;background:#2b1052;border:1px solid rgba(241,122,181,.5);color:#f17ab5;font-size:1.2rem;overflow:hidden}
+.sb-ph-acct-avatar svg{width:24px;height:24px}
+.sb-ph-acct-meta{display:flex;flex-direction:column;min-width:0;flex:1}
+.sb-ph-acct-meta b{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-ph-acct-meta small{color:#d2cad9;font-size:.8rem}
+.sb-ph-acct-badge{padding:3px 8px;border-radius:3px;background:linear-gradient(90deg,#f7a13c,#ee3f7c);color:#17151c;font-size:.68rem;font-weight:900;letter-spacing:.08em}
+.sb-ph-acct-badge[hidden]{display:none}
+.sb-ph-acct-saved{display:inline-flex;align-items:center;gap:7px;color:#8be3b0;font-size:.78rem;font-weight:700;white-space:nowrap}
+.sb-ph-acct-saved i{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.2)}
+.sb-ph-acct-caret{color:#aaa3b1}
+.sb-ph-acct-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;padding:8px;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#17151c;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:40}
+.sb-ph-acct-menu[hidden]{display:none}
+.sb-ph-acct-email{margin:0;padding:6px 10px 8px;color:#aaa3b1;font-size:.78rem;border-bottom:1px solid rgba(255,255,255,.08);word-break:break-all}
+.sb-ph-acct-menu button{display:block;width:100%;min-height:44px;padding:0 10px;border:0!important;background:transparent!important;color:#f7f3f8!important;text-align:left;font-weight:700;border-radius:3px!important;cursor:pointer}
+.sb-ph-acct-menu button:hover{background:rgba(255,255,255,.07)!important}.sb-ph-acct-menu .is-danger{color:#ff8fb0!important}
+.sb-ph-toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);max-width:min(92vw,460px);padding:12px 18px;border-radius:4px;background:#143a45;border:1px solid rgba(99,220,235,.55);color:#f7f3f8;font-weight:700;opacity:0;transition:opacity .3s,transform .3s;z-index:6000;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.sb-ph-toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.sb-ph-acct{padding:8px 10px}.sb-ph-acct-saved{display:none}.sb-ph-acct-guest-actions{width:100%}.sb-ph-acct-guest-actions .sb-ph-acct-btn{flex:1}}

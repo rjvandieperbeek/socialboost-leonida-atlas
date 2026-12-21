@@ -433,6 +433,27 @@
           <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
           <a class="sb-ph-journey-account" href="#players" data-scroll-target="player-profile">${esc(gamertag)} <span aria-hidden="true">↗</span></a>
         </div>
+        <section class="sb-ph-acct" id="sb-ph-acct" data-state="guest" aria-label="Accountstatus">
+          <div class="sb-ph-acct-guest">
+            <div class="sb-ph-acct-guest-copy"><strong>Je kijkt rond als gast</strong><span>Log in om XP, levels en je voortgang te bewaren, ook op een ander apparaat.</span></div>
+            <div class="sb-ph-acct-guest-actions"><button type="button" class="sb-ph-acct-btn" id="sb-ph-acct-login">Inloggen</button><button type="button" class="sb-ph-acct-btn is-primary" id="sb-ph-acct-register">Gratis account</button></div>
+          </div>
+          <div class="sb-ph-acct-user" hidden>
+            <button type="button" class="sb-ph-acct-chip" id="sb-ph-acct-chip" aria-haspopup="menu" aria-expanded="false" aria-controls="sb-ph-acct-menu">
+              <span class="sb-ph-acct-avatar" id="sb-ph-acct-avatar">${esc(avatar)}</span>
+              <span class="sb-ph-acct-meta"><b id="sb-ph-acct-name">${esc(gamertag)}</b><small id="sb-ph-acct-sub">Level ${level} · ${safeXP.toLocaleString('nl-NL')} XP</small></span>
+              <span class="sb-ph-acct-badge" id="sb-ph-acct-badge" hidden>ADMIN</span>
+              <span class="sb-ph-acct-saved"><i aria-hidden="true"></i>Voortgang opgeslagen</span>
+              <span class="sb-ph-acct-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="sb-ph-acct-menu" id="sb-ph-acct-menu" role="menu" hidden>
+              <p class="sb-ph-acct-email" id="sb-ph-acct-email"></p>
+              <button type="button" role="menuitem" data-acct-go="profile">Mijn profiel</button>
+              <button type="button" role="menuitem" data-acct-go="community">Community</button>
+              <button type="button" role="menuitem" data-acct-go="logout" class="is-danger">Uitloggen</button>
+            </div>
+          </div>
+        </section>
         <nav class="sb-ph-tabs" aria-label="Mijn Leonida onderdelen">
           <a class="is-active" href="#players" data-screen-go="today" aria-current="page"><span>${icon('activity')}</span>Vandaag</a>
           <a href="#players" data-screen-go="journey"><span>${icon('route')}</span>Mijn reis</a>
@@ -1381,8 +1402,8 @@
       return true;
     };
     document.addEventListener('click', (event) => {
-      const trigger = event.target.closest('#sb-ph-guest-cta, [data-scroll-target="player-account"], .sb-ph-reference-account');
-      if (trigger && openAuthDialog(trigger.id === 'sb-ph-guest-cta' ? 'register' : 'login')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      const trigger = event.target.closest('#sb-ph-guest-cta, #sb-ph-acct-login, #sb-ph-acct-register, [data-scroll-target="player-account"], .sb-ph-reference-account');
+      if (trigger && openAuthDialog(['sb-ph-guest-cta', 'sb-ph-acct-register'].includes(trigger.id) ? 'register' : 'login')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
       if (event.target === getAuthSection() && event.target.classList.contains('is-modal')) closeAuthDialog();
     }, true);
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && getAuthSection()?.classList.contains('is-modal')) closeAuthDialog(); });
@@ -1910,10 +1931,14 @@
         }
         showAuthMessage('Bezig met inloggen…');
         const data = await apiRequest('login', { email, password });
+        window.__sbJustLoggedIn = true;
         authStatus.textContent = 'Je bent ingelogd.';
         updateOnboarding();
         try { await loadCloudProgression(); } catch { /* progression schema may not be deployed yet; local view remains available */ }
         authUser.textContent = data.user?.email || 'Je account';
+        { const se = document.getElementById('sb-ph-session-email'); if (se) se.textContent = data.user?.email || 'je account';
+          const ss = document.getElementById('sb-ph-session'); if (ss) ss.hidden = false;
+          const gb = document.getElementById('sb-ph-guest-banner'); if (gb) gb.hidden = true; }
         signedIn.hidden = false;
         authForm.hidden = true;
         const googleWrap = document.getElementById('sb-ph-google-wrap'); if (googleWrap) googleWrap.hidden = true;
@@ -1925,6 +1950,9 @@
         refreshCommunityPanel();
         try { await loadAccountProfile(); } catch { /* profile loading can be retried */ }
         try { await loadMapDiscoverySummary(); } catch { /* map discovery summary is non-blocking */ }
+        try { closeAuthDialog(); } catch { /* dialog may already be closed */ }
+        try { document.querySelector('.sb-ph-tabs [data-screen-go="today"]')?.click(); } catch { /* tabs optional */ }
+        window.setTimeout(() => window.sbPhSyncAcct && window.sbPhSyncAcct(true), 50);
       } catch (error) {
         const friendly = AUTH_ERRORS[error.code] || (error.status ? error.message : 'Geen verbinding met de server. Controleer je internet en probeer het opnieuw.');
         showAuthMessage(friendly + (error.code && error.code !== 'INVALID_REGISTRATION' && !AUTH_ERRORS[error.code] ? ' [' + error.code + ']' : ''), 'is-error');
@@ -2907,8 +2935,9 @@
   }
 
   // The existing XP progression dashboard remains the Players page; My Leonida is an alias.
-  function renderPlayers() { renderMyLeonida(); syncMyLeonidaShell(); }
-  function renderMyLeonidaPage() { renderMyLeonida(); syncMyLeonidaShell(); }
+  const burstSyncAcct = () => [100, 350, 700, 1100].forEach((d) => window.setTimeout(() => window.sbPhSyncAcct && window.sbPhSyncAcct(false), d));
+  function renderPlayers() { renderMyLeonida(); syncMyLeonidaShell(); burstSyncAcct(); }
+  function renderMyLeonidaPage() { renderMyLeonida(); syncMyLeonidaShell(); burstSyncAcct(); }
   function renderPremiumPage() {
     renderPremium();
     syncMyLeonidaShell();
@@ -3016,6 +3045,57 @@
   }
 
   syncMyLeonidaShell();
+
+  // ---- Persistent account bar (login status on every Mijn Leonida tab) ----
+  window.sbPhToast = function sbPhToast(text) {
+    const old = document.getElementById('sb-ph-toast'); if (old) old.remove();
+    const el = document.createElement('div'); el.id = 'sb-ph-toast'; el.className = 'sb-ph-toast'; el.setAttribute('role', 'status'); el.textContent = text;
+    document.body.appendChild(el); window.setTimeout(() => el.classList.add('is-on'), 20);
+    window.setTimeout(() => { el.classList.remove('is-on'); window.setTimeout(() => el.remove(), 400); }, 4200);
+  };
+  window.sbPhSyncAcct = function sbPhSyncAcct(announce) {
+    const bar = document.getElementById('sb-ph-acct'); if (!bar) return;
+    const session = document.getElementById('sb-ph-session');
+    const authed = !!session && !session.hidden;
+    const wasAuthed = bar.dataset.state === 'user';
+    bar.dataset.state = authed ? 'user' : 'guest';
+    const headerAccount = document.querySelector('.sb-ph-reference-account');
+    if (headerAccount && !headerAccount.children.length) headerAccount.textContent = authed ? '\u2713 Ingelogd' : 'Inloggen';
+    bar.querySelector('.sb-ph-acct-guest').hidden = authed;
+    bar.querySelector('.sb-ph-acct-user').hidden = !authed;
+    if (!authed) { const m = document.getElementById('sb-ph-acct-menu'); if (m) m.hidden = true; return; }
+    const txt = (id) => (document.getElementById(id)?.textContent || '').trim();
+    const name = txt('sb-ph-profile-name') || (document.querySelector('.sb-ph-journey-account')?.firstChild?.textContent || '').trim();
+    if (name) document.getElementById('sb-ph-acct-name').textContent = name;
+    const level = txt('sb-ph-command-level'), xp = txt('sb-ph-command-xp');
+    if (level) document.getElementById('sb-ph-acct-sub').textContent = 'Level ' + level + (xp ? ' · ' + xp.replace(/\s*XP\s*$/i, '') + ' XP' : '');
+    const av = document.querySelector('.sb-ph-hero-row .sb-ph-avatar, .sb-ph-profile-main .sb-ph-avatar');
+    if (av) { const t = document.getElementById('sb-ph-acct-avatar'); t.innerHTML = av.innerHTML; }
+    document.getElementById('sb-ph-acct-email').textContent = txt('sb-ph-session-email');
+    const admin = document.getElementById('sb-ph-session-admin');
+    document.getElementById('sb-ph-acct-badge').hidden = !admin || admin.hidden;
+    if (window.__sbJustLoggedIn) { window.sbPhToast('Welkom terug, ' + (name || 'speler') + '. Je voortgang is geladen.'); window.__sbJustLoggedIn = false; }
+  };
+  (function bindAcctBar() {
+    document.addEventListener('click', (event) => {
+      const chip = event.target.closest('#sb-ph-acct-chip');
+      const menu = document.getElementById('sb-ph-acct-menu');
+      if (chip && menu) { menu.hidden = !menu.hidden; chip.setAttribute('aria-expanded', String(!menu.hidden)); return; }
+      const go = event.target.closest('[data-acct-go]');
+      if (go) {
+        if (menu) menu.hidden = true;
+        document.getElementById('sb-ph-acct-chip')?.setAttribute('aria-expanded', 'false');
+        const what = go.dataset.acctGo;
+        if (what === 'profile') document.querySelector('.sb-ph-tabs [data-screen-go="profile"]')?.click();
+        else if (what === 'community') document.getElementById('sb-ph-session-community')?.click();
+        else if (what === 'logout') document.getElementById('sb-ph-logout')?.click();
+        return;
+      }
+      if (menu && !menu.hidden && !event.target.closest('#sb-ph-acct')) { menu.hidden = true; document.getElementById('sb-ph-acct-chip')?.setAttribute('aria-expanded', 'false'); }
+    });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { const m = document.getElementById('sb-ph-acct-menu'); if (m && !m.hidden) { m.hidden = true; document.getElementById('sb-ph-acct-chip')?.focus(); } } });
+    window.setInterval(() => window.sbPhSyncAcct && window.sbPhSyncAcct(false), 1500);
+  })();
   EXTRA_PAGES.myLeonida = renderMyLeonidaPage;
   EXTRA_PAGES.players = renderPlayers;
   EXTRA_PAGES.premium = renderPremiumPage;

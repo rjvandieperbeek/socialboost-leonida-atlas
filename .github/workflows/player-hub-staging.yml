@@ -779,6 +779,7 @@ jobs:
               document.addEventListener('click', e => setTimeout(() => { prevented = e.defaultPrevented; resolve(prevented); }, 0), { once: true });
               button.click();
             }));
+            out.accountBar = await page.evaluate(() => { const bar = document.getElementById('sb-ph-acct'); const r = bar ? bar.getBoundingClientRect() : null; return { present: !!bar, state: bar?.dataset.state, visible: !!r && r.height > 0, loginBtn: !!document.getElementById('sb-ph-acct-login'), registerBtn: !!document.getElementById('sb-ph-acct-register') }; });
             out.feedbackNextToButton = await page.evaluate(() => document.getElementById('sb-ph-auth-message')?.nextElementSibling === document.getElementById('sb-ph-login'));
             await page.goto('https://player-test.socialboost.nl/leonida-start', { waitUntil: 'networkidle', timeout: 60000 });
             await page.waitForSelector('.sb-guide h1', { timeout: 30000 }).catch(() => {});
@@ -789,7 +790,7 @@ jobs:
             }
             console.log(JSON.stringify({ out, errors }, null, 2));
             await browser.close();
-            if (out.loginClickDefaultPrevented !== false || !out.feedbackNextToButton || !out.guide.h1 || out.guide.faq < 10 || out.guide.stars !== 5 || out.guide.overflow || out['/robots.txt'] !== 200 || out['/sitemap.xml'] !== 200 || out['/content'] !== 200 || errors.length) process.exit(1);
+            if (!out.accountBar.present || out.accountBar.state !== 'guest' || !out.accountBar.visible || !out.accountBar.loginBtn || !out.accountBar.registerBtn || out.loginClickDefaultPrevented !== false || !out.feedbackNextToButton || !out.guide.h1 || out.guide.faq < 10 || out.guide.stars !== 5 || out.guide.overflow || out['/robots.txt'] !== 200 || out['/sitemap.xml'] !== 200 || out['/content'] !== 200 || errors.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
 
