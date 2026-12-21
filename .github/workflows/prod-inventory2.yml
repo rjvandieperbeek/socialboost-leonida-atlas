@@ -28,17 +28,10 @@ jobs:
         run: |
           O="-i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
           ssh $O "$U@$S" 'set -u
-            echo "=== staging .htaccess ==="; cat "$HOME/player-test.socialboost.nl/.htaccess" 2>&1 | head -120
-            echo "=== staging root listing ==="; ls -la "$HOME/player-test.socialboost.nl" | head -60
-            echo "=== staging api dir ==="; find "$HOME/player-test.socialboost.nl/api" -maxdepth 2 | head -30
-            echo "=== staging config KEYS only ==="
-            php -r '"'"'$c=require getenv("HOME")."/private/playerhub/config.php"; function k($a,$p=""){foreach($a as $k=>$v){ if(is_array($v)){k($v,$p.$k.".");} else {echo $p.$k," (",gettype($v),")\n";}}} k($c);'"'"'
-            echo "=== production root listing ==="; ls -la "$HOME/socialboost.nl" | head -60
-            echo "=== production .htaccess ==="; cat "$HOME/socialboost.nl/.htaccess" 2>&1 | head -80
-            echo "=== production .well-known ==="; ls -la "$HOME/socialboost.nl/.well-known" 2>&1 | head
-            echo "=== production size ==="; du -sh "$HOME/socialboost.nl"; df -h "$HOME" | tail -1
-            echo "=== php version and extensions ==="; php -m | grep -iE "pdo|mysql|openssl|mbstring|curl" | tr "\n" " "
-            echo; echo "=== backups dir ==="; ls "$HOME/private/socialboost-backups" | tail -5
+            echo "=== staging api/v1/.htaccess ==="; cat "$HOME/player-test.socialboost.nl/api/v1/.htaccess"
+            echo "=== staging index.html head (seo tags) ==="; grep -iE "<title|rel=.canonical|name=.description|og:|<html|robots|google-site" "$HOME/player-test.socialboost.nl/index.html" | cut -c1-220
+            echo "=== production google file ==="; cat "$HOME/socialboost.nl/googlea7a0134423e6b3d9.html"; echo
+            echo "=== staging dirs private ==="; ls -la "$HOME/private/playerhub"
           '
           echo "=== public http checks ==="
           for u in http://socialboost.nl/ https://socialboost.nl/ https://www.socialboost.nl/ http://www.socialboost.nl/; do printf "%s -> " $u; curl -s -o /dev/null -w "%{http_code} %{redirect_url} %{ssl_verify_result}\n" -m 20 $u; done
