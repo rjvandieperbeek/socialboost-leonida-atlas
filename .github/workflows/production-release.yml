@@ -1,0 +1,261 @@
+name: Production release socialboost.nl
+
+# Runs only when the branch production/release is pushed. Never on main, never on a schedule.
+on:
+  push:
+    branches: [production/release]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socialboost-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build production site
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout SocialBoost base (scripts, data)
+        uses: actions/checkout@v4
+        with:
+          ref: feature/auto-gta6-content
+          persist-credentials: false
+      - name: Checkout Content hub source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/socialboost-content-hub
+          path: socialboost-source
+          persist-credentials: false
+      - name: Checkout release source (Player Hub UI, backend, SEO)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: socialboost-ui
+          persist-credentials: false
+      - name: Checkout pinned upstream GTA 6 HQ source
+        uses: actions/checkout@v4
+        with:
+          repository: xpbeats00-sudo/gta6-hq
+          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          path: gta6-hq-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Apply SocialBoost integration in temporary build
+        run: |
+          rm -rf gta6-hq-source/.git
+          python3 scripts/patch-gta6-hq-socialboost.py --source gta6-hq-source
+          python3 scripts/inject-gta6-auto-content.py --source gta6-hq-source
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gta6-hq-source -> target
+      - name: Build and export static website
+        working-directory: gta6-hq-source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cargo build --release
+          ./target/release/gta6-hq --serve --port 4615 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          READY=0
+          for i in $(seq 1 90); do if curl --fail --silent --output /dev/null http://127.0.0.1:4615/; then READY=1; break; fi; sleep 1; done
+          test "$READY" = 1
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:4615/api/health
+          python3 scripts/build_site.py --url http://127.0.0.1:4615 --out site
+      - name: Install Player Hub, Content hub, feeds and assets
+        run: |
+          S=gta6-hq-source/site
+          mkdir -p $S/player-hub $S/content $S/api $S/data $S/scripts $S/assets/gta6-leonida-atlas $S/api/v1
+          cp socialboost-ui/player-hub/players.js socialboost-ui/player-hub/players.css $S/player-hub/
+          cp socialboost-ui/players.js $S/players.js
+          cp socialboost-ui/player-hub/players.css $S/players.css
+          cp socialboost-ui/player-hub/ux-demo.html $S/ux-demo.html
+          cp socialboost-source/player-hub/socialboost-content.js $S/socialboost-content.js
+          cp socialboost-source/content/socialboost_news.json socialboost-source/content/socialboost_videos.json $S/content/
+          cp data/auto_clips.json data/auto_news.json $S/api/
+          cp data/auto_clips.json data/auto_news.json $S/data/
+          cp socialboost-ui/public/assets/gta6-leonida-atlas/basemap.webp $S/assets/gta6-leonida-atlas/basemap.webp
+          cp socialboost-ui/public/assets/og-socialboost-leonida.jpg $S/assets/og-socialboost-leonida.jpg
+          cp socialboost-ui/backend/public/api/v1/index.php $S/api/v1/index.php
+          printf 'Options -Indexes\nRewriteEngine On\nRewriteCond %%{REQUEST_FILENAME} !-f\nRewriteCond %%{REQUEST_FILENAME} !-d\nRewriteRule ^ index.php [QSA,L]\n' > $S/api/v1/.htaccess
+          grep -q 'socialboost-player-hub-js' $S/index.html
+          grep -q 'socialboost-player-hub-css' $S/index.html
+          grep -q 'sb-consent' $S/index.html
+          for f in $S/app.js $S/shell.js $S/more.js $S/home.js $S/auto-content.js socialboost-ui/player-hub/players.js; do node --check "$f"; done
+          python3 -m json.tool $S/api/auto_clips.json >/dev/null
+          python3 -m json.tool $S/api/auto_news.json >/dev/null
+      - name: Clean URLs, SEO and cache versions
+        run: |
+          S=gta6-hq-source/site
+          python3 socialboost-ui/scripts/clean-urls.py $S --base /
+          mv $S/.htaccess clean-urls.htaccess
+          python3 socialboost-ui/scripts/patch-static-host-packed.py $S
+          python3 socialboost-ui/scripts/build_clips_feed.py --moderation socialboost-ui/data/clips-moderation.json --out $S/scripts/socialboost-clips.json data/auto_clips.json socialboost-source/content/socialboost_videos.json
+          cp socialboost-ui/scripts/socialboost-content.js socialboost-ui/scripts/socialboost-content.css $S/scripts/
+          python3 - <<'PY'
+          import pathlib, re, time
+          p = pathlib.Path('gta6-hq-source/site/index.html'); s = p.read_text(encoding='utf-8')
+          ver = time.strftime('%Y%m%d%H%M', time.gmtime())
+          s = re.sub(r'(/player-hub/players\.(?:js|css))(\?v=[A-Za-z0-9._-]+)?"', lambda m: m.group(1) + '?v=' + ver + '"', s)
+          if '/scripts/socialboost-content.js' not in s:
+              m = re.search(r'<script\b[^>]*player-hub/players\.js[^>]*></script>', s); assert m
+              s = s[:m.end()] + '\n  <script src="/scripts/socialboost-content.js?v=' + ver + '"></script>' + s[m.end():]
+          if '/scripts/socialboost-content.css' not in s:
+              m = re.search(r'<link\b[^>]*player-hub/players\.css[^>]*>', s); assert m
+              s = s[:m.end()] + '\n  <link rel="stylesheet" href="/scripts/socialboost-content.css?v=' + ver + '">' + s[m.end():]
+          p.write_text(s, encoding='utf-8')
+          PY
+          python3 socialboost-ui/scripts/seo-enhance.py $S --base https://socialboost.nl
+          python3 socialboost-ui/scripts/seo-files.py $S --base https://socialboost.nl --index
+          grep -q 'Allow: /' $S/robots.txt
+          ! grep -qE '^Disallow: /$' $S/robots.txt
+          grep -q '<urlset' $S/sitemap.xml
+          grep -q 'id="sb-clean-urls"' $S/index.html
+          grep -q 'rel="canonical" href="https://socialboost.nl/"' $S/index.html
+          grep -q 'lang="nl"' $S/index.html
+          grep -q 'youtube-nocookie.com' $S/auto-content.js
+          ! grep -qiE 'checkout|afrekenen|stripe' $S/player-hub/players.js || { echo "payment wording found"; grep -niE 'checkout|afrekenen|stripe' $S/player-hub/players.js | head; exit 1; }
+          for f in app.js shell.js more.js home.js; do node --check $S/$f; done
+          grep -n 'players\.\(js\|css\)' $S/index.html | cut -c1-200
+      - name: Browser check of the built site (local, before anything goes live)
+        run: |
+          S=$PWD/gta6-hq-source/site
+          (cd $S && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p /tmp/pw && npm install --prefix /tmp/pw playwright@1.58.2 >/dev/null 2>&1
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium >/dev/null 2>&1
+          NODE_PATH=/tmp/pw/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch(); const pg = await (await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'nl-NL' })).newPage();
+            const errs = []; pg.on('pageerror', e => errs.push(e.message));
+            await pg.goto('http://127.0.0.1:8123/#/players', { waitUntil: 'networkidle', timeout: 60000 });
+            await pg.waitForSelector('.sb-playerhub', { timeout: 20000 });
+            const tabs = await pg.locator('.sb-ph-tabs a').count();
+            console.log('players hub present, tabs:', tabs, 'title:', await pg.title(), 'errors:', errs.length);
+            await pg.goto('http://127.0.0.1:8123/', { waitUntil: 'networkidle' });
+            const h = await pg.evaluate(() => ({ lang: document.documentElement.lang, canon: document.querySelector('link[rel=canonical]').href, og: !!document.querySelector('meta[property="og:image"]') }));
+            console.log(JSON.stringify(h));
+            await b.close();
+            if (tabs !== 3 || h.lang !== 'nl' || errs.length) process.exit(1);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+      - name: Package
+        run: |
+          tar -czf site.tar.gz -C gta6-hq-source/site .
+          mkdir -p priv/lib priv/scripts priv/schema
+          cp socialboost-ui/backend/lib/MapIdentityAdapter.php socialboost-ui/backend/lib/ProgressionClaims.php priv/lib/
+          cp socialboost-ui/backend/scripts/production_db.php priv/scripts/
+          cp socialboost-ui/backend/database/schema/000_base_schema_from_staging.sql priv/schema/
+          cp clean-urls.htaccess priv/
+          tar -czf priv.tar.gz -C priv .
+          ls -la site.tar.gz priv.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-release
+          path: |
+            site.tar.gz
+            priv.tar.gz
+          retention-days: 14
+
+  deploy:
+    name: Back up, deploy, verify, roll back on failure
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      U: ${{ secrets.CLOUD86_SSH_USER }}
+      S: ${{ secrets.CLOUD86_SSH_HOST }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-release
+      - name: Configure SSH
+        env:
+          K: ${{ secrets.CLOUD86_SSH_KEY }}
+          H: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$K" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$H" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+          echo "SSHO=-4 -o ConnectTimeout=20 -o ServerAliveInterval=10 -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+      - name: Stage private files and prepare production config (docroot untouched)
+        run: |
+          set -eu
+          ssh $SSHO "$U@$S" 'mkdir -p "$HOME/private/playerhub-production/lib" "$HOME/private/playerhub-production/scripts" "$HOME/private/playerhub-production/schema" && chmod 700 "$HOME/private/playerhub-production"'
+          mkdir -p /tmp/pv && tar -xzf priv.tar.gz -C /tmp/pv
+          rsync -a -e "ssh $SSHO" /tmp/pv/lib/ "$U@$S:~/private/playerhub-production/lib/"
+          rsync -a -e "ssh $SSHO" /tmp/pv/scripts/ "$U@$S:~/private/playerhub-production/scripts/"
+          rsync -a -e "ssh $SSHO" /tmp/pv/schema/ "$U@$S:~/private/playerhub-production/schema/"
+          ssh $SSHO "$U@$S" 'php "$HOME/private/playerhub-production/scripts/production_db.php" init-config'
+      - name: Database gate (stops here, changing nothing live, if the database is not ready)
+        run: |
+          set +e
+          OUT=$(ssh $SSHO "$U@$S" 'php "$HOME/private/playerhub-production/scripts/production_db.php" check' 2>&1); RC=$?
+          echo "$OUT"
+          if [ $RC -ne 0 ]; then
+            echo "::error::OWNER ACTION NEEDED: create the empty database sb_playerhub_prod in Plesk (Databases > Add database) and give the existing staging database user access. Nothing on socialboost.nl was changed."
+            exit 1
+          fi
+      - name: Back up production document root (and database)
+        run: |
+          set -eu
+          ssh $SSHO "$U@$S" 'set -eu
+            ts=$(date -u +%Y%m%dT%H%M%SZ); b="$HOME/private/socialboost-backups/production-$ts"; mkdir -p "$b"
+            tar -czf "$b/socialboost.nl.tar.gz" -C "$HOME" socialboost.nl
+            tar -tzf "$b/socialboost.nl.tar.gz" >/dev/null
+            ls -la "$b"
+            php "$HOME/private/playerhub-production/scripts/production_db.php" dump "$b"
+            echo "$b" > "$HOME/private/socialboost-backups/LAST_PRODUCTION_BACKUP"
+            echo "Backup: $b"
+            test -f "$HOME/socialboost.nl/.htaccess" && echo HAD_HTACCESS=1 || echo HAD_HTACCESS=0'
+      - name: Create database structure (idempotent, structure only)
+        run: ssh $SSHO "$U@$S" 'php "$HOME/private/playerhub-production/scripts/production_db.php" apply "$HOME/private/playerhub-production/schema/000_base_schema_from_staging.sql"'
+      - name: Deploy site (no deletions, Google verification file kept)
+        run: |
+          set -eu
+          mkdir -p /tmp/site && tar -xzf site.tar.gz -C /tmp/site
+          rsync -az --partial --itemize-changes --exclude='/.htaccess' --exclude='/.well-known/' -e "ssh $SSHO" /tmp/site/ "$U@$S:~/socialboost.nl/" | tail -5
+          rsync -a -e "ssh $SSHO" /tmp/pv/clean-urls.htaccess "$U@$S:~/sb-clean-urls-prod.htaccess"
+          ssh $SSHO "$U@$S" 'set -eu; f="$HOME/socialboost.nl/.htaccess"; touch "$f"; sed -i "/# BEGIN SocialBoost clean urls/,/# END SocialBoost clean urls/d" "$f"; { echo "# BEGIN SocialBoost clean urls"; cat "$HOME/sb-clean-urls-prod.htaccess"; echo "# END SocialBoost clean urls"; cat "$f"; } > "$f.new"; mv "$f.new" "$f"; test -f "$HOME/socialboost.nl/googlea7a0134423e6b3d9.html"'
+      - name: Smoke tests on https://socialboost.nl
+        run: |
+          set -eu
+          sleep 3
+          c() { curl -sS -L -m 40 -o /tmp/o -w '%{http_code}' "$1"; }
+          t() { code=$(c "$1"); echo "$1 -> $code"; test "$code" = "$2"; }
+          t https://socialboost.nl/ 200; grep -q 'rel="canonical" href="https://socialboost.nl/"' /tmp/o; grep -q 'lang="nl"' /tmp/o
+          t https://socialboost.nl/players 200; grep -q 'id="sb-clean-urls"' /tmp/o
+          t https://socialboost.nl/premium 200
+          t https://socialboost.nl/community 200
+          t https://socialboost.nl/map 200
+          t https://socialboost.nl/robots.txt 200; grep -q 'Allow: /' /tmp/o; ! grep -qE '^Disallow: /$' /tmp/o
+          t https://socialboost.nl/sitemap.xml 200; grep -q '<urlset' /tmp/o
+          t https://socialboost.nl/googlea7a0134423e6b3d9.html 200
+          t https://socialboost.nl/api/wiki.json 200; python3 -c "import json;json.load(open('/tmp/o'))"
+          t https://socialboost.nl/player-hub/players.js 200
+          t https://socialboost.nl/assets/og-socialboost-leonida.jpg 200
+          code=$(curl -sS -m 40 -o /tmp/o -w '%{http_code}' https://socialboost.nl/api/v1/session); echo "/api/v1/session -> $code"; grep -q '"ok"' /tmp/o; python3 -c "import json;json.load(open('/tmp/o'))"
+          test "$(curl -sS -o /dev/null -m 20 -w '%{http_code}' http://socialboost.nl/)" = 301
+          test "$(curl -sS -o /dev/null -m 20 -w '%{http_code}' https://www.socialboost.nl/)" = 301
+          echo "SMOKE OK"
+      - name: Roll back automatically if anything failed
+        if: failure()
+        run: |
+          ssh $SSHO "$U@$S" 'set -u
+            b=$(cat "$HOME/private/socialboost-backups/LAST_PRODUCTION_BACKUP" 2>/dev/null || true)
+            if [ -n "$b" ] && [ -f "$b/socialboost.nl.tar.gz" ]; then
+              tar -xzf "$b/socialboost.nl.tar.gz" -C "$HOME"
+              if ! tar -tzf "$b/socialboost.nl.tar.gz" | grep -q "^socialboost.nl/.htaccess$"; then rm -f "$HOME/socialboost.nl/.htaccess"; fi
+              rm -rf "$HOME/socialboost.nl/api/v1" "$HOME/socialboost.nl/player-hub"
+              echo "Rolled back document root from $b"
+            else echo "No backup of this run to roll back to"; fi'
