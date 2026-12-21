@@ -2986,6 +2986,7 @@
   window.__sbGlitchesAuto = EXTRA_PAGES.glitches;
   EXTRA_PAGES.news = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
+  EXTRA_PAGES.content = () => renderSocialBoostContent('content');
   EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
   EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');

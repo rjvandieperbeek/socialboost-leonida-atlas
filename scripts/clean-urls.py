@@ -55,6 +55,7 @@ HTACCESS = """# SocialBoost clean URLs: serve real files as-is, send every other
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
+RewriteRule ^content/?$ index.html [L]
 RewriteCond %{REQUEST_URI} !^/(api|backend)/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
