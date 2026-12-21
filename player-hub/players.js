@@ -3402,7 +3402,7 @@
 
 /* Staging release marker: approved guided Story Mode UX pass. */
 
-/* ===== Leonida design v1: mobiele hoofdnavigatie en nieuwe homepage-sectie =====
+/* ===== Leonida design v1: bovenbalk, mobiele hoofdnavigatie, nieuwe homepage en Mijn Leonida-indeling =====
    Alleen presentatie. XP, levels, beloningen en opslag blijven in de bestaande code en op de server. */
 (function leonidaDesignV1() {
   if (window.__sbDesignV1) return;
@@ -3415,32 +3415,58 @@
     compass: svg('<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2 5.2-5.2 2 2-5.2z"/>'),
     user: svg('<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/>'),
     arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-    bino: svg('<circle cx="7" cy="15" r="3.6"/><circle cx="17" cy="15" r="3.6"/><path d="M7 11.4 9 4h6l2 7.4M10.6 14.2h2.8"/>')
+    chev: svg('<path d="m9 6 6 6-6 6"/>'),
+    bino: svg('<circle cx="7" cy="15" r="3.6"/><circle cx="17" cy="15" r="3.6"/><path d="M7 11.4 9 4h6l2 7.4M10.6 14.2h2.8"/>'),
+    flame: svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>'),
+    star: svg('<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>'),
+    rocket: svg('<path d="M5 19c.5-3 2-4.5 4-5M14 5c3-1.5 5-1.5 5-1.5S19 5.5 17.5 8.5L13 13l-2-2z"/><path d="m9 15-1 4 4-1M15.5 8.5h.01"/>'),
+    flag: svg('<path d="M5 21V4M5 5h12l-2 4 2 4H5"/>'),
+    clip: svg('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>'),
+    doc: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>')
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const hrefFor = (route, fallback) => {
-    const link = document.querySelector('#nav a[data-route="' + route + '"], #sidebar a[data-route="' + route + '"]');
+    const link = document.querySelector('#nav a[data-route="' + route + '"], #sidebar a[data-route="' + route + '"], #nav a[data-social-boost-link="' + route + '"], #nav a[data-socialboost-link="' + route + '"]');
     return (link && link.getAttribute('href')) || fallback;
   };
 
-  // ---- Mobiele onderbalk (≤760px; daarboven toont de zijbalk dezelfde bestemmingen) ----
+  // ---- Logo en hoofdmenu-namen in de bovenbalk ----
+  const brandUp = () => {
+    const brand = document.querySelector('.topbar .brand');
+    if (brand && !brand.classList.contains('sb-ld-brand')) {
+      brand.classList.add('sb-ld-brand');
+      brand.innerHTML = '<img src="/assets/leonida-design/logo-palm.png" alt=""><span><b>SOCIALBOOST</b><em>LEONIDA</em></span>';
+      brand.setAttribute('aria-label', 'SocialBoost Leonida, home');
+    }
+    const names = { map: 'Atlas', manual: 'Field Manual', 'socialboost-intel': 'Guides' };
+    document.querySelectorAll('#nav a').forEach(a => {
+      const key = a.dataset.route || a.dataset.socialboostLink;
+      const label = names[key];
+      if (!label) return;
+      const t = [...a.childNodes].reverse().find(n => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && n.tagName !== 'svg' && n.textContent.trim()));
+      if (t && t.textContent.trim() !== label) t.textContent = label;
+    });
+  };
+
+  // ---- Mobiele onderbalk (≤760px; daarboven toont de bovenbalk dezelfde bestemmingen) ----
   const ITEMS = [
     { key: 'home', label: 'Home', icon: 'home', route: 'home', fb: '#/' },
     { key: 'map', label: 'Atlas', icon: 'pin', route: 'map', fb: '#/map' },
-    { key: 'wiki', label: 'Wiki', icon: 'book', route: 'wiki', fb: '#/wiki' },
-    { key: 'manual', label: 'Guides', icon: 'compass', route: 'manual', fb: '#/manual' },
+    { key: 'manual', label: 'Manual', icon: 'book', route: 'manual', fb: '#/manual' },
+    { key: 'guides', label: 'Guides', icon: 'compass', route: 'socialboost-intel', fb: '#/socialboost-intel' },
     { key: 'players', label: 'Mijn Leonida', icon: 'user', route: 'players', fb: '#players' }
   ];
   const activeKey = () => {
     if (document.body.classList.contains('sb-my-leonida-active')) return 'players';
     const page = document.body.dataset.page || 'home';
-    if (['characters', 'locations', 'vehicles', 'wiki', 'media'].includes(page)) return 'wiki';
     if (['map', 'manual', 'home'].includes(page)) return page;
+    if (['socialboost-intel', 'intel', 'glitches', 'socialboost-glitches', 'socialboost-news', 'news'].includes(page)) return 'guides';
     if (['players', 'my-leonida'].includes(page)) return 'players';
     return '';
   };
   let bnav = null;
   const syncBnav = () => {
+    brandUp();
     if (!bnav) return;
     const key = activeKey();
     bnav.querySelectorAll('a').forEach(a => {
@@ -3462,47 +3488,56 @@
     syncBnav();
     new window.MutationObserver(syncBnav).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-page'] });
     ['hashchange', 'sbroute', 'popstate'].forEach(ev => window.addEventListener(ev, () => window.setTimeout(syncBnav, 60)));
-    window.setTimeout(syncBnav, 1200);
+    [400, 1200, 3000].forEach(ms => window.setTimeout(syncBnav, ms));
   };
   if (document.body) mountBnav(); else document.addEventListener('DOMContentLoaded', mountBnav);
 
-  // ---- Nieuwe homepage-sectie boven de bestaande onderdelen ----
+  // ---- Homepage ----
   const nf = n => Number(n).toLocaleString('nl-NL');
   const cards = [
-    { cls: '', icon: 'pin', title: 'Atlas', text: 'Verken Leonida op de kaart: locaties, routes en collectibles.', go: 'Open de Atlas', route: 'map', fb: '#/map' },
-    { cls: 'te', icon: 'book', title: 'Field Manual', text: 'Gidsen, walkthroughs en uitleg over hoe alle systemen werken.', go: 'Lees de gidsen', route: 'manual', fb: '#/manual' },
-    { cls: '', icon: 'bino', title: 'Discoveries', text: 'Vind en registreer ontdekkingen en verdien er XP mee.', go: 'Ga ontdekken', route: 'tracker', fb: '#/tracker' },
-    { cls: 'te', icon: 'user', title: 'Mijn Leonida', text: 'Jouw voortgang, levels, beloningen en profiel op één plek.', go: 'Open Mijn Leonida', route: 'players', fb: '#players' }
+    { cls: '', icon: 'pin', img: 'card-atlas', title: 'Atlas', text: 'Verken Leonida, ontdek locaties, regio\u2019s, hotspots en verborgen plekken.', route: 'map', fb: '#/map' },
+    { cls: 'te', icon: 'book', img: 'card-manual', title: 'Field Manual', text: 'De complete gids voor GTA VI: uitleg, systemen, features, tips en deep dives.', route: 'manual', fb: '#/manual' },
+    { cls: '', icon: 'bino', img: 'card-discoveries', title: 'Discoveries', text: 'Verzamel, track en voltooi collectibles, uitdagingen en 100% progress.', route: 'tracker', fb: '#/tracker' },
+    { cls: 'te o2', icon: 'user', img: 'card-playerhub', title: 'Player Hub', text: 'Jouw persoonlijke Leonida: XP, levels, achievements, beloningen en meer.', route: 'players', fb: '#players' }
   ];
+  const hexSvg = '<svg viewBox="0 0 84 92" aria-hidden="true"><defs><linearGradient id="sbhvhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc36b"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient></defs><path d="M42 3l36 21v44L42 89 6 68V24z" fill="rgba(255,138,31,.08)" stroke="url(#sbhvhg)" stroke-width="3.5" stroke-linejoin="round"/></svg>';
   const homeHTML = () => `
     <section class="sb-hv-hero" aria-labelledby="sb-hv-title">
-      <p class="sb-hv-eyebrow">De GTA VI discovery-omgeving</p>
-      <h1 id="sb-hv-title">Ontdek <em>Leonida.</em><br>Volg jouw verhaal.</h1>
-      <p class="sb-hv-lead">Verken de kaart, ontdek locaties, verzamel collectibles, voltooi uitdagingen en verdien XP. Alles wat je doet bouwt mee aan jouw eigen reis door Leonida.</p>
-      <div class="sb-hv-cta">
-        <a class="sb-hv-btn or" href="${esc(hrefFor('map', '#/map'))}">Open de Atlas ${ICON.arrow}</a>
-        <a class="sb-hv-btn te" href="${esc(hrefFor('players', '#players'))}">Mijn Leonida ${ICON.arrow}</a>
+      <div class="sb-hv-palms" aria-hidden="true"></div><div class="sb-hv-art" aria-hidden="true"></div>
+      <div class="sb-hv-in">
+        <p class="sb-hv-eyebrow">De complete GTA VI discovery platform</p>
+        <h1 id="sb-hv-title">Ontdek <em>Leonida.</em><br>Volg jouw verhaal.</h1>
+        <p class="sb-hv-lead">Verken de wereld van GTA VI, ontdek iconische locaties, verzamel collectibles, voltooi uitdagingen, verdien XP en bouw jouw eigen Leonida-reis in één complete omgeving.</p>
+        <div class="sb-hv-cta">
+          <a class="sb-hv-btn or" href="${esc(hrefFor('map', '#/map'))}">${ICON.book}Open de Atlas${ICON.arrow}</a>
+          <a class="sb-hv-btn te" href="${esc(hrefFor('players', '#players'))}">${ICON.user}Mijn Leonida${ICON.arrow}</a>
+        </div>
       </div>
     </section>
     <section class="sb-hv-cards" aria-label="Onderdelen">
-      ${cards.map(c => `<a class="sb-hv-card ${c.cls}" href="${esc(hrefFor(c.route, c.fb))}"><header><span class="sb-hv-ic">${ICON[c.icon]}</span><h2>${c.title}</h2></header><p>${c.text}</p><span class="sb-hv-go">${c.go} ${ICON.arrow}</span></a>`).join('')}
+      ${cards.map(c => `<a class="sb-hv-card ${c.cls}" style="--img:url(/assets/leonida-design/${c.img}.jpg)" href="${esc(hrefFor(c.route, c.fb))}"><header><span class="sb-hv-ic">${ICON[c.icon]}</span><h2>${c.title}</h2><span class="sb-hv-ch">${ICON.chev}</span></header><p>${c.text}</p></a>`).join('')}
     </section>
     <section class="sb-hv-bottom">
       <div class="sb-hv-prog" id="sb-hv-prog" aria-label="Jouw voortgang">
-        <h2 id="sb-hv-prog-title">Start jouw Leonida-reis</h2>
-        <div class="sb-hv-lvl">
-          <div class="sb-hv-hex"><span><small>LEVEL</small><strong id="sb-hv-level">1</strong></span></div>
+        <div class="sb-hv-pl">
+          <div class="sb-hv-hex">${hexSvg}<span><small>LVL</small><strong id="sb-hv-level">1</strong></span></div>
           <div class="sb-hv-xp">
+            <h2 id="sb-hv-prog-title">Start jouw reis</h2>
             <p class="sb-hv-xpline"><b id="sb-hv-xp">0</b> <span>/ <span id="sb-hv-next">100</span> XP</span></p>
             <div class="sb-hv-bar" role="progressbar" aria-label="Voortgang naar het volgende level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="sb-hv-fill"></span></div>
+            <p class="sb-hv-hint" id="sb-hv-hint">Maak een gratis account om XP te verdienen en je voortgang te bewaren.</p>
           </div>
         </div>
-        <p class="sb-hv-hint" id="sb-hv-hint">Maak een gratis account om XP te verdienen en je voortgang te bewaren.</p>
+        <div class="sb-hv-stats">
+          <div>${ICON.flame}<b>Streak</b><span id="sb-hv-streak">0 dagen</span></div>
+          <div class="te">${ICON.star}<b>Naar Elite</b><span id="sb-hv-elite">35 levels</span></div>
+          <div>${ICON.flag}<b>Rang</b><span id="sb-hv-rank">Nieuwkomer</span></div>
+        </div>
       </div>
       <div class="sb-hv-start">
-        <h2>Nieuw in <em>Leonida?</em></h2>
-        <p>Begin met de Start Guide en ontdek in een paar stappen alles wat je nodig hebt.</p>
-        <a class="sb-hv-btn te" href="${esc(hrefFor('players', '#players'))}">Start hier ${ICON.arrow}</a>
+        ${ICON.rocket.replace('<svg', '<svg class="sb-hv-rk"')}
+        <div><h2>Nieuw in <em>Leonida?</em></h2><p>Ontdek in een paar stappen alles wat je nodig hebt om te starten.</p></div>
+        <a class="sb-hv-btn te sm" href="${esc(hrefFor('players', '#players'))}">Start hier${ICON.arrow}</a>
       </div>
     </section>`;
   const fillProgress = async () => {
@@ -3523,7 +3558,10 @@
       const fill = document.getElementById('sb-hv-fill');
       if (fill) { fill.style.width = pct + '%'; fill.parentElement.setAttribute('aria-valuenow', String(pct)); }
       const toElite = Math.max(0, 35 - level);
-      set('sb-hv-hint', (s.rank || '') + (level < 50 ? ' · nog ' + nf(s.xpToNextLevel) + ' XP naar level ' + (level + 1) : ' · maximaal level') + (toElite ? ' · ' + toElite + ' levels tot Elite' : ' · Elite bereikt'));
+      set('sb-hv-hint', (level < 50 ? 'Nog ' + nf(s.xpToNextLevel) + ' XP naar level ' + (level + 1) : 'Maximaal level bereikt'));
+      set('sb-hv-rank', s.rank || '');
+      set('sb-hv-elite', toElite ? toElite + (toElite === 1 ? ' level' : ' levels') : 'Elite');
+      if (Number.isFinite(Number(s.streakDays))) set('sb-hv-streak', s.streakDays + (Number(s.streakDays) === 1 ? ' dag' : ' dagen'));
     } catch (e) { /* gastweergave blijft staan */ }
   };
   const mountHome = () => {
@@ -3535,6 +3573,53 @@
     viewEl.insertBefore(wrap, viewEl.firstChild);
     fillProgress();
   };
+
+  // ---- Mijn Leonida: Vandaag in drie kolommen, met onderdelen uit het bestaande scherm ----
+  const arrangeHub = () => {
+    const root = document.querySelector('.sb-playerhub');
+    if (!root || root.dataset.ldDone === '1') return;
+    const pick = id => root.querySelector(':scope > #' + id);
+    const cls = c => root.querySelector(':scope > .' + c);
+    const c1 = [pick('player-overview'), pick('sb-ph-daily'), pick('player-missions')];
+    const c2 = [pick('sb-ph-next-step'), pick('sb-ph-actions'), pick('sb-ph-recs')];
+    const c3 = [cls('sb-ph-character-choice'), pick('sb-ph-session'), pick('sb-ph-reward-teaser'), pick('sb-ph-recent')];
+    if (![...c1, ...c2].filter(Boolean).length) return;
+    root.dataset.ldDone = '1';
+    const anchor = c1.find(Boolean) || c2.find(Boolean);
+    const today = document.createElement('div');
+    today.className = 'ld-today';
+    const grid = document.createElement('div');
+    grid.className = 'ld-grid3';
+    [c1, c2, c3].forEach((list, i) => {
+      const col = document.createElement('div');
+      col.className = 'ld-col c' + (i + 1);
+      list.filter(Boolean).forEach(el => col.appendChild(el));
+      grid.appendChild(col);
+    });
+    today.appendChild(grid);
+    const trio = document.createElement('nav');
+    trio.className = 'sb-ld-trio';
+    trio.setAttribute('aria-label', 'Meer in Leonida');
+    const t = [
+      { icon: 'doc', title: 'SocialBoost Intel', text: 'Nieuwe gidsen en analyses', xp: '+5 XP', route: 'socialboost-intel', fb: '#/socialboost-intel', img: 'card-manual' },
+      { icon: 'clip', title: 'Clips', text: 'Gameplay en bijzondere momenten', xp: '', route: 'glitches', fb: '#/glitches', img: 'card-discoveries' },
+      { icon: 'book', title: 'Field Manual', text: 'Gidsen, tips en deep dives', xp: '+5 XP', route: 'manual', fb: '#/manual', img: 'card-atlas' }
+    ];
+    trio.innerHTML = t.map(x => `<a class="sb-ld-tcard" style="--img:url(/assets/leonida-design/${x.img}.jpg)" href="${esc(hrefFor(x.route, x.fb))}">${ICON[x.icon]}<div><b>${x.title}</b><span>${x.text}</span></div>${x.xp ? '<em>' + x.xp + '</em>' : ICON.chev.replace('<svg', '<svg style="width:22px;height:22px;color:#7e8aa3"')}</a>`).join('');
+    today.appendChild(trio);
+    root.insertBefore(today, anchor && anchor.parentNode === root ? anchor : root.firstChild);
+    // Overgebleven blokken van het Vandaag-scherm (banners, intel) blijven onder de kolommen staan.
+    [pick('sb-ph-intel')].filter(Boolean).forEach(el => today.insertBefore(el, trio));
+  };
+  const watch = () => {
+    const viewEl = document.getElementById('view');
+    if (!viewEl) return;
+    const run = () => { brandUp(); mountHome(); arrangeHub(); };
+    new window.MutationObserver(run).observe(viewEl, { childList: true, subtree: false });
+    new window.MutationObserver(() => window.requestAnimationFrame(arrangeHub)).observe(viewEl, { childList: true, subtree: true });
+    run();
+    [300, 1000, 2500].forEach(ms => window.setTimeout(run, ms));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
   if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) AFTER_RENDER.push(page => { if (page === 'home') mountHome(); });
-  if (document.body.dataset.page === 'home') window.requestAnimationFrame(mountHome);
 })();

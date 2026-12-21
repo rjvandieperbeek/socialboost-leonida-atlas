@@ -183,6 +183,9 @@ jobs:
           cp backend/database/migrations/005_phase4_social_graph.sql dist/migrations/
           cp backend/scripts/backup_phase4_database.php backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
+          mkdir -p dist/assets/leonida-design
+          cp public/assets/leonida-design/* dist/assets/leonida-design/
+          test -s dist/assets/leonida-design/hero-art.jpg
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
           (cd dist && sha256sum players.js players.css legacy-players.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/backup_phase4_database.php scripts/apply_phase4_social_graph.php scripts-content/socialboost-content.js scripts-content/socialboost-content.css assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
