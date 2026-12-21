@@ -44,3 +44,14 @@ if (in_array('player_xp_events', $tables, true)) {
         if (in_array($k, $cols, true)) echo 'xp duplicate ' . $k . ' groups: ' . $one("SELECT COUNT(*) FROM (SELECT $k FROM player_xp_events GROUP BY user_id, $k HAVING COUNT(*) > 1) d") . "\n";
     }
 }
+
+// Do the configured owner addresses have an account? (masked, no hashes)
+$mask = function ($e) { $e = (string)$e; $p = strpos($e, '@'); return $p === false ? 'id:' . $e : substr($e, 0, 2) . '***' . substr($e, $p); };
+foreach (($config['owner']['emails'] ?? []) as $email) {
+    $st = $pdo->prepare('SELECT status, email_verified_at IS NOT NULL AS verified FROM users WHERE LOWER(email)=LOWER(?) LIMIT 1');
+    $st->execute([(string)$email]);
+    $row = $st->fetch();
+    echo 'owner ' . $mask($email) . ': ' . ($row ? 'account exists, status=' . $row['status'] . ', verified=' . ($row['verified'] ? 'yes' : 'no') : 'NO ACCOUNT') . "\n";
+}
+$st = $pdo->query("SELECT COUNT(*) FROM users WHERE LOWER(email) LIKE '%@social-boost.nl'");
+echo 'accounts with the hyphen domain @social-boost.nl: ' . $st->fetchColumn() . "\n";
