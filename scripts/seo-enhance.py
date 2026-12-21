@@ -2,7 +2,7 @@
 """SEO layer for the production build (applied to the built site, upstream source untouched).
 
 usage: seo-enhance.py SITE_DIR --base https://socialboost.nl
- * <html lang="nl">, meta description, canonical, Open Graph, Twitter card, robots, JSON-LD (WebSite + Organization)
+ * meta description, canonical, Open Graph, Twitter card, robots, JSON-LD (WebSite + Organization)
  * <noscript> with h1 and links, so crawlers without JavaScript still see content
  * runtime: per-route title, description, canonical and og:url (the app is a single page)
 Everything stays indexable: players, premium, community and the rest.
@@ -30,7 +30,6 @@ a = ap.parse_args(); base = a.base.rstrip('/'); site = pathlib.Path(a.site)
 p = site / 'index.html'; s = p.read_text(encoding='utf-8')
 title, desc = ROUTES['']
 esc = lambda t: t.replace('&', '&amp;').replace('"', '&quot;')
-s = re.sub(r'<html lang="[^"]*"', '<html lang="nl"', s, count=1)
 s = re.sub(r'<title>.*?</title>', '<title>' + esc(title) + '</title>', s, count=1, flags=re.S)
 s = re.sub(r'\s*<meta name="description"[^>]*>', '', s)
 s = re.sub(r'\s*<link rel="canonical"[^>]*>', '', s)
@@ -58,6 +57,6 @@ s = s.replace('</head>', head + '\n</head>', 1)
 nav = ''.join(f'<li><a href="/{k}">{esc(v[0].split(" | ")[0])}</a></li>' for k, v in ROUTES.items() if k and k != 'my-leonida')
 fallback = f'<noscript><h1>SocialBoost Leonida: GTA VI kaart, database en gidsen</h1><p>{esc(desc)} Dit is een onofficieel fanproject, niet gelieerd aan Rockstar Games.</p><ul>{nav}</ul></noscript>'
 s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + '\n' + fallback, s, count=1)
-assert 'rel="canonical"' in s and '<noscript><h1>' in s and 'lang="nl"' in s
+assert 'rel="canonical"' in s and '<noscript><h1>' in s 
 p.write_text(s, encoding='utf-8')
 print('SEO layer applied for', base)

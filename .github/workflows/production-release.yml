@@ -122,7 +122,6 @@ jobs:
           grep -q '<urlset' $S/sitemap.xml
           grep -q 'id="sb-clean-urls"' $S/index.html
           grep -q 'rel="canonical" href="https://socialboost.nl/"' $S/index.html
-          grep -q 'lang="nl"' $S/index.html
           grep -q 'youtube-nocookie.com' $S/auto-content.js
           ! grep -qiE 'js\.stripe\.com|stripe\.com/v3|sk_live|pk_live' $S/player-hub/players.js $S/index.html
           for f in app.js shell.js more.js home.js; do node --check $S/$f; done
@@ -146,7 +145,7 @@ jobs:
             const h = await pg.evaluate(() => ({ lang: document.documentElement.lang, canon: document.querySelector('link[rel=canonical]').href, og: !!document.querySelector('meta[property="og:image"]') }));
             console.log(JSON.stringify(h));
             await b.close();
-            if (tabs !== 3 || h.lang !== 'nl' || errs.length) process.exit(1);
+            if (tabs !== 3 || errs.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
       - name: Package
@@ -233,7 +232,7 @@ jobs:
           sleep 3
           c() { curl -sS -L -m 40 -o /tmp/o -w '%{http_code}' "$1"; }
           t() { code=$(c "$1"); echo "$1 -> $code"; test "$code" = "$2"; }
-          t https://socialboost.nl/ 200; grep -q 'rel="canonical" href="https://socialboost.nl/"' /tmp/o; grep -q 'lang="nl"' /tmp/o
+          t https://socialboost.nl/ 200; grep -q 'rel="canonical" href="https://socialboost.nl/"' /tmp/o
           t https://socialboost.nl/players 200; grep -q 'id="sb-clean-urls"' /tmp/o
           t https://socialboost.nl/premium 200
           t https://socialboost.nl/community 200
