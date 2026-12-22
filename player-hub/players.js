@@ -2659,7 +2659,7 @@
     // Bottom navigation: Community opens the panel for signed-in players and points guests to the account form.
     document.querySelectorAll('[data-bottomnav-community]').forEach(button => button.addEventListener('click', () => {
       if (isAccountAuthenticated) openCommunity();
-      else { window.__sbCommunityTeaser && window.__sbCommunityTeaser(); }
+      else if (window.__sbCommunityTeaser) window.__sbCommunityTeaser();
     }));
     // Three screens in one hub: Vandaag, Mijn reis, Profiel. The progress hero stays on all of them.
     (() => {
