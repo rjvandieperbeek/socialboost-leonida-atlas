@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-21T21:41:08.690133+00:00",
+  "updatedAt": "2026-12-22T10:18:32.652951+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=SM7UC4IcUec",
+      "title": "GTA 6 - How To Get ALL 5 SECRET THRAX BUGATTIS! (BEST CAR - All Locations)",
+      "summary": "",
+      "publishedAt": "2026-12-21T22:25:48+00:00",
+      "category": "Rare Vehicles",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "DPJ YouTube",
+      "channelName": "DPJ",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=SM7UC4IcUec",
+      "videoId": "SM7UC4IcUec",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/SM7UC4IcUec",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
     {
       "id": "https://www.youtube.com/watch?v=y7xcbXPAQNU",
       "title": "GTA 6 - NEW Lucia Bottom Glitch! (Working After Patch)",
@@ -920,21 +936,6 @@
       "sourceUrl": "https://www.youtube.com/watch?v=6QFuATn0grY",
       "videoId": "6QFuATn0grY",
       "embedUrl": "https://www.youtube-nocookie.com/embed/6QFuATn0grY",
-      "verificationStatus": "Community • niet geverifieerd"
-    },
-    {
-      "videoId": "UPvgSNZwIuw",
-      "title": "NEW GTA 6 UNLIMITED MONEY SPAWN GLITCH AFTER PATCH! EASY MILLION IN GTA 6! BEST WORKING MONEY GLITCH",
-      "summary": "Here is NEW GTA 6 UNLIMITED MONEY SPAWN GLITCH AFTER PATCH! EASY MILLIONS IN GTA 6! This is a new way of doing ...",
-      "channelName": "Silent Nine",
-      "publishedAt": "2026-12-12T16:09:32+00:00",
-      "category": "Glitches",
-      "gameMode": "Story Mode",
-      "topic": "Money & payouts",
-      "source": "YouTube community search",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/watch?v=UPvgSNZwIuw",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/UPvgSNZwIuw",
       "verificationStatus": "Community • niet geverifieerd"
     }
   ]
