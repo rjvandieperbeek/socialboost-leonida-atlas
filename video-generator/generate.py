@@ -196,7 +196,14 @@ async def speak(lines, folder):
     files = []
     for index, line in enumerate(lines):
         target = folder / f"line{index}.mp3"
-        await asyncio.wait_for(edge_tts.Communicate(line, VOICE, rate="+8%").save(str(target)), timeout=40)
+        for attempt in range(3):  # the free service drops connections now and then
+            try:
+                await asyncio.wait_for(edge_tts.Communicate(line, VOICE, rate="+8%").save(str(target)), timeout=40)
+                break
+            except Exception:  # noqa: BLE001
+                if attempt == 2:
+                    raise
+                await asyncio.sleep(5 * (attempt + 1))
         files.append(target)
     return files
 
