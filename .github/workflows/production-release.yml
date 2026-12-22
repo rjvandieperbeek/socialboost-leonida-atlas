@@ -86,6 +86,9 @@ jobs:
           cp data/auto_clips.json data/auto_news.json $S/data/
           cp socialboost-ui/public/assets/gta6-leonida-atlas/basemap.webp $S/assets/gta6-leonida-atlas/basemap.webp
           cp socialboost-ui/public/assets/og-socialboost-leonida.jpg $S/assets/og-socialboost-leonida.jpg
+          mkdir -p $S/assets/leonida-design && cp -r socialboost-ui/public/assets/leonida-design/. $S/assets/leonida-design/
+          test -s $S/assets/leonida-design/hero-art.jpg
+          test -s $S/lang/nl.js
           cp socialboost-ui/backend/public/api/v1/index.php $S/api/v1/index.php
           printf 'Options -Indexes\nRewriteEngine On\nRewriteCond %%{REQUEST_FILENAME} !-f\nRewriteCond %%{REQUEST_FILENAME} !-d\nRewriteRule ^ index.php [QSA,L]\n' > $S/api/v1/.htaccess
           grep -q 'socialboost-player-hub-js' $S/index.html
@@ -148,6 +151,10 @@ jobs:
             if (tabs !== 3 || errs.length) process.exit(1);
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
+      - name: Mobile layout and menu check on the built site
+        run: |
+          SB_BASE=http://127.0.0.1:8123 NODE_PATH=/tmp/pw/node_modules node socialboost-ui/player-hub/mobile-layout.test.cjs || \
+          SB_BASE=http://127.0.0.1:8123 NODE_PATH=/tmp/pw/node_modules node socialboost-ui/player-hub/mobile-layout.test.cjs
       - name: Package
         run: |
           tar -czf site.tar.gz -C gta6-hq-source/site .
@@ -253,6 +260,8 @@ jobs:
           t https://socialboost.nl/api/wiki.json 200; python3 -c "import json;json.load(open('/tmp/o'))"
           t https://socialboost.nl/player-hub/players.js 200
           t https://socialboost.nl/assets/og-socialboost-leonida.jpg 200
+          t https://socialboost.nl/assets/leonida-design/hero-art.jpg 200
+          t https://socialboost.nl/lang/nl.js 200
           code=$(curl -sS -m 40 -o /tmp/o -w '%{http_code}' https://socialboost.nl/api/v1/session); echo "/api/v1/session -> $code"; grep -q '"ok"' /tmp/o; python3 -c "import json;json.load(open('/tmp/o'))"
           test "$(curl -sS -o /dev/null -m 20 -w '%{http_code}' http://socialboost.nl/)" = 301
           test "$(curl -sS -o /dev/null -m 20 -w '%{http_code}' https://www.socialboost.nl/)" = 301
@@ -265,6 +274,7 @@ jobs:
             if [ -n "$b" ] && [ -f "$b/socialboost.nl.tar.gz" ]; then
               tar -xzf "$b/socialboost.nl.tar.gz" -C "$HOME"
               if ! tar -tzf "$b/socialboost.nl.tar.gz" | grep -q "^socialboost.nl/.htaccess$"; then rm -f "$HOME/socialboost.nl/.htaccess"; fi
-              rm -rf "$HOME/socialboost.nl/api/v1" "$HOME/socialboost.nl/player-hub"
+              tar -tzf "$b/socialboost.nl.tar.gz" | grep -q "^socialboost.nl/api/v1/index.php$" || rm -rf "$HOME/socialboost.nl/api/v1"
+              tar -tzf "$b/socialboost.nl.tar.gz" | grep -q "^socialboost.nl/player-hub/players.js$" || rm -rf "$HOME/socialboost.nl/player-hub"
               echo "Rolled back document root from $b"
             else echo "No backup of this run to roll back to"; fi'

@@ -58,6 +58,7 @@ jobs:
           test -s player-hub/community-e2e.test.cjs
           test -s backend/scripts/backup_phase4_database.php
           node --check player-hub/community-e2e.test.cjs
+          node --check player-hub/mobile-layout.test.cjs
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q 'href="#/premium"' player-hub/players.js
@@ -183,6 +184,9 @@ jobs:
           cp backend/database/migrations/005_phase4_social_graph.sql dist/migrations/
           cp backend/scripts/backup_phase4_database.php backend/scripts/apply_phase4_social_graph.php backend/scripts/verify_phase4_social_graph.php backend/scripts/verify_phase4_api.php dist/scripts/
           cp public/assets/gta6-leonida-atlas/basemap.webp dist/assets/gta6-leonida-atlas/basemap.webp
+          mkdir -p dist/assets/leonida-design
+          cp public/assets/leonida-design/* dist/assets/leonida-design/
+          test -s dist/assets/leonida-design/hero-art.jpg
           test -s dist/assets/gta6-leonida-atlas/basemap.webp
           (cd dist && sha256sum players.js players.css legacy-players.js ux-demo.html api/v1/index.php lib/MapIdentityAdapter.php lib/ProgressionClaims.php migrations/005_phase4_social_graph.sql scripts/backup_phase4_database.php scripts/apply_phase4_social_graph.php scripts-content/socialboost-content.js scripts-content/socialboost-content.css assets/gta6-leonida-atlas/basemap.webp > SHA256SUMS)
           tar -czf player-hub-staging.tar.gz -C dist .
@@ -374,7 +378,8 @@ jobs:
             const pageTitle = await page.title();
             const shellModeActive = await page.locator('body').evaluate(el => el.classList.contains('sb-my-leonida-active'));
             // Product decision (20 Dec 2026): Mijn Leonida stays inside the GTA 6 HQ environment, so the HQ top bar and sidebar must be visible.
-            const hqShellVisible = await page.locator('header.topbar').first().isVisible() && await page.locator('#sidebar').first().isVisible();
+            // Goedgekeurd ontwerp v1: de zijbalk is vervangen door de bovenbalk met hoofdmenu; de bovenbalk moet zichtbaar zijn.
+            const hqShellVisible = await page.locator('header.topbar').first().isVisible() && await page.locator('#nav').first().isVisible();
             const legacyShellVisible = await page.locator('.rail, .community-band, footer.footer').evaluateAll(nodes => nodes.some(el => {
               const rect = el.getBoundingClientRect();
               const style = getComputedStyle(el);
@@ -771,7 +776,11 @@ jobs:
             page.on('pageerror', e => errors.push(e.message));
             const out = {};
             await page.goto('https://player-test.socialboost.nl/players', { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForSelector('#sb-ph-login', { state: 'attached', timeout: 30000 });
+            await page.waitForSelector('#sb-ph-login', { state: 'attached', timeout: 30000 }).catch(async e => {
+              const state = await page.evaluate(() => ({ url: location.href, hub: !!document.querySelector('.sb-playerhub'), view: (document.getElementById('view') || {}).innerText ? document.getElementById('view').innerText.slice(0, 200) : null, dialogs: document.querySelectorAll('dialog[open]').length, splash: !!document.getElementById('splash') })).catch(() => null);
+              console.error('DIAGNOSTIC /players state:', JSON.stringify(state), JSON.stringify(errors));
+              throw e;
+            });
             // Regression guard: a click on the login button must keep its default action (form submit).
             out.loginClickDefaultPrevented = await page.evaluate(() => new Promise(resolve => {
               const button = document.getElementById('sb-ph-login');
@@ -802,6 +811,14 @@ jobs:
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs || {
             echo "::warning::Community E2E attempt 1 failed; retrying once with a fresh browser."
             NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
+          }
+
+      - name: Mobile layout gate (320, 390, 430 px)
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/mobile-layout.test.cjs || {
+            echo "::warning::Mobile layout attempt 1 failed; retrying once."
+            NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/mobile-layout.test.cjs
           }
 
       - name: Upload browser inspection evidence

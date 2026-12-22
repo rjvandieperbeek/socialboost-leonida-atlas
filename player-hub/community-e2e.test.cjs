@@ -273,9 +273,9 @@ const { URL } = require('node:url');
       await page.keyboard.press('Escape').catch(() => {});
       await page.waitForTimeout(350);
     }
-    // On a phone Community is one of the five fixed places in the bottom navigation: tap it the way a player does.
+    // On a phone Community is the fourth tab of the Mijn Leonida tab bar (the old hub bottom bar now lives in the site-wide bar): tap it the way a player does.
     progress.push('step L264');
-    await page.locator('#sb-ph-bottomnav [data-bottomnav-community]').click();
+    await page.locator('.sb-ph-tabs [data-bottomnav-community]').click();
     progress.push('step L265');
     await page.locator('#sb-ph-community-tools').waitFor({ state: 'visible', timeout: 15000 });
     progress.push('step L266');

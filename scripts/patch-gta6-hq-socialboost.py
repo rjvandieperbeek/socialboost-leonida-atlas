@@ -344,6 +344,54 @@ for filename in ("socialboost-content.js", "socialboost-content.css"):
 
 index_path.write_text(index, encoding="utf-8")
 
+# Dutch is the default language of SocialBoost. The upstream interface already
+# has a translation system (ui/i18n.js); add Nederlands as a table and make it the
+# language used when the reader has not chosen one. Reader choices stay respected.
+i18n_path = ui / "i18n.js"
+i18n = i18n_path.read_text(encoding="utf-8")
+if "['nl', 'Nederlands'" not in i18n:
+    en_row = "    ['en', 'English', 'English', 'ltr'],\n"
+    if i18n.count(en_row) != 1:
+        raise SystemExit("Could not find the English language row in ui/i18n.js; refusing to add Dutch.")
+    i18n = i18n.replace(en_row, "    ['nl', 'Nederlands', 'Dutch', 'ltr'],\n" + en_row, 1)
+    fallback = re.search(r"(function systemLanguage\(\) \{)(.*?)(\n  \})", i18n, flags=re.DOTALL)
+    if not fallback:
+        raise SystemExit("Could not find systemLanguage() in ui/i18n.js; refusing to set Dutch default.")
+    i18n = i18n[:fallback.start(2)] + "\n    return 'nl';" + i18n[fallback.end(2):]
+i18n_path.write_text(i18n, encoding="utf-8")
+for name in ("core.js", "explore.js"):
+    path = ui / name
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("'Same as the system'", "'Default (Dutch)'"), encoding="utf-8")
+lang_dir = ui / "lang"
+lang_dir.mkdir(exist_ok=True)
+nl_source = Path(__file__).resolve().parent / "lang" / "nl.js"
+if not nl_source.is_file():
+    raise SystemExit(f"Missing Dutch language table: {nl_source}")
+nl_text = nl_source.read_text(encoding="utf-8")
+nl_text = nl_text.rstrip().rstrip(";")
+nl_text += ',\n "Default (Dutch)": "Standaard (Nederlands)"\n};\n' if False else ";\n"
+(lang_dir / "nl.js").write_text(nl_text, encoding="utf-8")
+
+# Cache busting: upstream script and stylesheet names carry no version, so returning readers keep
+# stale files (e.g. an old i18n.js without Dutch). Add a build stamp to every local reference.
+import time as _time
+_stamp = _time.strftime("%Y%m%d%H%M", _time.gmtime())
+index_path = ui / "index.html"
+index_html = index_path.read_text(encoding="utf-8")
+def _bust(match):
+    url = match.group(2)
+    if "?" in url or url.startswith(("http:", "https:", "//", "data:")):
+        return match.group(0)
+    return f'{match.group(1)}{url}?v={_stamp}{match.group(3)}'
+index_html = re.sub(r'(<script[^>]*\ssrc=")([^"]+\.js)(")', _bust, index_html)
+index_html = re.sub(r'(<link[^>]*\shref=")([^"]+\.css)(")', _bust, index_html)
+index_path.write_text(index_html, encoding="utf-8")
+i18n_text = i18n_path.read_text(encoding="utf-8")
+if "/lang/${c}.js?v=" not in i18n_text:
+    i18n_text = i18n_text.replace("s.src = `/lang/${c}.js`;", "s.src = `/lang/${c}.js?v=" + _stamp + "`;")
+    i18n_path.write_text(i18n_text, encoding="utf-8")
+
 print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching, mobile game navigation and Content hub.")
 
 # Trigger production verification of the canonical www.socialboost.nl virtual host.

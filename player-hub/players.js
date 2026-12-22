@@ -427,7 +427,7 @@
     ];
 
     view.innerHTML = `
-      <section class="sb-playerhub" data-hub-view="dash" data-screen="today">
+      <section class="sb-playerhub" translate="no" data-hub-view="dash" data-screen="today">
         <div class="sb-ph-journey-topbar">
           <a class="sb-ph-journey-brand" href="#players" aria-label="Mijn Leonida start"><span class="sb-ph-journey-mark">${icon('sparkle')}</span><span>SOCIALBOOST<small>MIJN LEONIDA</small></span></a>
           <nav aria-label="Snelle navigatie"><a href="#players" data-hub-view="dash">${icon('activity')}<span>Mijn overzicht</span></a><a href="#/map">${icon('map')}<span>Leonida-kaart</span></a><a href="#players" data-hub-view="nav">${icon('book')}<span>Database</span></a><a href="#players" data-scroll-target="player-missions">${icon('target')}<span>Missies</span></a></nav><div class="sb-ph-journey-mode" role="group" aria-label="Spelmodus"><button type="button" class="is-active" data-mode="story" aria-pressed="true">${icon('clapperboard')} Story</button><button type="button" data-mode="online" aria-pressed="false">${icon('globe')} Online <em>Binnenkort</em></button></div>
@@ -458,6 +458,7 @@
           <a class="is-active" href="#players" data-screen-go="today" aria-current="page"><span>${icon('activity')}</span>Vandaag</a>
           <a href="#players" data-screen-go="journey"><span>${icon('route')}</span>Mijn reis</a>
           <a href="#players" data-screen-go="profile"><span>${icon('user')}</span>Profiel</a>
+          <button type="button" class="sb-ph-tab-community" data-bottomnav-community><span>${icon('users')}</span>Community</button>
         </nav>
         <nav class="sb-ph-bottomnav" id="sb-ph-bottomnav" aria-label="Mijn Leonida hoofdmenu">
           <a href="#players" data-screen-go="today" data-bottomnav="today" aria-current="page"><span>${icon('activity')}</span><b>Vandaag</b></a>
@@ -709,9 +710,10 @@
           </div>
         </section>
         <section class="sb-ph-guest-banner" id="sb-ph-guest-banner" aria-label="Voortgang bewaren">
-          <div><strong>Je voortgang staat alleen in deze browser</strong><p>Maak gratis een account om je profiel en voortgang veilig te bewaren en op andere apparaten verder te gaan.</p></div>
+          <div><strong>Log in om XP te verdienen</strong><p>Als gast kun je alles verkennen. XP, levels, missies en beloningen verdien en bewaar je alleen met een gratis account.</p></div>
           <button type="button" class="sb-ph-button" id="sb-ph-guest-cta">Maak gratis account <span aria-hidden="true">→</span></button>
         </section>
+        <section class="sb-ld-guest-xp" id="sb-ld-guest-xp" aria-label="Wat je met een account verdient"><b>Dit verdien je met een account</b><ul><li><em>+10 XP</em> ontdekking</li><li><em>+5 XP</em> collectible</li><li><em>+5 XP</em> gidsstap</li><li><em>+20 XP</em> trofee</li><li><em>+10 XP</em> uitdaging</li><li><em>+25 XP</em> bonus: 3 dagmissies</li></ul></section>
         <section class="sb-ph-session" id="sb-ph-session" aria-label="Accountstatus" hidden>
           <span class="sb-ph-session-dot" aria-hidden="true"></span>
           <div><strong>Ingelogd als <span id="sb-ph-session-email">je account</span> <b class="sb-ph-session-admin" id="sb-ph-session-admin" hidden>ADMIN</b></strong><p>Je XP en voortgang worden bij dit account bewaard.</p></div>
@@ -2657,7 +2659,7 @@
     // Bottom navigation: Community opens the panel for signed-in players and points guests to the account form.
     document.querySelectorAll('[data-bottomnav-community]').forEach(button => button.addEventListener('click', () => {
       if (isAccountAuthenticated) openCommunity();
-      else { window.__sbSetScreen?.('profile', { scroll: false }); document.getElementById('player-account')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (window.__sbCommunityTeaser) window.__sbCommunityTeaser();
     }));
     // Three screens in one hub: Vandaag, Mijn reis, Profiel. The progress hero stays on all of them.
     (() => {
@@ -2694,7 +2696,11 @@
         document.querySelectorAll('#sb-ph-bottomnav [data-bottomnav]').forEach(item => {
           if (item.dataset.bottomnav === name) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
         });
-        if (options.scroll !== false) root.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (options.scroll !== false) {
+          const tabsEl = document.querySelector('.sb-ph-tabs');
+          const top = tabsEl ? tabsEl.getBoundingClientRect().top : 0;
+          if (top < 0 || top > window.innerHeight * 0.6) (tabsEl || root).scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
       };
       window.__sbSetScreen = setScreen;
       document.addEventListener('click', event => {
@@ -2790,7 +2796,7 @@
   function renderPremium() {
     document.title = 'SocialBoost Premium | Meer uit Leonida';
     view.innerHTML = `
-      <main class="sb-premium-page">
+      <main class="sb-premium-page" translate="no">
         <a class="sb-premium-back" href="#players">← Terug naar Mijn Leonida</a>
         <section class="sb-premium-hero">
           <span class="sb-premium-kicker">SOCIALBOOST <i>✦</i> PREMIUM</span>
@@ -3096,7 +3102,7 @@
       ['Account en privacy', 'Wat we bewaren en wat jij deelt.', '#/players']
     ];
     const stars = [[10, 'Streetwise'], [20, 'Veteran'], [25, 'Kingpin'], [30, 'High Roller'], [35, 'Syndicate']];
-    view.innerHTML = '<main class="sb-guide" aria-labelledby="sb-guide-title">'
+    view.innerHTML = '<main class="sb-guide" translate="no" aria-labelledby="sb-guide-title">'
       + '<header class="sb-guide-hero"><span class="sb-guide-kicker">LEONIDA START GUIDE</span><h1 id="sb-guide-title">Begin hier. Leonida ontdek je zelf.</h1>'
       + '<p>Een onofficiële GTA VI-fansite met een kaart, een encyclopedie en jouw eigen voortgang. In vijf minuten weet je hoe het werkt.</p>'
       + '<div class="sb-guide-cta"><a class="btn btn-primary" href="#/players">Start in Mijn Leonida</a><a class="btn" href="#/map">Open de kaart</a></div></header>'
@@ -3325,6 +3331,15 @@
   EXTRA_PAGES.news = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
   EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
+  // Race: when this script registers after the first route was drawn, the page shows "not found". Draw it again.
+  const redrawIfMissed = () => {
+    try {
+      const v = document.getElementById('view');
+      const mine = /(players|premium|leonida-start|glitches|news|socialboost-intel|socialboost-news)/.test(window.location.pathname + window.location.hash);
+      if (v && mine && /Die pagina bestaat niet|That page doesn.t exist|page doesn.t exist/i.test(v.innerText || '') && typeof window.route === 'function') window.route();
+    } catch (err) { /* geen herlaad nodig */ }
+  };
+  [150, 700, 2000].forEach(ms => window.setTimeout(redrawIfMissed, ms));
   EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
   EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');
   EXTRA_PAGES['socialboost-videos'] = () => renderSocialBoostContent('videos');
@@ -3400,3 +3415,546 @@
 // Phase 3: separate Story Mode and GTA Online presentation without inventing game data.
 
 /* Staging release marker: approved guided Story Mode UX pass. */
+
+/* ===== Leonida design v1: bovenbalk, mobiele hoofdnavigatie, nieuwe homepage en Mijn Leonida-indeling =====
+   Alleen presentatie. XP, levels, beloningen en opslag blijven in de bestaande code en op de server. */
+/* global prefs */
+(function leonidaDesignV1() {
+  if (window.__sbDesignV1) return;
+  window.__sbDesignV1 = true;
+  const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>';
+  const ICON = {
+    home: svg('<path d="M3 11.2 12 3.8l9 7.4"/><path d="M5.4 9.6v10h13.2v-10"/><path d="M10 19.6v-5h4v5"/>'),
+    pin: svg('<path d="M12 21s7-5.6 7-11.2A7 7 0 0 0 5 9.8C5 15.4 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>'),
+    book: svg('<path d="M4 5.5C6.6 5 9.4 5.4 12 7c2.6-1.6 5.4-2 8-1.5v13c-2.6-.5-5.4-.1-8 1.5-2.6-1.6-5.4-2-8-1.5z"/><path d="M12 7v13"/>'),
+    compass: svg('<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2 5.2-5.2 2 2-5.2z"/>'),
+    user: svg('<circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/>'),
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    chev: svg('<path d="m9 6 6 6-6 6"/>'),
+    bino: svg('<circle cx="7" cy="15" r="3.6"/><circle cx="17" cy="15" r="3.6"/><path d="M7 11.4 9 4h6l2 7.4M10.6 14.2h2.8"/>'),
+    flame: svg('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>'),
+    star: svg('<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/>'),
+    rocket: svg('<path d="M5 19c.5-3 2-4.5 4-5M14 5c3-1.5 5-1.5 5-1.5S19 5.5 17.5 8.5L13 13l-2-2z"/><path d="m9 15-1 4 4-1M15.5 8.5h.01"/>'),
+    flag: svg('<path d="M5 21V4M5 5h12l-2 4 2 4H5"/>'),
+    clip: svg('<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>'),
+    doc: svg('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>')
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const hrefFor = (route, fallback) => {
+    const link = document.querySelector('#nav a[data-route="' + route + '"], #sidebar a[data-route="' + route + '"], #nav a[data-social-boost-link="' + route + '"], #nav a[data-socialboost-link="' + route + '"]');
+    return (link && link.getAttribute('href')) || fallback;
+  };
+
+  // ---- Logo en hoofdmenu-namen in de bovenbalk ----
+  const brandUp = () => {
+    const brand = document.querySelector('.topbar .brand');
+    if (brand && !brand.classList.contains('sb-ld-brand')) {
+      brand.classList.add('sb-ld-brand');
+      brand.innerHTML = '<img src="/assets/leonida-design/logo-palm.png" alt=""><span><b>SOCIALBOOST</b><em>LEONIDA</em></span>';
+      brand.setAttribute('aria-label', 'SocialBoost Leonida, home');
+    }
+    const names = { map: 'Atlas', manual: 'Field Manual', 'socialboost-intel': 'Guides' };
+    document.querySelectorAll('#nav a').forEach(a => {
+      const key = a.dataset.route || a.dataset.socialboostLink;
+      const label = names[key];
+      if (!label) return;
+      const t = [...a.childNodes].reverse().find(n => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && n.tagName !== 'svg' && n.textContent.trim()));
+      if (t && t.textContent.trim() !== label) t.textContent = label;
+    });
+  };
+
+  // ---- Mobiele onderbalk (≤760px; daarboven toont de bovenbalk dezelfde bestemmingen) ----
+  const ITEMS = [
+    { key: 'home', label: 'Home', icon: 'home', route: 'home', fb: '#/' },
+    { key: 'map', label: 'Atlas', icon: 'pin', route: 'map', fb: '#/map' },
+    { key: 'manual', label: 'Manual', icon: 'book', route: 'manual', fb: '#/manual' },
+    { key: 'guides', label: 'Guides', icon: 'compass', route: 'socialboost-intel', fb: '#/socialboost-intel' },
+    { key: 'players', label: 'Mijn Leonida', icon: 'user', route: 'players', fb: '#players' }
+  ];
+  const activeKey = () => {
+    if (document.body.classList.contains('sb-my-leonida-active')) return 'players';
+    const page = document.body.dataset.page || 'home';
+    if (['map', 'manual', 'home'].includes(page)) return page;
+    if (['socialboost-intel', 'intel', 'glitches', 'socialboost-glitches', 'socialboost-news', 'news'].includes(page)) return 'guides';
+    if (['players', 'my-leonida'].includes(page)) return 'players';
+    return '';
+  };
+  let bnav = null;
+  const syncBnav = () => {
+    brandUp();
+    if (!bnav) return;
+    const key = activeKey();
+    bnav.querySelectorAll('a').forEach(a => {
+      if (a.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      const item = ITEMS.find(i => i.key === a.dataset.key);
+      const href = hrefFor(item.route, item.fb);
+      if (href && a.getAttribute('href') !== href) a.setAttribute('href', href);
+    });
+  };
+  const mountBnav = () => {
+    if (bnav || !document.body) return;
+    bnav = document.createElement('nav');
+    bnav.className = 'sb-bnav'; bnav.setAttribute('translate', 'no');
+    bnav.id = 'sb-bnav';
+    bnav.setAttribute('aria-label', 'Hoofdmenu mobiel');
+    bnav.innerHTML = ITEMS.map(i => '<a href="' + esc(i.fb) + '" data-key="' + i.key + '">' + ICON[i.icon] + '<span>' + i.label + '</span></a>').join('');
+    document.body.appendChild(bnav);
+    document.body.classList.add('sb-has-bnav');
+    syncBnav();
+    new window.MutationObserver(syncBnav).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-page'] });
+    ['hashchange', 'sbroute', 'popstate'].forEach(ev => window.addEventListener(ev, () => window.setTimeout(syncBnav, 60)));
+    [400, 1200, 3000].forEach(ms => window.setTimeout(syncBnav, ms));
+  };
+  if (document.body) mountBnav(); else document.addEventListener('DOMContentLoaded', mountBnav);
+
+  // ---- Homepage ----
+  const nf = n => Number(n).toLocaleString('nl-NL');
+  const cards = [
+    { cls: '', icon: 'pin', img: 'card-atlas', title: 'Atlas', text: 'Verken Leonida, ontdek locaties, regio\u2019s, hotspots en verborgen plekken.', route: 'map', fb: '#/map' },
+    { cls: 'te', icon: 'book', img: 'card-manual', title: 'Field Manual', text: 'De complete gids voor GTA VI: uitleg, systemen, features, tips en deep dives.', route: 'manual', fb: '#/manual' },
+    { cls: '', icon: 'bino', img: 'card-discoveries', title: 'Discoveries', text: 'Verzamel, track en voltooi collectibles, uitdagingen en 100% progress.', route: 'tracker', fb: '#/tracker' },
+    { cls: 'te o2', icon: 'user', img: 'card-playerhub', title: 'Player Hub', text: 'Jouw persoonlijke Leonida: XP, levels, achievements, beloningen en meer.', route: 'players', fb: '#players' }
+  ];
+  const hexSvg = '<svg viewBox="0 0 84 92" aria-hidden="true"><defs><linearGradient id="sbhvhg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc36b"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient></defs><path d="M42 3l36 21v44L42 89 6 68V24z" fill="rgba(255,138,31,.08)" stroke="url(#sbhvhg)" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+  const homeHTML = () => `
+    <section class="sb-hv-hero" aria-labelledby="sb-hv-title">
+      <div class="sb-hv-palms" aria-hidden="true"></div><div class="sb-hv-art" aria-hidden="true"></div>
+      <div class="sb-hv-in">
+        <p class="sb-hv-eyebrow">De complete GTA VI discovery platform</p>
+        <h1 id="sb-hv-title">Ontdek <em>Leonida.</em><br>Volg jouw verhaal.</h1>
+        <p class="sb-hv-lead">Verken de wereld van GTA VI, ontdek iconische locaties, verzamel collectibles, voltooi uitdagingen, verdien XP en bouw jouw eigen Leonida-reis in één complete omgeving.</p>
+        <div class="sb-hv-cta">
+          <a class="sb-hv-btn or" href="${esc(hrefFor('map', '#/map'))}">${ICON.book}Open de Atlas${ICON.arrow}</a>
+          <a class="sb-hv-btn te" href="${esc(hrefFor('players', '#players'))}">${ICON.user}Mijn Leonida${ICON.arrow}</a>
+        </div>
+      </div>
+    </section>
+    <section class="sb-hv-cards" aria-label="Onderdelen">
+      ${cards.map(c => `<a class="sb-hv-card ${c.cls}" style="--img:url(/assets/leonida-design/${c.img}.jpg)" href="${esc(hrefFor(c.route, c.fb))}"><header><span class="sb-hv-ic">${ICON[c.icon]}</span><h2>${c.title}</h2><span class="sb-hv-ch">${ICON.chev}</span></header><p>${c.text}</p></a>`).join('')}
+    </section>
+    <section class="sb-hv-bottom">
+      <div class="sb-hv-prog" id="sb-hv-prog" aria-label="Jouw voortgang">
+        <div class="sb-hv-pl">
+          <div class="sb-hv-hex">${hexSvg}<span><small>LVL</small><strong id="sb-hv-level">1</strong></span></div>
+          <div class="sb-hv-xp">
+            <h2 id="sb-hv-prog-title">Start jouw reis</h2>
+            <p class="sb-hv-xpline"><b id="sb-hv-xp">0</b> <span>/ <span id="sb-hv-next">100</span> XP</span></p>
+            <div class="sb-hv-bar" role="progressbar" aria-label="Voortgang naar het volgende level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="sb-hv-fill"></span></div>
+            <p class="sb-hv-hint" id="sb-hv-hint">Maak een gratis account om XP te verdienen en je voortgang te bewaren.</p>
+          </div>
+        </div>
+        <div class="sb-hv-stats">
+          <div>${ICON.flame}<b>Streak</b><span id="sb-hv-streak">0 dagen</span></div>
+          <div class="te">${ICON.star}<b>Naar Elite</b><span id="sb-hv-elite">35 levels</span></div>
+          <div>${ICON.flag}<b>Rang</b><span id="sb-hv-rank">Nieuwkomer</span></div>
+        </div>
+      </div>
+      <div class="sb-hv-start">
+        ${ICON.rocket.replace('<svg', '<svg class="sb-hv-rk"')}
+        <div><h2>Nieuw in <em>Leonida?</em></h2><p>Ontdek in een paar stappen alles wat je nodig hebt om te starten.</p></div>
+        <a class="sb-hv-btn te sm" href="${esc(hrefFor('players', '#players'))}">Start hier${ICON.arrow}</a>
+      </div>
+    </section>`;
+  const fillProgress = async () => {
+    // Alleen lezen: geen XP-acties vanaf de homepage. Gasten zien de startstand.
+    try {
+      const sess = await window.fetch('/api/v1/session', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json());
+      if (!sess || !sess.data || !sess.data.authenticated) return;
+      const res = await window.fetch('/api/v1/progression', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json());
+      const s = res && res.data;
+      if (!s || !Number.isFinite(Number(s.totalXp))) return;
+      const set = (id, t) => { const n = document.getElementById(id); if (n) n.textContent = t; };
+      const level = Number(s.level) || 1;
+      set('sb-hv-prog-title', 'Jouw voortgang');
+      set('sb-hv-level', String(level));
+      set('sb-hv-xp', nf(s.totalXp));
+      set('sb-hv-next', nf(level < 50 ? s.nextLevelXp : s.totalXp));
+      const pct = Math.max(0, Math.min(100, Number(s.progressPercent) || 0));
+      const fill = document.getElementById('sb-hv-fill');
+      if (fill) { fill.style.width = pct + '%'; fill.parentElement.setAttribute('aria-valuenow', String(pct)); }
+      const toElite = Math.max(0, 35 - level);
+      set('sb-hv-hint', (level < 50 ? 'Nog ' + nf(s.xpToNextLevel) + ' XP naar level ' + (level + 1) : 'Maximaal level bereikt'));
+      set('sb-hv-rank', s.rank || '');
+      set('sb-hv-elite', toElite ? toElite + (toElite === 1 ? ' level' : ' levels') : 'Elite');
+      if (Number.isFinite(Number(s.streakDays))) set('sb-hv-streak', s.streakDays + (Number(s.streakDays) === 1 ? ' dag' : ' dagen'));
+    } catch (e) { /* gastweergave blijft staan */ }
+  };
+  const mountHome = () => {
+    const viewEl = document.getElementById('view');
+    if (!viewEl || (document.body.dataset.page || 'home') !== 'home' || viewEl.querySelector('.sb-home-v1')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'sb-home-v1';
+    wrap.innerHTML = homeHTML();
+    viewEl.insertBefore(wrap, viewEl.firstChild);
+    fillProgress();
+  };
+
+  // ---- Mijn Leonida: Vandaag in drie kolommen, met onderdelen uit het bestaande scherm ----
+  const arrangeHub = () => {
+    const root = document.querySelector('.sb-playerhub');
+    if (!root || root.dataset.ldDone === '1') return;
+    const pick = id => root.querySelector(':scope > #' + id);
+    const cls = c => root.querySelector(':scope > .' + c);
+    const c1 = [pick('player-overview')];
+    const c2 = [pick('sb-ph-next-step'), cls('sb-ph-workspace-intro'), pick('sb-ph-actions'), pick('sb-ph-recs')];
+    const c3 = [cls('sb-ph-character-choice'), pick('sb-ph-session'), pick('sb-ph-reward-teaser'), pick('sb-ph-daily'), pick('player-missions'), pick('sb-ph-recent')];
+    if (![...c1, ...c2].filter(Boolean).length) return;
+    root.dataset.ldDone = '1';
+    const anchor = c1.find(Boolean) || c2.find(Boolean);
+    const today = document.createElement('div');
+    today.className = 'ld-today';
+    const grid = document.createElement('div');
+    grid.className = 'ld-grid3';
+    [c1, c2, c3].forEach((list, i) => {
+      const col = document.createElement('div');
+      col.className = 'ld-col c' + (i + 1);
+      list.filter(Boolean).forEach(el => col.appendChild(el));
+      grid.appendChild(col);
+    });
+    today.appendChild(grid);
+    const trio = document.createElement('nav');
+    trio.className = 'sb-ld-trio';
+    trio.setAttribute('aria-label', 'Meer in Leonida');
+    const t = [
+      { icon: 'doc', title: 'SocialBoost Intel', text: 'Nieuwe gidsen en analyses', xp: '+5 XP', route: 'socialboost-intel', fb: '#/socialboost-intel', img: 'card-manual' },
+      { icon: 'clip', title: 'Clips', text: 'Gameplay en bijzondere momenten', xp: '', route: 'glitches', fb: '#/glitches', img: 'card-discoveries' },
+      { icon: 'book', title: 'Field Manual', text: 'Gidsen, tips en deep dives', xp: '+5 XP', route: 'manual', fb: '#/manual', img: 'card-atlas' }
+    ];
+    trio.innerHTML = t.map(x => `<a class="sb-ld-tcard" style="--img:url(/assets/leonida-design/${x.img}.jpg)" href="${esc(hrefFor(x.route, x.fb))}">${ICON[x.icon]}<div><b>${x.title}</b><span>${x.text}</span></div>${x.xp ? '<em>' + x.xp + '</em>' : ICON.chev.replace('<svg', '<svg style="width:22px;height:22px;color:#7e8aa3"')}</a>`).join('');
+    today.appendChild(trio);
+    root.insertBefore(today, anchor && anchor.parentNode === root ? anchor : root.firstChild);
+    // Overgebleven blokken van het Vandaag-scherm (banners, intel) blijven onder de kolommen staan.
+    [pick('sb-ph-intel')].filter(Boolean).forEach(el => today.insertBefore(el, trio));
+  };
+  // ---- Mijn reis en Profiel: dezelfde drie kolommen als Vandaag, met de bestaande blokken (en hun uitklapknoppen) ----
+  const SCREENS = {
+    journey: [
+      ['#sb-ph-jstats', '#sb-ph-districts', '#sb-ph-mapband'],
+      ['.sb-ph-map-feature', '#sb-ph-map-progress', '#player-achievements', '.sb-ph-next-milestone', '.sb-ph-achievements-det'],
+      ['#player-rewards', '.sb-ph-xp-history']
+    ],
+    profile: [
+      ['#sb-ph-psummary', '#player-profile', '.sb-ph-profile'],
+      ['#sb-ph-pachievements', '.sb-ph-premium'],
+      ['#sb-ph-settings-panel']
+    ]
+  };
+  const takeBlock = (root, sel) => {
+    const el = root.querySelector(':scope > ' + sel);
+    if (!el) return [];
+    const parts = [];
+    if (sel === '.sb-ph-premium' && el.previousElementSibling && el.previousElementSibling.classList.contains('sb-ph-section-heading')) parts.push(el.previousElementSibling);
+    parts.push(el);
+    if (el.nextElementSibling && el.nextElementSibling.classList.contains('sb-ph-fold-toggle')) parts.push(el.nextElementSibling);
+    return parts;
+  };
+  const arrangeScreens = () => {
+    const root = document.querySelector('.sb-playerhub');
+    if (!root) return;
+    Object.keys(SCREENS).forEach(name => {
+      let wrap = root.querySelector(':scope > .ld-' + name);
+      if (!wrap) {
+        if (!root.querySelector(':scope > [data-screen-block="' + name + '"]')) return;
+        wrap = document.createElement('div');
+        wrap.className = 'ld-screen ld-' + name;
+        const grid = document.createElement('div');
+        grid.className = 'ld-grid3';
+        SCREENS[name].forEach((_, i) => { const c = document.createElement('div'); c.className = 'ld-col c' + (i + 1); grid.appendChild(c); });
+        wrap.appendChild(grid);
+        const first = root.querySelector(':scope > [data-screen-block="' + name + '"]');
+        root.insertBefore(wrap, first);
+      }
+      const cols = wrap.querySelectorAll('.ld-col');
+      SCREENS[name].forEach((list, i) => list.forEach(sel => takeBlock(root, sel).forEach(n => cols[i].appendChild(n))));
+      // Overige blokken van dit scherm die later verschijnen, onderaan de laatste kolom.
+      root.querySelectorAll(':scope > [data-screen-block="' + name + '"]').forEach(n => {
+        cols[cols.length - 1].appendChild(n);
+        if (n.nextElementSibling && n.nextElementSibling.classList.contains('sb-ph-fold-toggle')) cols[cols.length - 1].appendChild(n.nextElementSibling);
+      });
+    });
+  };
+  // ---- Geen sprong naar boven: hash-links naar blokken op de pagina scrollen zacht, en een scrollwacht herstelt de plek na een herteken ----
+  const guardScroll = () => {
+    if (window.__sbLdScrollGuard) return;
+    window.__sbLdScrollGuard = true;
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a && !a.dataset.scrollTarget) {
+        const id = (a.getAttribute('href') || '').slice(1);
+        const t = id && !id.startsWith('/') ? document.getElementById(id) : null;
+        if (t && t.closest('.sb-playerhub')) {
+          e.preventDefault();
+          const need = t.closest('[data-screen-block]');
+          if (need && window.__sbSetScreen && need.dataset.screenBlock !== document.querySelector('.sb-playerhub').dataset.screen) window.__sbSetScreen(need.dataset.screenBlock, { scroll: false });
+          t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+      const inHub = e.target.closest && e.target.closest('.sb-playerhub');
+      if (!inHub) return;
+      const y = window.scrollY;
+      const hash = window.location.hash;
+      const until = Date.now() + 2000;
+      const back = () => {
+        if (Date.now() > until || window.location.hash !== hash || !document.querySelector('.sb-playerhub')) return;
+        if (y - window.scrollY > 300) window.scrollTo(0, y);
+        window.requestAnimationFrame(back);
+      };
+      window.requestAnimationFrame(back);
+    }, true);
+  };
+  // Blokken die later (bijvoorbeeld na het inloggen) opnieuw worden getekend, gaan terug naar hun plek in het raster.
+  const rehome = () => {
+    const root = document.querySelector('.sb-playerhub');
+    if (!root || root.dataset.ldDone !== '1') return;
+    const cols = root.querySelectorAll('.ld-col');
+    if (cols.length < 3) return;
+    const stray = id => { const n = root.querySelector('#' + id); return n && !n.closest('.ld-col') && !n.closest('.sb-ld-trio') && n.parentNode === root ? n : null; };
+    const place = (id, col, first) => {
+      const n = stray(id);
+      if (!n) return;
+      if (first) cols[col].insertBefore(n, cols[col].firstChild); else cols[col].appendChild(n);
+    };
+    const gb = root.querySelector(':scope > #sb-ph-guest-banner'); const gx = root.querySelector(':scope > #sb-ld-guest-xp');
+    if (gb && gx && gb.nextElementSibling !== gx) gx.before(gb);
+    place('sb-ph-next-step', 1, true);
+    place('sb-ph-actions', 1, false);
+    place('sb-ph-recs', 1, false);
+    place('sb-ph-session', 2, false);
+    place('sb-ph-reward-teaser', 2, false);
+    place('sb-ph-daily', 2, false);
+    place('player-missions', 2, false);
+    place('sb-ph-recent', 2, false);
+  };
+  // ---- Taalknop NL / EN in de bovenbalk (de volledige keuze blijft in Instellingen) ----
+  const mountLang = () => {
+    const bar = document.querySelector('.topbar');
+    const nav = document.getElementById('nav');
+    if (!bar || !window.I18n) return;
+    const cur = () => (window.I18n.current() === 'en' ? 'en' : 'nl');
+    const make = (id, cls) => {
+      const wrap = document.createElement('div');
+      wrap.id = id;
+      wrap.className = cls;
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', 'Taal / Language');
+      wrap.setAttribute('translate', 'no');
+      wrap.innerHTML = '<button type="button" data-lang="nl">NL</button><button type="button" data-lang="en">EN</button>';
+      wrap.addEventListener('click', e => {
+        const b = e.target.closest('button[data-lang]');
+        if (!b || b.dataset.lang === cur()) return;
+        try { if (typeof prefs !== 'undefined' && prefs.set) prefs.set('language', b.dataset.lang); } catch (err) { /* voorkeur niet opgeslagen */ }
+        window.I18n.use(b.dataset.lang).then(() => { if (typeof window.route === 'function') { try { window.route(); } catch (err) { /* pagina blijft staan */ } } });
+      });
+      return wrap;
+    };
+    const mark = () => document.querySelectorAll('.sb-ld-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === cur())));
+    if (!bar.querySelector('#sb-ld-lang')) {
+      bar.insertBefore(make('sb-ld-lang', 'sb-ld-lang'), bar.querySelector('#nav-profile') || null);
+      document.addEventListener('language-changed', mark);
+    }
+    if (nav && !nav.querySelector('#sb-ld-lang-m')) {
+      const row = document.createElement('div');
+      row.className = 'sb-ld-lang-row';
+      row.setAttribute('translate', 'no');
+      row.innerHTML = '<span>Taal / Language</span>';
+      row.appendChild(make('sb-ld-lang-m', 'sb-ld-lang sb-ld-lang-m'));
+      nav.insertBefore(row, nav.firstChild);
+    }
+    mark();
+  };
+  // ---- Story Mode | GTA Online onder het logo (zelfde keuze `game` als de originele site) ----
+  const mountGame = () => {
+    const bar = document.querySelector('.topbar');
+    const nav = document.getElementById('nav');
+    if (!bar) return;
+    const cur = () => { try { return typeof prefs !== 'undefined' && prefs.get && prefs.get('game') === 'online' ? 'online' : 'story'; } catch (err) { return 'story'; } };
+    const soon = () => (window.I18n && window.I18n.current && window.I18n.current() === 'en' ? 'Soon' : 'Binnenkort');
+    const make = id => {
+      const w = document.createElement('div');
+      w.id = id; w.className = 'sb-ld-game'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Game'); w.setAttribute('translate', 'no');
+      w.innerHTML = '<button type="button" data-game="story">Story Mode</button><button type="button" data-game="online">GTA Online <i class="sb-ld-soon"></i></button>';
+      w.addEventListener('click', e => {
+        const b = e.target.closest('button[data-game]');
+        if (!b) return;
+        const g = b.dataset.game;
+        try { if (typeof prefs !== 'undefined' && prefs.set) prefs.set('game', g); } catch (err) { /* voorkeur niet opgeslagen */ }
+        document.body.dataset.game = g;
+        document.body.classList.toggle('game-online', g === 'online');
+        const brand = bar.querySelector('.brand');
+        if (brand) brand.setAttribute('href', g === 'online' ? '#/online' : '#/');
+        window.location.hash = g === 'online' ? '#/online' : '#/';
+        const nv = document.getElementById('nav'); const mt = document.getElementById('menu-toggle');
+        if (nv && mt && mt.getAttribute('aria-expanded') === 'true') mt.click();
+        mark();
+      });
+      return w;
+    };
+    const mark = () => document.querySelectorAll('.sb-ld-game').forEach(w => {
+      w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.game === cur())));
+      const i = w.querySelector('.sb-ld-soon'); if (i) i.textContent = soon();
+    });
+    if (!document.getElementById('sb-ld-game')) {
+      const brand = bar.querySelector('.brand');
+      bar.insertBefore(make('sb-ld-game'), brand ? brand.nextSibling : bar.firstChild);
+      document.addEventListener('language-changed', mark);
+      window.addEventListener('hashchange', mark);
+    }
+    if (nav && !document.getElementById('sb-ld-game-m')) {
+      const row = document.createElement('div');
+      row.className = 'sb-ld-game-row';
+      row.appendChild(make('sb-ld-game-m'));
+      nav.insertBefore(row, nav.firstChild);
+    }
+    if (!document.getElementById('sb-ld-game-strip') && bar.parentNode) {
+      const strip = document.createElement('div');
+      strip.id = 'sb-ld-game-strip'; strip.className = 'sb-ld-game-strip';
+      strip.appendChild(make('sb-ld-game-s'));
+      bar.parentNode.insertBefore(strip, bar.nextSibling);
+    }
+    const mt = document.getElementById('menu-toggle');
+    if (mt && !mt.dataset.sbTop) {
+      mt.dataset.sbTop = '1';
+      mt.addEventListener('click', () => window.setTimeout(() => {
+        const ref = document.getElementById('sb-ld-game-strip') || bar;
+        window.document.documentElement.style.setProperty('--sb-menu-top', Math.max(0, Math.round(ref.getBoundingClientRect().bottom)) + 'px');
+      }, 0));
+    }
+    if (!document.body.dataset.sbPause) {
+      document.body.dataset.sbPause = '1';
+      new window.MutationObserver(() => {
+        const el = document.querySelector('.pause');
+        if (!el || !document.body.classList.contains('is-paused') || el.querySelector('#sb-ld-pause-close')) return;
+        const x = document.createElement('button');
+        x.id = 'sb-ld-pause-close'; x.type = 'button'; x.setAttribute('aria-label', 'Sluiten'); x.setAttribute('translate', 'no'); x.textContent = '✕';
+        x.addEventListener('click', () => { if (window.PauseMenu && window.PauseMenu.close) window.PauseMenu.close(); });
+        el.appendChild(x);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
+    mark();
+  };
+  // ---- Community-uitleg voor gasten (ingelogde spelers openen het echte communityvenster) ----
+  const communityTeaser = () => {
+    let m = document.getElementById('sb-ld-community-teaser');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'sb-ld-community-teaser'; m.className = 'sb-ld-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'sb-ld-ct-title'); m.setAttribute('translate', 'no');
+      m.innerHTML = '<div class="sb-ld-modal-card sb-ph-guest-ct"><button type="button" class="sb-ld-modal-x" aria-label="Sluiten" data-ct-close>✕</button>'
+        + '<span class="sb-ph-eyebrow">COMMUNITY</span><h2 id="sb-ld-ct-title">Speel Leonida samen met anderen</h2>'
+        + '<p>Met een gratis account deel je je ontdekkingen en prestaties en volg je andere spelers. Jij bepaalt wat openbaar is. Je profiel is standaard privé.</p>'
+        + '<ul class="sb-ld-ct-list"><li><b>Deel</b> je ontdekkingen en collecties</li><li><b>Volg</b> spelers en zie hun nieuwste vondsten</li><li><b>Toon</b> je level, trophies en Elite-status</li></ul>'
+        + '<div class="sb-ld-ct-actions"><button type="button" class="sb-ph-button" data-ct-go="register">Maak gratis account</button><button type="button" class="sb-ph-button sb-ph-button-secondary" data-ct-go="login">Inloggen</button></div></div>';
+      document.body.appendChild(m);
+      const close = () => { m.hidden = true; };
+      m.addEventListener('click', e => {
+        if (e.target === m || e.target.closest('[data-ct-close]')) { close(); return; }
+        const go = e.target.closest('[data-ct-go]');
+        if (go) { close(); const id = go.dataset.ctGo === 'login' ? 'sb-ph-acct-login' : 'sb-ph-acct-register'; const btn = document.getElementById(id); if (btn) btn.click(); }
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) close(); });
+    }
+    m.hidden = false;
+    if (window.sbEnglishApply) window.sbEnglishApply();
+    const b = m.querySelector('[data-ct-go]'); if (b) b.focus();
+  };
+  window.__sbCommunityTeaser = communityTeaser;
+  const watch = () => {
+    const viewEl = document.getElementById('view');
+    if (!viewEl) return;
+    const run = () => { brandUp(); mountHome(); arrangeHub(); rehome(); arrangeScreens(); mountLang(); mountGame(); guardScroll(); };
+    new window.MutationObserver(run).observe(viewEl, { childList: true, subtree: false });
+    new window.MutationObserver(() => window.requestAnimationFrame(() => { arrangeHub(); rehome(); arrangeScreens(); })).observe(viewEl, { childList: true, subtree: true });
+    run();
+    [300, 1000, 2500].forEach(ms => window.setTimeout(run, ms));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  if (typeof AFTER_RENDER !== 'undefined' && Array.isArray(AFTER_RENDER)) AFTER_RENDER.push(page => { if (page === 'home') mountHome(); });
+})();
+
+/* Engelse versie van de SocialBoost-schermen (Nederlands is de bron). Alleen actief als de taal Engels is. */
+(function sbEnglish() {
+  'use strict';
+  const SB_EN = {"Open Leonida-kaart":"Open Leonida map","START HIER · JE EERSTE 3 STAPPEN":"START HERE · YOUR FIRST 3 STEPS","Begin jouw reis in Leonida":"Begin your journey in Leonida","Rond een paar stappen af en maak Mijn Leonida helemaal van jou.":"Complete a few steps and make My Leonida truly yours.","Hoe werkt het? Lees de Start Guide →":"How does it work? Read the Start Guide →","VOLTOOID":"COMPLETED","STARTBONUS +25 XP":"STARTER BONUS +25 XP","Maak je profiel persoonlijk":"Personalise your profile","Kies je gamertag en avatar.":"Pick your gamertag and avatar.","Profiel bewerken":"Edit profile","Ontdek je eerste item":"Discover your first item","Verken de Leonida-database.":"Explore the Leonida database.","Database openen":"Open database","Voltooi je eerste gidsstap":"Complete your first guide step","Vink een stap af in een gids.":"Tick off a step in a guide.","Intel openen":"Open Intel","JOUW STREAK":"YOUR STREAK","Nog niet gestart":"Not started yet","DAGMISSIES":"DAILY MISSIONS","3 per dag · +25 bonus-XP":"3 per day · +25 bonus XP","Bekijk →":"View →","ELKE DAG EEN NIEUWE UITDAGING":"A NEW CHALLENGE EVERY DAY","Missies in Leonida":"Missions in Leonida","Voltooi opdrachten, claim je XP en bouw aan je dagelijkse streak.":"Complete tasks, claim your XP and build your daily streak.","LIVE VOORTGANG":"LIVE PROGRESS","Dagelijkse missies":"Daily missions","Reset iedere dag om 00:00 UTC":"Resets every day at 00:00 UTC","Koppel je account om dagelijkse missies te spelen en XP te claimen.":"Link your account to play daily missions and claim XP.","Account maken of inloggen →":"Create an account or log in →","Voltooi en claim alle 3 dagelijkse missies voor":"Complete and claim all 3 daily missions for","+25 bonus-XP":"+25 bonus XP","en bouw je streak op.":"and build up your streak.","Wekelijkse missies":"Weekly missions","Bekijk opdrachten en bonus-XP":"View tasks and bonus XP","Nieuwe opdrachten iedere maandag · 00:00 UTC":"New tasks every Monday · 00:00 UTC","Je wekelijkse opdrachten verschijnen zodra je account is verbonden.":"Your weekly tasks appear once your account is linked.","Verbind je account →":"Link your account →","Claim alle 3 wekelijkse missies voor":"Claim all 3 weekly missions for","+50 bonus-XP":"+50 bonus XP","Missievoortgang wordt veilig bijgewerkt zodra je opgeslagen activiteiten met je account synchroniseert.":"Mission progress is updated securely once your saved activity syncs with your account.","JOUW AANBEVOLEN ACTIE":"YOUR RECOMMENDED ACTION","Begin met één ontdekking":"Start with one discovery","Kies een plek op de kaart en registreer je eerste ontdekking. Dat is de makkelijkste start.":"Pick a spot on the map and register your first discovery. It's the easiest way to start.","Open de Leonida-kaart →":"Open the Leonida map →","SOCIALBOOST · MIJN LEONIDA":"SOCIALBOOST · MY LEONIDA","Jouw voortgang.":"Your progress.","Jouw volgende stap.":"Your next step.","Alles wat je ontdekt, verdient en bewaart op één plek.":"Everything you discover, earn and keep in one place.","Leonida-kaart openen":"Open Leonida map","WAT KUN JE DOEN":"WHAT YOU CAN DO","Verdien XP in Leonida":"Earn XP in Leonida","Kies een activiteit. Elke actie levert eenmalig XP op en telt direct mee voor je level.":"Pick an activity. Each action earns XP once and counts straight away towards your level.","Ontdek op de kaart":"Discover on the map","Vind locaties en registreer ze":"Find locations and register them","Verzamel collectibles":"Collect collectibles","Vink af wat je gevonden hebt":"Tick off what you've found","Volg een gids":"Follow a guide","Rond stappen af in de Field Manual":"Complete steps in the Field Manual","Behaal trophies":"Earn trophies","Werk je prestaties af":"Complete your achievements","Voltooi uitdagingen":"Complete challenges","Dagelijkse en vaste challenges":"Daily and fixed challenges","Bekijk wat spelers vinden":"See what players find","Kijken":"Watch","VOOR JOU VANDAAG":"FOR YOU TODAY","Ontdek vandaag":"Discover today","Wie neemt de leiding?":"Who takes the lead?","Kies Jason, Lucia of Shared om de ontdekkingsstatus per personage te bekijken. Je account-XP blijft gedeeld binnen Story Mode.":"Choose Jason, Lucia or Shared to see discovery status per character. Your account XP stays shared within Story Mode.","Eigen ontdekkingen":"Own discoveries","Gedeeld":"Shared","Gezamenlijke ontdekkingen":"Shared discoveries","Jason geselecteerd · je Jason-ontdekkingen worden apart bijgehouden.":"Jason selected · your Jason discoveries are tracked separately.","— ontdekkingen voor Jason":"— discoveries for Jason","Één account, één XP-beloning per ontdekking.":"One account, one XP reward per discovery.","Jason, Lucia en Shared hebben elk hun eigen ontdekkingsstatus. Hetzelfde kaartitem levert binnen Story Mode per SocialBoost-account maximaal één keer XP op. GTA Online heeft een volledig aparte XP-scope.":"Jason, Lucia and Shared each have their own discovery status. The same map item earns XP only once per SocialBoost account within Story Mode. GTA Online has a completely separate XP scope.","Ingelogd als":"Logged in as","je account":"your account","Je XP en voortgang worden bij dit account bewaard.":"Your XP and progress are saved to this account.","VOLGENDE BELONING · LEVEL 3":"NEXT REWARD · LEVEL 3","Alle beloningen →":"All rewards →","Recente activiteit":"Recent activity","Alles bekijken →":"View all →","Nog geen XP verdiend. Doe je eerste actie en zie hier wat je opleverde.":"No XP earned yet. Take your first action and see what it earned you here.","NIEUWSTE INTEL · 2026-11-21":"LATEST INTEL · 2026-11-21","Alle intel →":"All intel →","Nieuwe gidsen en analyses":"New guides and analyses","Gameplay en bijzondere momenten":"Gameplay and special moments","Gidsen, tips en deep dives":"Guides, tips and deep dives","MIJN LEONIDA":"MY LEONIDA","Navigatie":"Navigation","Verhaal":"Story","BINNENKORT":"COMING SOON","Gastmodus":"Guest mode","Start rondleiding":"Start tour","Inloggen":"Log in","Mijn overzicht":"My overview","Leonida-kaart":"Leonida map","Missies":"Missions","Binnenkort":"Coming soon","Je kijkt rond als gast":"You're browsing as a guest","Log in om XP, levels en je voortgang te bewaren, ook op een ander apparaat.":"Log in to keep your XP, levels and progress, also on another device.","Gratis account":"Free account","Voortgang opgeslagen":"Progress saved","Mijn profiel":"My profile","Uitloggen":"Log out","Vandaag":"Today","Mijn reis":"My journey","Profiel":"Profile","Ontdek":"Discover","Nieuwkomer.":"Newcomer.","Nog 100 XP naar Rookie.":"100 XP to go to Rookie.","0 XP verdiend":"0 XP earned","0 / 100 XP in dit level":"0 / 100 XP in this level","PAD NAAR ELITE":"PATH TO ELITE","0 van 5 sterren":"0 of 5 stars","Volgende ster: level 10, Streetwise, nog 1.880 XP. Op level 35 (Syndicate) ben je Elite. Verdiend met spelen, nooit gekocht.":"Next star: level 10, Streetwise, 1,880 XP to go. At level 35 (Syndicate) you're Elite. Earned by playing, never bought.","ALLEEN EIGENAAR":"OWNER ONLY","Nieuwe spelers":"New players","Log in om XP te verdienen":"Log in to earn XP","Als gast kun je alles verkennen. XP, levels, missies en beloningen verdien en bewaar je alleen met een gratis account.":"As a guest you can explore everything. You only earn and keep XP, levels, missions and rewards with a free account.","Maak gratis account":"Create free account","STORY MODE · MIJN REIS":"STORY MODE · MY JOURNEY","Jouw reis in cijfers":"Your journey in numbers","Dit heb je tot nu toe gedaan. Tik op een onderdeel om verder te gaan.":"This is what you've done so far. Tap an item to continue.","Ontdekkingen":"Discoveries","Gidsstappen":"Guide steps","Trofeeën":"Trophies","Uitdagingen":"Challenges","Story Mode is actief. GTA Online krijgt een eigen voortgang en komt binnenkort. Jason, Lucia en Shared houd je apart bij op het scherm Vandaag. XP uit je account wordt door de server bevestigd.":"Story Mode is active. GTA Online gets its own progress and is coming soon. You track Jason, Lucia and Shared separately on the Today screen. XP from your account is confirmed by the server.","KAARTVOORTGANG":"MAP PROGRESS","Gebieden van Leonida":"Areas of Leonida","Hoeveel plekken heb je per county ontdekt? Tik een gebied om verder te zoeken op de kaart.":"How many places have you discovered per county? Tap an area to keep searching on the map.","Verder ontdekken?":"Discover more?","Open de kaart, kies een locatie en registreer je ontdekking voor +10 XP.":"Open the map, pick a location and register your discovery for +10 XP.","JOUW PERSOONLIJKE GTA VI-HUB":"YOUR PERSONAL GTA VI HUB","Leonida ligt":"Leonida lies","aan je voeten.":"at your feet.","Ontdek de wereld, houd je vondsten bij en bouw aan jouw eigen spelersprofiel. Iedere ontdekking telt mee.":"Discover the world, keep track of your finds and build your own player profile. Every discovery counts.","Verken de interactieve kaart":"Explore the interactive map","JOUW REIS BEGINT HIER":"YOUR JOURNEY STARTS HERE","SPELER":"PLAYER","0 / 100 XP naar level 2":"0 / 100 XP to level 2","Bewaar je voortgang":"Save your progress","JOUW KAARTVOORTGANG":"YOUR MAP PROGRESS","Ontdekkingen in Leonida":"Discoveries in Leonida","Je ontdekkingen per personage en spelmodus, veilig gekoppeld aan je SocialBoost-account.":"Your discoveries per character and game mode, securely linked to your SocialBoost account.","Open de kaart":"Open the map","Account niet gekoppeld":"Account not linked","ontdekkingen":"discoveries","Log in om je kaartontdekkingen te synchroniseren.":"Log in to sync your map discoveries.","Personages houden hun eigen ontdekkingsstatus. Een canonieke kaartlocatie levert per SocialBoost-account en spelmodus maximaal één keer XP op.":"Characters keep their own discovery status. A canonical map location earns XP only once per SocialBoost account and game mode.","BLIJF ONTDEKKEN":"KEEP DISCOVERING","Jouw volgende mijlpalen":"Your next milestones","0 / 9 VRIJGESPEELD":"0 / 9 UNLOCKED","VOLGENDE MIJLPAAL":"NEXT MILESTONE","Eerste stappen":"First steps","Ontdek je eerste database-item":"Discover your first database item","DIT KUN JE VRIJSPELEN":"WHAT YOU CAN UNLOCK","Jouw beloningen":"Your rewards","Verdien XP door Leonida te ontdekken. Met hogere levels speel je titels, badges en nieuwe profielstijlen vrij.":"Earn XP by discovering Leonida. At higher levels you unlock titles, badges and new profile styles.","1 / 15 vrijgespeeld":"1 / 15 unlocked","EERSTVOLGENDE BELONING · LEVEL 3":"NEXT REWARD · LEVEL 3","Profielaccent · Nog 230 XP":"Profile accent · 230 XP to go","Bekijk alle levelbeloningen":"View all level rewards","VRIJGESPEELD":"UNLOCKED","Eerste Stap":"First Step","Je reis door Leonida begint":"Your journey through Leonida begins","Profielaccent":"Profile accent","Rangtitel":"Rank title","Profielkader":"Profile frame","Prestigebadge":"Prestige badge","Dashboardthema":"Dashboard theme","Titel en profielkader":"Title and profile frame","Extra collectiecapaciteit":"Extra collection capacity","Meer ruimte voor persoonlijke collecties":"More room for personal collections","Elite-onderscheiding: je bent Elite":"Elite distinction: you are Elite","Mythisch":"Mythic","Legendarische titel, kader en badge":"Legendary title, frame and badge","XP en levels meten uitsluitend je activiteit op SocialBoost. Ze tonen nooit je voortgang in GTA VI zelf. Je accountvoortgang wordt door de SocialBoost-accountservice bijgehouden.":"XP and levels measure only your activity on SocialBoost. They never show your progress in GTA VI itself. Your account progress is tracked by the SocialBoost account service.","JOUW PRESTATIES":"YOUR ACHIEVEMENTS","Recente XP":"Recent XP","Een helder overzicht van je laatst verdiende punten.":"A clear overview of your latest earned points.","XP-LOGBOEK":"XP LOG","Je XP-geschiedenis verschijnt zodra je activiteiten met je account synchroniseert.":"Your XP history appears once your activity syncs with your account.","Bekijk alle prestaties":"View all achievements","9 mijlpalen":"9 milestones","NOG NIET VRIJGESPEELD":"NOT UNLOCKED YET","Leonida-verkenner":"Leonida Explorer","Ontdek 10 database-items":"Discover 10 database items","Lokale legende":"Local Legend","Ontdek 50 database-items":"Discover 50 database items","Schattenjager":"Treasure Hunter","Vind 10 collectibles":"Find 10 collectibles","Trophy-verzamelaar":"Trophy Collector","Behaal je eerste geregistreerde trophy":"Earn your first registered trophy","Gidskenner":"Guide Expert","Voltooi 10 gidsstappen":"Complete 10 guide steps","Garagehouder":"Garage Keeper","Sla je eerste voertuig op":"Save your first vehicle","Uitdager":"Challenger","Voltooi 10 geregistreerde challenges":"Complete 10 registered challenges","Opkomende speler":"Rising Player","Bereik SocialBoost-level 5":"Reach SocialBoost level 5","JOUW SPELERSIDENTITEIT":"YOUR PLAYER IDENTITY","Nieuwkomer":"Newcomer","VRIJGESPEELD (1 van 15)":"UNLOCKED (1 of 15)","JOUW IDENTITEIT":"YOUR IDENTITY","Mijn Leonida-profiel":"My Leonida profile","OP DIT APPARAAT":"ON THIS DEVICE","Jouw reis door Leonida begint hier.":"Your journey through Leonida starts here.","Kies je avatar":"Choose your avatar","Spelersbio":"Player bio","Profiel opslaan":"Save profile","Je spelersprofiel is jouw visitekaartje in Leonida. Je voortgang en collectibles worden hier bijgehouden.":"Your player profile is your business card in Leonida. Your progress and collectibles are tracked here.","PRESTATIES":"ACHIEVEMENTS","Jouw trophies":"Your trophies","Alle trophies →":"All trophies →","Elke trophy levert +20 XP op":"Each trophy earns +20 XP","Trophies verschijnen zodra de gegevens zijn geladen.":"Trophies appear once the data has loaded.","HET VOLGENDE NIVEAU":"THE NEXT LEVEL","VOORBEELD":"PREVIEW","Meer ruimte voor jouw Leonida-reis":"More room for your Leonida journey","Haal meer uit jouw reis door Leonida met één uitgebreid Premium-abonnement. Denk aan advertentievrij ontdekken, diepere spelersinzichten en meer ruimte voor jouw eigen routes en collecties.":"Get more out of your Leonida journey with one extended Premium subscription. Think ad-free discovering, deeper player insights and more room for your own routes and collections.","Ontdek SocialBoost Premium":"Discover SocialBoost Premium","Binnenkort · Prijs en beschikbaarheid volgen · Betalen is nog niet mogelijk":"Coming soon · Price and availability to follow · Paying is not yet possible","Instellingen & privacy":"Settings & privacy","Account, wachtwoord, privacy, meldingen, blokkades en gegevensbeheer":"Account, password, privacy, notifications, blocks and data management","SOCIALBOOST-ACCOUNT":"SOCIALBOOST ACCOUNT","Bewaar Mijn Leonida":"Save My Leonida","De accountservice reageert momenteel niet. Je kunt het formulier blijven gebruiken; aanmelden lukt zodra de verbinding is hersteld.":"The account service is not responding right now. You can keep using the form; signing up works once the connection is restored.","GRATIS ACCOUNT":"FREE ACCOUNT","INGELOGD ALS":"LOGGED IN AS","Je profiel kan veilig worden opgeslagen.":"Your profile can be saved securely.","Profiel opslaan in account":"Save profile to account","CLOUDVOORTGANG":"CLOUD PROGRESS","Synchroniseer je voortgang":"Sync your progress","Bekijk eerst de gegevens op dit apparaat voordat je ze toevoegt aan je account, of herstel eerder opgeslagen voortgang.":"Review the data on this device first before adding it to your account, or restore previously saved progress.","Import vooraf bekijken":"Preview import","Accountvoortgang herstellen":"Restore account progress","Bevestig en voeg voortgang samen":"Confirm and merge progress","Er wordt niets overgezet voordat je bevestigt. Bestaande accountgegevens blijven behouden. Bij conflicten krijgt de accountversie voorrang. XP wordt door de server berekend en nooit overgenomen uit een lokaal opgegeven totaal.":"Nothing is transferred until you confirm. Existing account data is kept. In case of conflicts the account version takes priority. XP is calculated by the server and never taken from a locally entered total.","JOUW GEGEVENS":"YOUR DATA","Download een kopie van je accountgegevens of verwijder je account definitief.":"Download a copy of your account data or permanently delete your account.","Mijn gegevens exporteren":"Export my data","Mijn account verwijderen":"Delete my account","Hiermee verwijder je definitief je account, profiel en cloudvoortgang. Lokale browsergegevens blijven op dit apparaat staan.":"This permanently deletes your account, profile and cloud progress. Local browser data stays on this device.","Typ DELETE MY ACCOUNT":"Type DELETE MY ACCOUNT","Bevestig met je wachtwoord":"Confirm with your password","Account definitief verwijderen":"Delete account permanently","Annuleren":"Cancel","Gebruikersbeheer":"User management","Bekijk registraties, verificatiestatus en verwijder ongewenste accounts.":"View registrations, verification status and delete unwanted accounts.","Gebruikers laden":"Load users","Zoek e-mailadres":"Search email address","Verificatiestatus":"Verification status","Alle accounts":"All accounts","Niet bevestigd":"Not confirmed","Wel bevestigd":"Confirmed","Uitgeschakeld":"Disabled","De verificatiestatus wordt rechtstreeks uit de accountdatabase gelezen. ‘Mail opnieuw sturen’ betekent dat de mailserver het verzendverzoek heeft aangenomen; dit is geen ontvangstbevestiging van de mailbox.":"The verification status is read directly from the account database. 'Resend email' means the mail server accepted the send request; it is not a delivery confirmation from the mailbox.","Klik op ‘Gebruikers laden’ om het overzicht te openen.":"Click 'Load users' to open the overview.","OF GA VERDER MET E-MAIL":"OR CONTINUE WITH EMAIL","E-mailadres":"Email address","Wachtwoord":"Password","E-mailadres bevestigd!":"Email address confirmed!","Je account is klaar. Log nu in en begin XP te verdienen in Leonida.":"Your account is ready. Log in now and start earning XP in Leonida.","E-mailadres bevestigen":"Confirm email address","Verder naar Mijn Leonida":"Continue to My Leonida","Bijna klaar!":"Almost there!","Je account is aangemaakt. Open de bevestigingsmail en klik op de link. Daarna kun je direct inloggen.":"Your account has been created. Open the confirmation email and click the link. Then you can log in straight away.","Verificatiemail opnieuw versturen":"Resend verification email","Verbinding met de accountservice mislukt. Probeer het later opnieuw of controleer de serverconfiguratie.":"Connection to the account service failed. Try again later or check the server configuration.","Inloggen op Mijn Leonida":"Log in to My Leonida","Gratis account aanmaken":"Create free account","Terug naar inloggen":"Back to login","Wachtwoord vergeten?":"Forgot your password?","Stel je wachtwoord opnieuw in":"Reset your password","Nieuw wachtwoord":"New password","Verder":"Continue","Deel & speel samen":"Share & play together","Maak je profiel zichtbaar en deel jouw ontdekkingen":"Make your profile visible and share your discoveries","MIJN LEONIDA / DATABASE":"MY LEONIDA / DATABASE","Vind precies wat je zoekt.":"Find exactly what you're looking for.","Je voortgang, de Leonida-database en alle onderdelen van jouw avontuur op één plek.":"Your progress, the Leonida database and every part of your adventure in one place.","Terug naar mijn overzicht":"Back to my overview","Voortgang":"Progress","Overzicht":"Overview","Mijn plan":"My plan","Profiel & account":"Profile & account","Locaties & database":"Locations & database","Gidsen":"Guides","Over de game":"About the game","GTA-nieuws":"GTA news","Online overzicht":"Online overview","Ontdek Leonida":"Discover Leonida","Open de kaart en verken locaties. Je ontdekkingen worden bijgehouden in je SocialBoost-profiel.":"Open the map and explore locations. Your discoveries are tracked in your SocialBoost profile.","Open de kaart →":"Open the map →","Doorzoek de database":"Search the database","Bekijk de beschikbare informatie over locaties, voertuigen, personages, bedrijven en activiteiten.":"View the available information on locations, vehicles, characters, businesses and activities.","Open de database →":"Open the database →","Collectibles & gidsen":"Collectibles & guides","Houd verzamelobjecten bij en volg de bestaande gidsen.":"Keep track of collectibles and follow the existing guides.","Bekijk collectibles →":"View collectibles →","Jouw voortgang":"Your progress","ontdekkingen ·":"discoveries ·","trophies. Dit zijn je geregistreerde gegevens.":"trophies. This is your registered data.","Bekijk alle voortgang →":"View all progress →","JOUW WERELD. JOUW VOORTGANG. JOUW LEONIDA.":"YOUR WORLD. YOUR PROGRESS. YOUR LEONIDA.","JOUW REIS":"YOUR JOURNEY","SPELERSPROFIEL":"PLAYER PROFILE","JOUW PERSOONLIJKE GAMING-HQ":"YOUR PERSONAL GAMING HQ","Houd hier bij wat je ontdekt in GTA VI. Begin met Story Mode: ontdek plekken, volg gidsen, verzamel items en bouw aan je SocialBoost-XP.":"Keep track here of what you discover in GTA VI. Start with Story Mode: discover places, follow guides, collect items and build your SocialBoost XP.","VOLG JE ONTDEKKINGEN":"TRACK YOUR DISCOVERIES","BOUW JE COLLECTIE":"BUILD YOUR COLLECTION","BEWAAR JE VOORTGANG":"SAVE YOUR PROGRESS","SPELERNIVEAU":"PLAYER LEVEL","HUIDIGE RANG":"CURRENT RANK","Snel naar een onderdeel of ontdekking.":"Jump to a section or discovery.","JOUW VOORTGANG":"YOUR PROGRESS","XP & beloningen":"XP & rewards","DATABASE & ONTDEKKEN":"DATABASE & DISCOVERING","Gidsen & tips":"Guides & tips","OVER DE GAME":"ABOUT THE GAME","Voortgang & statistieken":"Progress & statistics","Opgeslagen & plan":"Saved & plan","SNELTOETS":"SHORTCUT","ZOEKEN":"SEARCH","JOUW PERSOONLIJKE REIS":"YOUR PERSONAL JOURNEY","Welkom terug, Leonida Player.":"Welcome back, Leonida Player.","Leonida ligt aan je voeten. Kies waar je verdergaat en bouw stap voor stap aan jouw eigen voortgang.":"Leonida lies at your feet. Choose where to continue and build your own progress step by step.","Ontdek de kaart":"Discover the map","Verken locaties in Leonida":"Explore locations in Leonida","OPEN KAART ↗":"OPEN MAP ↗","Zoek voertuigen, plekken en meer":"Search vehicles, places and more","BEKIJK DATABASE ↗":"VIEW DATABASE ↗","Dagmissies":"Daily missions","Werk aan je dagelijkse doelen":"Work on your daily goals","NAAR MISSIES ↗":"TO MISSIONS ↗","Jouw profiel":"Your profile","Beheer je account en reis":"Manage your account and journey","BEKIJK PROFIEL ↗":"VIEW PROFILE ↗","EERSTE KEER HIER?":"FIRST TIME HERE?","Start hier":"Start here","Vier korte stappen om jouw Leonida-reis op gang te brengen.":"Four short steps to get your Leonida journey going.","4 STAPPEN":"4 STEPS","Kies je spelmodus":"Choose your game mode","Begin met Story Mode. GTA Online blijft een aparte modus.":"Start with Story Mode. GTA Online remains a separate mode.","Bekijk je voortgang":"View your progress","Bekijk je echte XP, level en ontdekkingen.":"See your real XP, level and discoveries.","Open de database":"Open the database","Zoek locaties, voertuigen, personages en meer.":"Search locations, vehicles, characters and more.","Maak je eerste plan":"Make your first plan","Bewaar wat je later wilt ontdekken.":"Save what you want to discover later.","Deze stappen geven geen demo-XP. Alleen echte, door SocialBoost bevestigde activiteiten tellen mee voor je voortgang.":"These steps give no demo XP. Only real activity confirmed by SocialBoost counts towards your progress.","JOUW GTA VI-ERVARING":"YOUR GTA VI EXPERIENCE","Kies jouw spelmodus":"Choose your game mode","Story Mode en GTA Online krijgen ieder hun eigen plek en voortgang. Zo blijft alles straks netjes gescheiden.":"Story Mode and GTA Online each get their own place and progress. That keeps everything neatly separated later on.","APARTE VOORTGANG PER MODUS":"SEPARATE PROGRESS PER MODE","Verhaal & ontdekkingen":"Story & discoveries","Online-personage & activiteiten":"Online character & activities","VOORBEREIDING BESCHIKBAAR":"PREPARATION AVAILABLE","Jouw verhaal in Leonida":"Your story in Leonida","Hier houd je bij wat jij in Leonida ontdekt. Open de kaart, zoek iets op in de database of volg een gids. Vink zelf af wat je hebt gevonden. SocialBoost leest je GTA-savegame niet uit.":"Here you track what you discover in Leonida. Open the map, look something up in the database or follow a guide. Tick off what you've found yourself. SocialBoost does not read your GTA save game.","Open de Leonida-kaart":"Open the Leonida map","Bekijk de database":"View the database","Volg collectibles":"Track collectibles","Jouw eigen Story Mode-lijst":"Your own Story Mode list","Houd ontdekkingen apart bij voor Jason, Lucia en Shared. Je bepaalt zelf wat je hebt gevonden.":"Track discoveries separately for Jason, Lucia and Shared. You decide what you've found.","NOG NIET BESCHIKBAAR":"NOT AVAILABLE YET","Jouw GTA Online-personage":"Your GTA Online character","GTA Online is nog niet klaar op SocialBoost. Je kunt hier nu nog geen Online-voortgang bijhouden. Zodra dit onderdeel klaar is, krijgt het een eigen plek. Je Story Mode-voortgang blijft apart.":"GTA Online is not ready on SocialBoost yet. You can't track Online progress here for now. Once this part is ready it gets its own place. Your Story Mode progress stays separate.","Online-profiel · komt later":"Online profile · coming later","Online-activiteiten · komt later":"Online activities · coming later","Online-statistieken · komt later":"Online statistics · coming later","Gereserveerd voor Online":"Reserved for Online","Je Online-gegevens worden straks niet samengevoegd met Story Mode of SocialBoost-XP.":"Your Online data will not be merged with Story Mode or SocialBoost XP.","Let op: SocialBoost-XP is jouw voortgang op deze website. Het is geen GTA VI-level en wordt niet automatisch uit de game gelezen.":"Note: SocialBoost XP is your progress on this website. It is not a GTA VI level and is not read automatically from the game.","EERST EVEN DUIDELIJK":"FIRST, TO BE CLEAR","Zo werkt Mijn Leonida":"How My Leonida works","Je hoeft niet alles tegelijk te doen. Kies één activiteit, houd bij wat je vindt en zie je SocialBoost-voortgang groeien.":"You don't have to do everything at once. Pick one activity, keep track of what you find and watch your SocialBoost progress grow.","STORY MODE · NU BESCHIKBAAR":"STORY MODE · AVAILABLE NOW","Open de kaart of database. Bekijk locaties, bedrijven, voertuigen en andere items.":"Open the map or database. View locations, businesses, vehicles and other items.","Begin op de kaart":"Start on the map","Houd bij wat je vindt":"Keep track of what you find","Markeer ontdekkingen, vink gidsstappen af en houd collectibles en andere activiteiten bij.":"Mark discoveries, tick off guide steps and keep track of collectibles and other activities.","Verdien SocialBoost XP":"Earn SocialBoost XP","Je activiteiten leveren XP op. Daarmee stijg je in level, bouw je een streak op en speel je profielbeloningen vrij.":"Your activities earn XP. With it you rise in level, build a streak and unlock profile rewards.","Bekijk je missies":"View your missions","Goed om te weten:":"Good to know:","SocialBoost houdt jouw eigen activiteiten bij. Het leest geen GTA-savegame uit. Bij kaartontdekkingen houd je Jason, Lucia en Shared apart bij; dezelfde kaartlocatie levert per account binnen Story Mode maximaal één keer XP op.":"SocialBoost tracks your own activities. It does not read a GTA save game. For map discoveries you track Jason, Lucia and Shared separately; the same map location earns XP at most once per account within Story Mode.","Je kunt zonder account beginnen.":"You can start without an account.","Met een gratis account bewaar en synchroniseer je je voortgang.":"With a free account you save and sync your progress.","Dit verdien je met een account":"This is what you earn with an account","ontdekking":"discovery","gidsstap":"guide step","trofee":"trophy","uitdaging":"challenge","bonus: 3 dagmissies":"bonus: 3 daily missions","SOCIAAL SPELEN":"PLAYING SOCIALLY","Deel jouw Leonida":"Share your Leonida","Laat andere spelers zien wie je bent, toon de prestaties waar je trots op bent of deel ontdekkingen uit de wereld. Jij bepaalt wat openbaar wordt. Je profiel is standaard privé.":"Show other players who you are, show off the achievements you're proud of or share discoveries from the world. You decide what becomes public. Your profile is private by default.","JIJ HEBT DE REGIE":"YOU'RE IN CONTROL","Profielprivacy":"Profile privacy","Kies zelf wat andere spelers mogen zien. Je profiel is standaard privé.":"Choose what other players may see. Your profile is private by default.","Wie mag jouw profiel bekijken?":"Who may view your profile?","Alleen ik":"Only me","Je profiel en gekozen statistieken blijven privé.":"Your profile and chosen statistics stay private.","PRIVÉ":"PRIVATE","Iedereen":"Everyone","Andere spelers kunnen je openbare profiel bekijken via een deelbare link.":"Other players can view your public profile via a shareable link.","OPENBAAR":"PUBLIC","Je gamertag en avatar vormen je openbare profiel. Vink hieronder alleen statistieken aan die je wilt laten zien. Je e-mailadres, privénotities en accountgegevens worden nooit gepubliceerd.":"Your gamertag and avatar form your public profile. Only tick the statistics below that you want to show. Your email address, private notes and account details are never published.","Zichtbare statistieken":"Visible statistics","Privacy opslaan":"Save privacy","Deelbare profielpagina maken":"Create shareable profile page","Deel je ontdekkingen":"Share your discoveries","Kies plekken die je al hebt ontdekt. Eén plek wordt als ontdekking gedeeld; meerdere plekken vormen samen een inzending. Privénotities en accountgegevens worden nooit meegestuurd. Elke inzending wordt eerst gecontroleerd.":"Choose places you've already discovered. One place is shared as a discovery; several places together form a submission. Private notes and account details are never sent along. Every submission is reviewed first.","Titel van je inzending":"Title of your submission","Kies je ontdekkingen":"Choose your discoveries","0 geselecteerd · maximaal 50":"0 selected · maximum 50","Je hebt nog geen ontdekkingen om te delen. Ontdek eerst locaties in de Leonida-database.":"You have no discoveries to share yet. Discover locations in the Leonida database first.","Ter beoordeling insturen":"Submit for review","Mijn gedeelde inzendingen":"My shared submissions","Nog geen inzendingen geladen.":"No submissions loaded yet.","Ontdek spelers":"Discover players","Zoek spelers die hun profiel openbaar hebben gemaakt. Volgen en favoriet maken kan altijd weer ongedaan worden gemaakt.":"Search for players who have made their profile public. Following and favouriting can always be undone.","Zoek op gamertag":"Search by gamertag","Spelers zoeken":"Search players","Zoek spelers om nieuwe profielen te ontdekken.":"Search players to discover new profiles.","Jouw community":"Your community","Volgend":"Following","Volgers":"Followers","Favorieten":"Favourites","Je community wordt geladen…":"Loading your community…","Communitytijdlijn":"Community timeline","Nieuwe, goedgekeurde ontdekkingen en collecties van spelers die jij volgt.":"New, approved discoveries and collections from players you follow.","Tijdlijn vernieuwen":"Refresh timeline","Volg spelers om hun gedeelde ontdekkingen hier te zien.":"Follow players to see their shared discoveries here.","Deel je achievements":"Share your achievements","Deel een vrijgespeelde mijlpaal met de community. Alleen achievements die op je account zijn geregistreerd kunnen worden ingestuurd.":"Share an unlocked milestone with the community. Only achievements registered on your account can be submitted.","Je vrijgespeelde achievements worden geladen…":"Loading your unlocked achievements…","Speler blokkeren":"Block player","Vul de profielcode in van een openbare speler. Je kunt blokkades later opheffen.":"Enter the profile code of a public player. You can lift blocks later.","Profielcode":"Profile code","Content of speler melden":"Report content or player","Profielcode (optioneel)":"Profile code (optional)","Deelcode (optioneel)":"Share code (optional)","Reden":"Reason","Intimidatie":"Harassment","Ongepaste inhoud":"Inappropriate content","Persoonlijke gegevens":"Personal data","Impersonatie":"Impersonation","Anders":"Other","Toelichting":"Explanation","Melding versturen":"Send report","Moderatieomgeving":"Moderation area","Alleen geautoriseerde moderators kunnen meldingen en inzendingen beoordelen.":"Only authorised moderators can review reports and submissions.","Wachtrij laden":"Load queue","JOUW LEONIDA-ACTIVITEIT":"YOUR LEONIDA ACTIVITY","Mijn voortgang":"My progress","Bekijk alle voortgang":"View all progress","Locaties ontdekt":"Locations discovered","Collectibles gevonden":"Collectibles found","7 extra statistieken":"7 more statistics","Gidsstappen voltooid":"Guide steps completed","Journal-items":"Journal items","Kaarten ontdekt":"Cards discovered","Collecties":"Collections","Voertuigen in garage":"Vehicles in garage","Trophies behaald":"Trophies earned","Challenges voltooid":"Challenges completed","Jouw volgende avontuur":"Your next adventure","SNELKOPPELINGEN":"SHORTCUTS","Verken de kaart":"Explore the map","Ontdek locaties in Leonida":"Discover locations in Leonida","Leonida-database":"Leonida database","Ontdek locaties, voertuigen en meer":"Discover locations, vehicles and more","Items bekijken":"View items","Collectibletracker":"Collectible tracker","Bouw je verzameling verder uit":"Keep building your collection","Bekijk tracker":"View tracker","Gidsen & intel":"Guides & intel","Vind tips en handige informatie":"Find tips and useful information","Lees gidsen":"Read guides","JOUW SOCIALBOOST-ACTIVITEIT":"YOUR SOCIALBOOST ACTIVITY","Activiteitsoverzicht":"Activity overview","Alle voortgang →":"All progress →","Database-items ontdekt":"Database items discovered","Deze cijfers zijn gebaseerd op opgeslagen SocialBoost-activiteit. Het zijn geen live spelstatistieken uit GTA VI.":"These figures are based on saved SocialBoost activity. They are not live game statistics from GTA VI.","ZO WERKT HET":"HOW IT WORKS","Verdien SocialBoost XP door nieuwe locaties te ontdekken, collectibles te registreren, gidsstappen af te ronden, trophies te behalen en challenges te voltooien. XP is jouw voortgang op SocialBoost; het is geen GTA VI-level en wordt niet uit je game uitgelezen. Alleen nieuwe, door de server gecontroleerde activiteiten tellen mee. Dezelfde actie levert niet telkens opnieuw XP op.":"Earn SocialBoost XP by discovering new locations, registering collectibles, completing guide steps, earning trophies and completing challenges. XP is your progress on SocialBoost; it is not a GTA VI level and is not read from your game. Only new, server-verified activity counts. The same action does not earn XP again each time.","Per nieuwe ontdekking":"Per new discovery","Per gidsstap":"Per guide step","Dagelijkse login":"Daily login","BOUW AAN JE REEKS":"BUILD YOUR STREAK","Houd je streak levend":"Keep your streak alive","Je streak telt opeenvolgende dagen waarop je minimaal één geldige SocialBoost-activiteit registreert. Ook je dagelijkse login levert +5 XP op en telt mee. Sla je een volledige dag over, dan wordt je reeks onderbroken. Kom terug, verdien XP en bouw een nieuwe reeks op.":"Your streak counts consecutive days on which you register at least one valid SocialBoost activity. Your daily login also earns +5 XP and counts. If you skip a full day, your streak is broken. Come back, earn XP and build a new streak.","kies elke dag één kleine actie: ontdek een plek, voltooi een gidsstap of claim een afgeronde missie. Je voortgang en streak worden door de server bijgehouden, niet door een lokaal aangepast getal.":"pick one small action every day: discover a place, complete a guide step or claim a finished mission. Your progress and streak are tracked by the server, not by a locally edited number.","Kaart":"Map","Zoeken":"Search","UITLEG · 1 VAN 5":"GUIDE · 1 OF 5","Verdien XP":"Earn XP","Ontdek database-items, voltooi gidsstappen, verzamel collectibles en claim missies. Daarmee verdien je SocialBoost-XP.":"Discover database items, complete guide steps, collect collectibles and claim missions. That's how you earn SocialBoost XP.","Vorige":"Previous","Volgende":"Next","Voortgang van je startinstellingen":"Progress of your startup settings","Jouw dag":"Your day","Kies je Story Mode-personage":"Choose your Story Mode character","Accountstatus":"Account status","Volgende beloning":"Next reward","Meer in Leonida":"More in Leonida","Mijn Leonida":"My Leonida","Spelmodus":"Game mode","Zoek locaties, voertuigen en pagina's":"Search locations, vehicles and pages","Zoek locaties, voertuigen…":"Search locations, vehicles…","Mijn Leonida start":"My Leonida start","Snelle navigatie":"Quick navigation","Mijn Leonida onderdelen":"My Leonida sections","Mijn Leonida hoofdmenu":"My Leonida main menu","Voortgang naar het volgende level":"Progress to the next level","Elite-sterren":"Elite stars","Voortgang bewaren":"Save progress","0% ontdekt":"0% discovered","De SocialBoost Leonida-kaart":"The SocialBoost Leonida map","Jouw spelersvoortgang":"Your player progress","Volgende SocialBoost milestone":"Next SocialBoost milestone","Voortgang richting Eerste stappen":"Progress towards First steps","Zoek op e-mailadres…":"Search by email address…","jouw@email.nl":"your@email.com","Je wachtwoord":"Your password","What your Mijn Leonida helps you do":"What your My Leonida helps you do","Navigatie en zoeken in Mijn Leonida":"Navigation and search in My Leonida","Hoofdnavigatie":"Main navigation","Zoek onderdelen en pagina's":"Search sections and pages","Zoek in Mijn Leonida…":"Search My Leonida…","Jouw SocialBoost-voortgang":"Your SocialBoost progress","Voortgang naar volgend level":"Progress to next level","Kies een GTA VI-spelmodus":"Choose a GTA VI game mode","Wat je met een account verdient":"What you earn with an account","Sluit communityvenster":"Close community window","Bijv. Mijn favoriete plekken in Vice City":"E.g. My favourite places in Vice City","Ontdekkingen om te delen":"Discoveries to share","Minimaal 2 tekens":"Minimum 2 characters","Rondleiding sluiten":"Close tour","Handleiding":"Manual","De complete GTA VI discovery platform":"The complete GTA VI discovery platform","Volg jouw verhaal.":"Follow your story.","Verken de wereld van GTA VI, ontdek iconische locaties, verzamel collectibles, voltooi uitdagingen, verdien XP en bouw jouw eigen Leonida-reis in één complete omgeving.":"Explore the world of GTA VI, discover iconic locations, collect collectibles, complete challenges, earn XP and build your own Leonida journey in one complete environment.","Open de Atlas":"Open the Atlas","Verken Leonida, ontdek locaties, regio’s, hotspots en verborgen plekken.":"Explore Leonida, discover locations, regions, hotspots and hidden places.","De complete gids voor GTA VI: uitleg, systemen, features, tips en deep dives.":"The complete guide to GTA VI: explanations, systems, features, tips and deep dives.","Verzamel, track en voltooi collectibles, uitdagingen en 100% progress.":"Collect, track and complete collectibles, challenges and 100% progress.","Jouw persoonlijke Leonida: XP, levels, achievements, beloningen en meer.":"Your personal Leonida: XP, levels, achievements, rewards and more.","Start jouw reis":"Start your journey","Maak een gratis account om XP te verdienen en je voortgang te bewaren.":"Create a free account to earn XP and save your progress.","0 dagen":"0 days","Naar Elite":"To Elite","Rang":"Rank","Nieuw in":"New to","Ontdek in een paar stappen alles wat je nodig hebt om te starten.":"Discover in a few steps everything you need to get started.","Onderdelen":"Sections","Begin hier. Leonida ontdek je zelf.":"Start here. You discover Leonida yourself.","Een onofficiële GTA VI-fansite met een kaart, een encyclopedie en jouw eigen voortgang. In vijf minuten weet je hoe het werkt.":"An unofficial GTA VI fan site with a map, an encyclopedia and your own progress. In five minutes you'll know how it works.","Start in Mijn Leonida":"Start in My Leonida","Wat zit er in?":"What's inside?","De Leonida-kaart met locaties en landmarks. Hier begin je met ontdekken.":"The Leonida map with locations and landmarks. This is where you start discovering.","Openen →":"Open →","Encyclopedie":"Encyclopedia","Personages, voertuigen, bedrijven en locaties, bij elkaar op één plek.":"Characters, vehicles, businesses and locations, all in one place.","De uitgebreide handleiding over GTA VI, met bronvermelding per feit.":"The extensive GTA VI manual, with a source for every fact.","Jouw voortgang: XP, levels, missies, rewards en het pad naar Elite.":"Your progress: XP, levels, missions, rewards and the path to Elite.","Dagelijks bijgewerkte clips en nieuws. Video’s laden pas als jij op play drukt.":"Clips and news updated daily. Videos only load when you press play.","Gecontroleerde clips per categorie, elke dag ververst, met de maker erbij.":"Checked clips per category, refreshed every day, with the creator credited.","Het laatste GTA VI-nieuws en de nieuwste video in één overzicht.":"The latest GTA VI news and the newest video in one overview.","In 7 stappen op weg":"On your way in 7 steps","Weet waar je bent":"Know where you are","SocialBoost Leonida is een onofficiële fansite over GTA VI. Alles hier is gemaakt door fans, niet door Rockstar.":"SocialBoost Leonida is an unofficial fan site about GTA VI. Everything here is made by fans, not by Rockstar.","Zoek een plek in de Atlas en open de details. Elke geldige ontdekking telt.":"Find a place in the Atlas and open the details. Every valid discovery counts.","Houd je ontdekkingen bij":"Keep track of your discoveries","Vink collectibles en gidsstappen af in de tracker. Dat blijft bewaard in Mijn Leonida.":"Tick off collectibles and guide steps in the tracker. That is kept in My Leonida.","Mijn Leonida openen":"Open My Leonida","Op Vandaag zie je je level, je missies en je beste volgende stap.":"On Today you see your level, your missions and your best next step.","Ontdekken, verzamelen, gidsen volgen, trophies en challenges leveren XP op. De tabel hieronder laat per actie zien hoeveel.":"Discovering, collecting, following guides, trophies and challenges earn XP. The table below shows how much per action.","Speel beloningen vrij":"Unlock rewards","Elk level brengt je dichter bij een reward. Er zijn 15 rewards, van een eerste badge tot Syndicate.":"Every level brings you closer to a reward. There are 15 rewards, from a first badge to Syndicate.","Maak een account":"Create an account","Met een gratis account bewaren we je XP en voortgang, ook op een ander apparaat. Zonder account kijk je rond.":"With a free account we keep your XP and progress, also on another device. Without an account you just look around.","Zo verdien je XP":"How you earn XP","Ontdekking":"Discovery","max. 5 per dag":"max. 5 per day","max. 10 per dag":"max. 10 per day","Gidsstap":"Guide step","max. 6 per dag":"max. 6 per day","Trofee":"Trophy","geen dagelijks maximum":"no daily maximum","Dagelijks inloggen":"Daily login","één keer per dag":"once per day","Elite verdien je door te spelen, nooit door te betalen. Het kost niets om level 50 te halen.":"You earn Elite by playing, never by paying. Reaching level 50 costs nothing.","Je weg naar Elite":"Your road to Elite","Level 35 (Syndicate) is de Elite-status. Je verdient hem alleen met XP. Daarna loop je door tot level 50.":"Level 35 (Syndicate) is the Elite status. You earn it only with XP. After that you keep going up to level 50.","Field Manual: waar vind je wat?":"Field Manual: where do you find what?","Beginnen met Leonida":"Getting started with Leonida","Wat is Leonida en waar start je?":"What is Leonida and where do you start?","Atlas en locaties":"Atlas and locations","Kaart, plekken en landmarks.":"Map, places and landmarks.","Wat je kunt vinden en hoe je het bijhoudt.":"What you can find and how to track it.","Geheimen en glitches":"Secrets and glitches","Clips en updates, met bron en status.":"Clips and updates, with source and status.","Trophies en achievements":"Trophies and achievements","Wat je kunt halen en wat het oplevert.":"What you can earn and what it gets you.","XP en levels":"XP and levels","Hoe je groeit, tot en met Elite.":"How you grow, all the way to Elite.","GTA VI-handleiding":"GTA VI manual","Het volledige Field Manual met bronnen.":"The full Field Manual with sources.","Account en privacy":"Account and privacy","Wat we bewaren en wat jij deelt.":"What we keep and what you share.","Wat is er nieuw?":"What's new?","21 dec 2026":"21 Dec 2026","De inlogknop werkt weer en toont duidelijk wat er misgaat, in het Nederlands.":"The login button works again and clearly shows what goes wrong, in Dutch.","Deze pagina: uitleg over wat er is, hoe je begint en hoe XP werkt.":"This page: an explanation of what's here, how to start and how XP works.","20 dec 2026":"20 Dec 2026","Account en Community":"Account and Community","Duidelijke inlogstatus, een eigen venster om in te loggen of een account te maken en Community in dezelfde stijl.":"Clear login status, a dedicated window to log in or create an account, and Community in the same style.","Nieuwe avatars in lijnstijl en een overzicht van je behaalde prestaties.":"New line-style avatars and an overview of your earned achievements.","Dagelijks bijgewerkte clips en nieuws, met privacyvriendelijke video’s.":"Clips and news updated daily, with privacy-friendly videos.","Mobiel":"Mobile","Het menu werkt weer op telefoon en het wiki-bestand laadt veel sneller.":"The menu works again on phones and the wiki file loads much faster.","Vragen":"Questions","Wat is Mijn Leonida?":"What is My Leonida?","Je persoonlijke plek binnen SocialBoost Leonida. Je ziet je level, je XP, je missies en je rewards, en je bouwt je profiel op.":"Your personal place within SocialBoost Leonida. You see your level, your XP, your missions and your rewards, and you build up your profile.","Hoe verdien ik XP?":"How do I earn XP?","Door te ontdekken, collectibles af te vinken, gidsstappen te voltooien, trophies te halen en challenges af te ronden. Per actie staan de punten in de tabel hierboven.":"By discovering, ticking off collectibles, completing guide steps, earning trophies and finishing challenges. The points per action are in the table above.","Kan ik dubbele XP krijgen voor hetzelfde item?":"Can I get double XP for the same item?","Nee. Elk item levert maar één keer XP op, en de server controleert dat. Je kunt je XP dus niet vanaf je eigen browser aanpassen.":"No. Each item earns XP only once, and the server checks that. So you can't change your XP from your own browser.","Wat zijn de dagelijkse missies?":"What are the daily missions?","Elke dag staan er drie missies klaar. Ze verversen om middernacht UTC en je rondt ze af door gewone acties op de site te doen.":"Every day three missions are ready. They refresh at midnight UTC and you complete them by doing normal actions on the site.","Wat is een streak?":"What is a streak?","Een streak telt dagen waarop je actief was. Het dagelijkse inlogmoment geeft 5 XP, één keer per dag.":"A streak counts days on which you were active. The daily login moment gives 5 XP, once per day.","Hoe werken levels en rewards?":"How do levels and rewards work?","Er zijn 50 levels. Op bepaalde levels speel je een van de 15 rewards vrij, zoals badges en profielaccenten. Je level gaat nooit omlaag en je XP vervalt niet.":"There are 50 levels. At certain levels you unlock one of the 15 rewards, such as badges and profile accents. Your level never goes down and your XP doesn't expire.","Wat is Elite?":"What is Elite?","Elite verdien je door te spelen. Je bereikt het bij level 35 (Syndicate). Je kunt het niet kopen en gratis spelers kunnen level 50 halen.":"You earn Elite by playing. You reach it at level 35 (Syndicate). You can't buy it and free players can reach level 50.","Wat is het verschil tussen Story Mode en GTA Online?":"What is the difference between Story Mode and GTA Online?","Story Mode is nu beschikbaar. GTA Online staat als \"Binnenkort\" in Mijn Leonida en krijgt zijn eigen voortgang, los van Story Mode.":"Story Mode is available now. GTA Online is shown as \"Coming soon\" in My Leonida and gets its own progress, separate from Story Mode.","Wat betekenen Jason, Lucia en Shared?":"What do Jason, Lucia and Shared mean?","Je ontdekkingen worden per personage bijgehouden: Jason, Lucia of Shared. Je XP en level blijven één totaal voor je hele account.":"Your discoveries are tracked per character: Jason, Lucia or Shared. Your XP and level remain one total for your whole account.","Heb ik een account nodig?":"Do I need an account?","Om rond te kijken niet. Om XP te verdienen en je voortgang te bewaren wel. Het account is gratis.":"Not to look around. To earn XP and keep your progress, yes. The account is free.","Waar wordt mijn voortgang opgeslagen?":"Where is my progress saved?","Zonder account alleen in je eigen browser. Met account op de server, gekoppeld aan jouw profiel, zodat je op elk apparaat verder kunt.":"Without an account only in your own browser. With an account on the server, linked to your profile, so you can continue on any device.","Wat gebeurt er met mijn privacy?":"What happens to my privacy?","Je profiel is standaard privé. Jij bepaalt wat je deelt met Community. Statistieken meten we alleen na jouw toestemming, en YouTube laadt pas na jouw klik op play.":"Your profile is private by default. You decide what you share with Community. We only measure statistics after your consent, and YouTube only loads after you click play.","Hoe gebruik ik de Atlas?":"How do I use the Atlas?","Open de kaart, kies een plek en bekijk de details. Via de zoekbalk bovenin vind je ook personages, voertuigen en bedrijven.":"Open the map, pick a place and view the details. Via the search bar at the top you also find characters, vehicles and businesses.","Wat zijn collectibles?":"What are collectibles?","Verzamelobjecten in Leonida. In de Collectible Tracker vink je af wat je hebt gevonden, en elk nieuw object levert XP op.":"Collectable objects in Leonida. In the Collectible Tracker you tick off what you've found, and every new object earns XP.","Is deze informatie officieel?":"Is this information official?","Niet alles. We geven bij nieuws en clips aan wat officieel is en wat uit de community komt. Community-informatie is niet door Rockstar bevestigd.":"Not all of it. For news and clips we indicate what is official and what comes from the community. Community information is not confirmed by Rockstar.","SocialBoost Leonida is een onofficieel fanproject en is niet gelieerd aan Rockstar Games of Take-Two Interactive.":"SocialBoost Leonida is an unofficial fan project and is not affiliated with Rockstar Games or Take-Two Interactive.","← Terug naar Mijn Leonida":"← Back to My Leonida","JOUW REIS. JOUW LEONIDA.":"YOUR JOURNEY. YOUR LEONIDA.","Ontdek meer.":"Discover more.","Mis niets.":"Miss nothing.","Voor spelers die alles uit Leonida willen halen. Meer overzicht, meer persoonlijke ruimte en meer inzicht in jouw ontdekkingen — in één helder abonnement.":"For players who want to get everything out of Leonida. More overview, more personal space and more insight into your discoveries, in one clear subscription.","PREMIUM WORDT VOORBEREID":"PREMIUM IS BEING PREPARED","Nog geen abonnementen of betalingen beschikbaar":"No subscriptions or payments available yet","Één abonnement.":"One subscription.","Geen losse uitbreidingen of ingewikkelde pakketten.":"No separate add-ons or complicated bundles.","Elite verdien je. Je koopt het niet.":"You earn Elite. You don't buy it.","Elite is de hoogste status van Mijn Leonida. Je bereikt hem door te spelen: ontdekken, verzamelen, gidsen volgen en trophies halen. Op level 35 (Syndicate) ben je Elite. Onderweg krijg je vijf sterren, met telkens een eigen beloning.":"Elite is the highest status of My Leonida. You reach it by playing: discovering, collecting, following guides and earning trophies. At level 35 (Syndicate) you are Elite. Along the way you get five stars, each with its own reward.","Level 30 · Extra collectiecapaciteit":"Level 30 · Extra collection capacity","Elke ontdekking is +10 XP, een collectible +5, een gidsstap +5, een challenge +10 en een trophy +20. De server bevestigt je XP. Een speler die Elite is, blijft Elite.":"Every discovery is +10 XP, a collectible +5, a guide step +5, a challenge +10 and a trophy +20. The server confirms your XP. A player who is Elite stays Elite.","Bekijk jouw pad naar Elite →":"View your path to Elite →","WAT JE KUNT VERWACHTEN":"WHAT YOU CAN EXPECT","Meer ruimte voor jouw Leonida-reis.":"More room for your Leonida journey.","Premium bouwt voort op de gratis basis. De onderstaande onderdelen zijn de beoogde voordelen; ze worden pas als beschikbaar getoond wanneer ze daadwerkelijk zijn gebouwd en getest.":"Premium builds on the free base. The parts below are the intended benefits; they are only shown as available once they are actually built and tested.","Jouw persoonlijke atlas":"Your personal atlas","Meer mogelijkheden om favorieten, routes en ontdekkingen te bewaren en overzichtelijk te organiseren.":"More ways to save and neatly organise favourites, routes and discoveries.","IN ONTWIKKELING":"IN DEVELOPMENT","Dieper inzicht in je voortgang":"Deeper insight into your progress","Uitgebreidere statistieken en inzichten in jouw ontdekkingen, collecties en persoonlijke reis.":"Extended statistics and insights into your discoveries, collections and personal journey.","GEPLAND":"PLANNED","Jouw eigen spelersidentiteit":"Your own player identity","Extra profielpersonalisatie en mogelijkheden om jouw Leonida-identiteit te laten zien.":"Extra profile personalisation and ways to show your Leonida identity.","Een rustigere ervaring":"A calmer experience","Een advertentievrije ervaring zodra advertentieweergave onderdeel wordt van SocialBoost.":"An ad-free experience once ads become part of SocialBoost.","AFHANKELIJK VAN LANCERING":"DEPENDS ON LAUNCH","GRATIS BLIJFT WAARDEVOL":"FREE STAYS VALUABLE","Jij kiest hoe je Leonida beleeft.":"You choose how you experience Leonida.","De kern van SocialBoost blijft voor iedereen toegankelijk. Premium is een extra laag, geen toegangsbewijs.":"The core of SocialBoost stays accessible to everyone. Premium is an extra layer, not an access pass.","Onderdeel":"Feature","Gratis":"Free","Leonida-kaart en basislocaties":"Leonida map and basic locations","Account en basisvoortgang":"Account and basic progress","XP, levels en streaks":"XP, levels and streaks","Achievements en basiscommunity":"Achievements and basic community","Uitgebreide statistieken":"Extended statistics","Beoogd":"Intended","Extra profielpersonalisatie":"Extra profile personalisation","Uitgebreide routes en collecties":"Extended routes and collections","Basis":"Basic","Advertentievrij":"Ad-free","Beoogd*":"Intended*","* Advertentievrij wordt pas relevant als advertenties op SocialBoost worden geïntroduceerd. Premium-onderdelen kunnen wijzigen vóór de lancering.":"* Ad-free only becomes relevant once ads are introduced on SocialBoost. Premium features may change before launch.","Jouw voortgang blijft van jou.":"Your progress stays yours.","XP, levels, streaks, achievements en je opgebouwde voortgang blijven behouden. Een eventueel abonnement verandert niets aan jouw bestaande spelersgeschiedenis.":"XP, levels, streaks, achievements and your built-up progress are kept. Any subscription changes nothing about your existing player history.","Premium wordt stap voor stap ontwikkeld.":"Premium is being developed step by step.","Terug naar Mijn Leonida":"Back to My Leonida","Ingelogd":"Logged in","✓ Ingelogd":"✓ Logged in","Minder tonen":"Show less","COMMUNITY · DEZE WEEK":"COMMUNITY · THIS WEEK","Weekranglijst":"Weekly leaderboard","Alleen spelers met een openbaar profiel staan erin. Je eigen profiel blijft privé tot jij het deelt.":"Only players with a public profile appear. Your own profile stays private until you share it.","De ranglijst laadt nu niet.":"The leaderboard isn't loading right now.","Probeer opnieuw":"Try again","Je account is gekoppeld. Je Mijn Leonida-profiel staat klaar.":"Your account is linked. Your My Leonida profile is ready.","VERBONDEN":"CONNECTED","Je account is gekoppeld, maar je profielgegevens konden nu niet worden geladen.":"Your account is linked, but your profile data could not be loaded right now.","Er ging iets mis. Probeer het opnieuw.":"Something went wrong. Try again.","Met je account bewaar je je XP en voortgang op al je apparaten. Registreren is gratis en je hebt alleen een e-mailadres en wachtwoord nodig.":"With your account you keep your XP and progress on all your devices. Signing up is free and you only need an email address and password.","Alle statistieken":"All statistics","Alle gebieden":"All areas","Alle beloningen":"All rewards","Meer accountopties":"More account options"};
+  Object.assign(SB_EN, {
+    'Speel Leonida samen met anderen': 'Play Leonida together with others',
+    'Met een gratis account deel je je ontdekkingen en prestaties en volg je andere spelers. Jij bepaalt wat openbaar is. Je profiel is standaard privé.': 'With a free account you share your discoveries and achievements and follow other players. You decide what is public. Your profile is private by default.',
+    'Deel': 'Share', 'je ontdekkingen en collecties': 'your discoveries and collections',
+    'Volg': 'Follow', 'spelers en zie hun nieuwste vondsten': 'players and see their latest finds',
+    'Toon': 'Show', 'je level, trophies en Elite-status': 'your level, trophies and Elite status',
+    'Maak gratis account': 'Create free account', 'Inloggen': 'Log in', 'Sluiten': 'Close'
+  });
+  const SEL = '.sb-ld-modal,.sb-playerhub,.sb-premium-page,.sb-guide,[class*="sb-ph"],[class*="sb-guide"],[class*="sb-premium"],[class*="sb-ld-"],.sb-home-v1,.sb-bnav,[class*="sb-hv-"]';
+  const NUM = /\d[\d.,]*/g;
+  const norm = t => String(t).replace(/\s+/g, ' ').trim();
+  const PAT = Object.create(null);
+  Object.keys(SB_EN).forEach(k => {
+    const nums = k.match(NUM);
+    if (!nums) return;
+    let v = SB_EN[k];
+    let ok = true;
+    nums.forEach((n, i) => { if (!ok) return; const at = v.indexOf(n); if (at < 0) ok = false; else v = v.slice(0, at) + '\uE000' + i + '\uE001' + v.slice(at + n.length); });
+    if (ok) PAT[k.replace(NUM, '#')] = v;
+  });
+  const lookup = text => {
+    const k = norm(text);
+    if (!k) return null;
+    if (SB_EN[k]) return SB_EN[k];
+    const nums = k.match(NUM);
+    if (!nums) return null;
+    const v = PAT[k.replace(NUM, '#')];
+    return v ? v.replace(/\uE000(\d+)\uE001/g, (m, i) => nums[Number(i)]) : null;
+  };
+  const isEn = () => !!(window.I18n && window.I18n.current && window.I18n.current() === 'en');
+  const done = new Map();
+  const ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+  const inScope = n => { const el = n.nodeType === 3 ? n.parentElement : n; return !!(el && el.closest && el.closest(SEL) && !el.closest('script,style,#sb-ld-lang,[data-sb-keep]')); };
+  const doText = n => {
+    const raw = n.nodeValue;
+    const t = lookup(raw);
+    if (!t) return;
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    done.set(n, raw);
+    n.nodeValue = lead + t + trail;
+  };
+  const doAttr = (el, a) => {
+    const v = el.getAttribute(a);
+    const t = v && lookup(v);
+    if (!t) return;
+    el.setAttribute('data-sb-nl-' + a, v);
+    el.setAttribute(a, t);
+  };
+  const walk = root => {
+    if (!root || !root.nodeType) return;
+    const base = root.nodeType === 3 ? root.parentElement : root;
+    if (!base) return;
+    if (root.nodeType === 3) { if (inScope(root)) doText(root); return; }
+    if (!(root.matches && root.matches(SEL)) && !root.querySelector(SEL) && !inScope(root)) return;
+    const w = document.createTreeWalker(root, 4 | 1);
+    let n = w.currentNode;
+    const list = [];
+    while (n) { list.push(n); n = w.nextNode(); }
+    list.forEach(x => {
+      if (x.nodeType === 3) { if (!done.has(x) && inScope(x)) doText(x); }
+      else if (x.nodeType === 1 && inScope(x)) ATTRS.forEach(a => { if (!x.hasAttribute('data-sb-nl-' + a)) doAttr(x, a); });
+    });
+  };
+  const revert = () => {
+    done.forEach((raw, n) => { if (n.isConnected) n.nodeValue = raw; });
+    done.clear();
+    document.querySelectorAll('[data-sb-nl-aria-label],[data-sb-nl-title],[data-sb-nl-placeholder],[data-sb-nl-alt]').forEach(el => ATTRS.forEach(a => { const o = el.getAttribute('data-sb-nl-' + a); if (o != null) { el.setAttribute(a, o); el.removeAttribute('data-sb-nl-' + a); } }));
+  };
+  const apply = () => { if (isEn()) walk(document.body); else revert(); };
+  let timer = 0;
+  const later = () => { if (timer || !isEn()) return; timer = window.setTimeout(() => { timer = 0; if (isEn()) walk(document.body); }, 60); };
+  const mo = new window.MutationObserver(later);
+  const start = () => {
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    new window.MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    document.addEventListener('language-changed', apply);
+    window.setTimeout(apply, 600);
+    window.setTimeout(apply, 2000);
+    window.sbEnglishApply = apply;
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
