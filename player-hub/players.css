@@ -5291,3 +5291,39 @@ html body .nav-more-menu,html body .nav-more-menu.is-mega{background:#0a1226!imp
   .sb-ld-game-strip{padding:5px 10px}
 }
 @media (max-width:760px){#nav .sb-ld-game-row{display:none!important}}
+
+/* Mobiel hoofdmenu: alles in één scrollbaar paneel, Meer altijd open als tegels */
+@media (max-width:1040px){
+  html body #nav.is-open{position:fixed!important;top:var(--sb-menu-top,104px)!important;left:0;right:0;bottom:auto!important;height:calc(100vh - var(--sb-menu-top,104px))!important;height:calc(100dvh - var(--sb-menu-top,104px))!important;max-height:none!important;display:flex;flex-direction:column;padding:6px 0 100px!important;box-sizing:border-box;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:60;background:#0a1226}
+  body:has(#nav.is-open){overflow:hidden}
+  html body #nav.is-open .nav-more{display:block;width:100%}
+  html body #nav.is-open .nav-more-btn{display:none!important}
+  html body #nav.is-open .nav-more-menu{display:grid!important;position:static!important;transform:none!important;opacity:1!important;visibility:visible!important;width:auto!important;max-height:none!important;overflow:visible!important;grid-template-columns:1fr 1fr;gap:8px;margin:10px 12px 0!important;padding:12px!important;border-radius:16px}
+  html body #nav.is-open .nav-more-menu .menu-group{grid-column:1/-1;margin:8px 2px 0;padding:0}
+  html body #nav.is-open .nav-more-menu .menu-group:first-child{margin-top:0}
+  html body #nav.is-open .nav-more-menu a{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;margin:0;border:1px solid rgba(120,150,210,.2);border-radius:12px;background:rgba(14,24,48,.85);font-size:14px;line-height:1.2}
+  html body #nav.is-open .nav-more-menu a img,html body #nav.is-open .nav-more-menu a .thumb{width:34px;height:34px;flex:none;border-radius:8px;object-fit:cover}
+  html body #nav.is-open .nav-more-menu a:last-child{grid-column:auto}
+  html body #nav.is-open .nav-more-menu .more-all,html body #nav.is-open .nav-more-menu [data-all]{grid-column:1/-1}
+}
+@media (max-width:1040px){
+  html body #nav.is-open{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-content:start;padding:8px 12px 100px!important}
+  html body #nav.is-open>.sb-ld-lang-row,html body #nav.is-open>.nav-more,html body #nav.is-open>.sb-ld-game-row{grid-column:1/-1}
+  html body #nav.is-open>a{margin:0!important;min-height:52px;padding:10px 12px!important}
+  html body #nav.is-open .nav-more-menu{margin:0!important}
+}
+@media (max-width:1040px){
+  html body #nav.is-open .nav-more-menu{overflow-x:hidden!important;box-sizing:border-box}
+  html body #nav.is-open .nav-more-menu *{min-width:0;box-sizing:border-box}
+  html body #nav.is-open .nav-more-menu a{overflow:hidden;overflow-wrap:anywhere;font-size:13px}
+}
+@media (max-width:1040px){
+  html body #nav.is-open .nav-more-menu a,html body #nav.is-open .nav-more-menu a *{white-space:normal!important;text-overflow:clip!important;font-size:13px!important;line-height:1.2}
+  html body #nav.is-open .nav-more-menu .mega-thumb,html body #nav.is-open .nav-more-menu a img,html body #nav.is-open .nav-more-menu a svg.i{width:28px!important;height:28px!important;flex:none}
+}
+@media (max-width:400px){html body #nav.is-open .nav-more-menu .mega-thumb,html body #nav.is-open .nav-more-menu a img{display:none!important}}
+
+/* Pauzemenu (rechter knop): sluitknop, onderbalk weg, onderkant bereikbaar */
+#sb-ld-pause-close{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:3100;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:700 18px/1 sans-serif;cursor:pointer}
+body.is-paused .sb-bnav{display:none!important}
+@media (max-width:760px){.pause{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.pause-side{padding-bottom:40px}}

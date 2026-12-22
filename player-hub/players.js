@@ -3803,6 +3803,25 @@
       strip.appendChild(make('sb-ld-game-s'));
       bar.parentNode.insertBefore(strip, bar.nextSibling);
     }
+    const mt = document.getElementById('menu-toggle');
+    if (mt && !mt.dataset.sbTop) {
+      mt.dataset.sbTop = '1';
+      mt.addEventListener('click', () => window.setTimeout(() => {
+        const ref = document.getElementById('sb-ld-game-strip') || bar;
+        window.document.documentElement.style.setProperty('--sb-menu-top', Math.max(0, Math.round(ref.getBoundingClientRect().bottom)) + 'px');
+      }, 0));
+    }
+    if (!document.body.dataset.sbPause) {
+      document.body.dataset.sbPause = '1';
+      new window.MutationObserver(() => {
+        const el = document.querySelector('.pause');
+        if (!el || !document.body.classList.contains('is-paused') || el.querySelector('#sb-ld-pause-close')) return;
+        const x = document.createElement('button');
+        x.id = 'sb-ld-pause-close'; x.type = 'button'; x.setAttribute('aria-label', 'Sluiten'); x.setAttribute('translate', 'no'); x.textContent = '✕';
+        x.addEventListener('click', () => { if (window.PauseMenu && window.PauseMenu.close) window.PauseMenu.close(); });
+        el.appendChild(x);
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
     mark();
   };
   // ---- Community-uitleg voor gasten (ingelogde spelers openen het echte communityvenster) ----

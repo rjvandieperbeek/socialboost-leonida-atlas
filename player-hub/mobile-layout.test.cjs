@@ -37,6 +37,14 @@ const BASE = process.env.SB_BASE || 'https://player-test.socialboost.nl';
       const open = await page.evaluate(() => { const n = document.getElementById('nav'); const b = document.querySelector('#sb-ld-lang-m button[data-lang="en"]'); const rr = b && b.getBoundingClientRect(); return { nav: !!n && n.getBoundingClientRect().height > 100, lang: !!rr && rr.width > 20 && rr.right <= window.innerWidth }; });
       if (!open.nav) problems.push(`${width}px: hamburger did not open the menu`);
       if (!open.lang) problems.push(`${width}px: NL/EN toggle not reachable in the menu`);
+      const reach = await page.evaluate(() => { const n = document.getElementById('nav'); const links = [...n.querySelectorAll('.nav-more-menu a')]; const last = links[links.length - 1]; if (!last) return { ok: false, why: 'no Meer links' }; n.scrollTop = n.scrollHeight; const r = last.getBoundingClientRect(); const t = document.elementFromPoint(r.left + 10, r.top + r.height / 2); const bn = document.querySelector('.sb-bnav'); const bt = bn ? bn.getBoundingClientRect().top : 9999; return { ok: !!t && (last === t || last.contains(t)) && r.bottom <= bt + 1, links: links.length, scrollable: n.scrollHeight >= n.clientHeight }; });
+      if (!reach.ok) problems.push(`${width}px: last menu link not reachable (${JSON.stringify(reach)})`);
+      await page.click('#menu-toggle');
+      await page.waitForTimeout(300);
+      await page.click('#pause-open', { timeout: 8000 });
+      await page.waitForTimeout(600);
+      const closed = await page.evaluate(() => { const x = document.getElementById('sb-ld-pause-close'); if (!x) return false; x.click(); return !document.body.classList.contains('is-paused'); });
+      if (!closed) problems.push(`${width}px: pause menu has no working close button`);
     } catch (e) { problems.push(`${width}px menu: ${e.message.split('\n')[0]}`); }
     await context.close();
   }
