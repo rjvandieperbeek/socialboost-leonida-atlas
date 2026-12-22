@@ -1,0 +1,98 @@
+name: Faceless video generator (TikTok + Shorts)
+
+# Builds video files only. It does not touch the website or the hosting, and publishes nothing to TikTok or YouTube.
+on:
+  schedule:
+    - cron: "23 7,16 * * *" # UTC: 08:23 and 17:23 in the Netherlands in winter, one hour later in summer
+  workflow_dispatch:
+    inputs:
+      format:
+        description: "Test: force a format (empty = rotate)"
+        type: choice
+        options: ["", news, glitch, hub]
+        default: ""
+
+permissions:
+  contents: write # state branch and intake releases
+
+concurrency:
+  group: video-generator
+  cancel-in-progress: false
+
+env:
+  FEED_BRANCH: feature/auto-gta6-content
+  STATE_BRANCH: video-generator-state
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch feeds and state
+        run: |
+          git fetch --depth 1 origin "$FEED_BRANCH"
+          mkdir -p work/data work/state
+          git show FETCH_HEAD:data/auto_news.json > work/data/auto_news.json
+          git show FETCH_HEAD:data/auto_clips.json > work/data/auto_clips.json
+          if git ls-remote --exit-code --heads origin "$STATE_BRANCH" >/dev/null; then
+            git fetch --depth 1 origin "$STATE_BRANCH"
+            git show FETCH_HEAD:state.json > work/state/state.json
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          pip install -r video-generator/requirements.txt
+
+      - name: Generate
+        id: generate
+        env:
+          FORMAT: ${{ inputs.format }}
+        run: |
+          python video-generator/generate.py --news work/data/auto_news.json --clips work/data/auto_clips.json \
+            --state work/state/state.json --out work/out ${FORMAT:+--format "$FORMAT"}
+
+      - name: Upload artifact
+        if: steps.generate.outputs.made == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ steps.generate.outputs.name }}
+          path: work/out/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Intake release (direct download on a phone)
+        if: steps.generate.outputs.made == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.generate.outputs.name }}
+          VOICE: ${{ steps.generate.outputs.voice }}
+        run: |
+          gh release create "video-$NAME" work/out/output.mp4 work/out/tiktok_post.txt work/out/youtube_shorts_post.txt \
+            --title "Video $NAME" --notes "Automatisch gemaakt. Voice-over: $VOICE. Lees de check in tiktok_post.txt voor publicatie." \
+            --prerelease --latest=false
+          gh release list --limit 100 --json tagName,createdAt \
+            -q '[.[] | select(.tagName | startswith("video-"))] | sort_by(.createdAt) | reverse | .[30:][].tagName' |
+            while read -r tag; do gh release delete "$tag" --yes --cleanup-tag; done
+
+      - name: Remember what has a video
+        if: steps.generate.outputs.made == 'true'
+        run: |
+          cp work/state/state.json /tmp/state.json
+          if git ls-remote --exit-code --heads origin "$STATE_BRANCH" >/dev/null; then
+            git fetch --depth 1 origin "$STATE_BRANCH"
+            git switch -f -C "$STATE_BRANCH" FETCH_HEAD
+          else
+            git switch --orphan "$STATE_BRANCH"
+          fi
+          cp /tmp/state.json state.json
+          git add state.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "video state: ${{ steps.generate.outputs.name }}"
+          git push origin "$STATE_BRANCH"
