@@ -5237,3 +5237,58 @@ html body .nav-more-menu,html body .nav-more-menu.is-mega{background:#0a1226!imp
   #nav .sb-ld-lang button{all:unset;cursor:pointer;min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font:800 12px/1 var(--ld-font);letter-spacing:.06em;color:#b7c2dc}
   #nav .sb-ld-lang button[aria-pressed="true"]{background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));color:#1a0d02}
 }
+
+/* ===== Fase 4 ===== */
+/* Intro-skipknop: altijd bereikbaar, boven het cookiebanner */
+#splash #splash-skip{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;bottom:auto;left:auto;z-index:10001;min-height:44px;padding:0 18px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+/* Story Mode | GTA Online */
+.sb-ld-game{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(120,150,210,.28);background:rgba(10,18,38,.7);flex:none;margin:0 6px}
+.sb-ld-game button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font:800 12px/1 var(--ld-font);letter-spacing:.04em;color:#b7c2dc;white-space:nowrap}
+.sb-ld-game button[aria-pressed="true"]{background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));color:#1a0d02}
+.sb-ld-game button:focus-visible{outline:2px solid var(--ld-teal);outline-offset:1px}
+.sb-ld-game .sb-ld-soon{font-style:normal;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:999px;background:rgba(30,227,211,.18);color:var(--ld-teal)}
+.sb-ld-game button[aria-pressed="true"] .sb-ld-soon{background:rgba(0,0,0,.18);color:#1a0d02}
+.sb-ld-game-row,.sb-ld-game-strip{display:none}
+@media (min-width:761px){#sb-ld-game-m,.sb-ld-game-strip{display:none}}
+@media (max-width:760px){
+  .topbar>#sb-ld-game{display:none}
+  .sb-ld-game-strip{display:flex;justify-content:center;padding:6px 10px;background:#0a1226;border-bottom:1px solid rgba(120,150,210,.18)}
+  .sb-ld-game-strip .sb-ld-game{width:100%;margin:0}
+  .sb-ld-game-strip .sb-ld-game button{flex:1;justify-content:center;min-height:36px}
+  #nav .sb-ld-game-row{display:flex;padding:10px 16px 0}
+  #nav .sb-ld-game-row .sb-ld-game{width:100%;margin:0}
+  #nav .sb-ld-game-row .sb-ld-game button{flex:1;justify-content:center;min-height:40px;all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+}
+@media (min-width:761px) and (max-width:1100px){.sb-ld-game .sb-ld-soon{display:none}.sb-ld-game button{padding:7px 9px}}
+/* Vandaag: balans tussen de kolommen, geen dubbele kaartknop, gastenuitnodiging als één blok */
+.sb-playerhub .sb-ph-workspace-map{display:none}
+.sb-playerhub .sb-ph-guest-banner{order:-6;margin-bottom:0!important;border-radius:16px 16px 0 0!important}
+.sb-ld-guest-xp{order:-5;border-radius:0 0 16px 16px;border-top:0;margin:0 0 6px}
+.ld-today .ld-col.c3{align-self:start}
+/* Community-uitleg */
+.sb-ld-modal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,7,18,.72);backdrop-filter:blur(4px)}
+.sb-ld-modal[hidden]{display:none}
+.sb-ld-modal-card{position:relative;width:min(480px,100%);max-height:90vh;overflow:auto;padding:26px 24px;border-radius:20px;border:1px solid rgba(255,138,31,.55);background:#0d1428;color:#e6ecfb;font-family:var(--ld-font)}
+.sb-ld-modal-card h2{margin:6px 0 10px;font-size:24px;line-height:1.15;color:#fff}
+.sb-ld-modal-card p{margin:0 0 14px;color:#c3cde4;line-height:1.5}
+.sb-ld-modal-x{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:#b7c2dc}
+.sb-ld-ct-list{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px}
+.sb-ld-ct-list li{padding:10px 12px;border-radius:12px;background:rgba(30,227,211,.08);border:1px solid rgba(30,227,211,.25)}
+.sb-ld-ct-list b{color:var(--ld-orange)}
+.sb-ld-ct-actions{display:flex;flex-wrap:wrap;gap:10px}
+.sb-ld-ct-actions .sb-ph-button{flex:1 1 160px;min-height:48px}
+
+/* Story Mode | GTA Online: een eigen smalle balk onder het logo, op elk scherm */
+.topbar>#sb-ld-game{display:none!important}
+.sb-ld-game-strip{display:flex!important;align-items:center;gap:12px;padding:6px 14px 6px 22px;background:#0a1226;border-bottom:1px solid rgba(120,150,210,.18)}
+.sb-ld-game-strip #sb-ld-game-s{display:inline-flex!important;margin:0}
+@media (max-width:760px){.sb-ld-game-strip{padding:6px 10px}}
+
+.sb-playerhub .sb-ph-reference-modes{display:none!important}
+@media (max-width:760px){
+  .sb-ld-guest-xp{padding:10px 12px;gap:6px}
+  .sb-ld-guest-xp ul{flex-wrap:nowrap;overflow-x:auto;gap:14px;width:100%;font-size:13px;white-space:nowrap;scrollbar-width:none}
+  .sb-ld-game-strip .sb-ld-game button{min-height:32px;padding:6px 10px;font-size:12px}
+  .sb-ld-game-strip{padding:5px 10px}
+}
+@media (max-width:760px){#nav .sb-ld-game-row{display:none!important}}
