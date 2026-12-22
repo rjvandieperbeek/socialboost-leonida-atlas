@@ -370,7 +370,7 @@ def layers(story):
     d.text(((LEFT + RIGHT) // 2, 1466), "socialboost.nl/players", font=font(44, 900), fill=ORANGE, anchor="mm")
 
     layer, d = new_layer(0.0)
-    d.text((LEFT, 310), clean_title(story["source"], 52), font=font(24, 600), fill=MUTED)
+    d.text((LEFT, 310), clean_title(story["source"], 70), font=font(24, 600), fill=MUTED)
     return result
 
 
