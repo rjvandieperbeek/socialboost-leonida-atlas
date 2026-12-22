@@ -5261,7 +5261,6 @@ html body .nav-more-menu,html body .nav-more-menu.is-mega{background:#0a1226!imp
 }
 @media (min-width:761px) and (max-width:1100px){.sb-ld-game .sb-ld-soon{display:none}.sb-ld-game button{padding:7px 9px}}
 /* Vandaag: balans tussen de kolommen, geen dubbele kaartknop, gastenuitnodiging als één blok */
-.sb-playerhub .sb-ph-workspace-map{display:none}
 .sb-playerhub .sb-ph-guest-banner{order:-6;margin-bottom:0!important;border-radius:16px 16px 0 0!important}
 .sb-ld-guest-xp{order:-5;border-radius:0 0 16px 16px;border-top:0;margin:0 0 6px}
 .ld-today .ld-col.c3{align-self:start}
