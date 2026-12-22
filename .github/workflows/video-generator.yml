@@ -49,6 +49,8 @@ jobs:
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           pip install -r video-generator/requirements.txt
+          python -m piper.download_voices nl_NL-ronnie-medium --data-dir video-generator/voices \
+            || echo "::warning::Voice download failed; this video gets subtitles only."
 
       - name: Generate
         id: generate
