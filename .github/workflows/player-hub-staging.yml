@@ -776,7 +776,11 @@ jobs:
             page.on('pageerror', e => errors.push(e.message));
             const out = {};
             await page.goto('https://player-test.socialboost.nl/players', { waitUntil: 'networkidle', timeout: 60000 });
-            await page.waitForSelector('#sb-ph-login', { state: 'attached', timeout: 30000 });
+            await page.waitForSelector('#sb-ph-login', { state: 'attached', timeout: 30000 }).catch(async e => {
+              const state = await page.evaluate(() => ({ url: location.href, hub: !!document.querySelector('.sb-playerhub'), view: (document.getElementById('view') || {}).innerText ? document.getElementById('view').innerText.slice(0, 200) : null, dialogs: document.querySelectorAll('dialog[open]').length, splash: !!document.getElementById('splash') })).catch(() => null);
+              console.error('DIAGNOSTIC /players state:', JSON.stringify(state), JSON.stringify(errors));
+              throw e;
+            });
             // Regression guard: a click on the login button must keep its default action (form submit).
             out.loginClickDefaultPrevented = await page.evaluate(() => new Promise(resolve => {
               const button = document.getElementById('sb-ph-login');
