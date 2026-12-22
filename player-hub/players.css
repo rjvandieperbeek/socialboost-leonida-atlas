@@ -5203,3 +5203,37 @@ html body .nav-more-menu,html body .nav-more-menu.is-mega{background:#0a1226!imp
 .ld-screen .sb-ph-psummary>*{justify-self:stretch!important;width:auto}.ld-screen .sb-ph-psummary-stats{justify-self:stretch!important}
 .ld-screen .sb-ph-psummary .sb-ph-psummary-stats{width:100%!important;max-width:none!important;min-width:0!important}
 @media (min-width:900px){.sb-playerhub .ld-screen .sb-ph-psummary{grid-template-columns:minmax(0,1fr)!important}.sb-playerhub .ld-screen .sb-ph-psummary>*{grid-column:1!important;grid-row:auto!important}}
+/* Gast: duidelijk dat je moet inloggen om XP te verdienen */
+.sb-playerhub .sb-ph-guest-banner{order:-5;border:1px solid rgba(255,138,31,.7)!important;background:linear-gradient(90deg,rgba(255,138,31,.2),rgba(13,20,40,.92))!important;box-shadow:0 0 0 1px rgba(255,138,31,.15) inset}
+.sb-playerhub .sb-ph-guest-banner strong{font-size:1.15em;color:#fff}
+.sb-ld-guest-xp{order:-5;border:1px solid rgba(30,227,211,.35);border-radius:16px;padding:14px 18px;background:rgba(13,20,40,.88);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.sb-ld-guest-xp b{font:800 12px/1 var(--ld-font);letter-spacing:.08em;text-transform:uppercase;color:var(--ld-teal)}
+.sb-ld-guest-xp ul{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none;color:#c3cde4;font-size:14px}
+.sb-ld-guest-xp em{font-style:normal;font-weight:800;color:var(--ld-orange);margin-right:4px}
+.sb-playerhub.sb-ph-authed .sb-ld-guest-xp{display:none}
+.sb-playerhub .sb-ph-guest-banner[hidden]+.sb-ld-guest-xp{display:none}
+/* Mobiel en tablet: de beste volgende stap altijd bovenaan Vandaag */
+@media (max-width:1060px){
+  .ld-today .ld-grid3{display:flex!important;flex-direction:column;gap:16px}
+  .ld-today .ld-col{display:contents}
+  .ld-today #sb-ph-next-step{order:-3}
+  .ld-today #player-overview{order:-2}
+  .ld-today .sb-ph-character-choice{order:-1}
+}
+
+/* Mobiel menu in de stijl van het bureaublad-menu */
+.sb-ld-lang-row{display:none}
+@media (max-width:760px){
+  #nav .sb-ld-lang-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:0 0 6px;border-bottom:1px solid rgba(120,150,210,.2);font:700 13px/1 var(--ld-font);color:#b7c2dc}
+  #nav .sb-ld-lang{display:inline-flex;margin:0}
+  #nav>a{border:1px solid rgba(120,150,210,.2);border-radius:14px;background:rgba(14,24,48,.85);margin:4px 12px;padding:14px 16px;min-height:48px}
+  #nav>a svg{color:var(--ld-orange)}
+  #nav .nav-more-btn{margin:4px 12px;min-height:48px}
+  #nav .nav-more-menu{margin:6px 12px 90px;border-radius:14px}
+}
+
+@media (max-width:760px){
+  #nav .sb-ld-lang{gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(120,150,210,.28);background:rgba(10,18,38,.7)}
+  #nav .sb-ld-lang button{all:unset;cursor:pointer;min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font:800 12px/1 var(--ld-font);letter-spacing:.06em;color:#b7c2dc}
+  #nav .sb-ld-lang button[aria-pressed="true"]{background:linear-gradient(90deg,var(--ld-orange),var(--ld-orange2));color:#1a0d02}
+}

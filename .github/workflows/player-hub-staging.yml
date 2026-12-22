@@ -58,6 +58,7 @@ jobs:
           test -s player-hub/community-e2e.test.cjs
           test -s backend/scripts/backup_phase4_database.php
           node --check player-hub/community-e2e.test.cjs
+          node --check player-hub/mobile-layout.test.cjs
           node --check player-hub/players.js
           grep -q "EXTRA_PAGES.premium = renderPremium" player-hub/players.js
           grep -q 'href="#/premium"' player-hub/players.js
@@ -806,6 +807,14 @@ jobs:
           NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs || {
             echo "::warning::Community E2E attempt 1 failed; retrying once with a fresh browser."
             NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/community-e2e.test.cjs
+          }
+
+      - name: Mobile layout gate (320, 390, 430 px)
+        if: ${{ steps.staging_ssh.outputs.reachable == 'true' }}
+        run: |
+          NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/mobile-layout.test.cjs || {
+            echo "::warning::Mobile layout attempt 1 failed; retrying once."
+            NODE_PATH=/tmp/playerhub-browser/node_modules node player-hub/mobile-layout.test.cjs
           }
 
       - name: Upload browser inspection evidence
