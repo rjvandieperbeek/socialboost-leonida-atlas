@@ -49,8 +49,6 @@ jobs:
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           pip install -r video-generator/requirements.txt
-          python -m piper.download_voices nl_NL-ronnie-medium --data-dir video-generator/voices \
-            || echo "::warning::Voice download failed; this video gets subtitles only."
 
       - name: Generate
         id: generate
@@ -74,10 +72,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ steps.generate.outputs.name }}
-          VOICE: ${{ steps.generate.outputs.voice }}
         run: |
-          gh release create "video-$NAME" work/out/output.mp4 work/out/tiktok_post.txt work/out/youtube_shorts_post.txt \
-            --title "Video $NAME" --notes "Automatisch gemaakt. Voice-over: $VOICE. Lees de check in tiktok_post.txt voor publicatie." \
+          gh release create "video-$NAME" work/out/* \
+            --title "Video $NAME" --notes "Automatisch gemaakt, NL en EN, alleen tekst (geen stem). Lees de check in tiktok_post_*.txt voor publicatie." \
             --prerelease --latest=false
           gh release list --limit 100 --json tagName,createdAt \
             -q '[.[] | select(.tagName | startswith("video-"))] | sort_by(.createdAt) | reverse | .[30:][].tagName' |
