@@ -240,6 +240,9 @@ jobs:
         run: |
           set -eu
           mkdir -p /tmp/site && tar -xzf site.tar.gz -C /tmp/site
+          # Two passes: scripts and styles first, pages last. Otherwise a visitor in between gets the new ?v= URL
+          # with the old file, and the browser keeps that wrong copy for a week.
+          rsync -az --partial --itemize-changes --exclude='/.htaccess' --exclude='/.well-known/' --exclude='*.html' -e "ssh $SSHO" /tmp/site/ "$U@$S:~/socialboost.nl/" | tail -5
           rsync -az --partial --itemize-changes --exclude='/.htaccess' --exclude='/.well-known/' -e "ssh $SSHO" /tmp/site/ "$U@$S:~/socialboost.nl/" | tail -5
           rsync -a -e "ssh $SSHO" /tmp/pv/clean-urls.htaccess "$U@$S:~/sb-clean-urls-prod.htaccess"
           ssh $SSHO "$U@$S" 'set -eu; f="$HOME/socialboost.nl/.htaccess"; touch "$f"; sed -i "/# BEGIN SocialBoost clean urls/,/# END SocialBoost clean urls/d" "$f"; { echo "# BEGIN SocialBoost clean urls"; cat "$HOME/sb-clean-urls-prod.htaccess"; echo "# END SocialBoost clean urls"; cat "$f"; } > "$f.new"; mv "$f.new" "$f"; test -f "$HOME/socialboost.nl/googlea7a0134423e6b3d9.html"'
