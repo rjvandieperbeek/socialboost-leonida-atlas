@@ -21,7 +21,7 @@ const BASE = process.env.SB_BASE || 'https://player-test.socialboost.nl';
         const m = await page.evaluate(() => {
           const bar = document.querySelector('.sb-bnav');
           const r = bar && bar.getBoundingClientRect();
-          return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, bar: !!r && r.height > 30 && r.bottom <= window.innerHeight + 1 && getComputedStyle(bar).display !== 'none' };
+          return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, bar: !!r && r.height > 30 && r.bottom <= window.innerHeight + 1 && window.getComputedStyle(bar).display !== 'none' };
         });
         if (m.sw > m.cw + 1) problems.push(`${width}px ${hash}: sideways scroll (${m.sw} > ${m.cw})`);
         if (!m.bar) problems.push(`${width}px ${hash}: bottom bar not visible`);

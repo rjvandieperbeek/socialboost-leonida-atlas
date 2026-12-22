@@ -3774,7 +3774,7 @@
     if (!nums) return;
     let v = SB_EN[k];
     let ok = true;
-    nums.forEach((n, i) => { if (!ok) return; const at = v.indexOf(n); if (at < 0) ok = false; else v = v.slice(0, at) + '\u0001' + i + '\u0002' + v.slice(at + n.length); });
+    nums.forEach((n, i) => { if (!ok) return; const at = v.indexOf(n); if (at < 0) ok = false; else v = v.slice(0, at) + '\uE000' + i + '\uE001' + v.slice(at + n.length); });
     if (ok) PAT[k.replace(NUM, '#')] = v;
   });
   const lookup = text => {
@@ -3784,7 +3784,7 @@
     const nums = k.match(NUM);
     if (!nums) return null;
     const v = PAT[k.replace(NUM, '#')];
-    return v ? v.replace(/\u0001(\d+)\u0002/g, (m, i) => nums[Number(i)]) : null;
+    return v ? v.replace(/\uE000(\d+)\uE001/g, (m, i) => nums[Number(i)]) : null;
   };
   const isEn = () => !!(window.I18n && window.I18n.current && window.I18n.current() === 'en');
   const done = new Map();
