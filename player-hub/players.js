@@ -3331,6 +3331,15 @@
   EXTRA_PAGES.news = () => renderSocialBoostContent('news');
   EXTRA_PAGES['socialboost-intel'] = () => renderSocialBoostContent('content');
   EXTRA_PAGES['socialboost-news'] = () => renderSocialBoostContent('news');
+  // Race: when this script registers after the first route was drawn, the page shows "not found". Draw it again.
+  const redrawIfMissed = () => {
+    try {
+      const v = document.getElementById('view');
+      const mine = /(players|premium|leonida-start|glitches|news|socialboost-intel|socialboost-news)/.test(window.location.pathname + window.location.hash);
+      if (v && mine && /Die pagina bestaat niet|That page doesn.t exist|page doesn.t exist/i.test(v.innerText || '') && typeof window.route === 'function') window.route();
+    } catch (err) { /* geen herlaad nodig */ }
+  };
+  [150, 700, 2000].forEach(ms => window.setTimeout(redrawIfMissed, ms));
   EXTRA_PAGES['socialboost-glitches'] = () => renderSocialBoostContent('glitches');
   EXTRA_PAGES['socialboost-cheats'] = () => renderSocialBoostContent('cheats');
   EXTRA_PAGES['socialboost-videos'] = () => renderSocialBoostContent('videos');
