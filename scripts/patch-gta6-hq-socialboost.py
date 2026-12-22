@@ -349,6 +349,25 @@ nl_text = nl_text.rstrip().rstrip(";")
 nl_text += ',\n "Default (Dutch)": "Standaard (Nederlands)"\n};\n' if False else ";\n"
 (lang_dir / "nl.js").write_text(nl_text, encoding="utf-8")
 
+# Cache busting: upstream script and stylesheet names carry no version, so returning readers keep
+# stale files (e.g. an old i18n.js without Dutch). Add a build stamp to every local reference.
+import time as _time
+_stamp = _time.strftime("%Y%m%d%H%M", _time.gmtime())
+index_path = ui / "index.html"
+index_html = index_path.read_text(encoding="utf-8")
+def _bust(match):
+    url = match.group(2)
+    if "?" in url or url.startswith(("http:", "https:", "//", "data:")):
+        return match.group(0)
+    return f'{match.group(1)}{url}?v={_stamp}{match.group(3)}'
+index_html = re.sub(r'(<script[^>]*\ssrc=")([^"]+\.js)(")', _bust, index_html)
+index_html = re.sub(r'(<link[^>]*\shref=")([^"]+\.css)(")', _bust, index_html)
+index_path.write_text(index_html, encoding="utf-8")
+i18n_text = i18n_path.read_text(encoding="utf-8")
+if "/lang/${c}.js?v=" not in i18n_text:
+    i18n_text = i18n_text.replace("s.src = `/lang/${c}.js`;", "s.src = `/lang/${c}.js?v=" + _stamp + "`;")
+    i18n_path.write_text(i18n_text, encoding="utf-8")
+
 print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
 
 # Trigger production verification of the canonical www.socialboost.nl virtual host.
