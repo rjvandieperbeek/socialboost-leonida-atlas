@@ -5,7 +5,6 @@ Reads the SocialBoost feeds, picks one item that has no video yet, and renders o
 cards and text. It never downloads or reuses footage, thumbnails or art from others.
 """
 import argparse
-import asyncio
 import datetime as dt
 import json
 import math
@@ -17,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+import wave
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -31,7 +31,7 @@ LEFT, RIGHT, TOP, BOTTOM = 70, 900, 190, 1420
 ORANGE, ORANGE2, TEAL, GOLD, PINK = (255, 138, 31), (255, 90, 31), (30, 227, 211), (255, 196, 61), (255, 79, 163)
 WHITE, MUTED = (255, 255, 255), (185, 198, 226)
 FORMATS = ("news", "glitch", "hub")
-VOICE = os.environ.get("VIDEO_VOICE", "nl-NL-MaartenNeural")
+VOICE = os.environ.get("VIDEO_VOICE", "nl_NL-ronnie-medium")
 
 
 # ---------- feeds and state ----------
@@ -191,19 +191,22 @@ def duration_of(path):
     return float(out.stdout.strip())
 
 
-async def speak(lines, folder):
-    import edge_tts  # optional; without it the video is silent with subtitles
+def pronounce(line):
+    for written, spoken in (("GTA 6", "G T A zes"), ("GTA", "G T A"), ("XP", "iks pee"), ("socialboost", "social boost"),
+                            ("punt n l", "punt en el")):
+        line = line.replace(written, spoken)
+    return line
+
+
+def speak(lines, folder):
+    """Free local voice (Piper). No external service at render time."""
+    from piper import PiperVoice  # optional; without it the video is silent with subtitles
+    voice = PiperVoice.load(Path(os.environ.get("PIPER_DIR", HERE / "voices")) / f"{VOICE}.onnx")
     files = []
     for index, line in enumerate(lines):
-        target = folder / f"line{index}.mp3"
-        for attempt in range(3):  # the free service drops connections now and then
-            try:
-                await asyncio.wait_for(edge_tts.Communicate(line, VOICE, rate="+8%").save(str(target)), timeout=40)
-                break
-            except Exception:  # noqa: BLE001
-                if attempt == 2:
-                    raise
-                await asyncio.sleep(5 * (attempt + 1))
+        target = folder / f"line{index}.wav"
+        with wave.open(str(target), "wb") as handle:
+            voice.synthesize_wav(pronounce(line), handle)
         files.append(target)
     return files
 
@@ -213,8 +216,8 @@ def make_voice(lines, folder, enabled):
     files = []
     if enabled:
         try:
-            files = asyncio.run(speak(lines, folder))
-        except Exception as error:  # noqa: BLE001 - the free voice service is best effort
+            files = speak(lines, folder)
+        except Exception as error:  # noqa: BLE001 - the voice is optional
             print(f"Voice-over skipped: {type(error).__name__}: {error}")
             files = []
     if files:
