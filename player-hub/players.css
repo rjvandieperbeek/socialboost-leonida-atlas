@@ -5330,3 +5330,8 @@ body.is-paused .sb-bnav{display:none!important}
 @media (max-width:1040px){
   html body nav#nav.is-open{display:grid!important;grid-template-columns:1fr 1fr}
 }
+
+/* Vandaag: no empty first column, and content must not shine through the sticky tabs. */
+.ld-grid3>.c1:empty{display:none}
+@media (min-width:1101px){.ld-grid3:has(>.c1:empty){grid-template-columns:minmax(0,1fr) minmax(280px,350px)}}
+.sb-playerhub .sb-ph-tabs{background:#0a1226!important}

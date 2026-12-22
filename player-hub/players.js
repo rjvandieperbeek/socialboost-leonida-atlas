@@ -3592,7 +3592,14 @@
   // ---- Mijn Leonida: Vandaag in drie kolommen, met onderdelen uit het bestaande scherm ----
   const arrangeHub = () => {
     const root = document.querySelector('.sb-playerhub');
-    if (!root || root.dataset.ldDone === '1') return;
+    if (!root) return;
+    if (root.dataset.ldDone === '1') {
+      // The start steps can be rendered or moved after the columns were built (signed-in players).
+      const late = root.querySelector(':scope > #player-overview');
+      const first = root.querySelector('.ld-today .c1');
+      if (late && first) first.appendChild(late);
+      return;
+    }
     const pick = id => root.querySelector(':scope > #' + id);
     const cls = c => root.querySelector(':scope > .' + c);
     const c1 = [pick('player-overview')];
