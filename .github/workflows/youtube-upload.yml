@@ -13,6 +13,9 @@ on:
       release:
         description: "Release, bijv. video-20261222-2132-glitch (leeg = nieuwste)"
         default: ""
+      folder:
+        description: "Map met de video op deze branch, bijv. shorts/eiland (leeg = release)"
+        default: ""
       language:
         description: "Taal"
         type: choice
@@ -72,7 +75,17 @@ jobs:
           RELEASE: ${{ inputs.release }}
           AGAIN: ${{ inputs.again }}
           EVENT: ${{ github.event_name }}
+          FOLDER: ${{ inputs.folder }}
         run: |
+          if [ -n "$FOLDER" ]; then
+            if ! [[ "$FOLDER" =~ ^shorts/[A-Za-z0-9-]+$ ]]; then
+              echo "::error::De map moet shorts/<naam> zijn."; exit 1
+            fi
+            mkdir -p work
+            cp "$FOLDER/output_$LANGUAGE.mp4" "$FOLDER/youtube_shorts_post_$LANGUAGE.txt" work/
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           tag="$RELEASE"
           if [ -z "$tag" ]; then
             tag=$(gh release list --limit 100 --json tagName,createdAt \
@@ -92,6 +105,7 @@ jobs:
             echo "::notice::$tag ($LANGUAGE) is al geüpload. Overgeslagen."; exit 0
           fi
           gh release download "$tag" --dir work -p "output_$LANGUAGE.mp4" -p "youtube_shorts_post_$LANGUAGE.txt"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "marker=$marker" >> "$GITHUB_OUTPUT"
 
@@ -104,7 +118,7 @@ jobs:
         run: python3 scripts/upload_youtube.py --check
 
       - name: Upload to YouTube
-        if: steps.video.outputs.tag != ''
+        if: steps.video.outputs.ready == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
