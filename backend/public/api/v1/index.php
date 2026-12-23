@@ -6,7 +6,8 @@ use function SocialBoost\PlayerHub\Progression\awardNewProgressClaims;
 
 $privateLibraryDir = defined('SB_PLAYERHUB_TESTING')
     ? dirname(__DIR__, 3) . '/lib'
-    : dirname(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') . '/private/playerhub/lib';
+    : dirname(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') . '/private/'
+        . (basename(realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '') === 'socialboost.nl' ? 'playerhub-production' : 'playerhub') . '/lib';
 require_once $privateLibraryDir . '/MapIdentityAdapter.php';
 require_once $privateLibraryDir . '/ProgressionClaims.php';
 
@@ -15,7 +16,8 @@ require_once $privateLibraryDir . '/ProgressionClaims.php';
  * Config is deliberately outside the web root: ~/private/playerhub/config.php
  * Routes: GET /api/v1/session, POST /api/v1/login, POST /api/v1/logout
  */
-const SB_ALLOWED_ORIGIN = 'https://player-test.socialboost.nl';
+const SB_TEST_HOST = 'player-test.socialboost.nl';
+const SB_PRODUCTION_HOST = 'socialboost.nl';
 const SB_SESSION_COOKIE = 'sbph_session';
 const SB_CSRF_COOKIE = 'sbph_csrf';
 const SB_SESSION_SECONDS = 2592000;
@@ -39,12 +41,36 @@ function csrfCookieOptions(int $expires): array {
     return ['expires' => $expires, 'path' => '/api/v1', 'secure' => true, 'httponly' => false, 'samesite' => 'Strict'];
 }
 
-function appConfig(): array {
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
+/** Document root of this deployment (the folder named after the host). */
+function sbDocumentRoot(): string {
+    $input = defined('SB_PLAYERHUB_TEST_DOCROOT') ? SB_PLAYERHUB_TEST_DOCROOT : ($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $root = realpath($input);
+    if (!$root || !in_array(basename($root), [SB_TEST_HOST, SB_PRODUCTION_HOST], true)) {
         fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
     }
-    $configPath = dirname($documentRoot) . '/private/playerhub/config.php';
+    return $root;
+}
+function sbIsProduction(): bool { return basename(sbDocumentRoot()) === SB_PRODUCTION_HOST; }
+/** Public origin used for links in mails and API answers. */
+function sbSiteOrigin(): string { return 'https://' . basename(sbDocumentRoot()); }
+/** Private config folder, kept apart per environment so staging and production never share secrets. */
+function sbPrivateDir(): string {
+    return dirname(sbDocumentRoot()) . '/private/' . (sbIsProduction() ? 'playerhub-production' : 'playerhub');
+}
+/** Allowed request origins: exactly the site itself, plus www on production. */
+function sbAllowedOrigins(): array {
+    $o = [sbSiteOrigin()];
+    if (sbIsProduction()) $o[] = 'https://www.' . SB_PRODUCTION_HOST;
+    return $o;
+}
+/** The database name that this environment may use. Staging and production never cross. */
+function sbDatabaseAllowed(string $name): bool {
+    if (!sbIsProduction()) return $name === 'sb_playerhub_test';
+    return $name !== 'sb_playerhub_test' && (bool)preg_match('/^[A-Za-z0-9_]*playerhub[A-Za-z0-9_]*$/', $name);
+}
+
+function appConfig(): array {
+    $configPath = sbPrivateDir() . '/config.php';
     if (!is_file($configPath)) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
     $config = require $configPath;
     return is_array($config) ? $config : [];
@@ -126,12 +152,27 @@ function sendSmtpEmail(string $email, string $subject, string $body, array $conf
     }
 }
 function sendVerificationEmail(string $email, string $token, array $config): bool {
-    $url = SB_ALLOWED_ORIGIN . '/#/players?account=verify&token=' . rawurlencode($token);
+    $url = sbSiteOrigin() . '/#/players?account=verify&token=' . rawurlencode($token);
     $body = "Welkom bij SocialBoost Player Hub!\n\nBevestig je e-mailadres via deze link (24 uur geldig):\n" . $url . "\n\nHeb je dit account niet aangemaakt? Dan kun je deze e-mail negeren.";
     return sendSmtpEmail($email, 'Bevestig je SocialBoost Player Hub-account', $body, $config);
 }
+function notifyOwnersNewPlayer(string $email, array $config): void {
+    // Best effort: a failed notification must never block or fail a player's verification.
+    try {
+        $owners = $config['owner']['emails'] ?? [];
+        if (!is_array($owners) || !$owners || !smtpConfigured($config)) return;
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+        $masked = mb_substr($local, 0, 2, 'UTF-8') . '***@' . $domain;
+        $body = "Er heeft zich een nieuwe speler aangemeld bij SocialBoost Player Hub (staging).\n\nAccount: " . $masked . "\nBevestigd op: " . gmdate('d-m-Y H:i') . " UTC\n\nBekijk de aantallen in Mijn Leonida > Profiel > Nieuwe spelers.";
+        foreach (array_unique(array_map(static fn($o) => strtolower(trim((string)$o)), $owners)) as $owner) {
+            if (filter_var($owner, FILTER_VALIDATE_EMAIL)) sendSmtpEmail($owner, 'Nieuwe speler bij SocialBoost Leonida', $body, $config);
+        }
+    } catch (Throwable $e) {
+        error_log('Player Hub owner notification failed.');
+    }
+}
 function sendPasswordResetEmail(string $email, string $token, array $config): bool {
-    $url = SB_ALLOWED_ORIGIN . '/#/players?account=reset-password&token=' . rawurlencode($token);
+    $url = sbSiteOrigin() . '/#/players?account=reset-password&token=' . rawurlencode($token);
     $body = "We hebben een verzoek ontvangen om het wachtwoord van je SocialBoost Player Hub-account opnieuw in te stellen.\n\nGebruik deze link binnen 60 minuten:\n" . $url . "\n\nHeb je dit niet aangevraagd? Dan kun je deze e-mail negeren. Je wachtwoord blijft ongewijzigd.";
     return sendSmtpEmail($email, 'Wachtwoord opnieuw instellen — SocialBoost Player Hub', $body, $config);
 }
@@ -146,16 +187,10 @@ function requireUser(PDO $pdo): array {
 function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
-    // The staging document root is a sibling of the private account directory.
-    $documentRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
-    if (!$documentRoot || basename($documentRoot) !== 'player-test.socialboost.nl') {
-        fail(500, 'HOST_SCOPE_INVALID', 'API host scope check failed.');
-    }
-    $configPath = dirname($documentRoot) . '/private/playerhub/config.php';
-    if (!is_file($configPath)) fail(500, 'CONFIG_UNAVAILABLE', 'API configuration is unavailable.');
-    $config = require $configPath;
+    $documentRoot = sbDocumentRoot();
+    $config = appConfig();
     $d = $config['db'] ?? [];
-    if (($d['database'] ?? '') !== 'sb_playerhub_test') fail(500, 'DATABASE_SCOPE_INVALID', 'API database scope check failed.');
+    if (!sbDatabaseAllowed((string)($d['database'] ?? ''))) fail(500, 'DATABASE_SCOPE_INVALID', 'API database scope check failed.');
     try {
         $pdo = new PDO(
             'mysql:host=' . $d['host'] . ';port=' . $d['port'] . ';dbname=' . $d['database'] . ';charset=utf8mb4',
@@ -169,7 +204,7 @@ function db(): PDO {
         $safeMessage = str_replace(["\\r", "\\n"], ' ', (string)$safeMessage);
         $logLine = gmdate('c') . ' Player Hub API database connection failed. SQLSTATE=' . $sqlState . ' ERROR=' . substr($safeMessage, 0, 500) . PHP_EOL;
         // Store diagnostics outside the public document root; never expose them through an API response.
-        $privateLog = dirname($documentRoot) . '/private/playerhub/database-errors.log';
+        $privateLog = sbPrivateDir() . '/database-errors.log';
         $written = @file_put_contents($privateLog, $logLine, FILE_APPEND | LOCK_EX);
         if ($written !== false) {
             @chmod($privateLog, 0600);
@@ -181,7 +216,7 @@ function db(): PDO {
 }
 function requireOrigin(): void {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    if ($origin !== SB_ALLOWED_ORIGIN) fail(403, 'ORIGIN_REJECTED', 'Request origin was not accepted.');
+    if (!in_array($origin, sbAllowedOrigins(), true)) fail(403, 'ORIGIN_REJECTED', 'Request origin was not accepted.');
 }
 function requireCsrf(): void {
     requireOrigin();
@@ -496,7 +531,7 @@ function progressionScopedDiscoveryKeys(array $before, array $after): array {
 
 function progressionLevelData(int $totalXp): array {
     $totals = [0,100,230,380,560,770,1010,1270,1560,1880,2230,2600,3000,3430,3880,4360,4870,5410,5970,6560,7180,7830,8500,9200,9930,10680,11460,12270,13110,13970,14860,15780,16730,17700,18700,19730,20780,21860,22970,24110,25270,26460,27680,28930,30200,31500,32830,34180,35560,36970];
-    $ranks = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Elite','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
+    $ranks = ['Nieuwkomer','Rookie','Street Scout','Verkenner','Local','Runner','Navigator','Driver','Tracker','Streetwise','Pathfinder','Wheelman','Road Captain','Outrider','Trailblazer','Specialist','Fixer','Operator','Enforcer','Veteran','Ace','Maverick','Strategist','Shadow','Kingpin','Shotcaller','Underboss','Collector','Mastermind','High Roller','Insider','Ghost','Phantom','Night Runner','Syndicate','Executive','Architect','Legend','Icon','Dominator','Untouchable','Overlord','Magnate','Warlord','Mythic','Immortal','Apex','Grandmaster','Iconic','Leonida Legend'];
     $totalXp = max(0, min($totalXp, $totals[49]));
     $index = 0;
     for ($i = 1; $i < count($totals); $i++) {
@@ -615,6 +650,35 @@ function progressionMissionList(PDO $pdo, int $userId, string $periodType): arra
     return ['periodKey'=>$period['key'],'resetAt'=>$period['resetAt'],'missions'=>$items];
 }
 
+function sbDownloads(string $method): void {
+    $file = sbPrivateDir() . '/downloads.json';
+    if ($method === 'POST') {
+        requireOrigin();
+        $platform = (string)(requestJson()['platform'] ?? '');
+        if (!in_array($platform, ['windows', 'mac', 'linux', 'web'], true)) fail(400, 'INVALID_PLATFORM', 'Unknown platform.');
+    } elseif ($method !== 'GET') {
+        fail(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
+    }
+    $h = @fopen($file, 'c+');
+    if (!$h || !flock($h, LOCK_EX)) fail(503, 'COUNTER_UNAVAILABLE', 'Counter is unavailable.');
+    $data = json_decode((string)stream_get_contents($h), true);
+    if (!is_array($data)) $data = ['counts' => [], 'day' => '', 'salt' => '', 'seen' => []];
+    if ($method === 'POST') {
+        $day = gmdate('Y-m-d');
+        if (($data['day'] ?? '') !== $day) { $data['day'] = $day; $data['salt'] = bin2hex(random_bytes(16)); $data['seen'] = []; }
+        // One count per visitor, platform and day; the hash uses a salt that is thrown away every day.
+        $key = hash('sha256', $data['salt'] . '|' . ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '') . '|' . $platform);
+        if (!isset($data['seen'][$key]) && count($data['seen']) < 5000) {
+            $data['seen'][$key] = 1;
+            $data['counts'][$platform] = (int)($data['counts'][$platform] ?? 0) + 1;
+            ftruncate($h, 0); rewind($h); fwrite($h, json_encode($data));
+        }
+    }
+    flock($h, LOCK_UN); fclose($h);
+    $counts = $data['counts'] ?? [];
+    respond(200, ['ok' => true, 'data' => ['total' => (int)array_sum($counts), 'counts' => (object)$counts]]);
+}
+
 function routePath(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     return rtrim($path, '/');
@@ -673,7 +737,10 @@ function requireModerator(array $user, array $config): void {
     $emails = $moderation['emails'] ?? [];
     $allowedById = is_array($ids) && in_array((string)$user['id'], array_map('strval', $ids), true);
     $allowedByEmail = is_array($emails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $emails), true);
-    if (!$allowedById && !$allowedByEmail) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
+    // The owner is always a moderator (agreed project rule).
+    $ownerEmails = $config['owner']['emails'] ?? [];
+    $allowedByOwner = is_array($ownerEmails) && in_array(strtolower((string)$user['email']), array_map(static fn($email) => strtolower((string)$email), $ownerEmails), true);
+    if (!$allowedById && !$allowedByEmail && !$allowedByOwner) fail(403, 'MODERATOR_REQUIRED', 'Je hebt geen toegang tot de moderatieomgeving.');
 }
 function requireOwner(array $user, array $config): void {
     $owner = $config['owner'] ?? [];
@@ -734,6 +801,8 @@ function communityCleanShare(array $data): array {
 if (!defined('SB_PLAYERHUB_TESTING')) {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = routePath();
+// Download counter: real clicks only, kept in a private file (no database, no IP addresses stored).
+if ($path === '/api/v1/downloads') sbDownloads($method);
 $pdo = db();
 $config = appConfig();
 
@@ -887,6 +956,7 @@ if ($method === 'POST' && $path === '/api/v1/verify-email') {
         }
         throw $e;
     }
+    notifyOwnersNewPlayer((string)$record['email'], $config);
     respond(200, ['ok' => true, 'data' => ['verified' => true, 'email' => (string)$record['email'], 'message' => 'Je e-mailadres is bevestigd. Je kunt nu inloggen.']]);
 }
 
@@ -1465,6 +1535,28 @@ if ($method === 'PUT' && $path === '/api/v1/progress') {
 
 
 /* Phase 4 — authenticated player discovery. Only explicitly public, verified profiles are searchable. */
+if ($method === 'GET' && $path === '/api/v1/community/leaderboard') {
+    $viewer = requireUser($pdo);
+    $vid = (int)$viewer['id'];
+    $weekStart = "DATE_SUB(UTC_DATE(), INTERVAL WEEKDAY(UTC_DATE()) DAY)";
+    $q = $pdo->prepare("SELECT p.public_slug,p.gamertag,p.avatar_key,SUM(e.xp_awarded) AS xp
+        FROM player_xp_events e
+        JOIN player_profiles p ON p.user_id=e.user_id
+        JOIN users u ON u.id=e.user_id
+        WHERE e.period_date >= $weekStart
+          AND p.visibility='public' AND p.public_slug IS NOT NULL
+          AND u.status='active' AND u.email_verified_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM player_blocks b WHERE (b.blocker_user_id=? AND b.blocked_user_id=p.user_id) OR (b.blocker_user_id=p.user_id AND b.blocked_user_id=?))
+        GROUP BY e.user_id,p.public_slug,p.gamertag,p.avatar_key
+        ORDER BY xp DESC, p.gamertag ASC
+        LIMIT 10");
+    $q->execute([$vid, $vid]);
+    $rows = array_map(static fn($r) => ['publicSlug' => $r['public_slug'], 'gamertag' => $r['gamertag'], 'avatar' => $r['avatar_key'], 'weeklyXp' => (int)$r['xp']], $q->fetchAll());
+    $mine = $pdo->prepare("SELECT COALESCE(SUM(xp_awarded),0) FROM player_xp_events WHERE user_id=? AND period_date >= $weekStart");
+    $mine->execute([$vid]);
+    respond(200, ['ok' => true, 'data' => ['weekStart' => gmdate('Y-m-d', strtotime('monday this week')), 'players' => $rows, 'myWeeklyXp' => (int)$mine->fetchColumn()]]);
+}
+
 if ($method === 'GET' && $path === '/api/v1/community/players') {
     $viewer = requireUser($pdo);
     $term = trim((string)($_GET['q'] ?? ''));
@@ -1550,7 +1642,7 @@ if ($method === 'POST' && $path === '/api/v1/profile/share-link') {
         $save = $pdo->prepare('UPDATE player_profiles SET public_slug=? WHERE user_id=? AND visibility=\'public\'');
         $save->execute([$slug,$user['id']]);
     }
-    respond(200, ['ok'=>true,'data'=>['slug'=>$slug,'url'=>SB_ALLOWED_ORIGIN . '/#/players?public=' . $slug]]);
+    respond(200, ['ok'=>true,'data'=>['slug'=>$slug,'url'=>sbSiteOrigin() . '/#/players?public=' . $slug]]);
 }
 
 if ($method === 'PUT' && $path === '/api/v1/profile/privacy') {
@@ -1603,7 +1695,7 @@ if ($method === 'POST' && $path === '/api/v1/community/shares') {
     $token = bin2hex(random_bytes(32));
     $insert = $pdo->prepare("INSERT INTO player_public_shares (owner_user_id,share_token_hash,resource_type,resource_id,title,public_payload,status) VALUES (?,?,?,?,?,?,'pending')");
     $insert->execute([$user['id'],hash('sha256',$token),$clean['type'],$clean['resourceId'],$clean['title'],json_encode($clean['payload'],JSON_UNESCAPED_UNICODE)]);
-    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'shareUrl'=>SB_ALLOWED_ORIGIN . '/#/players?share=' . $token,'message'=>'Je inzending staat klaar voor moderatie.']]);
+    respond(202,['ok'=>true,'data'=>['submitted'=>true,'status'=>'pending','shareToken'=>$token,'shareUrl'=>sbSiteOrigin() . '/#/players?share=' . $token,'message'=>'Je inzending staat klaar voor moderatie.']]);
 }
 if ($method === 'GET' && preg_match('#^/api/v1/community/shares/([a-f0-9]{64})$#',$path,$m)) {
     $q = $pdo->prepare("SELECT s.title,s.resource_type,s.public_payload,p.gamertag FROM player_public_shares s JOIN users u ON u.id=s.owner_user_id JOIN player_profiles p ON p.user_id=s.owner_user_id WHERE s.share_token_hash=? AND s.status='approved' AND u.status='active' LIMIT 1");

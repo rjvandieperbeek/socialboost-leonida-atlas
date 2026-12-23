@@ -1,0 +1,38 @@
+name: Baseline capture 2026-12-21 (read-only on the site)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [player-hub/progress-premium-polish]
+    paths:
+      - '.github/workflows/baseline-capture.yml'
+      - 'scripts/baseline-capture.cjs'
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/cap && cd /tmp/cap && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium webkit >/dev/null 2>&1
+      - name: Capture staging (public pages as guest) and API status
+        run: |
+          mkdir -p out/screens
+          cp scripts/baseline-capture.cjs /tmp/cap/capture.cjs
+          cd /tmp/cap && node capture.cjs "$GITHUB_WORKSPACE/out"
+      - name: Commit capture to its own branch
+        run: |
+          git config user.name "baseline-bot"; git config user.email "baseline-bot@users.noreply.github.com"
+          git checkout -q --orphan baseline-data-2026-12-21
+          git rm -rf -q . 2>/dev/null || true
+          mkdir -p docs/baseline-2026-12-21 && cp -r out/* docs/baseline-2026-12-21/
+          git add docs/baseline-2026-12-21 && git commit -q -m "Baseline capture 2026-12-21 of ${GITHUB_SHA}"
+          git push -f origin baseline-data-2026-12-21

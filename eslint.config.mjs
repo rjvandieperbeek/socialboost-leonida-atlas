@@ -6,6 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'scripts/baseline-capture.cjs',
       '.astro/**',
       'node_modules/**',
       'playwright-report/**',

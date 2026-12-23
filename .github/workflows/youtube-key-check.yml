@@ -1,0 +1,66 @@
+name: YouTube API key check (read-only)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/youtube-key-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
+    steps:
+      - name: Which secret names are set (names and lengths only)
+        run: |
+          for n in YOUTUBE_API_KEY GOOGLE_API_KEY YOUTUBE_DATA_API_KEY; do
+            v="${!n}"; if [ -n "$v" ]; then echo "$n: set (length ${#v})"; else echo "$n: not set or empty"; fi
+          done
+      - name: Call the YouTube Data API v3 (status codes and counts only)
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, urllib.error
+          key = os.environ.get("YOUTUBE_API_KEY", "").strip()
+          if not key:
+              print("RESULT: YOUTUBE_API_KEY missing or empty"); raise SystemExit(1)
+          def call(path, params):
+              url = "https://www.googleapis.com/youtube/v3/" + path + "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url, headers={"x-goog-api-key": key, "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try: body = json.loads(e.read().decode())
+                  except Exception: body = {}
+                  err = (body.get("error") or {})
+                  reasons = [x.get("reason") for x in err.get("errors", [])]
+                  return e.code, {"error_reason": reasons, "error_status": err.get("status")}
+              except Exception as e:
+                  return 0, {"error_reason": [type(e).__name__]}
+          s, d = call("search", {"part": "snippet", "q": "GTA 6 glitch", "type": "video", "maxResults": 5, "order": "date", "videoEmbeddable": "true", "safeSearch": "strict"})
+          print("search.list      HTTP", s, "items", len(d.get("items", [])), ("" if s == 200 else d))
+          ids = [i["id"]["videoId"] for i in d.get("items", []) if i.get("id", {}).get("videoId")]
+          if ids:
+              s2, d2 = call("videos", {"part": "snippet,status,contentDetails", "id": ",".join(ids)})
+              print("videos.list      HTTP", s2, "items", len(d2.get("items", [])), "embeddable", sum(1 for i in d2.get("items", []) if i.get("status", {}).get("embeddable")), ("" if s2 == 200 else d2))
+          s3, d3 = call("channels", {"part": "snippet", "forHandle": "@RockstarGames"})
+          print("channels.list    HTTP", s3, "items", len(d3.get("items", [])), ("" if s3 == 200 else d3))
+          ok = s == 200
+          print("RESULT:", "API key works (search.list 200)" if ok else "API call failed")
+          raise SystemExit(0 if ok else 1)
+          PY
+      - name: Feed files on the content branches
+        run: |
+          git init -q x && cd x && git remote add o "https://github.com/${GITHUB_REPOSITORY}.git"
+          for b in feature/auto-gta6-content feature/socialboost-content-hub; do
+            git fetch -q --depth 1 o "$b" && git show FETCH_HEAD:data/auto_clips.json >/tmp/c_$$.json 2>/dev/null && python3 -c "
+          import json;d=json.load(open('/tmp/c_$$.json'));l=d['items'] if isinstance(d,dict) else d;print('$b data/auto_clips.json items',len(l),'updatedAt',d.get('updatedAt') if isinstance(d,dict) else '-')"
+          done
+          git show FETCH_HEAD:content/socialboost_videos.json | python3 -c "import json,sys;d=json.load(sys.stdin);print('socialboost_videos.json items',len(d['items']),'updatedAt',d.get('updatedAt'))"

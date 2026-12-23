@@ -31,6 +31,14 @@ jobs:
           assert data['levelCurve']['levels'][-1]['totalXpRequired'] == 36970
           assert len(data['rewardCatalog']) == 15
           assert data['xp']['antiAbuse']['serverAuthoritative'] is True
+          import re
+          cat = {r['level']: r['title'] for r in data['rewardCatalog']}
+          assert data['elite']['level'] == 35 and cat[35] == 'Syndicate' and data['elite']['earnedOnly'] is True
+          assert set(data['elite']['starLevels']) <= set(cat), 'Elite star levels must be reward levels'
+          js = open('player-hub/players.js', encoding='utf-8').read()
+          block = js.split('const progressionRewards = [', 1)[1].split('];', 1)[0]
+          client = {int(l): t for l, t in re.findall(r"level:(\d+),type:'[^']*',title:'([^']*)'", block)}
+          assert client == cat, 'client rewards must mirror rewardCatalog: %s vs %s' % (client, cat)
           print('Progression configuration validation passed.')
           PY
           grep -q 'sb-ph-daily-missions' player-hub/players.js

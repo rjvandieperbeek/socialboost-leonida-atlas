@@ -99,4 +99,21 @@ $overlapXp = awardNewProgressClaims($pdo, $userId, $legacyBefore, $legacyAfter);
 $pdo->commit();
 expect($overlapXp === 10, 'legacy Story Mode discovery does not suppress same-ID GTA Online XP');
 
-echo "Progression v2 claim integration passed: 8 assertions.\n";
+// Intel missions: tick keys in guide-checks. Seven new Intel items in one day give 6 x 5 XP at most.
+$intelBefore = [];
+$intelAfter = ['guide-checks' => []];
+for ($i = 1; $i <= 7; $i++) $intelAfter['guide-checks']['intel-test-item-' . $i . '-abc'] = 1;
+$pdo->beginTransaction();
+$intelXp = awardNewProgressClaims($pdo, $userId, $intelBefore, $intelAfter);
+$pdo->commit();
+expect($intelXp === 30, 'seven Intel ticks award exactly 30 XP (daily limit 6); actual=' . $intelXp);
+$pdo->beginTransaction();
+$intelAgain = awardNewProgressClaims($pdo, $userId, $intelBefore, $intelAfter);
+$pdo->commit();
+expect($intelAgain === 0, 'repeating the same Intel ticks never awards XP twice');
+$pdo->beginTransaction();
+$intelSame = awardNewProgressClaims($pdo, $userId, ['guide-checks' => ['intel-test-item-1-abc' => 1]], ['guide-checks' => ['intel-test-item-1-abc' => 1]]);
+$pdo->commit();
+expect($intelSame === 0, 'an already known Intel tick awards nothing');
+
+echo "Progression v2 claim integration passed: 11 assertions.\n";

@@ -1,0 +1,32 @@
+name: Staging database status and backup (read-only on data)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/staging-db-status.yml'
+      - 'backend/scripts/staging_db_status.php'
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      CLOUD86_SSH_HOST: ${{ secrets.CLOUD86_SSH_HOST }}
+      CLOUD86_SSH_USER: ${{ secrets.CLOUD86_SSH_USER }}
+      CLOUD86_SSH_KEY: ${{ secrets.CLOUD86_SSH_KEY }}
+      CLOUD86_SSH_KNOWN_HOSTS: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report migration status and make a verified backup (no data changes)
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CLOUD86_SSH_KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$CLOUD86_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts; chmod 600 ~/.ssh/known_hosts
+          O="-4 -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
+          scp $O backend/scripts/staging_db_status.php backend/scripts/backup_phase4_database.php "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST:/tmp/"
+          echo "== status"; ssh $O "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php /tmp/staging_db_status.php'
+          echo "== backup"; ssh $O "$CLOUD86_SSH_USER@$CLOUD86_SSH_HOST" 'php /tmp/backup_phase4_database.php | sed -E "s#(/home|/var)[^ ]*/#…/#g"; rm -f /tmp/staging_db_status.php /tmp/backup_phase4_database.php'

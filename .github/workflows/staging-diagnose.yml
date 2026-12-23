@@ -1,0 +1,103 @@
+name: Staging diagnose (read-only)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/staging-diagnose.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: HTTP checks
+        run: |
+          for p in / /players.js /player-hub/players.js /player-hub/players.css /socialboost-content.js /socialboost-content.css /api/wiki.json /home.js /app.js /index.html /players; do
+            printf '%s -> ' "$p"; curl -s -o /dev/null -m 30 -w '%{http_code} %{size_download}B %{time_total}s %{content_type}\n' "https://player-test.socialboost.nl$p"
+          done
+          curl -sI -m 30 https://player-test.socialboost.nl/ | head -12
+          curl -s -m 30 https://player-test.socialboost.nl/ | grep -oE '<(script|link)[^>]+(src|href)="[^"]+"' | head -40
+      - name: Home page hang stack
+        run: |
+          mkdir -p /tmp/h && cd /tmp/h && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > h.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
+            const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+            const p = await ctx.newPage();
+            const cdp = await ctx.newCDPSession(p);
+            await cdp.send('Debugger.enable');
+            cdp.on('Debugger.paused', e => { console.log('PAUSED reason', e.reason); e.callFrames.slice(0, 10).forEach(f => console.log('   ', f.functionName || '(anon)', f.url.split('/').slice(-2).join('/'), f.location.lineNumber + 1)); });
+            p.goto('https://player-test.socialboost.nl/', { waitUntil: 'commit', timeout: 40000 }).catch(() => {});
+            for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 7000)); await cdp.send('Debugger.pause').catch(e => console.log('pause err', e.message)); await new Promise(r => setTimeout(r, 1500)); await cdp.send('Debugger.resume').catch(() => {}); }
+            await b.close();
+          })();
+          JS
+          timeout 100 node h.cjs || echo "exit $?"
+      - name: Mobile gate replica
+        run: |
+          cd /tmp/b 2>/dev/null || { mkdir -p /tmp/b && cd /tmp/b && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1; }
+          cat > m.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch({ headless: true });
+            const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'nl-NL' });
+            const p = await ctx.newPage();
+            const log = [];
+            p.on('pageerror', e => log.push('PAGEERROR ' + e.message.slice(0, 200)));
+            p.on('response', r => { if (r.status() >= 400) log.push('HTTP' + r.status() + ' ' + r.url().slice(0, 100)); });
+            const t0 = Date.now();
+            const r = await p.goto('https://player-test.socialboost.nl/#/players', { waitUntil: 'networkidle', timeout: 60000 }).catch(e => { log.push('GOTO ' + e.message.slice(0, 100)); return null; });
+            console.log('goto done ms', Date.now() - t0, r && r.status());
+            for (let i = 0; i < 6; i++) {
+              await new Promise(x => setTimeout(x, 3000));
+              const i2 = await Promise.race([p.evaluate(() => ({ path: location.pathname, hash: location.hash, hub: !!document.querySelector('.sb-playerhub'), extra: typeof EXTRA_PAGES !== 'undefined' && !!EXTRA_PAGES.players, title: document.title, dialogs: document.querySelectorAll('dialog[open]').length })), new Promise(x => setTimeout(() => x({ hung: true }), 4000))]);
+              console.log('t+' + (i + 1) * 3 + 's', JSON.stringify(i2));
+            }
+            for (let a = 0; a < 3; a++) { if (await p.locator('dialog[open]').count() === 0) break; await p.keyboard.press('Escape').catch(() => {}); await new Promise(x => setTimeout(x, 350)); }
+            const cta = p.locator('.sb-ph-workspace-map').first();
+            const vis = await cta.isVisible().catch(() => false);
+            console.log('cta visible', vis, 'count', await p.locator('.sb-ph-workspace-map').count());
+            if (vis) { const href = await cta.getAttribute('href').catch(() => null); console.log('cta href', href); await cta.click(); await new Promise(x => setTimeout(x, 1500)); }
+            console.log('after', JSON.stringify(await p.evaluate(() => ({ path: location.pathname, hash: location.hash, hubs: document.querySelectorAll('.sb-playerhub').length, view: (document.querySelector('.sb-playerhub') || { dataset: {} }).dataset.hubView, title: document.title }))));
+            log.slice(0, 15).forEach(l => console.log('  ', l));
+            await b.close();
+          })();
+          JS
+          timeout 120 node m.cjs || echo "exit $?"
+      - name: Browser check
+        run: |
+          mkdir -p /tmp/b && cd /tmp/b && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          cat > d.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
+            for (const url of ['https://player-test.socialboost.nl/#/players', 'https://player-test.socialboost.nl/#/glitches', 'https://player-test.socialboost.nl/']) {
+              const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+              const p = await ctx.newPage();
+              const log = [];
+              p.on('pageerror', e => log.push('PAGEERROR ' + e.message.slice(0, 200)));
+              p.on('console', m => { if (m.type() === 'error') log.push('CONSOLE ' + m.text().slice(0, 200)); });
+              p.on('requestfailed', r => log.push('REQFAIL ' + r.url().slice(0, 120) + ' ' + (r.failure() && r.failure().errorText)));
+              p.on('response', r => { if (r.status() >= 400) log.push('HTTP' + r.status() + ' ' + r.url().slice(0, 120)); });
+              await p.route(/\.(mp4|webm)(\?|$)/, r => r.abort());
+              let status = 'n/a';
+              try { const r = await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }); status = r.status(); } catch (e) { log.push('GOTO ' + e.message.slice(0, 160)); }
+              await new Promise(r => setTimeout(r, 12000));
+              let info = {};
+              try {
+                info = await Promise.race([p.evaluate(() => ({ href: location.href, ready: document.readyState, hub: !!document.querySelector('.sb-playerhub'), viewLen: (document.querySelector('#view') || {}).innerHTML ? document.querySelector('#view').innerHTML.length : -1, title: document.title, body: document.body.innerText.slice(0, 160) })), new Promise(r => setTimeout(() => r({ hung: true }), 15000))]);
+              } catch (e) { info = { evalError: e.message.slice(0, 120) }; }
+              console.log('==', url, 'status', status, JSON.stringify(info));
+              log.slice(0, 25).forEach(l => console.log('  ', l));
+              await ctx.close().catch(() => {});
+            }
+            await b.close();
+          })();
+          JS
+          timeout 240 node d.cjs || echo "browser step exit $?"

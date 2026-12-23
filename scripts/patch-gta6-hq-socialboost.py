@@ -312,6 +312,86 @@ if "/* The desktop sidebar is hidden on phones; keep Library and Online reachabl
     css += "\n" + mobile_css
 css_path.write_text(css, encoding="utf-8")
 
-print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching and mobile Library/Online navigation.")
+# Add the SocialBoost Content hub without changing the upstream repository.
+content_nav_link = '''          <a href="#/content" data-route="content"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Content</a>'''
+if 'href="#/content" data-route="content"' not in index:
+    intel_anchor = '<a href="#/intel" data-route="intel">'
+    if index.count(intel_anchor) != 1:
+        raise SystemExit("Expected exactly one Intel navigation link; refusing to insert Content navigation.")
+    index = index.replace(intel_anchor, content_nav_link + "\n          " + intel_anchor, 1)
+
+content_css_tag = '  <link rel="stylesheet" href="socialboost-content.css">\n'
+if 'href="socialboost-content.css"' not in index:
+    if index.count("</head>") != 1:
+        raise SystemExit("Expected exactly one </head> while adding Content styles.")
+    index = index.replace("</head>", content_css_tag + "</head>", 1)
+
+content_script_tag = '<script src="socialboost-content.js"></script>'
+if content_script_tag not in index:
+    # Upstream revisions may add query strings, attributes or defer to more.js.
+    # Match the actual script element instead of requiring one exact literal.
+    more_script = re.search(r"""<script\b[^>]*src=["'][^"']*more\.js(?:\?[^"']*)?["'][^>]*>\s*</script>""", index, flags=re.IGNORECASE)
+    if not more_script:
+        raise SystemExit("Could not find the more.js script element; refusing to register Content route.")
+    index = index[:more_script.end()] + "\n    " + content_script_tag + index[more_script.end():]
+
+content_source_dir = Path(__file__).resolve().parent
+for filename in ("socialboost-content.js", "socialboost-content.css"):
+    source = content_source_dir / filename
+    if not source.is_file():
+        raise SystemExit(f"Missing SocialBoost Content source asset: {source}")
+    (ui / filename).write_bytes(source.read_bytes())
+
+index_path.write_text(index, encoding="utf-8")
+
+# Dutch is the default language of SocialBoost. The upstream interface already
+# has a translation system (ui/i18n.js); add Nederlands as a table and make it the
+# language used when the reader has not chosen one. Reader choices stay respected.
+i18n_path = ui / "i18n.js"
+i18n = i18n_path.read_text(encoding="utf-8")
+if "['nl', 'Nederlands'" not in i18n:
+    en_row = "    ['en', 'English', 'English', 'ltr'],\n"
+    if i18n.count(en_row) != 1:
+        raise SystemExit("Could not find the English language row in ui/i18n.js; refusing to add Dutch.")
+    i18n = i18n.replace(en_row, "    ['nl', 'Nederlands', 'Dutch', 'ltr'],\n" + en_row, 1)
+    fallback = re.search(r"(function systemLanguage\(\) \{)(.*?)(\n  \})", i18n, flags=re.DOTALL)
+    if not fallback:
+        raise SystemExit("Could not find systemLanguage() in ui/i18n.js; refusing to set Dutch default.")
+    i18n = i18n[:fallback.start(2)] + "\n    return 'nl';" + i18n[fallback.end(2):]
+i18n_path.write_text(i18n, encoding="utf-8")
+for name in ("core.js", "explore.js"):
+    path = ui / name
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("'Same as the system'", "'Default (Dutch)'"), encoding="utf-8")
+lang_dir = ui / "lang"
+lang_dir.mkdir(exist_ok=True)
+nl_source = Path(__file__).resolve().parent / "lang" / "nl.js"
+if not nl_source.is_file():
+    raise SystemExit(f"Missing Dutch language table: {nl_source}")
+nl_text = nl_source.read_text(encoding="utf-8")
+nl_text = nl_text.rstrip().rstrip(";")
+nl_text += ',\n "Default (Dutch)": "Standaard (Nederlands)"\n};\n' if False else ";\n"
+(lang_dir / "nl.js").write_text(nl_text, encoding="utf-8")
+
+# Cache busting: upstream script and stylesheet names carry no version, so returning readers keep
+# stale files (e.g. an old i18n.js without Dutch). Add a build stamp to every local reference.
+import time as _time
+_stamp = _time.strftime("%Y%m%d%H%M", _time.gmtime())
+index_path = ui / "index.html"
+index_html = index_path.read_text(encoding="utf-8")
+def _bust(match):
+    url = match.group(2)
+    if "?" in url or url.startswith(("http:", "https:", "//", "data:")):
+        return match.group(0)
+    return f'{match.group(1)}{url}?v={_stamp}{match.group(3)}'
+index_html = re.sub(r'(<script[^>]*\ssrc=")([^"]+\.js)(")', _bust, index_html)
+index_html = re.sub(r'(<link[^>]*\shref=")([^"]+\.css)(")', _bust, index_html)
+index_path.write_text(index_html, encoding="utf-8")
+i18n_text = i18n_path.read_text(encoding="utf-8")
+if "/lang/${c}.js?v=" not in i18n_text:
+    i18n_text = i18n_text.replace("s.src = `/lang/${c}.js`;", "s.src = `/lang/${c}.js?v=" + _stamp + "`;")
+    i18n_path.write_text(i18n_text, encoding="utf-8")
+
+print("Patched GTA 6 HQ web source: SocialBoost branding, consent, Discord removal, Outfits navigation, direct GTA Online mode switching, mobile game navigation and Content hub.")
 
 # Trigger production verification of the canonical www.socialboost.nl virtual host.

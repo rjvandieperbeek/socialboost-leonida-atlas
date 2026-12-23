@@ -34,7 +34,8 @@ try {
     }
     $required = [
         'player_follows' => ['follower_user_id','followed_user_id','created_at'],
-        'player_favorites' => ['user_id','favorite_user_id','created_at']
+        'player_favorites' => ['user_id','favorite_user_id','created_at'],
+        'player_blocks' => ['blocker_user_id','blocked_user_id','created_at']
     ];
     foreach ($required as $table => $columns) {
         $check = $pdo->query('SHOW COLUMNS FROM `' . $table . '`');

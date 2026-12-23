@@ -1,0 +1,9 @@
+{
+  "_readme": "Eigenaar-regels voor de dagelijkse clipfeed (scripts/build_clips_feed.py). Voeg video-ID's of kanaalnamen toe aan de blokkeerlijsten om ze te verbergen. 'pinned' zet clips bovenaan. 'allowedChannels' laat clips van die makers altijd door.",
+  "blockedVideoIds": [],
+  "blockedChannels": [],
+  "allowedChannels": [],
+  "pinned": [],
+  "maxItems": 80,
+  "maxAgeDays": 120
+}
