@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xpbeats00-sudo/gta6-hq
-          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          ref: a49c95947dea9c1c6e7de5c44e4701bf8829982e
           path: gta6-hq-source
           persist-credentials: false
 
@@ -206,6 +206,47 @@ jobs:
           ls -la gta6-hq-source/site/api | head -20
           grep -q 'id="sb-clean-urls"' gta6-hq-source/site/index.html || { echo "::error::Clean URL runtime missing from index.html"; exit 1; }
           for file in gta6-hq-source/site/app.js gta6-hq-source/site/shell.js gta6-hq-source/site/more.js gta6-hq-source/site/home.js; do node --check "$file" || { echo "::error::Clean URL transform broke $file"; exit 1; }; done
+
+      - name: Add app shell (installable web app, Downloads and Updates pages)
+        run: python3 socialboost-ui/scripts/add-site-extras.py gta6-hq-source/site
+
+      - name: Browser check of the built site (before anything is deployed)
+        run: |
+          S=$PWD/gta6-hq-source/site
+          (cd $S && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p /tmp/pw && npm install --prefix /tmp/pw playwright@1.58.2 >/dev/null 2>&1
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium >/dev/null 2>&1
+          mkdir -p shots
+          NODE_PATH=/tmp/pw/node_modules node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const b = await chromium.launch(); let bad = 0;
+            for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
+              const pg = await (await b.newContext({ viewport, locale: 'nl-NL', serviceWorkers: 'block' })).newPage();
+              const errs = []; pg.on('pageerror', e => errs.push(e.message));
+              for (const [route, sel] of [['players', '.sb-playerhub'], ['downloads', '.sb-app-grid'], ['updates', '.sb-app-card'], ['map', '#view']]) {
+                await pg.goto('http://127.0.0.1:8123/#/' + route, { waitUntil: 'networkidle', timeout: 60000 });
+                const ok = await pg.waitForSelector(sel, { timeout: 20000 }).then(() => true, () => false);
+                await pg.waitForTimeout(1500);
+                const wide = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+                await pg.screenshot({ path: 'shots/' + name + '-' + route + '.png' });
+                console.log(name, route, 'ok=' + ok, 'overflow=' + wide, 'errors=' + errs.length, errs.slice(0, 3).join(' | '));
+                if (!ok) bad++;
+              }
+              if (errs.length) bad++;
+              await pg.context().close();
+            }
+            await b.close(); process.exit(bad ? 1 : 0);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-check-shots
+          path: shots/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload staging build artifact
         uses: actions/upload-artifact@v4
