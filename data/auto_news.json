@@ -1,6 +1,48 @@
 {
-  "updatedAt": "2026-12-23T16:01:07.836776+00:00",
+  "updatedAt": "2026-12-23T19:39:52.561552+00:00",
   "items": [
+    {
+      "id": "https://www.polygon.com/gta-6-four-horses-mystery-monument-leonidan-supremacy/",
+      "title": "Four horses mystery walkthrough in GTA 6",
+      "summary": "Here's how to complete the four horses mystery in GTA 6 and where to find the clues to solve it.",
+      "publishedAt": "2026-12-23T19:23:08+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "Polygon",
+      "channelName": "Polygon",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.polygon.com/gta-6-four-horses-mystery-monument-leonidan-supremacy/",
+      "verificationStatus": "Nieuwsbron"
+    },
+    {
+      "id": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/",
+      "title": "Which VIP guests should you pick during 'Headliners' in GTA 6?",
+      "summary": "Here's a breakdown on which VIPs are the best choices in the GTA 6 \"Headliners\" mission.",
+      "publishedAt": "2026-12-23T17:05:16+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "Polygon",
+      "channelName": "Polygon",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.polygon.com/gta-6-headliners-vip-club-guests-who-to-pick/",
+      "verificationStatus": "Nieuwsbron"
+    },
+    {
+      "id": "https://www.gamesradar.com/games/grand-theft-auto/the-most-impressive-part-of-gta-6-according-to-other-game-developers-this-will-probably-be-the-last-game-of-its-kind/",
+      "title": "The most impressive part of GTA 6, according to other game developers",
+      "summary": "What game devs think of Grand Theft Auto 6",
+      "publishedAt": "2026-12-23T17:00:00+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "GamesRadar",
+      "channelName": "GamesRadar",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/grand-theft-auto/the-most-impressive-part-of-gta-6-according-to-other-game-developers-this-will-probably-be-the-last-game-of-its-kind/",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.polygon.com/gta-6-tattoo-magazine-locations-where-to-find/",
       "title": "All tattoo magazine locations in GTA 6",
@@ -797,48 +839,6 @@
       "channelName": "GameSpot",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.gamespot.com/articles/the-rock-would-love-to-be-in-a-gta-movie-but-will-it-ever-happen/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/gta-6-and-zelda-basically-carried-the-us-gaming-industry-through-november/",
-      "title": "GTA 6 And Zelda Basically Carried The US Gaming Industry Through November",
-      "summary": "Grand Theft Auto 6 being the best-selling game of the year is news as surprising as finding out water is wet, but  how  big was it, exactly? According to new data from Circana's Mat Piscatella, GTA 6--and Nintendo's The Legend of Zelda: Ocarina of Time remake-",
-      "publishedAt": "2026-12-17T14:00:00+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "GameSpot",
-      "channelName": "GameSpot",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.gamespot.com/articles/gta-6-and-zelda-basically-carried-the-us-gaming-industry-through-november/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.eurogamer.net/grand-theft-auto-6-biggest-launch-in-us-history-circana-november-report",
-      "title": "Surprising no one, GTA 6 had the biggest video game launch in US history - and it lifted up every other segment of the industry along with it, too",
-      "summary": "Grand Theft Auto 6  was not only the best-selling video in the US in November 2026 - and the best-selling title released in 2026 altogether - it also broke industry records by claiming the biggest video game launch  in US history , based on dollar sales.    Re",
-      "publishedAt": "2026-12-17T14:00:00+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "Eurogamer",
-      "channelName": "Eurogamer",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.eurogamer.net/grand-theft-auto-6-biggest-launch-in-us-history-circana-november-report",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.eurogamer.net/gta-6-lucia-caminos-no-one-way-to-be-latina",
-      "title": "GTA 6's Lucia Caminos shows us there is no one way to be Latina",
-      "summary": "Lucia Caminos is the grand star of  Grand Theft Auto 6 . Even when I'm not playing as her, she can't escape Jason Duval's – and, by proxy, my own – thoughts. In the early hours of the game I play as her partner Jason, for instance, and as him, I fix the stairs",
-      "publishedAt": "2026-12-17T13:29:40+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "Eurogamer",
-      "channelName": "Eurogamer",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.eurogamer.net/gta-6-lucia-caminos-no-one-way-to-be-latina",
       "verificationStatus": "Nieuwsbron"
     }
   ]
