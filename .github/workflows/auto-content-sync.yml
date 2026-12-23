@@ -233,7 +233,7 @@ jobs:
             for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
               const pg = await (await b.newContext({ viewport, locale: 'nl-NL', serviceWorkers: 'block' })).newPage();
               const errs = []; pg.on('pageerror', e => errs.push(e.message));
-              for (const [route, sel] of [['players', '.sb-playerhub'], ['downloads', '.sb-app-grid'], ['updates', '.sb-app-card'], ['map', '#view']]) {
+              for (const [route, sel] of [['players', '.sb-playerhub'], ['downloads', '.sb-dl-grid'], ['updates', '.sb-dl-release'], ['map', '#view']]) {
                 await pg.goto('http://127.0.0.1:8123/#/' + route, { waitUntil: 'networkidle', timeout: 60000 });
                 const ok = await pg.waitForSelector(sel, { timeout: 20000 }).then(() => true, () => false);
                 await pg.waitForTimeout(1500);
