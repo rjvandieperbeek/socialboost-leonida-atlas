@@ -5340,3 +5340,4 @@ html body .ld-today .c1 #player-overview .sb-ph-onboarding-grid{grid-template-co
 
 /* Opening a block must not move the page: the browser would otherwise keep an element below it in place and scroll past what was just opened. */
 .sb-playerhub,.sb-playerhub *{overflow-anchor:none}
+.sb-playerhub #sb-ph-owner-tools{scroll-margin-top:140px}
