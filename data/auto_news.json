@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-23T14:38:04.876871+00:00",
+  "updatedAt": "2026-12-23T14:50:29.645048+00:00",
   "items": [
+    {
+      "id": "https://www.polygon.com/gta-6-tattoo-magazine-locations-where-to-find/",
+      "title": "All tattoo magazine locations in GTA 6",
+      "summary": "To unlock tattoos in GTA 6, you'll need to find their respective magazines around Leonida. Here's where to find every tattoo magazine.",
+      "publishedAt": "2026-12-23T14:37:50+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "Polygon",
+      "channelName": "Polygon",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.polygon.com/gta-6-tattoo-magazine-locations-where-to-find/",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.ign.com/articles/gta-6-actor-harassment-bookie-ike-mike-forbs",
       "title": "GTA 6 Boobie Ike Actor Says He's Received Death Threats for the Way His Character Treats Lucia",
@@ -825,20 +839,6 @@
       "channelName": "Eurogamer",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.eurogamer.net/gta-6-lucia-caminos-no-one-way-to-be-latina",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/people-are-using-sticky-bomb-covered-deer-as-weapons-in-gta-6-and-its-carnage/",
-      "title": "People Are Using Sticky-Bomb-Covered Deer As Weapons In GTA 6, And It’s Carnage",
-      "summary": "There are certain areas in  Grand Theft Auto 6  where you can't draw a weapon. Some of those include safe houses, bars, and nightclubs. Now, a video showing a pretty inventive workaround is making the rounds on social media, and the results are equal parts hil",
-      "publishedAt": "2026-12-16T16:14:06+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "GameSpot",
-      "channelName": "GameSpot",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.gamespot.com/articles/people-are-using-sticky-bomb-covered-deer-as-weapons-in-gta-6-and-its-carnage/",
       "verificationStatus": "Nieuwsbron"
     }
   ]
