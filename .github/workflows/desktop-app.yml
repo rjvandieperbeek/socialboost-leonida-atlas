@@ -23,7 +23,7 @@ jobs:
             args: --bundles nsis
             out: target/release/bundle/nsis/*.exe
             name: SocialBoost-Leonida-Windows-Setup.exe
-          - os: macos-15-intel
+          - os: macos-14
             args: --target universal-apple-darwin --bundles dmg
             out: target/universal-apple-darwin/release/bundle/dmg/*.dmg
             name: SocialBoost-Leonida-Mac.dmg
