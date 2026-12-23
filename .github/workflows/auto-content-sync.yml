@@ -210,6 +210,15 @@ jobs:
       - name: Add app shell (installable web app, Downloads and Updates pages)
         run: python3 socialboost-ui/scripts/add-site-extras.py gta6-hq-source/site
 
+      - name: Screenshots of the built site for the Downloads page
+        run: |
+          S=$PWD/gta6-hq-source/site
+          (cd $S && python3 -m http.server 8124 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p /tmp/pw && npm install --prefix /tmp/pw playwright@1.58.2 >/dev/null 2>&1
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium >/dev/null 2>&1
+          NODE_PATH=/tmp/pw/node_modules node socialboost-ui/scripts/app-screenshots.cjs http://127.0.0.1:8124 $S/app-img
+          test -s $S/app-img/map.jpg && test -s $S/app-img/players.jpg
+
       - name: Browser check of the built site (before anything is deployed)
         run: |
           S=$PWD/gta6-hq-source/site
