@@ -1,7 +1,7 @@
 # Video-generator (TikTok en YouTube Shorts)
 
 Maakt automatisch een Nederlandse en Engelse verticale video (1080x1920, 20-25 s) uit `auto_news.json` en `auto_clips.json`
-(branch `feature/auto-gta6-content`). Draait als GitHub Action, niet op de hosting. Plaatst zelf niets.
+(branch `feature/auto-gta6-content`). Draait als GitHub Action, niet op de hosting. Plaatst zelf niets; uploaden naar YouTube: zie `docs/YOUTUBE-UPLOAD.md`.
 
 - **Schema:** `23 7,16 * * *` (UTC), dus 08:23 en 17:23 in de winter.
 - **Geen dubbele video's:** gebruikte ID's staan in `state.json` op branch `video-generator-state`.

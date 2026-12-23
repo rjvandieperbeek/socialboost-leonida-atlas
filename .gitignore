@@ -29,3 +29,14 @@ exports/
 leonida-atlas-backup-*.json
 .worktrees/
 .superpowers/
+
+# Google / YouTube OAuth files (the values belong in GitHub Secrets)
+client_secret*.json
+client_id*.json
+*credentials*.json
+*oauth*.json
+token.json
+token_*.json
+*_token.json
+*refresh_token*
+*.pickle
