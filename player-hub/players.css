@@ -5337,3 +5337,6 @@ body.is-paused .sb-bnav{display:none!important}
 .sb-playerhub .sb-ph-tabs{background:#0a1226!important}
 html body .sb-playerhub .sb-ph-tabs{box-shadow:0 -10px 0 #0a1226,0 10px 0 #0a1226!important}
 html body .ld-today .c1 #player-overview .sb-ph-onboarding-grid{grid-template-columns:minmax(0,1fr)!important}
+
+/* Opening a block must not move the page: the browser would otherwise keep an element below it in place and scroll past what was just opened. */
+.sb-playerhub,.sb-playerhub *{overflow-anchor:none}
