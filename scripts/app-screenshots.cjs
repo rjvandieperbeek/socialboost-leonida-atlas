@@ -16,6 +16,7 @@ const [base, out] = process.argv.slice(2);
     await pg.waitForTimeout(6000);
     await pg.keyboard.press('Escape');
     await pg.addStyleTag({ content: '#sb-consent,[id^="sb-consent"],[class*="sb-consent"],#sb-app-banner{display:none!important}' });
+    await pg.evaluate(() => document.querySelectorAll('dialog').forEach((d) => d.remove()));
     await pg.waitForTimeout(1500);
     await pg.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 82 });
     await ctx.close();

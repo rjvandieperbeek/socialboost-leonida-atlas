@@ -77,7 +77,7 @@
 
     const hero = h('section', 'sb-dl-hero');
     const copy = h('div', 'sb-dl-copy');
-    const title = h('h1'); title.append(h('span', '', s.title1), h('em', '', s.title2));
+    const title = h('h1'); title.append(h('span', '', s.title1 + ' '), h('em', '', s.title2));
     const cta = h('div', 'sb-dl-cta');
     if (mine === 'windows' && d.app.windows) cta.appendChild(downloadButton(d, 'windows', s.getWin));
     else if (mine === 'mac' && d.app.mac) cta.appendChild(downloadButton(d, 'mac', s.getMac));

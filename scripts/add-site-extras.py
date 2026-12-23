@@ -15,6 +15,15 @@ shutil.copytree(src / 'app-icons', site / 'app-icons', dirs_exist_ok=True)
 for name in ('socialboost-app.js', 'socialboost-app.css'):
     shutil.copy(src / name, site / 'scripts' / name)
 
+# Upstream shows a one-time pop-up about its own partner; that is not a SocialBoost partnership, so switch it off
+# in the built site (credits and sources stay). Fails loudly if upstream changes the function.
+core = site / 'core.js'
+js = core.read_text(encoding='utf-8')
+mark = 'function showCollaborator() {'
+if mark + ' return;' not in js:
+    assert js.count(mark) == 1, 'showCollaborator() not found in core.js'
+    core.write_text(js.replace(mark, mark + ' return;', 1), encoding='utf-8')
+
 index = site / 'index.html'
 html = index.read_text(encoding='utf-8')
 ver = time.strftime('%Y%m%d%H%M', time.gmtime())
