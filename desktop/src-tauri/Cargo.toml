@@ -1,0 +1,16 @@
+[package]
+name = "socialboost-leonida"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+open = "5"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
