@@ -650,6 +650,35 @@ function progressionMissionList(PDO $pdo, int $userId, string $periodType): arra
     return ['periodKey'=>$period['key'],'resetAt'=>$period['resetAt'],'missions'=>$items];
 }
 
+function sbDownloads(string $method): void {
+    $file = sbPrivateDir() . '/downloads.json';
+    if ($method === 'POST') {
+        requireOrigin();
+        $platform = (string)(requestJson()['platform'] ?? '');
+        if (!in_array($platform, ['windows', 'mac', 'web'], true)) fail(400, 'INVALID_PLATFORM', 'Unknown platform.');
+    } elseif ($method !== 'GET') {
+        fail(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
+    }
+    $h = @fopen($file, 'c+');
+    if (!$h || !flock($h, LOCK_EX)) fail(503, 'COUNTER_UNAVAILABLE', 'Counter is unavailable.');
+    $data = json_decode((string)stream_get_contents($h), true);
+    if (!is_array($data)) $data = ['counts' => [], 'day' => '', 'salt' => '', 'seen' => []];
+    if ($method === 'POST') {
+        $day = gmdate('Y-m-d');
+        if (($data['day'] ?? '') !== $day) { $data['day'] = $day; $data['salt'] = bin2hex(random_bytes(16)); $data['seen'] = []; }
+        // One count per visitor, platform and day; the hash uses a salt that is thrown away every day.
+        $key = hash('sha256', $data['salt'] . '|' . ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '') . '|' . $platform);
+        if (!isset($data['seen'][$key]) && count($data['seen']) < 5000) {
+            $data['seen'][$key] = 1;
+            $data['counts'][$platform] = (int)($data['counts'][$platform] ?? 0) + 1;
+            ftruncate($h, 0); rewind($h); fwrite($h, json_encode($data));
+        }
+    }
+    flock($h, LOCK_UN); fclose($h);
+    $counts = $data['counts'] ?? [];
+    respond(200, ['ok' => true, 'data' => ['total' => (int)array_sum($counts), 'counts' => (object)$counts]]);
+}
+
 function routePath(): string {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     return rtrim($path, '/');
@@ -772,6 +801,8 @@ function communityCleanShare(array $data): array {
 if (!defined('SB_PLAYERHUB_TESTING')) {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = routePath();
+// Download counter: real clicks only, kept in a private file (no database, no IP addresses stored).
+if ($path === '/api/v1/downloads') sbDownloads($method);
 $pdo = db();
 $config = appConfig();
 

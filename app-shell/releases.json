@@ -1,0 +1,16 @@
+{
+  "web": { "version": "1.2.0" },
+  "app": {
+    "version": "0.1.0",
+    "windows": "https://github.com/rjvandieperbeek/socialboost-leonida-atlas/releases/download/app-v0.1.0/SocialBoost-Leonida-Windows-Setup.exe",
+    "mac": "https://github.com/rjvandieperbeek/socialboost-leonida-atlas/releases/download/app-v0.1.0/SocialBoost-Leonida-Mac.dmg"
+  },
+  "releases": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-23",
+      "nl": { "title": "Nieuwe kaartdata en SocialBoost als app", "points": ["Kaart bijgewerkt naar GTA 6 HQ 0.4.2: 10.603 pins, preciezer geplaatst", "Game-update 01.003.001 en 22 nieuwsberichten verwerkt", "SocialBoost is te installeren op telefoon en computer", "Preview van de Windows- en Mac-app"] },
+      "en": { "title": "New map data and SocialBoost as an app", "points": ["Map updated to GTA 6 HQ 0.4.2: 10,603 pins, placed more precisely", "Game update 01.003.001 and 22 news entries added", "Install SocialBoost on your phone or computer", "Preview of the Windows and Mac app"] }
+    }
+  ]
+}

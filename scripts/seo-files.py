@@ -7,7 +7,7 @@ Without --index the robots.txt blocks all crawlers (test/staging hosts).
 import argparse, datetime, pathlib
 
 ROUTES = ['', 'map', 'manual', 'players', 'leonida-start', 'glitches', 'socialboost-intel',
-          'tracker', 'trophies', 'challenges', 'community', 'premium']
+          'tracker', 'trophies', 'challenges', 'community', 'premium', 'downloads', 'updates']
 
 ap = argparse.ArgumentParser()
 ap.add_argument('site'); ap.add_argument('--base', required=True); ap.add_argument('--index', action='store_true')
