@@ -2283,7 +2283,11 @@
       window.__sbSetScreen?.('profile', { scroll: false });
       const panel = document.getElementById('sb-ph-settings-panel'); if (panel) panel.open = true;
       const account = document.getElementById('player-account');
-      if (account?.classList.contains('is-folded') && account.nextElementSibling?.classList.contains('sb-ph-fold-toggle')) account.nextElementSibling.click();
+      if (account?.classList.contains('is-folded')) {
+        account.classList.remove('is-folded');
+        const more = account.nextElementSibling;
+        if (more?.classList.contains('sb-ph-fold-toggle')) { more.textContent = 'Minder tonen'; more.setAttribute('aria-expanded', 'true'); }
+      }
       window.setTimeout(() => ownerTools?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 250);
     });
     ownerSearch?.addEventListener('input', renderOwnerUsers);
@@ -3708,6 +3712,7 @@
       }
       const inHub = e.target.closest && e.target.closest('.sb-playerhub');
       if (!inHub) return;
+      if (e.target.closest('#sb-ph-newplayers-all')) return; // this button moves the page on purpose
       const y = window.scrollY;
       const hash = window.location.hash;
       const until = Date.now() + 2000;
