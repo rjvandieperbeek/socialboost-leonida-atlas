@@ -58,3 +58,4 @@
 #sb-app-banner a{color:#ff8fbf;font-weight:700}
 #sb-app-banner button{background:none;border:0;color:#fff;cursor:pointer;font-size:14px;padding:4px}
 body.is-paused #sb-app-banner{display:none}
+@media (min-width:901px){#sb-app-banner{left:auto;right:20px;transform:none;bottom:20px}}
