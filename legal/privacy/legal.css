@@ -1,0 +1,13 @@
+@font-face{font-family:Montserrat;src:url(/assets/leonida-design/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Montserrat;src:url(/assets/leonida-design/montserrat-italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#0a1226}body{margin:0;color:#d7dcee;font:16px/1.7 Montserrat,system-ui,sans-serif}
+a{color:#ffc46b}a:focus-visible,button:focus-visible{outline:3px solid #1ee3d3;outline-offset:3px;border-radius:6px}
+header{position:sticky;top:0;z-index:2;background:#0a1226;border-bottom:1px solid rgba(255,255,255,.1)}
+.bar{max-width:1000px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:#fff;text-decoration:none;font-weight:900;line-height:1.1}.brand img{height:38px;width:auto}.brand em{display:block;color:#ff8a1f;font-size:13px}
+.lang{display:flex;padding:4px;border:1px solid rgba(255,255,255,.18);border-radius:999px}.lang button{min-width:44px;min-height:36px;border:0;border-radius:999px;background:none;color:#fff;font:800 14px Montserrat,system-ui,sans-serif;cursor:pointer}.lang button[aria-pressed=true]{background:#ff8a1f;color:#140d26}
+.hero{background:linear-gradient(90deg,rgba(8,12,28,.97),rgba(10,14,34,.84) 55%,rgba(20,12,40,.4)),url(/assets/leonida-design/hero-art.jpg) center 30%/cover}
+.hero>div{max-width:1000px;margin:auto;padding:52px 16px 44px}h1{margin:0 0 12px;color:#fff;font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:900;letter-spacing:-.02em}h1 em{display:block;color:#ff8a1f}.hero p{margin:0;max-width:56ch}.date{margin-top:14px!important;font-size:14px;color:#aeb6d0}
+main{max-width:1000px;margin:auto;padding:12px 16px 60px}section{max-width:70ch}h2{margin:36px 0 8px;color:#fff;font-size:22px;line-height:1.25;font-weight:800}p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:22px}li{margin:4px 0}li::marker{color:#ff8a1f}strong{color:#fff}
+footer{border-top:1px solid rgba(255,255,255,.1);padding:24px 16px 40px;font-size:14px;color:#aeb6d0}footer div{max-width:1000px;margin:auto}footer a{margin-right:18px;display:inline-block;padding:6px 0}
+.js [data-l]:not(.on){display:none}

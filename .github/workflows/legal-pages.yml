@@ -1,0 +1,54 @@
+name: Privacy and terms pages
+
+# Adds only /privacy/ and /terms/ to socialboost.nl. Nothing else on the site is changed or deleted.
+on:
+  push:
+    branches: [main]
+    paths: ["legal/**", ".github/workflows/legal-pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: socialboost-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      U: ${{ secrets.CLOUD86_SSH_USER }}
+      S: ${{ secrets.CLOUD86_SSH_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure SSH
+        env:
+          K: ${{ secrets.CLOUD86_SSH_KEY }}
+          H: ${{ secrets.CLOUD86_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$K" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$H" > ~/.ssh/known_hosts && chmod 600 ~/.ssh/known_hosts
+          echo "SSHO=-4 -o ConnectTimeout=20 -i $HOME/.ssh/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+      - name: Upload the two pages
+        run: |
+          set -eu
+          test -s legal/privacy/index.html && test -s legal/terms/index.html
+          ssh $SSHO "$U@$S" 'test -f "$HOME/socialboost.nl/index.html"'
+          for d in privacy terms; do
+            rsync -rtz --chmod=D755,F644 --itemize-changes -e "ssh $SSHO" "legal/$d/" "$U@$S:~/socialboost.nl/$d/"
+          done
+      - name: Verify
+        run: |
+          set -eu
+          sleep 3
+          t() { code=$(curl -sS -L -m 40 -o /tmp/o -w '%{http_code}' "$1"); echo "$1 -> $code"; test "$code" = 200; grep -q "$2" /tmp/o; }
+          t https://socialboost.nl/privacy/ 'canonical" href="https://socialboost.nl/privacy/"'
+          t https://socialboost.nl/privacy 'canonical" href="https://socialboost.nl/privacy/"'
+          t https://socialboost.nl/terms/ 'canonical" href="https://socialboost.nl/terms/"'
+          t https://socialboost.nl/privacy/legal.css hero
+          t https://socialboost.nl/ 'id="sb-clean-urls"'
