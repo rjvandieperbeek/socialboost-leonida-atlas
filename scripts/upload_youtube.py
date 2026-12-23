@@ -90,6 +90,9 @@ def access_token():
     try:
         _, _, body = call(urllib.request.Request(TOKEN_URL, data=data))
     except ApiError as error:
+        print("Let op: Google-code", error.reason, "|", str(error).split("): ", 1)[-1])
+        print("Let op: client-ID gelijk aan Playground:", client_id.startswith("590724305432-3ki2u"), "| zelfde project:", client_id.startswith("590724305432-"), "| volledig:", client_id.endswith(".apps.googleusercontent.com"))
+        print("Let op: secret begint met GOCSPX-:", client_secret.startswith("GOCSPX-"), "| tokenlengte tussen 90 en 120:", 90 <= len(refresh) <= 120)
         hints = {
             "invalid_grant": token_hint(refresh),
             "invalid_client": "YOUTUBE_CLIENT_ID en YOUTUBE_CLIENT_SECRET kloppen niet of horen niet bij elkaar.",
