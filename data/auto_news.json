@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-23T11:39:06.675711+00:00",
+  "updatedAt": "2026-12-23T13:24:25.322904+00:00",
   "items": [
+    {
+      "id": "https://www.ign.com/articles/gta-6-actor-harassment-bookie-ike-mike-forbs",
+      "title": "GTA 6 Boobie Ike Actor Says He's Received Death Threats for the Way His Character Treats Lucia",
+      "summary": "GTA 6's Mike Forbs is the latest actor to receive hate messages over the actions of the fictional character he portrays.",
+      "publishedAt": "2026-12-23T11:30:45+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "IGN",
+      "channelName": "IGN",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.ign.com/articles/gta-6-actor-harassment-bookie-ike-mike-forbs",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-a-once-in-a-generation-title-says-fable-creator-peter-molyneux-i-am-blown-away/",
       "title": "GTA 6 is \"a once in a generation title,\" says Fable creator Peter Molyneux: \"I am blown away\"",
@@ -825,20 +839,6 @@
       "channelName": "GameSpot",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.gamespot.com/articles/people-are-using-sticky-bomb-covered-deer-as-weapons-in-gta-6-and-its-carnage/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.eurogamer.net/the-witcher-4-grand-theft-auto-6-impact",
-      "title": "Between the record-breaking launch of GTA 6 and a renewed love for single-player, CD Projekt Red feels confident in The Witcher 4",
-      "summary": "The Game Awards 2026 showed that there's still a big appetite for single-player games. With  Grand Theft Auto 6  taking home the vast majority of awards it was nominated for - and multiple developers speaking on the continued appeal of single player experience",
-      "publishedAt": "2026-12-16T11:40:30+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "Eurogamer",
-      "channelName": "Eurogamer",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.eurogamer.net/the-witcher-4-grand-theft-auto-6-impact",
       "verificationStatus": "Nieuwsbron"
     }
   ]
