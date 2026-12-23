@@ -1,0 +1,128 @@
+name: YouTube upload (Shorts)
+
+# Uploads a video that video-generator.yml made (a video-* release) to the YouTube channel.
+# Manual by default. Automatic uploads stay off until the repository variable YOUTUBE_AUTO_UPLOAD is "true".
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "controle = test secrets, uploadt niets"
+        type: choice
+        options: [controle, upload]
+        default: controle
+      release:
+        description: "Release, bijv. video-20261222-2132-glitch (leeg = nieuwste)"
+        default: ""
+      language:
+        description: "Taal"
+        type: choice
+        options: [nl, en]
+        default: nl
+      privacy:
+        description: "Zichtbaarheid"
+        type: choice
+        options: [private, unlisted, public]
+        default: private
+      title:
+        description: "Eigen titel (leeg = uit de release)"
+        default: ""
+      description:
+        description: "Eigen beschrijving (leeg = uit de release)"
+        default: ""
+      tags:
+        description: "Eigen tags, met komma's (leeg = uit de release)"
+        default: ""
+      again:
+        description: "Ook uploaden als deze video al is geüpload"
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: ["Faceless video generator (TikTok + Shorts)"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write # reads the release and adds the "already uploaded" marker
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  youtube:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.YOUTUBE_AUTO_UPLOAD == 'true' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODE: ${{ inputs.mode || 'upload' }}
+      LANGUAGE: ${{ inputs.language || 'nl' }}
+      PRIVACY: ${{ inputs.privacy || 'private' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Get the video
+        id: video
+        if: env.MODE == 'upload'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+          AGAIN: ${{ inputs.again }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          tag="$RELEASE"
+          if [ -z "$tag" ]; then
+            tag=$(gh release list --limit 100 --json tagName,createdAt \
+              -q '[.[] | select(.tagName | startswith("video-"))] | sort_by(.createdAt) | last | .tagName // ""')
+          fi
+          if ! [[ "$tag" =~ ^video-[A-Za-z0-9-]+$ ]]; then
+            echo "::error::Geen geldige video-release gevonden."; exit 1
+          fi
+          echo "Release: $tag"
+          # The hub video is the same file every time; YouTube should not get it on a schedule.
+          if [ "$EVENT" = workflow_run ] && [[ "$tag" == *-hub ]]; then
+            echo "Hub-video: automatisch overgeslagen."; exit 0
+          fi
+          marker="youtube_uploaded_$LANGUAGE.txt"
+          assets=$(gh release view "$tag" --json assets -q '.assets[].name')
+          if [ "$AGAIN" != true ] && grep -qx "$marker" <<<"$assets"; then
+            echo "::notice::$tag ($LANGUAGE) is al geüpload. Overgeslagen."; exit 0
+          fi
+          gh release download "$tag" --dir work -p "output_$LANGUAGE.mp4" -p "youtube_shorts_post_$LANGUAGE.txt"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "marker=$marker" >> "$GITHUB_OUTPUT"
+
+      - name: Check the secrets and the channel
+        if: env.MODE == 'controle'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python3 scripts/upload_youtube.py --check
+
+      - name: Upload to YouTube
+        if: steps.video.outputs.tag != ''
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TITLE: ${{ inputs.title }}
+          DESCRIPTION: ${{ inputs.description }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          python3 scripts/upload_youtube.py --video "work/output_$LANGUAGE.mp4" \
+            --post-file "work/youtube_shorts_post_$LANGUAGE.txt" --privacy "$PRIVACY" \
+            --title="$TITLE" --description="$DESCRIPTION" --tags="$TAGS"
+
+      - name: Remember the upload
+        if: steps.video.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.video.outputs.tag }}
+          MARKER: ${{ steps.video.outputs.marker }}
+        run: |
+          date -u +%FT%TZ > "$MARKER"
+          gh release upload "$TAG" "$MARKER" --clobber
