@@ -3,6 +3,7 @@
 (function socialBoostApp() {
   if (typeof EXTRA_PAGES === 'undefined' || typeof view === 'undefined') return;
   const API = window.location.origin + '/api/v1/downloads'; // absolute: the static host shim answers relative /api/ calls itself
+  const BUILD = ((document.currentScript && document.currentScript.src.split('?v=')[1]) || ''); // new screenshots at every build
   const SHOW_COUNT_FROM = 50; // real number of clicks; hidden while it is still very small
   const lang = () => ((window.I18n && window.I18n.current()) || document.documentElement.lang || 'nl').slice(0, 2) === 'nl' ? 'nl' : 'en';
   const T = {
@@ -56,7 +57,7 @@
     if (/iPhone|iPad|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'phone';
     return /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : 'phone';
   };
-  const shot = (src, cls, alt) => { const f = h('div', cls); const i = h('img'); i.src = src; i.alt = alt; i.loading = 'eager'; i.addEventListener('error', () => f.remove()); f.appendChild(i); return f; };
+  const shot = (src, cls, alt) => { const f = h('div', cls); const i = h('img'); i.src = src + '?v=' + BUILD; i.alt = alt; i.loading = 'eager'; i.addEventListener('error', () => f.remove()); f.appendChild(i); return f; };
   const steps = (list) => { const o = h('ol', 'sb-dl-steps'); list.forEach((x) => o.appendChild(h('li', '', x))); return o; };
   async function install() {
     if (!installEvent) return false;
