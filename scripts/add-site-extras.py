@@ -18,6 +18,10 @@ for name in ('socialboost-app.js', 'socialboost-app.css'):
 index = site / 'index.html'
 html = index.read_text(encoding='utf-8')
 ver = time.strftime('%Y%m%d%H%M', time.gmtime())
+# The static host script decides which data gets loaded; give it a build stamp so browsers never keep an old one.
+assert 'src="static-host.js"' in html or 'static-host.js?v=' in html
+html = html.replace('src="static-host.js"', f'src="static-host.js?v={ver}"').replace('src="/static-host.js"', f'src="/static-host.js?v={ver}"')
+index.write_text(html, encoding='utf-8')
 if 'manifest.webmanifest' not in html:
     head = ('<link rel="manifest" href="/manifest.webmanifest">\n<meta name="theme-color" content="#0a1226">\n'
             '<link rel="apple-touch-icon" href="/app-icons/icon-192.png">\n'
