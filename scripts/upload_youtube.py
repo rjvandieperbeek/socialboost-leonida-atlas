@@ -63,6 +63,21 @@ def call(request, timeout=60):
         raise api_error(error) from None
 
 
+def token_hint(value):
+    """Say which kind of value was pasted, never the value itself."""
+    if value.startswith("4/"):
+        return "Er staat een authorization code in YOUTUBE_REFRESH_TOKEN, niet de refresh token."
+    if value.startswith("ya29."):
+        return "Er staat een access token in YOUTUBE_REFRESH_TOKEN, niet de refresh token."
+    if re.search(r"[\s\"'{}:,]", value):
+        return "YOUTUBE_REFRESH_TOKEN bevat spaties, aanhalingstekens of andere tekens die er niet in horen."
+    if not value.startswith("1//"):
+        return "YOUTUBE_REFRESH_TOKEN begint niet met 1//, dus waarschijnlijk is de verkeerde waarde geplakt."
+    if len(value) < 60:
+        return "YOUTUBE_REFRESH_TOKEN lijkt niet volledig gekopieerd."
+    return "YOUTUBE_REFRESH_TOKEN is verlopen, ingetrokken of niet goed gekopieerd. Maak een nieuwe."
+
+
 def access_token():
     missing = [name for name in SECRETS if not os.environ.get(name, "").strip()]
     if missing:
@@ -76,7 +91,7 @@ def access_token():
         _, _, body = call(urllib.request.Request(TOKEN_URL, data=data))
     except ApiError as error:
         hints = {
-            "invalid_grant": "YOUTUBE_REFRESH_TOKEN is verlopen of ingetrokken. Maak een nieuwe.",
+            "invalid_grant": token_hint(refresh),
             "invalid_client": "YOUTUBE_CLIENT_ID en YOUTUBE_CLIENT_SECRET kloppen niet of horen niet bij elkaar.",
             "unauthorized_client": "De refresh token hoort bij een andere client-ID.",
         }
