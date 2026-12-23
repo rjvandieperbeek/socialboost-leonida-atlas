@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-23T13:24:25.321158+00:00",
+  "updatedAt": "2026-12-23T14:38:04.875742+00:00",
   "items": [
+    {
+      "id": "https://www.youtube.com/watch?v=TjlWsT2DIS8",
+      "title": "GTA 6 *NEW* LUCIA BOTTOMLESS OUTFIT GLITCH! (Improved Method - After Latest Patch)",
+      "summary": "",
+      "publishedAt": "2026-12-23T13:59:28+00:00",
+      "category": "Glitches",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "DPJ YouTube",
+      "channelName": "DPJ",
+      "sourceType": "Community",
+      "sourceUrl": "https://www.youtube.com/watch?v=TjlWsT2DIS8",
+      "videoId": "TjlWsT2DIS8",
+      "embedUrl": "https://www.youtube-nocookie.com/embed/TjlWsT2DIS8",
+      "verificationStatus": "Community • niet geverifieerd"
+    },
     {
       "videoId": "7jp8oqtYkII",
       "title": "🔥 GTA 6 ALL CHEAT CODES AND TRICKS – COMPLETE GUIDE! 🎮",
@@ -912,22 +928,6 @@
       "embedUrl": "https://www.youtube-nocookie.com/embed/GPWVRdAMr_c",
       "verificationStatus": "Community • niet geverifieerd",
       "status": "Niet onafhankelijk getest"
-    },
-    {
-      "id": "https://www.youtube.com/shorts/3S2cPeZOkSs",
-      "title": "How To Get Rare Car in GTA 6 (Pink Gin Tulip)",
-      "summary": "",
-      "publishedAt": "2026-12-13T13:14:58+00:00",
-      "category": "Rare Vehicles",
-      "gameMode": "Story Mode",
-      "topic": "Rare vehicles",
-      "source": "LaazrGaming YouTube",
-      "channelName": "LaazrGaming",
-      "sourceType": "Community",
-      "sourceUrl": "https://www.youtube.com/shorts/3S2cPeZOkSs",
-      "videoId": "3S2cPeZOkSs",
-      "embedUrl": "https://www.youtube-nocookie.com/embed/3S2cPeZOkSs",
-      "verificationStatus": "Community • niet geverifieerd"
     }
   ]
 }
