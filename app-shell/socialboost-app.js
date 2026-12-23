@@ -8,25 +8,25 @@
   const lang = () => ((window.I18n && window.I18n.current()) || document.documentElement.lang || 'nl').slice(0, 2) === 'nl' ? 'nl' : 'en';
   const T = {
     nl: { dl: 'Downloads', up: 'Updates', eyebrow: 'Gratis · onofficiële fanapp', title1: 'Leonida', title2: 'altijd bij de hand', lead: 'Kaart, gidsen en je eigen XP op je telefoon en computer. Eén account, overal dezelfde voortgang.',
-      getWin: 'Download voor Windows', getMac: 'Download voor Mac', getPhone: 'Zet op mijn telefoon', getMacWeb: 'Zet SocialBoost in mijn Dock', others: 'Andere apparaten', install: 'Installeer SocialBoost',
+      getWin: 'Download voor Windows', getMac: 'Download voor Mac', getPhone: 'Zet op mijn telefoon', getLinux: 'Download voor Linux', linuxSub: 'AppImage voor 64-bit Linux.', linuxSteps: ['Download het bestand.', 'Eigenschappen: sta uitvoeren als programma toe.', 'Open het en log in met je e-mailadres.'], getMacWeb: 'Zet SocialBoost in mijn Dock', others: 'Andere apparaten', install: 'Installeer SocialBoost',
       p1: 'Je XP gaat mee', p1t: 'Log in en ga verder waar je was.', p2: '10.603 plekken op de kaart', p2t: 'Vind en vink af, ook op de bank.', p3: 'Altijd actueel', p3t: 'Nieuwe inhoud staat er vanzelf in.',
       pick: 'Kies je apparaat', you: 'Jouw apparaat', phone: 'Telefoon en tablet', phoneSub: 'iPhone, iPad en Android. Geen appstore nodig.', phoneSteps: ['Open deze pagina in Safari (iPhone) of Chrome (Android).', 'Tik op Deel of op het menu.', 'Kies "Zet op beginscherm" of "App installeren".'],
       winSub: 'Een eigen venster voor Windows 10 en 11.', winSteps: ['Download en open het bestand.', 'Melding van SmartScreen? Kies "Meer informatie", dan "Toch uitvoeren".', 'Log in met je e-mailadres.'],
       browserSteps: ['Open deze pagina in Chrome of Edge.', 'Klik op "App installeren" in de adresbalk.'],
       macSub: 'Voor Apple- en Intel-Macs.', macWeb: ['Open deze pagina in Safari.', 'Kies in het menu Archief: "Voeg toe aan Dock".', 'SocialBoost opent voortaan als eigen app.'], macSoon: 'Een losse download voor Mac volgt.',
       macSteps: ['Download en sleep de app naar Apps.', 'Eerste keer: Privacy en beveiliging, "Open toch".', 'Log in met je e-mailadres.'],
-      ver: 'Versie', preview: 'preview', google: 'In de Windows- en Mac-download log je in met e-mail; Google-inloggen werkt in de browser en de geïnstalleerde webapp.', altMap: 'De Leonida-kaart in SocialBoost', altMe: 'Mijn Leonida op een telefoon',
+      ver: 'Versie', preview: 'preview', google: 'In de Windows-, Mac- en Linux-download log je in met e-mail; Google-inloggen werkt in de browser en de geïnstalleerde webapp.', altMap: 'De Leonida-kaart in SocialBoost', altMe: 'Mijn Leonida op een telefoon',
       count: (n) => n.toLocaleString('nl-NL') + ' keer gedownload', news: 'Wat is er nieuw?', allUpdates: 'Bekijk alle updates', toDl: 'Naar downloads',
       banner: (v) => 'Nieuw: SocialBoost ' + v, see: 'Bekijk', close: 'Sluiten', appNew: 'Er is een nieuwe versie van de app.', note: 'Onofficieel fanproject. Niet verbonden aan Rockstar Games of Take-Two.' },
     en: { dl: 'Downloads', up: 'Updates', eyebrow: 'Free · unofficial fan app', title1: 'Leonida', title2: 'always within reach', lead: 'Map, guides and your own XP on your phone and computer. One account, the same progress everywhere.',
-      getWin: 'Download for Windows', getMac: 'Download for Mac', getPhone: 'Add to my phone', getMacWeb: 'Add SocialBoost to my Dock', others: 'Other devices', install: 'Install SocialBoost',
+      getWin: 'Download for Windows', getMac: 'Download for Mac', getPhone: 'Add to my phone', getLinux: 'Download for Linux', linuxSub: 'AppImage for 64-bit Linux.', linuxSteps: ['Download the file.', 'In Properties, allow running it as a program.', 'Open it and sign in with your email address.'], getMacWeb: 'Add SocialBoost to my Dock', others: 'Other devices', install: 'Install SocialBoost',
       p1: 'Your XP comes along', p1t: 'Sign in and carry on where you were.', p2: '10,603 places on the map', p2t: 'Find and tick off, even from the sofa.', p3: 'Always up to date', p3t: 'New content shows up by itself.',
       pick: 'Choose your device', you: 'Your device', phone: 'Phone and tablet', phoneSub: 'iPhone, iPad and Android. No app store needed.', phoneSteps: ['Open this page in Safari (iPhone) or Chrome (Android).', 'Tap Share or the menu.', 'Choose "Add to Home Screen" or "Install app".'],
       winSub: 'Its own window on Windows 10 and 11.', winSteps: ['Download and open the file.', 'SmartScreen warning? Choose "More info", then "Run anyway".', 'Sign in with your email address.'],
       browserSteps: ['Open this page in Chrome or Edge.', 'Click "Install app" in the address bar.'],
       macSub: 'For Apple and Intel Macs.', macWeb: ['Open this page in Safari.', 'In the File menu choose "Add to Dock".', 'SocialBoost now opens as its own app.'], macSoon: 'A separate Mac download will follow.',
       macSteps: ['Download and drag the app to Applications.', 'First time: Privacy & Security, "Open Anyway".', 'Sign in with your email address.'],
-      ver: 'Version', preview: 'preview', google: 'In the Windows and Mac downloads you sign in with email; Google sign-in works in the browser and the installed web app.', altMap: 'The Leonida map in SocialBoost', altMe: 'My Leonida on a phone',
+      ver: 'Version', preview: 'preview', google: 'In the Windows, Mac and Linux downloads you sign in with email; Google sign-in works in the browser and the installed web app.', altMap: 'The Leonida map in SocialBoost', altMe: 'My Leonida on a phone',
       count: (n) => n.toLocaleString('en-GB') + ' downloads', news: "What's new?", allUpdates: 'See all updates', toDl: 'Go to downloads',
       banner: (v) => 'New: SocialBoost ' + v, see: 'View', close: 'Close', appNew: 'A new version of the app is available.', note: 'Unofficial fan project. Not affiliated with Rockstar Games or Take-Two.' }
   };
@@ -46,6 +46,7 @@
   const ICONS = {
     phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/>',
     windows: '<rect x="2.5" y="4" width="19" height="12.5" rx="1.8"/><path d="M9 20.5h6M12 16.5v4"/>',
+    linux: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.500 15H17"/>',
     mac: '<rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 19.5h20"/>',
     xp: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
     map: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.500l-6 2.500-6-2.500-6 2.500zM9 4v13.500M15 6.500V20"/>',
@@ -55,7 +56,7 @@
   const device = () => {
     const ua = navigator.userAgent;
     if (/iPhone|iPad|Android/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'phone';
-    return /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : 'phone';
+    return /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : 'phone';
   };
   const shot = (src, cls, alt) => { const f = h('div', cls); const i = h('img'); i.src = src + '?v=' + BUILD; i.alt = alt; i.loading = 'eager'; i.addEventListener('error', () => f.remove()); f.appendChild(i); return f; };
   const steps = (list) => { const o = h('ol', 'sb-dl-steps'); list.forEach((x) => o.appendChild(h('li', '', x))); return o; };
@@ -82,6 +83,7 @@
     const cta = h('div', 'sb-dl-cta');
     if (mine === 'windows' && d.app.windows) cta.appendChild(downloadButton(d, 'windows', s.getWin));
     else if (mine === 'mac' && d.app.mac) cta.appendChild(downloadButton(d, 'mac', s.getMac));
+    else if (mine === 'linux' && d.app.linux) cta.appendChild(downloadButton(d, 'linux', s.getLinux));
     else {
       const b = h('button', 'sb-app-btn', mine === 'phone' ? s.getPhone : s.getMacWeb); b.type = 'button';
       b.addEventListener('click', async () => { if (!(await install())) { const c = page.querySelector('.sb-dl-card.is-mine'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
@@ -115,7 +117,13 @@
     const mac = make('mac', 'Mac', s.macSub);
     if (d.app.mac) mac.append(steps(s.macSteps), downloadButton(d, 'mac', s.getMac), h('small', '', s.ver + ' ' + d.app.version + ' · ' + s.preview));
     else mac.append(steps(s.macWeb), installButton(s.install), h('small', '', s.macSoon));
-    grid.append(phone, win, mac); devices.appendChild(grid);
+    grid.append(phone, win, mac);
+    if (d.app.linux) {
+      const linux = make('linux', 'Linux', s.linuxSub);
+      linux.append(steps(s.linuxSteps), downloadButton(d, 'linux', s.getLinux), h('small', '', s.ver + ' ' + d.app.version + ' · ' + s.preview));
+      grid.appendChild(linux);
+    }
+    devices.appendChild(grid);
 
     const rel = d.releases[0]; const news = h('section', 'sb-dl-news');
     const nt = h('div'); nt.append(h('p', 'sb-dl-eyebrow', s.news), h('h2', '', rel[lang()].title));

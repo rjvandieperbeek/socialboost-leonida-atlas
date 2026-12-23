@@ -25,7 +25,7 @@
 .sb-dl-perks span:not(.sb-dl-icon){display:block;font-size:13px;color:#aab3cc;margin-top:3px}
 .sb-dl h2{font-size:26px;font-weight:900;margin:0 0 16px}
 .sb-dl-devices{scroll-margin-top:90px}
-.sb-dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sb-dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .sb-dl-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px;border-radius:22px;background:rgba(13,20,40,.92);border:1px solid rgba(255,255,255,.09)}
 .sb-dl-card.is-mine{border-color:#ff8a1f;box-shadow:0 0 0 1px #ff8a1f,0 18px 44px rgba(255,138,31,.16)}
 .sb-dl-you{position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:#ff8a1f;color:#14080a}
