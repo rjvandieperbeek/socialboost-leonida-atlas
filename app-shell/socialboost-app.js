@@ -2,7 +2,7 @@
 /* SocialBoost: downloads page, updates page, install button and "new version" notice. */
 (function socialBoostApp() {
   if (typeof EXTRA_PAGES === 'undefined' || typeof view === 'undefined') return;
-  const API = '/api/v1/downloads';
+  const API = window.location.origin + '/api/v1/downloads'; // absolute: the static host shim answers relative /api/ calls itself
   const SHOW_COUNT_FROM = 50; // real number of clicks; hidden while it is still very small
   const lang = () => ((window.I18n && window.I18n.current()) || document.documentElement.lang || 'nl').slice(0, 2) === 'nl' ? 'nl' : 'en';
   const T = {
