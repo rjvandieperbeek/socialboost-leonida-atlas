@@ -655,7 +655,7 @@ function sbDownloads(string $method): void {
     if ($method === 'POST') {
         requireOrigin();
         $platform = (string)(requestJson()['platform'] ?? '');
-        if (!in_array($platform, ['windows', 'mac', 'web'], true)) fail(400, 'INVALID_PLATFORM', 'Unknown platform.');
+        if (!in_array($platform, ['windows', 'mac', 'linux', 'web'], true)) fail(400, 'INVALID_PLATFORM', 'Unknown platform.');
     } elseif ($method !== 'GET') {
         fail(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
     }
