@@ -3,7 +3,7 @@
   "productName": "SocialBoost Leonida",
   "version": "0.1.0",
   "identifier": "nl.socialboost.leonida",
-  "build": { "frontendDist": "../dist" },
+  "build": { "frontendDist": "../ui" },
   "app": { "windows": [], "security": { "csp": null } },
   "bundle": {
     "active": true,
