@@ -34,7 +34,7 @@
 .sb-dl-steps{list-style:none;counter-reset:s;margin:4px 0 8px;padding:0;display:grid;gap:11px;flex:1;align-content:start}
 .sb-dl-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;line-height:1.5}
 .sb-dl-steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(30,227,211,.14);color:#1ee3d3;font-size:12px;font-weight:800}
-.sb-dl-card .sb-app-btn{align-self:stretch}
+.sb-dl-card .sb-app-btn{align-self:stretch;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13px}
 .sb-dl-card small{color:#8790ad;font-size:12px;align-self:center}
 .sb-dl-news{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;margin-top:40px;padding:28px;border-radius:22px;background:linear-gradient(120deg,rgba(240,64,127,.14),rgba(13,20,40,.92) 60%);border:1px solid rgba(255,255,255,.09)}
 .sb-dl-news h2{margin-bottom:10px;font-size:22px}
