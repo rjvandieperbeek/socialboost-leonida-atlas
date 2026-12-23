@@ -1,0 +1,60 @@
+.sb-dl{max-width:1180px;margin:0 auto;padding:20px 16px 120px;color:#f5f7fc;font-family:Montserrat,system-ui,sans-serif}
+.sb-dl :where(h1,h2,h3,p,a,button,li,b,span,small){font-family:Montserrat,system-ui,sans-serif}
+.sb-dl-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding:48px 44px;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(90deg,rgba(8,12,28,.97) 0%,rgba(10,14,34,.86) 45%,rgba(20,12,40,.35) 100%),url("/assets/leonida-design/hero-art.jpg") center/cover}
+.sb-dl-eyebrow{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#1ee3d3}
+.sb-dl h1{margin:0 0 16px;font-size:clamp(34px,3.7vw,50px);line-height:1.02;font-weight:900;letter-spacing:-.02em}
+.sb-dl h1 span{display:block}
+.sb-dl h1 em{display:block;color:#ff8a1f;font-style:italic;text-shadow:0 0 28px rgba(255,138,31,.35)}
+.sb-dl-lead{margin:0 0 24px;font-size:17px;line-height:1.6;max-width:44ch;color:#d7dcee}
+.sb-dl-cta{display:flex;flex-wrap:wrap;gap:12px}
+.sb-app-btn,.sb-dl-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:14px;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer}
+.sb-app-btn{background:linear-gradient(90deg,#ff8a1f,#f0407f);border:0;color:#fff!important;box-shadow:0 10px 26px rgba(240,64,127,.32)}
+.sb-app-btn:hover{filter:brightness(1.08)}
+.sb-dl-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff!important}
+.sb-app-btn[hidden],.sb-app-count[hidden]{display:none}
+.sb-app-count{margin:14px 0 0;font-weight:700;color:#ffc46b}
+.sb-dl-art{position:relative;min-height:300px}
+.sb-dl-laptop{position:absolute;left:0;right:34px;top:8px;border:9px solid #0b0f1f;border-bottom-width:16px;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.55);aspect-ratio:16/10;background:#0a1226}
+.sb-dl-phone{position:absolute;right:0;bottom:-6px;width:27%;border:6px solid #0b0f1f;border-radius:24px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.65);aspect-ratio:9/18.5;background:#0a1226}
+.sb-dl-art img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.sb-dl-icon{display:inline-grid;place-items:center;width:46px;height:46px;flex:none;border-radius:13px;background:linear-gradient(135deg,rgba(255,138,31,.2),rgba(240,64,127,.2));border:1px solid rgba(255,138,31,.35)}
+.sb-dl-icon svg{width:24px;height:24px;fill:none;stroke:#ffc46b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sb-dl-perks{list-style:none;margin:18px 0 40px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sb-dl-perks li{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:rgba(13,20,40,.88);border:1px solid rgba(255,255,255,.09)}
+.sb-dl-perks b{display:block;font-size:15px}
+.sb-dl-perks span:not(.sb-dl-icon){display:block;font-size:13px;color:#aab3cc;margin-top:3px}
+.sb-dl h2{font-size:26px;font-weight:900;margin:0 0 16px}
+.sb-dl-devices{scroll-margin-top:90px}
+.sb-dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sb-dl-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px;border-radius:22px;background:rgba(13,20,40,.92);border:1px solid rgba(255,255,255,.09)}
+.sb-dl-card.is-mine{border-color:#ff8a1f;box-shadow:0 0 0 1px #ff8a1f,0 18px 44px rgba(255,138,31,.16)}
+.sb-dl-you{position:absolute;top:18px;right:18px;font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;background:#ff8a1f;color:#14080a}
+.sb-dl-card h3{margin:4px 0 0;font-size:20px;font-weight:800}
+.sb-dl-card>p{margin:0;color:#aab3cc;font-size:14px;line-height:1.5}
+.sb-dl-steps{list-style:none;counter-reset:s;margin:4px 0 8px;padding:0;display:grid;gap:11px;flex:1;align-content:start}
+.sb-dl-steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;line-height:1.5}
+.sb-dl-steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(30,227,211,.14);color:#1ee3d3;font-size:12px;font-weight:800}
+.sb-dl-card .sb-app-btn{align-self:stretch}
+.sb-dl-card small{color:#8790ad;font-size:12px;align-self:center}
+.sb-dl-news{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;margin-top:40px;padding:28px;border-radius:22px;background:linear-gradient(120deg,rgba(240,64,127,.14),rgba(13,20,40,.92) 60%);border:1px solid rgba(255,255,255,.09)}
+.sb-dl-news h2{margin-bottom:10px;font-size:22px}
+.sb-dl-news ul,.sb-dl-release ul{margin:0;padding-left:18px;line-height:1.8;font-size:14px;color:#d7dcee}
+.sb-dl-hero-small{display:block;padding:36px 44px;margin-bottom:18px}
+.sb-dl-hero-small h1{margin:0;font-size:clamp(30px,4vw,46px)}
+.sb-dl-release{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:26px;margin-bottom:16px;border-radius:22px;background:rgba(13,20,40,.92);border:1px solid rgba(255,255,255,.09)}
+.sb-dl-release b{display:block;font-size:24px;font-weight:900;color:#ff8a1f}
+.sb-dl-release span{font-size:13px;color:#aab3cc}
+.sb-dl-release h2{font-size:20px;margin-bottom:10px}
+.sb-app-note{color:#8790ad;font-size:12px;line-height:1.6;margin-top:22px;max-width:90ch}
+@media (max-width:900px){
+  .sb-dl-hero{grid-template-columns:minmax(0,1fr);padding:30px 20px}
+  .sb-dl-art{min-height:0;aspect-ratio:16/11}
+  .sb-dl-perks,.sb-dl-grid{grid-template-columns:minmax(0,1fr)}
+  .sb-dl-card.is-mine{order:-1}
+  .sb-dl-cta>*{flex:1 1 100%}
+  .sb-dl-release{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+#sb-app-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom) + 84px));z-index:2900;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);background:#111b36;color:#fff;border:1px solid #ff3d8b;border-radius:99px;padding:10px 14px 10px 18px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:14px}
+#sb-app-banner a{color:#ff8fbf;font-weight:700}
+#sb-app-banner button{background:none;border:0;color:#fff;cursor:pointer;font-size:14px;padding:4px}
+body.is-paused #sb-app-banner{display:none}

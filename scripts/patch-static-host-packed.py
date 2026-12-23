@@ -17,13 +17,13 @@ helper = """
   async function fetchPacked(file) {
     try {
       if (typeof DecompressionStream === 'function') {
-        const packed = await realFetch(file.replace(/\\.json$/, '.gzbin'));
+        const packed = await realFetch(file.replace(/\\.json$/, '.gzbin'), { cache: 'no-cache' }); // revalidate: new data must show at once
         if (packed.ok && packed.body) {
           return new Response(packed.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
         }
       }
     } catch (e) { /* fall back to the raw file */ }
-    return realFetch(file);
+    return realFetch(file, { cache: 'no-cache' });
   }
 """
 marker = "  async function answer(path, params, init) {"

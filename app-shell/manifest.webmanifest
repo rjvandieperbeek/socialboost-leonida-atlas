@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "SocialBoost Leonida",
+  "short_name": "Leonida",
+  "description": "Onofficiële GTA VI-fanapp: kaart, gidsen en je eigen voortgang.",
+  "lang": "nl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a1226",
+  "theme_color": "#0a1226",
+  "icons": [
+    { "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app-icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/app-icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -5335,3 +5335,5 @@ body.is-paused .sb-bnav{display:none!important}
 .ld-grid3>.c1:empty{display:none}
 @media (min-width:1101px){.ld-grid3:has(>.c1:empty){grid-template-columns:minmax(0,1fr) minmax(280px,350px)}}
 .sb-playerhub .sb-ph-tabs{background:#0a1226!important}
+html body .sb-playerhub .sb-ph-tabs{box-shadow:0 -10px 0 #0a1226,0 10px 0 #0a1226!important}
+html body .ld-today .c1 #player-overview .sb-ph-onboarding-grid{grid-template-columns:minmax(0,1fr)!important}

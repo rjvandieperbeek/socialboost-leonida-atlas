@@ -22,6 +22,8 @@ ROUTES = {
   'trophies': ('GTA VI trophies en prestaties | SocialBoost Leonida', 'Alle trophies en prestaties van GTA VI met tips om ze te halen.'),
   'challenges': ('Uitdagingen | SocialBoost Leonida', 'Uitdagingen in Leonida met XP-beloningen.'),
   'community': ('Community | SocialBoost Leonida', 'Deel ontdekkingen en prestaties met andere spelers in Leonida.'),
+  'downloads': ('Downloads | SocialBoost Leonida', 'Installeer SocialBoost Leonida op je telefoon, Windows-pc of Mac. Onofficiële GTA VI-fanapp.'),
+  'updates': ('Updates en wat is er nieuw | SocialBoost Leonida', 'Alle vernieuwingen van SocialBoost Leonida op een rij.'),
   'premium': ('Premium / Elite | SocialBoost', 'Ontdek wat Elite betekent in Leonida. Elite verdien je met XP en spelvoortgang.'),
 }
 

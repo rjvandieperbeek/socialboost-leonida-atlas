@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xpbeats00-sudo/gta6-hq
-          ref: e5a5b74b8bbc15e7b5412a3f18a7385231c4f7d8
+          ref: a49c95947dea9c1c6e7de5c44e4701bf8829982e
           path: gta6-hq-source
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -118,6 +118,7 @@ jobs:
               s = s[:m.end()] + '\n  <link rel="stylesheet" href="/scripts/socialboost-content.css?v=' + ver + '">' + s[m.end():]
           p.write_text(s, encoding='utf-8')
           PY
+          python3 socialboost-ui/scripts/add-site-extras.py $S
           python3 socialboost-ui/scripts/seo-enhance.py $S --base https://socialboost.nl
           python3 socialboost-ui/scripts/seo-files.py $S --base https://socialboost.nl --index
           grep -q 'Allow: /' $S/robots.txt
@@ -129,6 +130,14 @@ jobs:
           ! grep -qiE 'js\.stripe\.com|stripe\.com/v3|sk_live|pk_live' $S/player-hub/players.js $S/index.html
           for f in app.js shell.js more.js home.js; do node --check $S/$f; done
           grep -n 'players\.\(js\|css\)' $S/index.html | cut -c1-200
+      - name: Screenshots of the built site for the Downloads page
+        run: |
+          S=$PWD/gta6-hq-source/site
+          (cd $S && python3 -m http.server 8124 >/dev/null 2>&1 &) ; sleep 2
+          mkdir -p /tmp/pw && npm install --prefix /tmp/pw playwright@1.58.2 >/dev/null 2>&1
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium >/dev/null 2>&1
+          NODE_PATH=/tmp/pw/node_modules node socialboost-ui/scripts/app-screenshots.cjs http://127.0.0.1:8124 $S/app-img
+          test -s $S/app-img/map.jpg && test -s $S/app-img/players.jpg
       - name: Browser check of the built site (local, before anything goes live)
         run: |
           S=$PWD/gta6-hq-source/site
@@ -144,6 +153,13 @@ jobs:
             await pg.waitForSelector('.sb-playerhub', { timeout: 20000 });
             const tabs = await pg.locator('.sb-ph-tabs a').count();
             console.log('players hub present, tabs:', tabs, 'title:', await pg.title(), 'errors:', errs.length);
+            for (const [route, sel] of [['downloads', '.sb-dl-grid'], ['updates', '.sb-dl-release'], ['map', '.leaflet-container']]) {
+              await pg.goto('http://127.0.0.1:8123/#/' + route, { waitUntil: 'networkidle' });
+              await pg.waitForSelector(sel, { timeout: 30000 });
+              console.log('route ok:', route, 'errors:', errs.length);
+            }
+            const pins = await pg.evaluate(() => state.wiki.map.markers.length);
+            console.log('map markers:', pins); if (pins < 10000) process.exit(1);
             await pg.goto('http://127.0.0.1:8123/', { waitUntil: 'networkidle' });
             const h = await pg.evaluate(() => ({ lang: document.documentElement.lang, canon: document.querySelector('link[rel=canonical]').href, og: !!document.querySelector('meta[property="og:image"]') }));
             console.log(JSON.stringify(h));
@@ -262,6 +278,13 @@ jobs:
           t https://socialboost.nl/googlea7a0134423e6b3d9.html 200
           t https://socialboost.nl/api/wiki.json 200; python3 -c "import json;json.load(open('/tmp/o'))"
           t https://socialboost.nl/player-hub/players.js 200
+          t https://socialboost.nl/downloads 200
+          t https://socialboost.nl/updates 200
+          t https://socialboost.nl/releases.json 200; python3 -c "import json;json.load(open('/tmp/o'))"
+          t https://socialboost.nl/manifest.webmanifest 200
+          t https://socialboost.nl/sw.js 200
+          t https://socialboost.nl/app-img/map.jpg 200
+          t https://socialboost.nl/api/v1/downloads 200; grep -q '"total"' /tmp/o
           t https://socialboost.nl/assets/og-socialboost-leonida.jpg 200
           t https://socialboost.nl/assets/leonida-design/hero-art.jpg 200
           t https://socialboost.nl/lang/nl.js 200
