@@ -1,3 +1,4 @@
+/* global self, caches, fetch */
 /* SocialBoost service worker: makes the site installable. It caches only the offline page,
    never site files, so an update is always visible at once. */
 const CACHE = 'sb-offline-v1';
