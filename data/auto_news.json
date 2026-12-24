@@ -1,6 +1,48 @@
 {
-  "updatedAt": "2026-12-23T21:14:38.513140+00:00",
+  "updatedAt": "2026-12-24T11:36:08.168303+00:00",
   "items": [
+    {
+      "id": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/",
+      "title": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
+      "summary": "Volvy's Adventure: Reslimed started as a Devolver Digital joke tweet that went head to head with Grand Theft Auto 6's historic release date.",
+      "publishedAt": "2026-12-24T01:00:17+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "Polygon",
+      "channelName": "Polygon",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/",
+      "verificationStatus": "Nieuwsbron"
+    },
+    {
+      "id": "https://www.ign.com/articles/5-ways-gta-6-out-horizons-forza-and-one-important-way-it-doesnt",
+      "title": "5 Ways GTA 6 Out-Horizons Forza (and One Important Way it Doesn’t)",
+      "summary": "How GTA 6 puts the auto in Grand Theft Auto better than any other game in the series.",
+      "publishedAt": "2026-12-23T22:49:53+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "IGN",
+      "channelName": "IGN",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.ign.com/articles/5-ways-gta-6-out-horizons-forza-and-one-important-way-it-doesnt",
+      "verificationStatus": "Nieuwsbron"
+    },
+    {
+      "id": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035",
+      "title": "Lucia Actor Manni Perez Kicks Ass While Bringing Her GTA 6 Character To Life In New Travis Scott Video",
+      "summary": "Turns out the real Lucia is just as cool and awesome as the one you hung out with in Vice City",
+      "publishedAt": "2026-12-23T21:50:23+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "Kotaku",
+      "channelName": "Kotaku",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://kotaku.com/lucia-actor-manni-perez-kicks-ass-while-bringing-her-gta-6-character-to-life-in-new-travis-scott-video-2001013035",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.polygon.com/gta-6-travis-scott-burn-this-shit-down-full-music-video-mv-manni-perez-lucia/",
       "title": "GTA 6's Lucia and Travis Scott Just Gave Fans a Taste of a GTA Movie",
@@ -797,48 +839,6 @@
       "channelName": "Video Games Chronicle",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.videogameschronicle.com/guide/gta-6-fastest-car-truffade-thrax-vehicle-location/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.videogameschronicle.com/guide/gta-6-fastest-car-fathom-fr36-vehicle-location/",
-      "title": "GTA 6 New Fastest Car: Fathom FR36 vehicle location",
-      "summary": "A new fastest car has been found in Grand Theft Auto 6, here's where to find the Fathom FR36",
-      "publishedAt": "2026-12-18T11:39:15+00:00",
-      "category": "Rare Vehicles",
-      "gameMode": "Story Mode",
-      "topic": "Rare vehicles",
-      "source": "Video Games Chronicle",
-      "channelName": "Video Games Chronicle",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.videogameschronicle.com/guide/gta-6-fastest-car-fathom-fr36-vehicle-location/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-mods/",
-      "title": "The first 10 GTA 6 mods we want when it comes to PC",
-      "summary": "Fully unlocked cheats, restrictions removed from photomode, and more mods we hope to see after the GTA 6 PC launch.",
-      "publishedAt": "2026-12-17T19:28:13+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "PC Gamer",
-      "channelName": "PC Gamer",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-mods/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/china-gta-6-ban-expands-after-taiwan-flag-controversy/",
-      "title": "China’s GTA 6 Ban Expands After Taiwan Flag Controversy",
-      "summary": "GTA 6 might be banned in China, but that doesn't mean that it's impossible to purchase. But livestreaming the game is getting harder, as major platforms like Bilibili and Douyin issued a blanket ban on GTA 6 on December 12. Previously, GTA 6 was generally allo",
-      "publishedAt": "2026-12-17T16:36:54+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "GameSpot",
-      "channelName": "GameSpot",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.gamespot.com/articles/china-gta-6-ban-expands-after-taiwan-flag-controversy/",
       "verificationStatus": "Nieuwsbron"
     }
   ]
