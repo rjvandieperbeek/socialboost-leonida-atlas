@@ -1,6 +1,34 @@
 {
-  "updatedAt": "2026-12-24T11:36:08.168303+00:00",
+  "updatedAt": "2026-12-25T11:36:27.154579+00:00",
   "items": [
+    {
+      "id": "https://www.gamesradar.com/games/grand-theft-auto/despite-all-of-gta-6s-details-throwing-dog-poop-at-npcs-is-one-rockstar-boss-rob-nelsons-favorites/",
+      "title": "Of all the GTA 6 details, throwing dog poop at NPCs is one Rockstar boss Rob Nelson's favorites",
+      "summary": "\"You can do this thing with dog s***\"",
+      "publishedAt": "2026-12-24T19:00:00+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "GamesRadar",
+      "channelName": "GamesRadar",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/grand-theft-auto/despite-all-of-gta-6s-details-throwing-dog-poop-at-npcs-is-one-rockstar-boss-rob-nelsons-favorites/",
+      "verificationStatus": "Nieuwsbron"
+    },
+    {
+      "id": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-christmas/",
+      "title": "All the GTA 6 Christmas easter eggs to enjoy this holiday",
+      "summary": "There are a few GTA 6 holiday secrets hidden around Leonida, so here's where to find them all",
+      "publishedAt": "2026-12-24T12:05:38+00:00",
+      "category": "Cheats",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "GamesRadar",
+      "channelName": "GamesRadar",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-christmas/",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.polygon.com/volvys-adventure-reslimed-gta-6-gag-devolver-digital/",
       "title": "GTA 6’s most unlikely rival didn’t even exist when it challenged Rockstar",
@@ -811,34 +839,6 @@
       "channelName": "GamesRadar",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.gamesradar.com/hardware/handhelds/should-you-buy-a-playstation-portal-for-gta-6/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.videogameschronicle.com/guide/grand-theft-auto-6-complete-walkthrough-hub/",
-      "title": "Grand Theft Auto 6 complete walkthrough hub",
-      "summary": "How to get started with GTA 6, secret mission walkthroughs, easter eggs, vehicle locations, and much more",
-      "publishedAt": "2026-12-18T11:42:06+00:00",
-      "category": "Cheats",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "Video Games Chronicle",
-      "channelName": "Video Games Chronicle",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.videogameschronicle.com/guide/grand-theft-auto-6-complete-walkthrough-hub/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.videogameschronicle.com/guide/gta-6-fastest-car-truffade-thrax-vehicle-location/",
-      "title": "GTA 6 Fastest Cars: Truffade Thrax vehicle location",
-      "summary": "How to find and register one of the fastest cars in Grand Theft Auto 6, the Truffade Thrax",
-      "publishedAt": "2026-12-18T11:40:09+00:00",
-      "category": "Rare Vehicles",
-      "gameMode": "Story Mode",
-      "topic": "Rare vehicles",
-      "source": "Video Games Chronicle",
-      "channelName": "Video Games Chronicle",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.videogameschronicle.com/guide/gta-6-fastest-car-truffade-thrax-vehicle-location/",
       "verificationStatus": "Nieuwsbron"
     }
   ]
