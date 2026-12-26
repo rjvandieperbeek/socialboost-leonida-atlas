@@ -1,6 +1,20 @@
 {
-  "updatedAt": "2026-12-25T11:36:27.154579+00:00",
+  "updatedAt": "2026-12-26T11:01:55.736203+00:00",
   "items": [
+    {
+      "id": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-all-chapters-guide/",
+      "title": "Here's the best way to play through every chapter in GTA 6",
+      "summary": "GTA 6 is an absolutely colossal game that can be played in lots of different ways",
+      "publishedAt": "2026-12-25T14:00:00+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "GamesRadar",
+      "channelName": "GamesRadar",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-all-chapters-guide/",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.gamesradar.com/games/grand-theft-auto/despite-all-of-gta-6s-details-throwing-dog-poop-at-npcs-is-one-rockstar-boss-rob-nelsons-favorites/",
       "title": "Of all the GTA 6 details, throwing dog poop at NPCs is one Rockstar boss Rob Nelson's favorites",
@@ -825,20 +839,6 @@
       "channelName": "GameSpot",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.gamespot.com/articles/nexus-mods-has-a-message-for-gta-6-eager-modding-community-chill/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.gamesradar.com/hardware/handhelds/should-you-buy-a-playstation-portal-for-gta-6/",
-      "title": "Should you buy a PlayStation Portal for GTA 6?",
-      "summary": "The PS5 is incredibly difficult to get your hands on right now, but is the PlayStation Portal a worthy alternative?",
-      "publishedAt": "2026-12-18T12:56:48+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "GamesRadar",
-      "channelName": "GamesRadar",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.gamesradar.com/hardware/handhelds/should-you-buy-a-playstation-portal-for-gta-6/",
       "verificationStatus": "Nieuwsbron"
     }
   ]
