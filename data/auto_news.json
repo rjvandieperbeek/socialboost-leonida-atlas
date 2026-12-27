@@ -1,6 +1,34 @@
 {
-  "updatedAt": "2026-12-26T11:01:55.736203+00:00",
+  "updatedAt": "2026-12-27T11:12:47.955648+00:00",
   "items": [
+    {
+      "id": "https://www.gamesradar.com/games/grand-theft-auto/why-gta-6-is-the-ultimate-argument-against-ai-according-to-devs-a-game-like-this-can-only-be-made-by-humans/",
+      "title": "Why GTA 6 is the ultimate argument against AI, according to devs: \"Can only be made by humans\"",
+      "summary": "Game developers examine the long-term impact of Grand Theft Auto 6 on games",
+      "publishedAt": "2026-12-26T17:00:00+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "GamesRadar",
+      "channelName": "GamesRadar",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/grand-theft-auto/why-gta-6-is-the-ultimate-argument-against-ai-according-to-devs-a-game-like-this-can-only-be-made-by-humans/",
+      "verificationStatus": "Nieuwsbron"
+    },
+    {
+      "id": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-secrets/",
+      "title": "The best secrets in GTA 6 that Rockstar don't tell you about",
+      "summary": "The best hidden missions and secrets in Leonida are all laid out here",
+      "publishedAt": "2026-12-26T14:00:00+00:00",
+      "category": "GTA VI News",
+      "gameMode": "Story Mode",
+      "topic": "Discovery",
+      "source": "GamesRadar",
+      "channelName": "GamesRadar",
+      "sourceType": "Publisher",
+      "sourceUrl": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-secrets/",
+      "verificationStatus": "Nieuwsbron"
+    },
     {
       "id": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-all-chapters-guide/",
       "title": "Here's the best way to play through every chapter in GTA 6",
@@ -811,34 +839,6 @@
       "channelName": "Video Games Chronicle",
       "sourceType": "Publisher",
       "sourceUrl": "https://www.videogameschronicle.com/guide/gta-6-all-1010-mural-locations-secret-mission-walkthrough/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.pcgamer.com/software/ai/epic-games-exec-doubles-down-on-an-ai-generated-gta-6-tier-game-taking-only-a-few-months-to-make-by-early-2027-you-want-a-small-ai-pilled-core-team-of-people/",
-      "title": "Epic Games exec doubles down on an AI-generated GTA 6-tier game taking only a few months to make by early 2027: 'You want a small AI-pilled core team of people'",
-      "summary": "\"The best time to adjust as a game developer was a year or two ago, and the second best time is now.\"",
-      "publishedAt": "2026-12-18T13:27:54+00:00",
-      "category": "GTA VI News",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "PC Gamer",
-      "channelName": "PC Gamer",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.pcgamer.com/software/ai/epic-games-exec-doubles-down-on-an-ai-generated-gta-6-tier-game-taking-only-a-few-months-to-make-by-early-2027-you-want-a-small-ai-pilled-core-team-of-people/",
-      "verificationStatus": "Nieuwsbron"
-    },
-    {
-      "id": "https://www.gamespot.com/articles/nexus-mods-has-a-message-for-gta-6-eager-modding-community-chill/",
-      "title": "Nexus Mods Has A Message For GTA 6’s Eager Modding Community: Chill",
-      "summary": "GTA 6  has  dozens of tricks  up its metaphorical sleeve, but don't expect to  sling webs like Spider-Man  while exploring Vice City — unless you're running a modded version of the game. While the race to get the leaked Xbox Series X|S version of GTA 6 working",
-      "publishedAt": "2026-12-18T13:27:06+00:00",
-      "category": "Glitches",
-      "gameMode": "Story Mode",
-      "topic": "Discovery",
-      "source": "GameSpot",
-      "channelName": "GameSpot",
-      "sourceType": "Publisher",
-      "sourceUrl": "https://www.gamespot.com/articles/nexus-mods-has-a-message-for-gta-6-eager-modding-community-chill/",
       "verificationStatus": "Nieuwsbron"
     }
   ]
